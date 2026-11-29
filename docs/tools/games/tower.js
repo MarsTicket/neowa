@@ -44,6 +44,8 @@
   }
   function drop() {
     if (S.state !== 'playing' || dyingT > 0 || !cur) return;
+    // 첫 블록이 아직 화면 밖에서 받침 쪽으로 들어오는 중이면 탭을 판정하지 않음 (시작하자마자 누르면 0층 즉사하던 문제)
+    if (floors === 0 && cur.x + cur.w <= stack[0].x) return;
     tutDone();
     var last = stack[stack.length - 1], off = cur.x - last.x;
     // 완벽 판정 폭: 빨라질수록 조금 넓게 (한 프레임에 움직이는 거리가 커지므로)

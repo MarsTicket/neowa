@@ -69,13 +69,13 @@ kbd{display:inline-grid;flex:none;white-space:nowrap;place-items:center;min-widt
 
 /* HUD */
 .g-hud{position:absolute;left:0;right:0;top:0;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:12px 14px 22px;pointer-events:none;
-  background:linear-gradient(180deg,rgba(0,0,0,.55),transparent);transition:opacity .25s}
+  background:linear-gradient(180deg,rgba(0,0,0,.62),rgba(0,0,0,.30) 55%,transparent);transition:opacity .25s}
 body:not([data-state="playing"]):not([data-state="paused"]) .g-hud{opacity:0}
 .h-box{display:flex;flex-direction:column;gap:2px;min-width:0}
 .h-box.r{align-items:flex-end;text-align:right}
 .h-box.c{align-items:center;text-align:center}
-.h-lb{font-family:var(--f-num);font-size:10px;font-weight:600;letter-spacing:2px;color:rgba(255,255,255,.55)}
-.h-v{font-family:var(--f-num);font-weight:700;font-size:24px;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(var(--ar),0.6)}
+.h-lb{font-family:var(--f-num);font-size:10px;font-weight:600;letter-spacing:2px;color:rgba(255,255,255,.72);text-shadow:0 1px 3px rgba(0,0,0,.85)}
+.h-v{font-family:var(--f-num);font-weight:700;font-size:24px;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(var(--ar),0.6),0 1px 4px rgba(0,0,0,.9)}
 .h-v.sm{font-size:16px}
 .h-mult{font-family:var(--f-num);font-weight:700;font-size:14px;color:var(--gold);min-height:16px;text-shadow:0 0 12px rgba(255,209,102,.7)}
 .h-lives{display:flex;gap:4px;min-height:16px}
@@ -167,7 +167,10 @@ body.won[data-state="over"] #ovOver .ov-kick{color:var(--gold)}
 @media (max-width:440px){
   .g-back{padding:0 10px}
   .g-back span{display:none}
-  .g-name{font-size:18px}
+  .g-name{font-size:16px;letter-spacing:0}
+  .g-name small{font-size:9px;letter-spacing:2px}
+  .touch .g-ic{width:46px;height:46px}
+  .g-icons{gap:2px}
 }
 
 /* 시작 화면 난이도 선택 칩 (퍼즐 게임) */

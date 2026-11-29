@@ -2,6 +2,8 @@
   'use strict';
   var A = Arcade, W = 540, H = 960;
   var fx = new A.FX();
+  // 고정 시드 난수 (스프라이트 질감이 매번 달라지지 않게)
+  function rng(seed) { var s = seed; return function () { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }; }
   // 3D 그래픽(assets/arcade/3d/orbit.js). 못 쓰는 기기에서는 아래 2D 그림 그대로
   var G3 = { draw: function () { return false; } };
   A.load3D = A.load3D || function (id, get, done) { var s = document.createElement('script'); s.src = '../assets/arcade/g3d.js?v=1'; s.onload = function () { done(A.G3D.boot(id, get)); }; document.head.appendChild(s); };
@@ -18,33 +20,87 @@
     c.strokeStyle = '#ffd166'; c.lineWidth = 2; c.globalAlpha = 0.5 + a * 0.5; c.stroke(); c.globalAlpha = 1;
     c.fillStyle = '#fff'; c.fillText(msg, x, y + 1); c.restore();
   }
+  // 우주선: 동체 + 날개 + 엔진 불꽃이 있는 작은 기체 (코는 +x 방향). 판정과 무관하게 그림만 바꿈
   var SHIP = A.sprite('oship', 44, 44, function (x) {
-    x.translate(22, 22); x.shadowColor = '#ffb08a'; x.shadowBlur = 14; x.fillStyle = '#fff';
-    x.beginPath(); x.moveTo(14, 0); x.lineTo(-10, -9); x.lineTo(-5, 0); x.lineTo(-10, 9); x.closePath(); x.fill();
+    x.translate(22, 22);
+    // 엔진 불꽃 (동체 뒤)
+    var fg = x.createLinearGradient(-21, 0, -8, 0); fg.addColorStop(0, 'rgba(255,122,69,0)'); fg.addColorStop(0.55, '#ff7a45'); fg.addColorStop(1, '#ffd166');
+    x.fillStyle = fg; x.beginPath(); x.moveTo(-8, -4.5); x.lineTo(-21, 0); x.lineTo(-8, 4.5); x.closePath(); x.fill();
+    // 날개 (위아래)
+    x.fillStyle = '#ff7a45';
+    x.beginPath(); x.moveTo(3, -3); x.lineTo(-11, -13); x.lineTo(-8, -2); x.closePath(); x.fill();
+    x.beginPath(); x.moveTo(3, 3); x.lineTo(-11, 13); x.lineTo(-8, 2); x.closePath(); x.fill();
+    // 동체 (빛 번짐은 스프라이트 안에서 한 번만)
+    x.shadowColor = '#ffb08a'; x.shadowBlur = 10; x.fillStyle = '#eef6ff';
+    x.beginPath(); x.moveTo(17, 0); x.lineTo(2, -5); x.lineTo(-9, -4); x.lineTo(-9, 4); x.lineTo(2, 5); x.closePath(); x.fill();
+    x.shadowBlur = 0;
+    // 조종석 + 코 끝
+    x.fillStyle = '#7dd7ff'; x.beginPath(); x.ellipse(8, 0, 5, 2.6, 0, 0, Math.PI * 2); x.fill();
+    x.fillStyle = 'rgba(255,122,69,0.9)'; x.beginPath(); x.moveTo(17, 0); x.lineTo(12, -2); x.lineTo(12, 2); x.closePath(); x.fill();
   });
+  // 소행성: 울퉁불퉁한 암석 (빨간 테두리는 위험 표시로 유지). 충돌 반경은 바꾸지 않음
+  function rockSprite(v) {
+    return A.sprite('orock' + v, 36, 36, function (x) {
+      var R = rng(11 + v * 7);
+      x.translate(18, 18);
+      var pts = [], i, a, rr;
+      for (i = 0; i < 9; i++) { a = i / 9 * Math.PI * 2; rr = 11 + R() * 5; pts.push([Math.cos(a) * rr, Math.sin(a) * rr]); }
+      x.fillStyle = '#6b5a7a'; x.beginPath(); x.moveTo(pts[0][0], pts[0][1]);
+      for (i = 1; i < pts.length; i++) x.lineTo(pts[i][0], pts[i][1]);
+      x.closePath(); x.fill();
+      x.strokeStyle = '#ff4d6d'; x.lineWidth = 2; x.stroke();
+      // 분화구 3개 (어두운 원 + 아래쪽 테두리 빛)
+      for (i = 0; i < 3; i++) {
+        var cx = (R() - 0.5) * 14, cy = (R() - 0.5) * 14, cr = 2.5 + R() * 2.5;
+        x.fillStyle = 'rgba(0,0,0,0.28)'; x.beginPath(); x.arc(cx, cy, cr, 0, Math.PI * 2); x.fill();
+        x.strokeStyle = 'rgba(255,255,255,0.16)'; x.lineWidth = 1.2; x.beginPath(); x.arc(cx, cy, cr, Math.PI * 0.15, Math.PI * 0.85); x.stroke();
+      }
+      // 윗면 빛
+      x.fillStyle = 'rgba(255,255,255,0.13)'; x.beginPath(); x.arc(-4, -5, 5, 0, Math.PI * 2); x.fill();
+    });
+  }
+  var ROCK = [rockSprite(0), rockSprite(1)];
   for (var i = 0; i < 140; i++) bgStars.push({ x: Math.random() * W, y: Math.random() * H, z: Math.random() });
 
-  function planetSprite(color, r) {
-    return A.sprite('pl' + color + r, r * 2 + 40, r * 2 + 40, function (x, w) {
+  // 행성 표면: 크레이터 + 음영 띠 질감. 색은 그대로, v(0~2)마다 패턴만 다르게
+  function planetSprite(color, r, v) {
+    return A.sprite('pl' + color + r + 'v' + (v || 0), r * 2 + 40, r * 2 + 40, function (x, w) {
       var c = w / 2;
       var halo = x.createRadialGradient(c, c, r * 0.8, c, c, r + 20); halo.addColorStop(0, A.hexA(color, 0.45)); halo.addColorStop(1, A.hexA(color, 0));
       x.fillStyle = halo; x.fillRect(0, 0, w, w);
       var g = x.createRadialGradient(c - r * 0.35, c - r * 0.35, r * 0.1, c, c, r); g.addColorStop(0, '#ffffff'); g.addColorStop(0.25, color); g.addColorStop(1, A.hexA(color, 0.35));
       x.fillStyle = g; x.beginPath(); x.arc(c, c, r, 0, Math.PI * 2); x.fill();
+      // 표면 질감 (원 안쪽으로만)
+      x.save(); x.beginPath(); x.arc(c, c, r, 0, Math.PI * 2); x.clip();
+      var R = rng(parseInt(color.slice(1), 16) + r * 7 + (v || 0) * 131), i;
+      // 어두운 음영 띠 2개
+      x.fillStyle = 'rgba(0,0,0,0.09)';
+      x.save(); x.translate(c, c); x.rotate(-0.35); x.fillRect(-r, -r * 0.45, r * 2, r * 0.16); x.fillRect(-r, r * 0.25, r * 2, r * 0.12); x.restore();
+      // 크레이터 5개 (어두운 원 + 아래쪽 테두리 빛)
+      for (i = 0; i < 5; i++) {
+        var px = c + (R() - 0.5) * r * 1.3, py = c + (R() - 0.5) * r * 1.3, pr = r * (0.08 + R() * 0.12);
+        x.fillStyle = 'rgba(0,0,0,0.16)'; x.beginPath(); x.arc(px, py, pr, 0, Math.PI * 2); x.fill();
+        x.strokeStyle = 'rgba(255,255,255,0.18)'; x.lineWidth = 1.5; x.beginPath(); x.arc(px, py, pr, Math.PI * 0.15, Math.PI * 0.85); x.stroke();
+      }
+      // 아래쪽 그림자 (입체감)
+      var sh = x.createRadialGradient(c + r * 0.4, c + r * 0.4, r * 0.3, c + r * 0.4, c + r * 0.4, r * 1.1);
+      sh.addColorStop(0, 'rgba(0,0,0,0.22)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = sh; x.fillRect(0, 0, w, w);
+      x.restore();
       x.strokeStyle = 'rgba(255,255,255,.25)'; x.lineWidth = 3; x.beginPath(); x.ellipse(c, c, r * 1.35, r * 0.35, -0.4, 0, Math.PI * 2); x.stroke();
     });
   }
   function addPlanet(y, first) {
     var lv = Math.min(1, hops / 40);
     var r = first ? 46 : A.rand(40 - lv * 14, 54 - lv * 16);
-    var p = { x: first ? W / 2 : A.rand(r + 50, W - r - 50), y: y, r: r, c: A.pick(PAL), spin: (Math.random() < 0.5 ? -1 : 1) * A.rand(1.6, 2.2 + lv * 1.4), rocks: [], mv: 0 };
+    var p = { x: first ? W / 2 : A.rand(r + 50, W - r - 50), y: y, r: r, c: A.pick(PAL), spin: (Math.random() < 0.5 ? -1 : 1) * A.rand(1.6, 2.2 + lv * 1.4), rocks: [], mv: 0, v: A.irand(0, 2) };
     if (!first && hops > 6 && Math.random() < 0.25 + lv * 0.35) { // 소행성 띠
       var n = A.irand(2, 3 + Math.floor(lv * 3)), rr = r + 74;
-      for (var k = 0; k < n; k++) p.rocks.push({ a: k / n * Math.PI * 2, d: rr });
+      for (var k = 0; k < n; k++) p.rocks.push({ a: k / n * Math.PI * 2, d: rr, v: k % 2 });
       p.rockSpin = (Math.random() < 0.5 ? -1 : 1) * A.rand(0.8, 1.5);
     }
     if (!first && hops > 12 && Math.random() < 0.3 * lv + 0.1) p.mv = A.rand(40, 90) * (Math.random() < 0.5 ? -1 : 1); // 좌우로 움직이는 행성
-    p.spr = planetSprite(p.c, Math.round(r));
+    p.spr = planetSprite(p.c, Math.round(r), p.v);
     planets.push(p);
     if (!first && Math.random() < 0.7) stars.push({ x: A.rand(60, W - 60), y: y + A.rand(80, 160), got: false });
   }
@@ -153,7 +209,7 @@
     c.globalAlpha = 1;
     c.save(); c.translate(0, cam);
     if (!ship) { // 시작 화면 장식
-      A.draw(c, planetSprite('#ff7a45', 46), W / 2, 700); A.draw(c, planetSprite('#5ee7ff', 40), 150, 430); A.draw(c, planetSprite('#b48cff', 44), 400, 170);
+      A.draw(c, planetSprite('#ff7a45', 46, 0), W / 2, 700); A.draw(c, planetSprite('#5ee7ff', 40, 1), 150, 430); A.draw(c, planetSprite('#b48cff', 44, 2), 400, 170);
       var a0 = t * 2; c.fillStyle = '#fff'; c.beginPath(); c.arc(W / 2 + Math.cos(a0) * 74, 700 + Math.sin(a0) * 74, 8, 0, 7); c.fill();
     } else {
       planets.forEach(function (p) {
@@ -161,7 +217,7 @@
         A.draw(c, p.spr, p.x, p.y);
         p.rocks.forEach(function (r) {
           var rx = p.x + Math.cos(r.a) * r.d, ry = p.y + Math.sin(r.a) * r.d;
-          c.fillStyle = '#6b5a7a'; c.beginPath(); c.arc(rx, ry, 14, 0, 7); c.fill(); c.strokeStyle = '#ff4d6d'; c.lineWidth = 2; c.stroke();
+          A.draw(c, ROCK[r.v || 0], rx, ry);
         });
       });
       c.save(); c.globalCompositeOperation = 'lighter';

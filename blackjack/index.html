@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/arcade/arcade.css?v=5">
+<link rel="stylesheet" href="../assets/arcade/arcade.css?v=6">
 <style>:root{--accent:#4dffd2;--accent-ink:#00241b;--ar:77,255,210}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-T386KYRRLK"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-T386KYRRLK');</script>
@@ -171,10 +171,10 @@
     hud();
   }
   function finish() {
-    dl.forEach(function (c) { c.up = true; }); var dv = val(dl), dBJ = bj(dl), total = 0, staked = 0, parts = [];
+    dl.forEach(function (c) { c.up = true; }); var dv = val(dl), dBJ = bj(dl), total = 0, staked = 0, parts = [], busted = false;
     hands.forEach(function (h) {
       var mv = val(h.c), win = 0, pbj = bj(h.c) && !h.split; staked += h.bet;
-      if (mv > 21) parts.push('버스트');
+      if (mv > 21) { busted = true; parts.push('버스트'); }
       else if (pbj && !dBJ) { win = Math.floor(h.bet * 2.5); parts.push('블랙잭'); }
       else if (dBJ && !pbj) parts.push('패');
       else if (dv > 21 || mv > dv) { win = h.bet * 2; parts.push('승'); }
@@ -191,7 +191,7 @@
     else if (parts[0] === '푸시') { msg = '무승부 (푸시)'; msgC = '#fff'; }
     else { msg = dBJ ? '딜러 블랙잭' : '딜러 승'; msgC = '#ff4d6d'; }
     if (net > 0) { streak++; bestStreak = Math.max(bestStreak, streak); A.sfx(parts.indexOf('블랙잭') >= 0 ? 'gold' : 'right'); fx.burst(TX(), MY(), '#4dffd2', 24, 300, 0.6, 3.5); if (streak >= 3) fx.text(TX(), MY() - 40, streak + '연승!', '#ffd166', 24); }
-    else if (net < 0) { streak = 0; A.sfx(mv > 21 ? 'hurt' : 'wrong'); fx.shake(4, 0.2); }
+    else if (net < 0) { streak = 0; A.sfx(busted ? 'hurt' : 'wrong'); fx.shake(4, 0.2); }
     hud();
   }
   function update(dt) {

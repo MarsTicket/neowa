@@ -1,6 +1,8 @@
 /* 별빛 수호대 3D 장면 (게임 규칙은 shooting/index.html 2D 그대로, 그림만 3D)
    - 전투기·적기·보스는 art/*.webp 그림을 입힌 평면으로 그립니다. 외곽선은 alphaTest로 자르고,
      그림자를 따로 깔아 입체감을 냅니다. 그림이 안 뜨면 예전 기본 도형으로 되돌아갑니다.
+   - 평면이 종이처럼 얇아 보이지 않게, 그림 뒤에 어두운 테두리층을 한 겹 더 깔고(전투기·적기·보스),
+     전투기에는 빛을 받는 조종석 돔을 얹어 입체감을 냅니다. 판정·크기는 그대로입니다.
    - BatchedMesh는 재질이 하나라 적기 종류마다 따로 묶습니다. r187은 addGeometry 뒤
      addInstance를 따로 불러야 합니다. 안 부르면 첫 프레임 오류로 3D가 꺼집니다.
    - 탄환은 빛나는 캡슐 그림, 적 탄은 빛나는 구슬 그대로입니다.
@@ -274,10 +276,13 @@ Arcade.G3D.define('shooting', function (X) {
     }
     return g;
   }
-  var atlasBatch = (function () {
+  /* 그림 입힌 적기 묶음: 아틀라스 1장 + 종류별 UV 평면으로 드로우콜 1개.
+     테두리층은 같은 아틀라스에 어두운 색을 입힌 묶음을 하나 더 만들어, 그림보다
+     살짝 크게 뒤에 깔아 평면 가장자리에 두께가 보이게 합니다. */
+  function buildAtlasBatch(mat) {
     var total = 0;
     ENEMY_TYPES.forEach(function (k) { total += ENEMY_COUNT[k]; });
-    var m = new THREE.BatchedMesh(total + 2, 64, 96, new THREE.MeshBasicMaterial({ map: atlasTex, alphaTest: 0.4, toneMapped: false }));
+    var m = new THREE.BatchedMesh(total + 2, 64, 96, mat);
     m.frustumCulled = false;
     var slots = {};
     ENEMY_TYPES.forEach(function (k) {
@@ -288,7 +293,9 @@ Arcade.G3D.define('shooting', function (X) {
     });
     scene.add(m);
     return { mesh: m, slots: slots };
-  })();
+  }
+  var atlasBatch = buildAtlasBatch(new THREE.MeshBasicMaterial({ map: atlasTex, alphaTest: 0.4, toneMapped: false }));
+  var atlasEdgeBatch = buildAtlasBatch(new THREE.MeshBasicMaterial({ map: atlasTex, alphaTest: 0.4, toneMapped: false, color: 0x181828 }));
   var shadowBatch = makeTexBatched(null, 144, { material: shadowMat });
   var shieldBatch = makeTexBatched(null, 6, { material: new THREE.MeshBasicMaterial({ map: shieldTex, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }) });
   /* 아군 탄환: 빛나는 캡슐 그림 (색은 기체 색으로 물들임) */
@@ -304,13 +311,21 @@ Arcade.G3D.define('shooting', function (X) {
   var DEBRIS_KEYS = ['debris', 'debris2', 'debris3', 'debris4', 'debris5'];
   var ORB_BY_COLOR = { '#ff5d8f': 'pink', '#ffb547': 'orange', '#b48cff': 'purple', '#ff5a3c': 'red', '#ff2a5e': 'crimson', '#9be7ff': 'purple', '#7dff9b': 'orange', '#ff9ecf': 'pink', '#ff7a45': 'orange', '#8a90b0': 'purple', '#c8b8a0': 'orange' };
   /* 묶음 슬롯은 처음부터 전부 숨겨 둡니다 (첫 프레임에 원점에 도형이 뜨는 것을 막습니다) */
-  hideAllSlots(units); hideAllSlots(atlasBatch); hideAllSlots(shadowBatch);
+  hideAllSlots(units); hideAllSlots(atlasBatch); hideAllSlots(atlasEdgeBatch); hideAllSlots(shadowBatch);
   hideAllSlots(shieldBatch); hideAllSlots(bolts); hideAllSlots(orbs);
 
-  /* 플레이어 기체 (그림 입힌 평면 + 그림자 + 엔진 불꽃. 그림이 안 뜨면 예전 원뿔 몸통) */
+  /* 플레이어 기체 (그림 입힌 평면 + 그림자 + 엔진 불꽃. 그림이 안 뜨면 예전 원뿔 몸통)
+     그림 뒤에 어두운 테두리층을 한 겹 더 깔아 가장자리에 두께가 보이게 하고,
+     조종석 돔은 빛을 받는 3D 돔으로 얹어 평면 위에 입체감을 냅니다. */
   var me = new THREE.Group();
   var meArt = new THREE.Mesh(new THREE.PlaneGeometry(92, 104), new THREE.MeshBasicMaterial({ map: SHIP_TEX.cheong, alphaTest: 0.4, toneMapped: false }));
   me.add(meArt);
+  var meEdgeMat = new THREE.MeshBasicMaterial({ map: SHIP_TEX.cheong, alphaTest: 0.4, toneMapped: false, color: 0x181828 });
+  var meEdge = new THREE.Mesh(new THREE.PlaneGeometry(92, 104), meEdgeMat);
+  meEdge.position.set(0, 0, -5); meEdge.scale.set(1.05, 1.05, 1); me.add(meEdge);
+  var meDomeMat = new THREE.MeshStandardMaterial({ color: 0x9be7ff, roughness: 0.15, metalness: 0.5, emissive: 0x5ee7ff, emissiveIntensity: 0.6, flatShading: true });
+  var meDome = new THREE.Mesh(new THREE.SphereGeometry(8.5, 12, 8), meDomeMat);
+  meDome.scale.set(1, 1.25, 0.55); meDome.position.set(0, 18, 6); me.add(meDome);
   var meShadow = new THREE.Mesh(new THREE.PlaneGeometry(112, 124), shadowMat);
   meShadow.position.set(0, -8, -8); me.add(meShadow);
   var meBodyMat = new THREE.MeshStandardMaterial({ color: 0xd8efff, roughness: 0.3, metalness: 0.4, flatShading: true, emissive: 0x0a2a3a, emissiveIntensity: 0.7 });
@@ -341,6 +356,10 @@ Arcade.G3D.define('shooting', function (X) {
     var art = new THREE.Mesh(atlasPlane(ATLAS_CELL_OF.boss), new THREE.MeshBasicMaterial({ map: atlasTex, alphaTest: 0.4, toneMapped: false, color: d.tint }));
     art.scale.set(d.size, d.size, 1);
     g.add(art);
+    var back = new THREE.Mesh(atlasPlane(ATLAS_CELL_OF.boss), new THREE.MeshBasicMaterial({ map: atlasTex, alphaTest: 0.4, toneMapped: false, color: 0x181828 }));
+    back.scale.set(d.size * 1.05, d.size * 1.05, 1);
+    back.position.z = -6;
+    g.add(back);
     var sh = new THREE.Mesh(new THREE.PlaneGeometry(d.size * 1.1, d.size * 1.1), shadowMat);
     sh.position.set(0, -10, -8); g.add(sh);
     var gl = X.glow(d.glow, 300, 0.35); gl.position.z = -24; g.add(gl);
@@ -466,17 +485,19 @@ Arcade.G3D.define('shooting', function (X) {
         me.position.set(px, -py, 30);
         me.rotation.z = -(s.state === 'ready' ? 0 : P.tilt) * 0.18;
         me.scale.set((1 - Math.abs(P.tilt || 0) * 0.16) * shipS, shipS, shipS);
-        meArt.visible = useTex; meShadow.visible = useTex;
+        meArt.visible = useTex; meShadow.visible = useTex; meEdge.visible = useTex; meDome.visible = useTex;
         meBody.visible = !useTex; meWings[0].visible = !useTex; meWings[1].visible = !useTex;
         if (useTex && s.shipId && s.shipId !== lastShipId && SHIP_TEX[s.shipId]) {
           lastShipId = s.shipId;
           meArt.material.map = SHIP_TEX[s.shipId];
           meArt.material.needsUpdate = true;
+          meEdgeMat.map = SHIP_TEX[s.shipId];
+          meEdgeMat.needsUpdate = true;
         }
         if (s.shipColor && s.shipColor !== lastShipColor) {
           lastShipColor = s.shipColor;
           meBodyMat.emissive.set(s.shipColor); meGlow.material.color.set(s.shipColor); meLight.color.set(s.shipColor);
-          meFlame.material.color.set(s.shipColor);
+          meFlame.material.color.set(s.shipColor); meDomeMat.emissive.set(s.shipColor);
         }
         meFlame.position.y = useTex ? -62 : -34;
         muzzle.position.y = useTex ? 48 : 30;
@@ -504,6 +525,7 @@ Arcade.G3D.define('shooting', function (X) {
               tcnt[e.type] = n + 1;
               var sz = ENEMY_SZ[e.type] * enemyS;
               setInst(atlasBatch, tb.ids[n], e.x, -e.y, 0, enemyRot(e), (1 + sq * 0.18) * sz, (1 - sq * 0.18) * sz, 1);
+              setInst(atlasEdgeBatch, atlasEdgeBatch.slots[e.type].ids[n], e.x, -e.y, -5, enemyRot(e), (1 + sq * 0.18) * sz * 1.05, (1 - sq * 0.18) * sz * 1.05, 1);
               if (shN < shadowBatch.count) setInst(shadowBatch, shadowBatch.ids[shN++], e.x, -(e.y + 8), -8, enemyRot(e), sz * 1.08, sz * 1.08, 1);
               if (e.type === 'shielded' && shieldN < shieldBatch.count) {
                 setInst(shieldBatch, shieldBatch.ids[shieldN], e.x, -e.y, 6, time * 0.5 + shieldN * 1.1, sz * 1.7, sz * 1.7, 1);
@@ -528,6 +550,7 @@ Arcade.G3D.define('shooting', function (X) {
       ENEMY_TYPES.forEach(function (k) {
         var tb2 = atlasBatch.slots[k];
         syncHide(atlasBatch, tb2.ids, tcnt[k] || 0, 'atlas:' + k);
+        syncHide(atlasEdgeBatch, atlasEdgeBatch.slots[k].ids, tcnt[k] || 0, 'atlasEdge:' + k);
       });
       syncHide(shadowBatch, shadowBatch.ids, shN, 'shadow');
       syncHide(shieldBatch, shieldBatch.ids, shieldN, 'shield');

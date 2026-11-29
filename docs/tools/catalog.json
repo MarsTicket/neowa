@@ -397,7 +397,7 @@
     ],
     "made": "gen",
     "new": false,
-    "art": "capture",
+    "art": "illust",
     "maxScore": 20000
   },
   {
@@ -477,7 +477,7 @@
     ],
     "made": "gen",
     "new": false,
-    "art": "capture",
+    "art": "illust",
     "maxScore": 2000000
   },
   {
@@ -1101,7 +1101,7 @@
     ],
     "made": "gen",
     "new": true,
-    "art": "capture",
+    "art": "illust",
     "maxScore": 20000
   }
 ]

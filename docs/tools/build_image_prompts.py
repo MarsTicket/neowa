@@ -15,7 +15,9 @@ STYLE = ("Style: premium mobile arcade game key art, glossy neon on a very dark 
 
 # 게임별 장면 (영문 프롬프트 핵심 + 한국어 설명)
 SCENE = {
+ 'shooting': ('a sleek blue fighter jet firing bright cyan bolts upward at three large red faceted enemy warships in a starry nebula, dark space', '파란 전투기가 붉은 적기 3대를 향해 위로 쏘아 올리는 장면'),
  'snake': ('a glowing lime-green neon snake made of rounded segments slithering across a dark grid floor toward a shiny red apple, motion trail', '네온 뱀이 사과를 향해 가는 장면'),
+ 'breakout': ('a glowing white ball smashing through a wall of glossy rainbow bricks, a neon paddle waiting below', '빛나는 공이 무지개 벽돌을 부수고 아래 패들이 받는 장면'),
  'runner': ('a small glowing violet cube character mid-jump over red neon spikes, running across a synthwave city rooftop at night, giant pink striped sun, purple skyline', '보라색 큐브가 신스웨이브 도시를 달리며 점프'),
  'tower': ('a tall stack of glossy colorful 3D blocks rising into a sunset sky above the clouds, one block sliding in from the side, slight perspective', '노을 하늘로 쌓아 올린 블록 탑'),
  'orbit': ('a tiny white spaceship slingshotting between several glowing planets with rings in deep space, dotted orbit paths, sparkling stars', '행성 사이를 도는 작은 우주선'),
@@ -38,6 +40,7 @@ SCENE = {
  'defense': ('a neon skyline of small cyan city buildings at night, red missile trails falling from the sky, bright interceptor explosions blooming in the air', '도시 위 미사일을 요격하는 폭발'),
  'survivor': ('a small glowing hero orb in the center surrounded by swarms of red and purple creatures, white auto-fire bullets radiating outward, green experience gems', '적 무리에 둘러싸여 자동 사격하는 주인공'),
  'maze': ('a glowing golden labyrinth seen from above, a bright white ball sliding through corridors, small stars to collect, green exit glow', '황금빛 미로와 빛나는 공'),
+ 'marble': ('a glowing marble shooter cannon firing a purple marble at a winding track of colorful glossy marbles through a dark ancient temple toward a golden spiral gate', '구슬 대포가 빛나는 구슬을 쏘아 고대 사원 궤도를 따라 이어진 구슬 줄을 맞추는 장면'),
  'jumper': ('a cute white blob character bouncing upward on floating platforms in a bright blue sky with fluffy clouds, a spring and a golden coin', '하늘의 발판을 밟고 튀어 오르는 캐릭터'),
  'artillery': ('two small tanks on opposite sides of a dark hill, a glowing cannon shell arcing through a purple dusk sky, explosion crater, wind streaks', '언덕 너머로 포탄을 쏘는 두 탱크'),
  'pinball': ('a vertical neon pinball table with glowing pink bumpers, cyan flippers and a shiny silver ball in motion, sparks on impact', '네온 핀볼 테이블과 은빛 공'),
@@ -50,6 +53,7 @@ SCENE = {
  'nonogram': ('a nonogram picture-logic grid with orange filled cells forming a simple pixel heart, number clues along the edges as abstract marks (no readable text)', '칸을 칠해 그림이 드러나는 네모 로직'),
  'bubbles': ('a ceiling full of glossy colorful bubbles, a shooter at the bottom firing a bubble with a dotted aim line bouncing off the wall, bubbles popping', '버블 슈터 조준과 터지는 버블'),
  'flood': ('a mosaic grid of vivid colored squares with a color flood spreading from the top-left corner like liquid paint', '왼쪽 위부터 퍼지는 색 채우기'),
+ 'flow': ('glowing neon paths in red, blue, green, yellow, purple and pink connecting matching colored dots on a dark grid, no empty cells', '같은 색 점들을 네온 길로 이어 빈칸 없이 판을 채우는 장면'),
  'pairs': ('cream-colored mahjong-like tiles with colorful symbols, a glowing green line with two bends connecting two matching tiles', '두 번 꺾인 선으로 이어진 타일 짝'),
  'dots': ('a grid of white dots with cyan and red lines drawn between them, small completed boxes glowing cyan and red', '점과 선, 완성된 상자들'),
  'gomoku': ('a wooden go board with black and white stones, five black stones in a diagonal row glowing golden as a winning line', '오목 판 위 승리한 다섯 돌'),
@@ -71,7 +75,7 @@ SCENE = {
 def build():
     lines = ['# 이미지 생성 프롬프트 모음', '',
              '> 게임 카드 그림을 이미지 생성 AI(예: Codex, ChatGPT 이미지, Midjourney)로 만들 때 쓰는 프롬프트입니다.',
-             '> 지금 사이트에는 실제 게임 화면을 캡처한 임시 그림이 들어가 있습니다. 아래대로 만들어 **같은 파일 이름으로 덮어쓰면** 바로 바뀝니다.',
+             '> 모든 게임 카드 그림이 일러스트로 채워져 있습니다. 새 게임 카드는 아래 프롬프트로 만들어 **같은 파일 이름으로 저장하면** 바로 바뀝니다.',
              '> 이 문서는 `python3 docs/tools/build_image_prompts.py`로 자동 생성합니다. 새 게임은 그 파일의 `SCENE`에 한 줄 추가하세요.', '',
              '## 공통 규격', '',
              '| 항목 | 값 |', '|---|---|',
@@ -98,6 +102,8 @@ def build():
         lines.append(f"| {i+1} | {g['name']} | `assets/{g['id']}-card.jpg` | {state} | {sc[1] if sc else '-'} |")
         if g.get('art') != 'illust' and sc: todo.append((i + 1, g, sc))
     lines += ['', '## 프롬프트 (만들어야 할 것만)', '']
+    if not todo:
+        lines.append(f'만들어야 할 카드가 없습니다. {len(CAT)}개 게임 전부 일러스트입니다.')
     for n, g, sc in todo:
         style = STYLE
         if g['id'] == 'summon':

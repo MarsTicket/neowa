@@ -516,21 +516,27 @@ body[data-state="playing"] .ult-btn{display:flex}
       function blob(px, py, r, col, a) { for (var dy = -H; dy <= H; dy += H) { if (py + dy + r < 0 || py + dy - r > H) continue; x.fillStyle = rgrad(x, px, py + dy, r, [0, A.hexA(col, a), 0.5, A.hexA(col, a * 0.45), 1, A.hexA(col, 0)]); x.fillRect(px - r, py + dy - r, r * 2, r * 2); } }
       for (k = 0; k < 5; k++) {
         var cx = R() * W, cy = R() * H, ang = R() * Math.PI, len = 180 + R() * 260, col = pal[k % pal.length], col2 = pal[(k + 2) % pal.length];
-        for (i = 0; i < 26; i++) {
+        for (i = 0; i < 32; i++) {
           var t = R() * 2 - 1, off = (R() - 0.5) * 80;
-          blob(cx + Math.cos(ang) * t * len - Math.sin(ang) * off, cy + Math.sin(ang) * t * len + Math.cos(ang) * off, 30 + R() * 110, R() < 0.7 ? col : col2, 0.05 + R() * 0.1);
+          blob(cx + Math.cos(ang) * t * len - Math.sin(ang) * off, cy + Math.sin(ang) * t * len + Math.cos(ang) * off, 40 + R() * 130, R() < 0.7 ? col : col2, 0.08 + R() * 0.13);
         }
       }
       x.globalCompositeOperation = 'source-over';
-      for (i = 0; i < 18; i++) blob(R() * W, R() * H, 20 + R() * 60, '#000000', 0.25 + R() * 0.25);
+      for (i = 0; i < 12; i++) blob(R() * W, R() * H, 20 + R() * 60, '#000000', 0.2 + R() * 0.2);
       x.globalCompositeOperation = 'lighter';
-      for (i = 0; i < 420; i++) {
+      for (i = 0; i < 520; i++) {
         var sx = R() * W, sy = R() * H, a2 = 0.15 + R() * 0.55, s2 = R() < 0.9 ? 0.7 : 1.3;
         x.fillStyle = 'rgba(' + (200 + (R() * 55 | 0)) + ',' + (210 + (R() * 45 | 0)) + ',255,' + a2 + ')'; x.fillRect(sx, sy, s2, s2);
       }
     });
   }
   var NEBS = [null, nebSprite(1), nebSprite(2), nebSprite(3)];
+  /* 떠다니는 성운 구름 3개: 페이즈 색으로 은은하게 빛나며 아래로 흐름 */
+  var nebDrift = [];
+  (function () {
+    var R = seeded(99), i;
+    for (i = 0; i < 3; i++) nebDrift.push({ x: R() * W, y: R() * H, r: 150 + R() * 130, c: i, sp: 6 + R() * 8 });
+  })();
   var PLANET = A.sprite('planet', 300, 300, function (x) {
     var r = 92; x.translate(150, 150);
     function ring(front) {
@@ -603,6 +609,17 @@ body[data-state="playing"] .ult-btn{display:flex}
     var ph = phaseOf(Math.max(1, wave));
     nebY = (nebY + 14 * spd * dt) % H;
     c.drawImage(NEBS[ph], -12, nebY - H, W + 24, H); c.drawImage(NEBS[ph], -12, nebY, W + 24, H);
+    /* 떠다니는 성운 구름: 페이즈 색으로 은은하게 빛남 */
+    c.save(); c.globalCompositeOperation = 'lighter';
+    for (i = 0; i < nebDrift.length; i++) {
+      var nd = nebDrift[i];
+      nd.y += nd.sp * spd * dt;
+      if (nd.y - nd.r > H) { nd.y = -nd.r; nd.x = Math.random() * W; }
+      var ncol = PHASES[ph - 1].pal[(nd.c * 2) % PHASES[ph - 1].pal.length];
+      c.fillStyle = rgrad(c, nd.x, nd.y, nd.r, [0, A.hexA(ncol, 0.055), 0.6, A.hexA(ncol, 0.02), 1, A.hexA(ncol, 0)]);
+      c.fillRect(nd.x - nd.r, nd.y - nd.r, nd.r * 2, nd.r * 2);
+    }
+    c.restore();
     // 페이즈별 오브젝트 (3단 시차)
     if (ph === 1) {
       for (i = 0; i < meteors.length; i++) {

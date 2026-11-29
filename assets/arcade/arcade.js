@@ -181,6 +181,269 @@
     }
   };
 
+  /* ---------- 게임오버 결과 카드: 저장·공유 ----------
+     게임마다 HTML을 고치지 않고, 게임오버 화면(#ovOver) 안에 버튼 하나를 넣습니다.
+     누르면 1080×1350 PNG 카드(게임명·점수·등급·주소)를 그려 저장하거나 공유합니다. */
+  var Share = A.Share = (function () {
+    var F_DISPLAY = '"Black Han Sans","Pretendard Variable",Pretendard,system-ui,sans-serif';
+    var F_NUM = '"Chakra Petch","Pretendard Variable",system-ui,sans-serif';
+    var F_BODY = '"Pretendard Variable",Pretendard,system-ui,-apple-system,"Noto Sans KR",sans-serif';
+    var cur = null, imgs = {}, toastTimer = 0;
+
+    function cssVar(name, fb) {
+      try { var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim(); if (v) return v; } catch (e) {}
+      return fb;
+    }
+    function accent() {
+      var v = cssVar('--accent', '#5ee7ff');
+      if (/^#[0-9a-f]{3}$/i.test(v)) v = '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
+      return /^#[0-9a-f]{6}$/i.test(v) ? v : '#5ee7ff';
+    }
+    function rgba(hex, a) {
+      var n = parseInt(hex.replace('#', ''), 16);
+      return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')';
+    }
+    function rr(x, px, py, w, h, r) {
+      x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + w, py, px + w, py + h, r); x.arcTo(px + w, py + h, px, py + h, r);
+      x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath();
+    }
+    // 글자 사이를 벌려 그리기 (canvas letterSpacing 을 모르는 브라우저에서도 같게)
+    function spaced(x, txt, px, py, sp, align) {
+      var i, ch, w = 0, ws = [];
+      for (i = 0; i < txt.length; i++) { ws[i] = x.measureText(txt[i]).width; w += ws[i] + (i ? sp : 0); }
+      var cx = align === 'right' ? px - w : align === 'center' ? px - w / 2 : px;
+      var prev = x.textAlign; x.textAlign = 'left';
+      for (i = 0; i < txt.length; i++) { ch = txt[i]; x.fillText(ch, cx, py); cx += ws[i] + sp; }
+      x.textAlign = prev;
+      return w;
+    }
+    function loadImg(src) {
+      if (imgs[src] !== undefined) return Promise.resolve(imgs[src]);
+      return new Promise(function (res) {
+        var i = new Image();
+        i.onload = function () { imgs[src] = i; res(i); };
+        i.onerror = function () { imgs[src] = null; res(null); };
+        i.src = src;
+      });
+    }
+    function fontsReady() {
+      try { if (document.fonts && document.fonts.ready) return document.fonts.ready.catch(function () {}); } catch (e) {}
+      return Promise.resolve();
+    }
+    function dateStr() { var d = new Date(); return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.'; }
+
+    // 점수에 따라 등급과 한마디를 정합니다.
+    function grade(d) {
+      if (d.titleText) return ['CLEAR', '퍼즐을 풀었어요!'];
+      if (d.score <= 0) return ['—', '다음 판을 노려봐요'];
+      if (d.isNew) return ['S', '새 최고 기록!'];
+      var r = d.best > 0 ? d.score / d.best : 1;
+      if (r >= 0.9) return ['A', '최고 기록에 근접!'];
+      if (r >= 0.7) return ['B', '한 번 더 가면 넘어요'];
+      if (r >= 0.4) return ['C', '감을 잡았어요'];
+      return ['D', '다음엔 더 잘할 수 있어요'];
+    }
+
+    function build(S, score, opts) {
+      var nameEl = document.querySelector('.g-name'), title = '', stage = '';
+      if (nameEl) {
+        var c = nameEl.cloneNode(true), sm = c.querySelector('small');
+        if (sm) { stage = (sm.textContent || '').trim(); sm.parentNode.removeChild(sm); }
+        title = (c.textContent || '').replace(/\s+/g, ' ').trim();
+      }
+      if (!title) title = (document.title || '').split('·')[0].replace(/\s+/g, ' ').trim();
+      var root = (typeof BASE === 'string' && BASE) ? BASE.replace(/assets\/arcade\/$/, '') : '../';
+      var sc = Math.max(0, Math.floor(score || 0));
+      var acc = accent();
+      var d = {
+        id: S.id, title: title || S.id, stage: stage, accent: acc,
+        score: sc, best: Math.max(S.best || 0, sc),
+        isNew: !!opts.isNew, win: !!opts.win, titleText: opts.title || '',
+        thumb: root + 'assets/' + S.id + '-card.jpg'
+      };
+      d.file = 'neowa-' + d.id + '-' + (d.titleText ? 'clear' : d.score) + '.png';
+      d.text = d.titleText
+        ? d.title + ' ' + d.titleText + ' · neowa.kr/' + d.id
+        : d.title + ' ' + A.fmt(d.score) + '점' + (d.isNew ? ' (새 최고 기록)' : '') + '. 너는 이길 수 있어? neowa.kr/' + d.id;
+      return d;
+    }
+
+    // 1080×1350 카드 그리기
+    function paint(d, img) {
+      var W = 1080, H = 1350, m = 72, acc = d.accent;
+      var c = document.createElement('canvas'); c.width = W; c.height = H;
+      var x = c.getContext('2d');
+
+      // 바탕
+      var bg = x.createLinearGradient(0, 0, W * 0.35, H);
+      bg.addColorStop(0, '#0b1020'); bg.addColorStop(0.55, '#070a14'); bg.addColorStop(1, '#04050a');
+      x.fillStyle = bg; x.fillRect(0, 0, W, H);
+      var rg = x.createRadialGradient(W * 0.5, 290, 30, W * 0.5, 290, 860);
+      rg.addColorStop(0, rgba(acc, 0.34)); rg.addColorStop(0.5, rgba(acc, 0.09)); rg.addColorStop(1, rgba(acc, 0));
+      x.fillStyle = rg; x.fillRect(0, 0, W, H);
+      x.save(); x.strokeStyle = 'rgba(255,255,255,.035)'; x.lineWidth = 2;
+      for (var gi = 0; gi <= 12; gi++) { var gx = Math.round(gi * W / 12); x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, H); x.stroke(); }
+      x.restore();
+
+      // 위 브랜드 줄
+      x.textBaseline = 'alphabetic';
+      x.font = '700 26px ' + F_NUM; x.fillStyle = acc; spaced(x, 'NEOWA ARCADE', m, 118, 9, 'left');
+      x.font = '600 26px ' + F_NUM; x.fillStyle = 'rgba(255,255,255,.45)'; spaced(x, d.stage || 'NEOWA.KR', W - m, 118, 4, 'right');
+
+      // 게임 이름 (길면 줄임)
+      var ts = 90; x.font = '400 ' + ts + 'px ' + F_DISPLAY;
+      while (x.measureText(d.title).width > W - m * 2 && ts > 46) { ts -= 4; x.font = '400 ' + ts + 'px ' + F_DISPLAY; }
+      x.fillStyle = '#ffffff'; x.textAlign = 'left';
+      x.shadowColor = rgba(acc, 0.55); x.shadowBlur = 34; x.fillText(d.title, m, 232); x.shadowBlur = 0;
+
+      // 대표 이미지
+      var iy = 292, ih = 452, iw = W - m * 2;
+      x.save(); rr(x, m, iy, iw, ih, 34); x.clip();
+      if (img && img.naturalWidth) {
+        var k = Math.max(iw / img.naturalWidth, ih / img.naturalHeight);
+        var dw = img.naturalWidth * k, dh = img.naturalHeight * k;
+        x.drawImage(img, m + (iw - dw) / 2, iy + (ih - dh) / 2, dw, dh);
+      } else {
+        var fg = x.createLinearGradient(m, iy, m + iw, iy + ih);
+        fg.addColorStop(0, rgba(acc, 0.38)); fg.addColorStop(1, 'rgba(10,12,24,.92)');
+        x.fillStyle = fg; x.fillRect(m, iy, iw, ih);
+        x.fillStyle = 'rgba(255,255,255,.14)'; x.font = '400 200px ' + F_DISPLAY; x.textAlign = 'center';
+        x.fillText(d.title.slice(0, 1), W / 2, iy + ih / 2 + 70);
+      }
+      var sh = x.createLinearGradient(0, iy + ih * 0.45, 0, iy + ih);
+      sh.addColorStop(0, 'rgba(5,6,12,0)'); sh.addColorStop(1, 'rgba(5,6,12,.72)');
+      x.fillStyle = sh; x.fillRect(m, iy, iw, ih);
+      x.restore();
+      x.strokeStyle = rgba(acc, 0.45); x.lineWidth = 3; rr(x, m, iy, iw, ih, 34); x.stroke();
+
+      // 점수
+      x.textAlign = 'center';
+      x.font = '700 26px ' + F_NUM; x.fillStyle = 'rgba(255,255,255,.55)';
+      spaced(x, d.titleText ? 'RESULT' : 'SCORE', W / 2, 836, 10, 'center');
+      var big = d.titleText || (d.win ? 'CLEAR' : A.fmt(d.score));
+      var bs = d.titleText ? 118 : 150;
+      x.font = '700 ' + bs + 'px ' + (d.titleText ? F_DISPLAY : F_NUM);
+      while (x.measureText(big).width > W - m * 2 && bs > 60) { bs -= 6; x.font = '700 ' + bs + 'px ' + (d.titleText ? F_DISPLAY : F_NUM); }
+      x.fillStyle = '#ffffff'; x.shadowColor = rgba(acc, 0.85); x.shadowBlur = 46;
+      x.fillText(big, W / 2, 998); x.shadowBlur = 0;
+
+      // 등급 + 한마디
+      var gl = grade(d), pill = gl[0] + '  ·  ' + gl[1];
+      x.font = '800 34px ' + F_BODY;
+      var pw = Math.min(x.measureText(pill).width + 84, W - m * 2), ph = 74, py = 1048;
+      x.fillStyle = rgba(acc, 0.16); rr(x, (W - pw) / 2, py, pw, ph, ph / 2); x.fill();
+      x.strokeStyle = rgba(acc, 0.55); x.lineWidth = 2; x.stroke();
+      x.save(); rr(x, (W - pw) / 2, py, pw, ph, ph / 2); x.clip();
+      x.fillStyle = '#ffffff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(pill, W / 2, py + ph / 2 + 2); x.restore();
+      x.textBaseline = 'alphabetic';
+
+      // 기록 줄
+      x.font = '600 27px ' + F_BODY; x.fillStyle = 'rgba(255,255,255,.5)'; x.textAlign = 'center';
+      x.fillText((d.best > 0 ? '최고 기록 ' + A.fmt(d.best) + '  ·  ' : '') + dateStr(), W / 2, 1188);
+
+      // 아래 브랜드 줄
+      x.strokeStyle = 'rgba(255,255,255,.12)'; x.lineWidth = 2;
+      x.beginPath(); x.moveTo(m, 1238); x.lineTo(W - m, 1238); x.stroke();
+      x.textAlign = 'left'; x.font = '700 46px ' + F_NUM; x.fillStyle = '#ffffff'; x.fillText('neowa.kr', m, 1310);
+      x.textAlign = 'right'; x.font = '700 27px ' + F_BODY; x.fillStyle = acc; x.fillText('너와 아케이드', W - m, 1306);
+
+      return c;
+    }
+
+    function render(d) {
+      return Promise.all([fontsReady(), loadImg(d.thumb)]).then(function (r) {
+        var canvas = paint(d, r[1]);
+        return new Promise(function (res) {
+          if (canvas.toBlob) canvas.toBlob(function (b) { res(b); }, 'image/png');
+          else {
+            try {
+              var s = canvas.toDataURL('image/png'), bin = atob(s.split(',')[1]), u8 = new Uint8Array(bin.length);
+              for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+              res(new Blob([u8], { type: 'image/png' }));
+            } catch (e) { res(null); }
+          }
+        });
+      });
+    }
+
+    function canShareFiles() {
+      try {
+        if (!navigator.share || !navigator.canShare || typeof File !== 'function') return false;
+        var f = new File([new Blob(['x'], { type: 'image/png' })], 'x.png', { type: 'image/png' });
+        return navigator.canShare({ files: [f] });
+      } catch (e) { return false; }
+    }
+    function save(blob, name) {
+      try {
+        var u = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = u; a.download = name; a.rel = 'noopener';
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(u); if (a.parentNode) a.parentNode.removeChild(a); }, 4000);
+      } catch (e) {}
+    }
+    function showToast(el, msg) {
+      if (!el) return;
+      el.textContent = msg; el.classList.toggle('show', !!msg);
+      clearTimeout(toastTimer);
+      if (msg) toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2800);
+    }
+    function track(method) {
+      if (window.gtag) try { gtag('event', 'share_card', { game_name: cur.data.id, method: method }); } catch (e) {}
+    }
+
+    function send(btn, toast) {
+      if (!cur || btn.disabled) return;
+      btn.disabled = true;
+      var d = cur.data;
+      cur.promise.then(function (blob) {
+        btn.disabled = false;
+        if (!blob) { showToast(toast, '카드를 만들지 못했어요. 다시 시도해 주세요.'); return; }
+        var file = null;
+        try { file = new File([blob], d.file, { type: 'image/png' }); } catch (e) {}
+        if (file && canShareFiles()) {
+          navigator.share({ files: [file], text: d.text }).then(function () {
+            showToast(toast, '공유했어요'); track('share');
+          }).catch(function (err) {
+            if (err && err.name === 'AbortError') return;
+            save(blob, d.file); showToast(toast, '이미지로 저장했어요'); track('save');
+          });
+        } else {
+          save(blob, d.file); showToast(toast, '이미지로 저장했어요'); track('save');
+        }
+      }).catch(function () { btn.disabled = false; showToast(toast, '카드를 만들지 못했어요.'); });
+    }
+
+    return {
+      // 게임오버 화면에 버튼을 넣습니다 (게임 틀을 만들 때 한 번).
+      mount: function (S) {
+        var over = document.getElementById('ovOver');
+        if (!over || over.querySelector('.ov-share')) return;
+        var col = over.querySelector('.ov-col'); if (!col) return;
+        var btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'ov-share'; btn.setAttribute('data-nostart', '');
+        btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span>' +
+          (canShareFiles() ? '결과 카드 공유' : '결과 카드 저장') + '</span>';
+        var next = col.querySelector('.ov-next');
+        if (next) col.insertBefore(btn, next); else col.appendChild(btn);
+        var toast = document.createElement('p');
+        toast.className = 'ov-share-toast'; toast.setAttribute('role', 'status'); toast.setAttribute('aria-live', 'polite');
+        over.appendChild(toast);
+        btn.addEventListener('click', function (e) {
+          e.preventDefault(); e.stopPropagation();
+          send(btn, toast);
+        });
+        S.shareBtn = btn;
+      },
+      // 게임이 끝났을 때 카드를 미리 만들어 둡니다 (버튼을 누르면 바로 저장·공유).
+      arm: function (S, score, opts) {
+        var d = build(S, score, opts || {});
+        cur = { data: d, promise: null };
+        cur.promise = render(d).catch(function () { return null; });
+      }
+    };
+  })();
+
   /* ---------- 게임 틀: 상태(대기/플레이/일시정지/종료), 무대 크기, 키·버튼 ---------- */
   A.Shell = function (cfg) {
     var S = this;
@@ -297,6 +560,8 @@
       h.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>다른 게임 고르기';
       col.appendChild(h);
     })();
+    // 종료 화면에 '결과 카드 저장/공유' 버튼 (모든 게임 공통)
+    Share.mount(S);
 
     function setState(st) { S.state = st; body.setAttribute('data-state', st); }
     S.setState = setState;
@@ -342,6 +607,8 @@
       var isNew = !opts.noRecord && score > S.best && score > 0; // 2인 대결 등은 기록에 남기지 않음
       if (isNew) { S.best = score; A.set(S.bestKey, score); }
       paintBest();
+      // 결과 카드(게임명·점수·등급·주소)를 미리 만들어 둡니다
+      Share.arm(S, score, { isNew: isNew, win: !!opts.win, title: opts.title || '' });
       var el = document.getElementById('ovScore');
       var newEl = document.getElementById('ovNew');
       newEl.hidden = !isNew;
@@ -398,6 +665,7 @@
       if (e.target && e.target.tagName === 'INPUT') return; // 닉네임 입력 중에는 단축키 끔
       if (k === ' ' || k === 'Enter') {
         if (e.target.closest && e.target.closest('a,button') && k === 'Enter') return;
+        if (e.target.closest && e.target.closest('.ov-share')) return; // 결과 카드 버튼은 Space 로도 눌리게
         if (S.state === 'ready') { e.preventDefault(); S.start(); return; }
         if (S.state === 'paused') { e.preventDefault(); S.resume(); return; }
         if (S.state === 'over') { e.preventDefault(); if (performance.now() - S.overAt > 700) S.start(); return; }

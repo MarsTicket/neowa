@@ -304,6 +304,25 @@ body.land .g-panel{display:flex;flex-direction:column;gap:12px;flex:none;width:v
 .ov-home:hover{color:var(--ink);background:rgba(255,255,255,.05)}
 .ov-home svg{width:16px;height:16px}
 
+/* 종료 화면: 결과 카드 저장·공유 버튼 (arcade.js 가 모든 게임에 넣음) */
+.ov-share{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 16px;border-radius:14px;
+  background:rgba(255,255,255,.08);border:1px solid var(--line-2);color:var(--ink);font-weight:800;font-size:15px;letter-spacing:.2px;
+  transition:background .15s,transform .1s}
+.ov-share:hover{background:rgba(255,255,255,.14)}
+.ov-share:active{transform:scale(.97)}
+.ov-share[disabled]{opacity:.55;pointer-events:none}
+.ov-share svg{width:19px;height:19px;flex:none;color:var(--accent)}
+.ov-share-toast{position:absolute;left:50%;bottom:14px;z-index:4;margin:0;padding:9px 16px;border-radius:999px;max-width:calc(100% - 32px);
+  background:rgba(8,10,20,.92);border:1px solid var(--line-2);color:var(--ink);font-size:13px;font-weight:700;text-align:center;
+  opacity:0;visibility:hidden;transform:translate(-50%,8px);transition:opacity .2s,transform .2s,visibility .2s;pointer-events:none}
+.ov-share-toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+@container (max-height:480px){
+  .ov-share{min-height:44px;font-size:14px;border-radius:12px}
+  .ov-share svg{width:17px;height:17px}
+  .ov-share-toast{bottom:8px;font-size:12px;padding:7px 13px}
+}
+@media (max-width:374px){.ov-share{font-size:14px;padding:0 12px}}
+
 /* 휴대폰 가로: 세로형 게임이면 "세로로 돌리면 더 커져요" 안내 */
 .gp-tip{display:none;align-items:center;gap:10px;margin:0;padding:10px 12px;border-radius:14px;background:rgba(var(--ar),.1);border:1px solid rgba(var(--ar),.3);font-size:13px;color:var(--sub);line-height:1.4;word-break:keep-all}
 .gp-tip svg{width:22px;height:22px;flex:none;color:var(--accent)}

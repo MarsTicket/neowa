@@ -109,7 +109,7 @@ Arcade.G3D.define('lanes', function (X) {
   var blobMat = new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false });
   function car(hex, me) {
     var g = new THREE.Group(), c = new THREE.Color(hex);
-    var body = new THREE.Mesh(bodyGeo, X.std(c, { r: 0.25, m: 0.55, e: c, ei: 0.12 })); body.position.y = 24; body.castShadow = X.shadows; g.add(body);
+    var body = new THREE.Mesh(bodyGeo, X.std(c, { r: 0.25, m: 0.55, e: c, ei: 0.12 })); body.position.y = 24; g.add(body);
     var cab = new THREE.Mesh(cabGeo, glassMat); cab.position.set(0, 44, me ? 8 : 6); g.add(cab);
     [[-30, 40], [30, 40], [-30, -38], [30, -38]].forEach(function (p) { var w = new THREE.Mesh(wheelGeo, tyreMat); w.position.set(p[0], 11, p[1]); g.add(w); });
     // 뒷불(빨강) + 아래 네온
@@ -119,15 +119,6 @@ Arcade.G3D.define('lanes', function (X) {
     });
     var under = new THREE.Mesh(new THREE.PlaneGeometry(90, 140), X.basic(hex, { add: true, o: 0.35 }));
     under.material.map = X.glowTex('#ffffff'); under.rotation.x = -Math.PI / 2; under.position.y = 1.5; g.add(under);
-    var blob = new THREE.Mesh(new THREE.PlaneGeometry(90, 150), blobMat); blob.rotation.x = -Math.PI / 2; blob.position.y = 1; g.add(blob);
-    if (me) {
-      // 앞으로 뻗는 전조등 빛
-      var beamTex = X.canvasTex(64, 256, function (x, w, h) { var g2 = x.createLinearGradient(0, h, 0, 0); g2.addColorStop(0, 'rgba(255,240,210,.22)'); g2.addColorStop(1, 'rgba(255,240,210,0)'); x.fillStyle = g2; x.beginPath(); x.moveTo(w * 0.4, h); x.lineTo(w * 0.6, h); x.lineTo(w, 0); x.lineTo(0, 0); x.closePath(); x.fill(); });
-      [-18, 18].forEach(function (x) {
-        var b = new THREE.Mesh(new THREE.PlaneGeometry(90, 420), new THREE.MeshBasicMaterial({ map: beamTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
-        b.rotation.x = -Math.PI / 2; b.position.set(x, 2, -265); g.add(b);
-      });
-    }
     return g;
   }
   var me = car(0xff7a45, true); scene.add(me);
@@ -140,6 +131,34 @@ Arcade.G3D.define('lanes', function (X) {
   var coinMat = X.std(0xffd166, { r: 0.2, m: 0.9, e: 0xffa020, ei: 0.6 });
   var coinPool = [], coinLive = [];
   function getCoin() { var c = coinPool.pop(); if (!c) { c = new THREE.Group(); c.add(new THREE.Mesh(coinGeo, coinMat)); var g = X.glow('#ffd166', 70, 0.7); c.add(g); } scene.add(c); return c; }
+
+  /* 아이템: 니트로 통(파랑) · 방패(민트 육각) */
+  var nitroGeo = X.roundBox(26, 44, 26, 6, 2), nitroMat = X.std(0x123a52, { r: 0.3, m: 0.5, e: 0x2ec7ff, ei: 0.9 });
+  var shieldGeo = new THREE.OctahedronGeometry(22, 0), shieldMat = X.std(0x0d4034, { r: 0.2, m: 0.6, e: 0x4dffc4, ei: 0.9 });
+  var itemPool = { n: [], s: [] }, itemLive = [];
+  function getItem(kind) {
+    var o = itemPool[kind].pop();
+    if (!o) {
+      o = new THREE.Group(); o.userData.kind = kind;
+      o.add(new THREE.Mesh(kind === 'n' ? nitroGeo : shieldGeo, kind === 'n' ? nitroMat : shieldMat));
+      o.add(X.glow(kind === 'n' ? '#5ee7ff' : '#7dffcb', 90, 0.75));
+    }
+    scene.add(o); return o;
+  }
+
+  /* 지나가는 네온 아치(스피드 게이트) */
+  var gateGeo = new THREE.TorusGeometry(ROAD_W / 2 + 30, 3, 6, 44, Math.PI), gateMat = X.basic(0xff7a45, { add: true, o: 0.34 });
+  var gates = [];
+  for (var gi = 0; gi < 5; gi++) {
+    var gm = new THREE.Mesh(gateGeo, gateMat);
+    gm.scale.y = 0.5; gm.position.set(0, 0, -gi * 760); scene.add(gm); gates.push(gm);
+  }
+
+  /* 니트로 불꽃 · 방패 고리 (내 차에 붙임) */
+  var flame = X.glow('#7ad7ff', 210, 0.85); flame.position.set(0, 26, 78); flame.visible = false; me.add(flame);
+  var flame2 = X.glow('#ffffff', 120, 0.7); flame2.position.set(0, 26, 96); flame2.visible = false; me.add(flame2);
+  var shRing = new THREE.Mesh(new THREE.TorusGeometry(74, 3, 6, 30), X.basic(0x7dffcb, { add: true, o: 0.85 }));
+  shRing.rotation.x = -Math.PI / 2; shRing.position.y = 22; shRing.visible = false; me.add(shRing);
 
   var scroll = 0, fovK = 58, crashT = 0;
   var proj = new THREE.Vector3(), proj2 = new THREE.Vector3();
@@ -181,8 +200,29 @@ Arcade.G3D.define('lanes', function (X) {
       while (coinLive.length > coins.length) { var cc = coinLive.pop(); scene.remove(cc); coinPool.push(cc); }
       while (coinLive.length < coins.length) coinLive.push(getCoin());
       for (i = 0; i < coins.length; i++) { var cn = coinLive[i]; cn.position.set(wx(LX[coins[i].l]), 28 + Math.sin(time * 5 + i) * 4, wz(coins[i].y)); cn.children[0].rotation.y = time * 4 + i; }
+      // 아이템
+      var its = s.items || [];
+      while (itemLive.length > its.length) { var io = itemLive.pop(); scene.remove(io); itemPool[io.userData.kind].push(io); }
+      while (itemLive.length < its.length) itemLive.push(getItem(its[itemLive.length].k));
+      for (i = 0; i < its.length; i++) {
+        var it = its[i], ob = itemLive[i];
+        if (ob.userData.kind !== it.k) { scene.remove(ob); itemPool[ob.userData.kind].push(ob); ob = itemLive[i] = getItem(it.k); }
+        ob.position.set(wx(LX[it.l]), 32 + Math.sin(time * 4 + i) * 5, wz(it.y));
+        ob.rotation.y = time * 2.4 + i;
+      }
+      // 니트로 불꽃 · 방패 고리
+      var boosting = (s.boost || 0) > 0;
+      flame.visible = flame2.visible = boosting;
+      if (boosting) { var fs = 1 + Math.sin(time * 34) * 0.12; flame.scale.set(210 * fs, 210 * (2 - fs), 1); flame2.scale.set(120 * fs, 120 * (2 - fs), 1); }
+      shRing.visible = (s.shield || 0) > 0;
+      if (shRing.visible) { shRing.rotation.z = time * 1.4; shRing.scale.setScalar(1 + Math.sin(time * 6) * 0.04); }
+      // 아치가 지나감
+      for (i = 0; i < gates.length; i++) {
+        var G2 = gates[i]; G2.position.z += spd * dt * KZ;
+        if (G2.position.z > 700) G2.position.z -= 760 * gates.length;
+      }
       // 카메라: 속도가 빠를수록 시야가 넓어지고, 차를 살짝 따라감
-      var f = 56 + A.clamp((spd - 420) / 680, 0, 1) * 14;
+      var f = 56 + A.clamp((spd - 420) / 680, 0, 1) * 14 + (boosting ? 9 : 0);
       fovK += (f - fovK) * Math.min(1, dt * 2);
       cam.fov = fovK; cam.updateProjectionMatrix();
       cam.position.set(camBase.x + wx(px) * 0.45 + o[0] * 1.5, camBase.y + o[1] * 1.5 + (playing ? 0 : Math.sin(time * 0.5) * 20), camBase.z);

@@ -237,14 +237,7 @@
         c.fillText(String(v), x + s.w / 2, s.y + s.h / 2 + 3);
       }
     }
-    // 최단 기록 배지
-    if (!land) {
-      c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-      c.font = '600 12px "Pretendard Variable",system-ui'; c.fillStyle = 'rgba(255,255,255,.4)';
-      c.fillText('최단 기록', 30, 452);
-      if (bestTries) { c.fillStyle = rankColor(rankOf(bestTries)); c.font = '700 15px "Chakra Petch",system-ui'; c.fillText(bestTries + '번 ' + rankOf(bestTries), 92, 452); }
-      else c.fillText('-', 92, 452);
-    }
+
   }
   function drawField(c, g) {
     var f = g.field, cx = f.x + f.w / 2, cy = f.y + 26;
@@ -324,9 +317,9 @@
       var r = rows[i], y = h.y + i * (h.rowH + 2), hh = h.rowH;
       c.fillStyle = 'rgba(255,255,255,.045)'; A.rr(c, h.x, y, h.w, hh, 10); c.fill();
       c.textAlign = 'left'; c.font = '600 13px "Chakra Petch",system-ui'; c.fillStyle = 'rgba(255,255,255,.35)';
-      c.fillText(String(start + i + 1), h.x + 14, y + hh / 2 + 1);
+      c.fillText((start + i + 1) + '.', h.x + 14, y + hh / 2 + 1);
       c.fillStyle = '#fff'; c.font = '700 20px "Chakra Petch",system-ui';
-      c.fillText(r.g.join(' '), h.x + 40, y + hh / 2 + 1);
+      c.fillText(r.g.join(' '), h.x + 54, y + hh / 2 + 1);
       c.textAlign = 'right';
       var txt = r.s === LEN ? '정답' : (r.s || r.b) ? r.s + 'S ' + r.b + 'B' : 'OUT';
       c.fillStyle = r.s === LEN ? '#ffd166' : r.s ? '#ffd166' : r.b ? '#9be7ff' : 'rgba(255,255,255,.42)';
@@ -349,6 +342,12 @@
     c.textBaseline = 'middle'; c.textAlign = 'left';
     c.font = '600 11px "Pretendard Variable",system-ui'; c.fillStyle = 'rgba(255,255,255,.4)';
     c.fillText('후보 보드 — 칩을 누르면 ✓ / ✗', g.board.x + 2, g.board.y + 2);
+    if (!land) {
+      c.textAlign = 'right';
+      if (bestTries) { c.font = '700 12px "Pretendard Variable",system-ui'; c.fillStyle = rankColor(rankOf(bestTries)); c.fillText('최단 ' + bestTries + '번 · ' + rankOf(bestTries), g.board.x + g.board.w - 2, g.board.y + 2); }
+      else { c.font = '600 11px "Pretendard Variable",system-ui'; c.fillStyle = 'rgba(255,255,255,.35)'; c.fillText('최단 기록 -', g.board.x + g.board.w - 2, g.board.y + 2); }
+      c.textAlign = 'left';
+    }
     boardCells(g).forEach(function (cell) {
       var n = cell.n, gone = out[n], mk = memo[n] || 0, used = input.indexOf(n) >= 0;
       c.fillStyle = gone ? 'rgba(255,77,109,.09)' : mk === 1 ? 'rgba(168,230,163,.14)' : mk === 2 ? 'rgba(255,77,109,.08)' : 'rgba(255,255,255,.035)';

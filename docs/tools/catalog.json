@@ -1040,7 +1040,7 @@
       "콤보"
     ],
     "made": "gen",
-    "new": true,
+    "new": false,
     "art": "illust",
     "maxScore": 10000000
   },
@@ -1060,7 +1060,7 @@
       "보스"
     ],
     "made": "gen",
-    "new": true,
+    "new": false,
     "art": "illust",
     "maxScore": 900000
   },
@@ -1103,5 +1103,25 @@
     "new": true,
     "art": "illust",
     "maxScore": 20000
+  },
+  {
+    "id": "last-city",
+    "name": "LAST CITY",
+    "genre": "3D SURVIVAL",
+    "kgenre": "3D 생존",
+    "cat": "액션",
+    "accent": "#a8ff60",
+    "rgb": "168,255,96",
+    "ink": "#0d1a00",
+    "desc": "불 꺼진 폐허 도시에 남은 생존자는 5명. 손전등과 권총 하나로 감염자 무리를 뚫고 경찰차 탈출 지점까지 살아 나오세요.",
+    "tags": [
+      "3D WebGL",
+      "자동 조준",
+      "생존자 구조"
+    ],
+    "made": "hand",
+    "new": true,
+    "art": "illust",
+    "maxScore": 120000
   }
 ]

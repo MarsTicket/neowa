@@ -48,7 +48,11 @@ img{display:block;max-width:100%}
 .wrap{max-width:1180px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
 
 /* 헤더 */
-.top{position:absolute;top:0;left:0;right:0;z-index:5}
+.pickle-banner{background:linear-gradient(90deg,#ff6b00,#ff8f3d,#ff5100);color:#fff;font-size:13px;font-weight:700;text-align:center;padding:9px 16px;display:flex;align-items:center;justify-content:center;gap:10px;z-index:20;position:relative;box-shadow:0 2px 10px rgba(255,107,0,.35)}
+.pickle-banner a{background:#fff;color:#ff5100;padding:3px 12px;border-radius:999px;font-size:12px;font-weight:800;text-decoration:none;box-shadow:0 2px 6px rgba(0,0,0,.2);display:inline-block;transition:transform .12s}
+.pickle-banner a:hover{transform:scale(1.05)}
+@media(max-width:600px){.pickle-banner{font-size:12px;padding:8px 12px;gap:6px}}
+.top{position:absolute;top:38px;left:0;right:0;z-index:5}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;height:72px}
 .logo{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-size:21px;letter-spacing:.5px}
 .logo i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-size:18px;color:#05060c;
@@ -59,7 +63,7 @@ img{display:block;max-width:100%}
 .nav a:hover{color:var(--ink);background:rgba(255,255,255,.06)}
 
 /* 히어로 */
-.hero{position:relative;min-height:min(92vh,820px);display:flex;align-items:center;overflow:hidden;padding:110px 0 80px;isolation:isolate}
+.hero{position:relative;min-height:min(92vh,820px);display:flex;align-items:center;overflow:hidden;padding:130px 0 80px;isolation:isolate}
 .hero canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:-1}
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:200px;background:linear-gradient(transparent,var(--bg));z-index:-1}
 .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
@@ -346,6 +350,10 @@ footer nav a:hover{color:var(--ink)}
 </style>
 </head>
 <body>
+<div class="pickle-banner">
+  <span>🧡 <strong>피클(Pickle) AI 비서</strong> 초대 이벤트 — 지금 가입 시 무료 크레딧 즉시 지급!</span>
+  <a href="https://pickle.com/i/VGQLR6Q8PCVS" target="_blank" rel="noopener">초대받기 ↗</a>
+</div>
 <header class="top">
   <div class="wrap">
     <a class="logo" href="./" aria-label="너와 아케이드 홈"><i aria-hidden="true">너</i>너와 <span>아케이드</span></a>
@@ -1202,7 +1210,7 @@ footer nav a:hover{color:var(--ink)}
 
 <footer>
   <div class="wrap">
-    <span>© 너와 아케이드 · neowa.kr</span>
+    <span>© 너와 아케이드 · neowa.kr · <a href="https://pickle.com/i/VGQLR6Q8PCVS" target="_blank" rel="noopener" style="color:var(--amber);font-weight:700">공식 파트너: 피클 AI 비서 ↗</a></span>
     <nav aria-label="사이트 정보">
       <a href="ranking/">랭킹</a>
       <a href="about.html">소개</a>

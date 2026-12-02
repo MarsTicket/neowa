@@ -288,7 +288,7 @@
   var GAME = {
     shooting: 'synth', snake: 'chip', breakout: 'synth', runner: 'drive', tower: 'chip', orbit: 'space', dodge: 'synth', blocks: 'puzzle',
     mines: 'zen', sudoku: 'zen', cave: 'space', ring: 'brain', archery: 'sport', lanes: 'drive', gravity: 'synth', rocks: 'space',
-    slash: 'drive', hockey: 'sport', keeper: 'sport', whack: 'chip', racer: 'drive', fishy: 'puzzle', defense: 'drive', survivor: 'synth',
+    slash: 'drive', hockey: 'sport', keeper: 'sport', whack: 'chip', racer: 'drive', fishy: 'puzzle', defense: 'drive', survivor: 'synth', 'last-city': 'synth',
     maze: 'space', jumper: 'chip', artillery: 'sport', pinball: 'synth', slide: 'puzzle', lights: 'puzzle', gems: 'puzzle', memory: 'puzzle',
     sequence: 'zen', pipes: 'puzzle', nonogram: 'zen', bubbles: 'chip', flood: 'puzzle', pairs: 'puzzle', dots: 'zen', gomoku: 'zen',
     reversi: 'zen', solitaire: 'casino', blackjack: 'casino', baseball: 'casino', reaction: 'brain', math: 'brain', stroop: 'brain',

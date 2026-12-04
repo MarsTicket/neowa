@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/arcade/arcade.css?v=7">
+<link rel="stylesheet" href="../assets/arcade/arcade.css?v=8">
 <style>:root{--accent:#5ee7ff;--accent-ink:#03161c;--ar:94,231,255}.sh-fx{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;background:radial-gradient(ellipse 75% 62% at 50% 48%,rgba(0,0,8,0) 55%,rgba(0,0,8,.6) 100%),linear-gradient(to bottom,rgba(0,0,0,0) 55%,rgba(70,12,80,.2))}.sh-danger{background:radial-gradient(ellipse 72% 60% at 50% 50%,rgba(255,30,60,0) 55%,rgba(255,30,60,.6) 100%);opacity:0}.boss-portrait{position:absolute;left:12px;right:12px;top:64px;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(10,6,20,.85);border:1px solid #7a2a4a;pointer-events:none;z-index:4}.boss-portrait canvas{position:static;width:96px;height:54px;object-fit:cover;border-radius:8px;flex:none;background:#0a0616}.boss-portrait b{display:block;font-size:14px}.boss-portrait span{font-size:12px;color:#c8cdea}
 .ship-pick{display:flex;gap:8px;justify-content:center;margin:12px 0 2px}
 .ship{flex:1;max-width:150px;background:rgba(8,14,30,.72);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:8px 4px 10px;color:#e8ecf8;cursor:pointer;font-family:inherit}
@@ -106,7 +106,6 @@ body[data-state="playing"] .ult-btn{display:flex}
           <button class="btn btn-p" data-act="resume">계속하기</button>
           <button class="btn btn-g" data-act="restart">처음부터</button>
           <a class="btn btn-g" href="../">아케이드 홈</a>
-          <button class="btn btn-g" type="button" data-gfx3d data-nostart>3D 켜는 중</button>
         </div>
       </section>
 
@@ -1459,7 +1458,9 @@ body[data-state="playing"] .ult-btn{display:flex}
     };
   }, function (h) { G3 = h; });
 
-  /* 3D 켜짐/꺼짐 토글: 시작 화면과 일시정지 메뉴의 버튼. 누르면 설정을 저장하고 다시 불러온다. */
+  /* 3D 켜짐/꺼짐 토글: 시작 화면의 버튼. 일시정지 메뉴는 모든 게임과 같은
+     표준 구성(계속하기, 처음부터, 아케이드 홈)만 두어 이 버튼은 넣지 않는다.
+     누르면 설정을 저장하고 다시 불러온다. */
   function paintGfx3d() {
     var off = false;
     try { off = A.get('neowa_3d', '') === '0'; } catch (e) {}

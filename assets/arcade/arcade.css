@@ -299,6 +299,32 @@ body.land .g-panel{display:flex;flex-direction:column;gap:12px;flex:none;width:v
   .ov-next img{display:none}
 }
 
+/* ---------- 일시정지 메뉴 통일: 짧은 게임판에서도 세 버튼이 다 보이게 ----------
+   표준 일시정지 메뉴는 PAUSED, 일시정지, 소리 설정 칸, 계속하기, 처음부터, 아케이드 홈
+   순서 그대로 모든 게임이 같다. 다만 게임판이 짧으면(스네이크 휴대폰 세로 439px,
+   솔리테어, 지뢰 탐색 등 테슬라 가로 500px 안팎) 소리 설정 칸 때문에 처음부터,
+   아케이드 홈 버튼이 게임판 아래로 밀려나 스크롤해야 보였다. 그래서 게임판 높이
+   620px 이하에서는 일시정지 메뉴만 안쪽 여백과 소리 설정 칸을 줄인다. 테마 버튼은
+   2줄에서 1줄 4칸으로, 지금 곡 설명 한 줄은 가린다. 곡 제목과 출처 표기는 그대로
+   두어 라디오 테마에서도 곡 정보가 남는다. 높이가 620px을 넘는 게임판은 예전
+   모양 그대로이다. */
+@container (max-height:620px){
+  #ovPause{padding:12px 14px}
+  #ovPause .ov-kick{margin-bottom:2px}
+  #ovPause .ov-title{font-size:34px;margin-bottom:4px}
+  #ovPause .snd{margin-top:6px;padding:8px 10px;gap:6px}
+  #ovPause .snd input[type=range]{height:22px}
+  #ovPause .snd input[type=range]::-webkit-slider-thumb{width:20px;height:20px;margin-top:-7px}
+  #ovPause .snd input[type=range]::-moz-range-thumb{width:20px;height:20px}
+  #ovPause .nw-block{margin-top:6px}
+  #ovPause .nw-themes{grid-template-columns:1fr 1fr 1fr 1fr;gap:4px}
+  #ovPause .nw-tb{padding:5px 1px;overflow:hidden;text-overflow:ellipsis}
+  #ovPause .nw-now{margin-top:4px;padding-top:4px}
+  #ovPause .nw-now span{display:none}
+  #ovPause .nw-credit{margin-top:4px}
+  #ovPause .ov-col{margin-top:6px!important;gap:6px}
+}
+
 /* 종료 화면: 아케이드 홈으로 가는 작은 링크 (arcade.js 가 넣음) */
 .ov-home{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;font-size:13px;font-weight:700;color:var(--sub);border-radius:12px}
 .ov-home:hover{color:var(--ink);background:rgba(255,255,255,.05)}

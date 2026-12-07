@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/arcade/arcade.css?v=8">
+<link rel="stylesheet" href="../assets/arcade/arcade.css?v=9">
 <style>:root{--accent:#ffb547;--accent-ink:#241400;--ar:255,181,71}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-T386KYRRLK"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-T386KYRRLK');</script>
@@ -33,7 +33,7 @@
   </header>
 
   <main class="g-wrap" id="wrap">
-    <aside class="g-side">
+    <aside class="g-side side-l">
       <div class="g-card"><h3>CONTROLS</h3>
         <div class="g-keys">
           <div class="k-only"><kbd>1</kbd>~<kbd>9</kbd> 숫자 키패드 위치로 잡기</div>
@@ -68,6 +68,24 @@
           <span><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/></svg>탭으로 잡기</span>
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>60초 승부</span>
         </div>
+        <details class="ov-keys" data-nostart>
+          <summary>조작법 · 규칙 보기</summary>
+          <div class="ov-keys-body">
+            <h4>CONTROLS</h4>
+            <div class="g-keys">
+              <div class="k-only"><kbd>1</kbd>~<kbd>9</kbd> 숫자 키패드 위치로 잡기</div>
+          <div><kbd>탭</kbd> 클릭으로 잡기</div>
+              <div class="k-only"><kbd>P</kbd> 일시정지 <kbd>M</kbd> 소리 <kbd>F</kbd> 전체</div>
+            </div>
+            <h4>RULES</h4>
+            <div class="g-keys">
+              <div>60초 동안 최대한 많이</div>
+          <div><kbd style="color:#ffd166">●</kbd> 황금 = 3배 + 2초</div>
+          <div><kbd style="color:#ff4d6d">✕</kbd> 폭탄 누르면 -5초</div>
+          <div>마지막 10초는 FEVER 점수 2배</div>
+            </div>
+          </div>
+        </details>
         
         <button class="btn btn-p ov-start-btn" data-act="start"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>시작하기</button>
         <p class="ov-best">최고기록<b data-best>0</b></p>
@@ -97,7 +115,7 @@
       </section>
     </div>
 
-    <aside class="g-side">
+    <aside class="g-side side-r">
       <div class="g-card"><h3>RECORD</h3>
         <div class="g-stat"><span>최고기록</span><b data-best>0</b></div>
         <div class="g-stat"><span>플레이 횟수</span><b data-plays>0</b></div>
@@ -111,7 +129,7 @@
   <div></div>
 </div>
 
-<script src="../assets/arcade/arcade.js?v=6"></script>
+<script src="../assets/arcade/arcade.js?v=7"></script>
 <script>
 (function () {
   'use strict';
@@ -212,7 +230,7 @@
     x.fillStyle = 'rgba(255,220,170,.35)'; x.beginPath(); x.ellipse(-20, 14, 16, 4, -0.1, 0, 7); x.fill(); x.beginPath(); x.ellipse(30, 18, 10, 3, 0.1, 0, 7); x.fill();
   });
   function moleSpr(kind, hit) {
-    return A.art('wm' + kind + (hit ? 'h' : ''), 'art/' + kind + '.webp', 120, 140, function (x) {
+    return A.sprite('wm' + kind + (hit ? 'h' : ''), 120, 140, function (x) {
       x.translate(60, 74);
       if (kind === 'bomb') {
         var bg = x.createRadialGradient(-14, -16, 4, 0, 0, 48); bg.addColorStop(0, '#6a6a7a'); bg.addColorStop(0.35, '#2a2a33'); bg.addColorStop(1, '#0a0a0e');
@@ -240,7 +258,7 @@
         x.fillStyle = '#ffe066'; x.strokeStyle = '#c8901a'; x.lineWidth = 2; x.beginPath(); x.moveTo(-20, -44); x.lineTo(-22, -64); x.lineTo(-10, -52); x.lineTo(0, -68); x.lineTo(10, -52); x.lineTo(22, -64); x.lineTo(20, -44); x.closePath(); x.fill(); x.stroke();
         x.fillStyle = '#ff4d6d'; x.beginPath(); x.arc(0, -52, 3.5, 0, 7); x.fill();
       }
-    }, hit ? 'rgba(255,255,255,.45)' : null);
+    });
   }
   function render(c) {
     var o = fx.offset(), t = S.time;

@@ -45,15 +45,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);li
 a{color:inherit;text-decoration:none}
 img{display:block;max-width:100%}
 :focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:10px}
-.wrap{max-width:1180px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
 
-/* 헤더 */
+/* 헤더: 얇고 고정되지 않음 */
 .pickle-banner{background:linear-gradient(90deg,#ff6b00,#ff8f3d,#ff5100);color:#fff;font-size:13px;font-weight:700;text-align:center;padding:9px 16px;display:flex;align-items:center;justify-content:center;gap:10px;z-index:20;position:relative;box-shadow:0 2px 10px rgba(255,107,0,.35)}
 .pickle-banner a{background:#fff;color:#ff5100;padding:3px 12px;border-radius:999px;font-size:12px;font-weight:800;text-decoration:none;box-shadow:0 2px 6px rgba(0,0,0,.2);display:inline-block;transition:transform .12s}
 .pickle-banner a:hover{transform:scale(1.05)}
 @media(max-width:600px){.pickle-banner{font-size:12px;padding:8px 12px;gap:6px}}
-.top{position:absolute;top:38px;left:0;right:0;z-index:5}
-.top .wrap{display:flex;align-items:center;justify-content:space-between;height:72px}
+.top{position:static;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
 .logo{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-size:21px;letter-spacing:.5px}
 .logo i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-size:18px;color:#05060c;
   background:conic-gradient(from 210deg,var(--cyan),var(--lime),var(--amber),var(--pink),var(--cyan));box-shadow:0 0 24px rgba(94,231,255,.4)}
@@ -62,19 +62,45 @@ img{display:block;max-width:100%}
 .nav a{padding:10px 14px;border-radius:12px;font-size:14px;font-weight:700;color:var(--sub)}
 .nav a:hover{color:var(--ink);background:rgba(255,255,255,.06)}
 
-/* 히어로 */
-.hero{position:relative;min-height:min(92vh,820px);display:flex;align-items:center;overflow:hidden;padding:130px 0 80px;isolation:isolate}
-.hero canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:-1}
-.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:200px;background:linear-gradient(transparent,var(--bg));z-index:-1}
-.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
-.kicker{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line-2);
-  font-size:13px;font-weight:700;color:var(--sub);margin-bottom:22px}
-.kicker b{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px rgba(125,255,155,.18);animation:live 1.6s infinite}
-@keyframes live{50%{box-shadow:0 0 0 8px rgba(125,255,155,0)}}
-h1{font-family:var(--f-display);font-weight:400;font-size:clamp(46px,7.4vw,92px);line-height:1.02;letter-spacing:.5px;margin:0 0 22px}
-h1 em{font-style:normal;background:linear-gradient(90deg,var(--cyan),var(--lime) 45%,var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 0 28px rgba(94,231,255,.35))}
-.lead{font-size:clamp(16px,1.6vw,19px);color:var(--sub);margin:0 0 32px;max-width:520px;word-break:keep-all}
+/* Featured: 추천 게임 캐러셀 (가운데 1장 정면, 좌우 일부만 보임) */
+.featured{position:relative;overflow:hidden;padding:56px 0 48px;isolation:isolate}
+.featured canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:-1}
+.featured::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,var(--bg));z-index:-1}
+.feat-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.feat-art{display:block;border-radius:24px;overflow:hidden;border:1px solid var(--line-2);box-shadow:0 30px 60px -20px rgba(0,0,0,.8)}
+.feat-art img{width:100%;height:100%;aspect-ratio:16/10;object-fit:cover}
+.car{position:relative}
+.car-view{position:relative;overflow:hidden}
+.car-track{display:flex;gap:24px;transition:transform .45s cubic-bezier(.2,.8,.2,1);will-change:transform;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.car-track.drag{transition:none}
+.car-slide{flex:0 0 72%;min-width:0;opacity:.5;transform:scale(.96);transition:opacity .45s,transform .45s}
+.car-slide.on{opacity:1;transform:scale(1)}
+.car-arrow{position:absolute;top:50%;margin-top:-24px;z-index:3;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;color:var(--ink);background:rgba(5,6,12,.72);border:1px solid var(--line-2)}
+.car-arrow:hover{background:rgba(255,255,255,.12)}
+.car-arrow svg{width:24px;height:24px}
+.car-arrow.prev{left:8px}
+.car-arrow.next{right:8px}
+.car-dots{display:flex;gap:8px;justify-content:center;margin-top:20px}
+.car-dots button{width:10px;height:10px;padding:0;border-radius:999px;border:0;background:rgba(255,255,255,.25);cursor:pointer;transition:width .25s,background .25s}
+.car-dots button.on{width:26px;background:var(--cyan)}
+@media (max-width:560px){
+  .car-slide{flex-basis:100%}
+  .car-track{gap:0}
+  .car-arrow{width:44px;height:44px;top:calc((100vw - 40px) * 0.3125);margin-top:-22px}
+  .car-arrow.prev{left:6px}
+  .car-arrow.next{right:6px}
+}
+@media (min-width:681px) and (max-height:780px){
+  .featured{padding:32px 0 26px}
+  .feat-txt h1{font-size:clamp(34px,4vw,44px)}
+  .lead{margin-bottom:18px}
+  .feat-art img{max-height:240px}
+  .car-dots{margin-top:14px}
+}
+@media (prefers-reduced-motion:reduce){.car-track,.car-slide,.car-dots button{transition:none}}
+.eyebrow{font-family:var(--f-num);font-size:12px;letter-spacing:4px;color:var(--mute);margin:0 0 10px}
+.feat-txt h1{font-family:var(--f-display);font-weight:400;font-size:clamp(40px,5vw,64px);line-height:1.05;letter-spacing:.5px;margin:0 0 16px}
+.lead{font-size:clamp(16px,1.6vw,19px);color:var(--sub);margin:0 0 28px;max-width:520px;word-break:keep-all}
 .cta{display:flex;gap:12px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap;min-height:56px;padding:0 28px;border-radius:16px;font-weight:800;font-size:16px;transition:transform .12s,filter .15s,background .15s}
 .btn:active{transform:scale(.97)}
@@ -91,78 +117,84 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--cyan),var(--lime)
 .resume b{color:var(--ink)}
 .resume a{color:var(--cyan);font-weight:700}
 
-/* 히어로 오른쪽: 쌓인 카드 */
-.stack{position:relative;aspect-ratio:1/1.02;max-width:460px;justify-self:end;width:100%}
-.stack a{position:absolute;width:62%;aspect-ratio:3/4;border-radius:22px;overflow:hidden;border:1px solid var(--line-2);box-shadow:0 30px 60px -20px rgba(0,0,0,.8);
-  transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
-.stack img{width:100%;height:100%;object-fit:cover}
-.stack a::after{content:attr(data-name);position:absolute;left:0;right:0;bottom:0;padding:40px 16px 14px;font-family:var(--f-display);font-size:20px;
-  background:linear-gradient(transparent,rgba(0,0,0,.85))}
-.stack .s1{left:0;top:12%;transform:rotate(-8deg);z-index:1}
-.stack .s2{left:19%;top:0;transform:rotate(1deg);z-index:3}
-.stack .s3{right:0;top:14%;transform:rotate(9deg);z-index:2}
-.stack a:hover{transform:translateY(-10px) rotate(0) scale(1.03);z-index:4;box-shadow:0 40px 80px -20px rgba(0,0,0,.9),0 0 0 2px var(--c)}
+/* NEWS 한 줄 */
+.news-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--sub)}
+.news-tag{font-family:var(--f-num);font-size:11px;font-weight:700;letter-spacing:2px;color:var(--cyan)}
+.news-line b{color:var(--ink)}
+.news-line a{margin-left:auto;color:var(--cyan);font-weight:700;white-space:nowrap}
 
 /* 섹션 공통 */
-section{padding:72px 0}
-.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:28px;flex-wrap:wrap}
-.eyebrow{font-family:var(--f-num);font-size:12px;letter-spacing:4px;color:var(--mute);margin:0 0 10px}
+section{padding:56px 0}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:24px;flex-wrap:wrap}
 h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4vw,44px);letter-spacing:.5px;margin:0;line-height:1.1}
-.sec-note{color:var(--sub);margin:0;font-size:15px}
-.sec-note kbd{font-family:var(--f-num);font-size:12px;padding:2px 7px;border-radius:6px;border:1px solid var(--line-2);border-bottom-width:2px}
 
-/* 게임 카드 */
-.games{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.gc{--c:var(--cyan);--cr:94,231,255;position:relative;display:flex;flex-direction:column;border-radius:24px;background:var(--card);border:1px solid var(--line);overflow:hidden;
+/* 본문 2단: 왼쪽 게임 목록 + 오른쪽 필터 사이드바 */
+.hub-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:28px;align-items:start}
+.hub-side{position:sticky;top:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.side-card{background:var(--bg-2);border:1px solid var(--line);border-radius:18px;padding:16px}
+.side-card h3{margin:0 0 12px;font-size:11px;font-family:var(--f-num);letter-spacing:2.5px;color:var(--mute);font-weight:600}
+.side-sort{display:flex;gap:6px}
+.side-sort button{flex:1;min-height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--sub);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.side-sort button.on{background:var(--ink);color:#05060c;border-color:var(--ink)}
+.side-prog-top{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--sub);margin-bottom:8px}
+.side-prog-top b{font-family:var(--f-num);color:var(--ink);font-size:15px}
+.side-prog-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.side-prog-bar i{display:block;height:100%;width:0;background:var(--gold);border-radius:inherit;transition:width .3s}
+.rand{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 14px;border-radius:14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;
+  color:var(--ink);background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.4)}
+.rand:hover{background:rgba(255,209,102,.2)}
+.rand svg{width:18px;height:18px;color:var(--gold)}
+
+/* 게임 카드: 얇게 (상단 행, 커버, 제목, 설명, 태그). 카드 전체가 링크 */
+.games{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.gc{--c:var(--cyan);--cr:94,231,255;position:relative;display:flex;flex-direction:column;border-radius:20px;background:var(--card);border:1px solid var(--line);overflow:hidden;
   transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s}
 .gc:hover{transform:translateY(-6px);border-color:rgba(var(--cr),0.55);box-shadow:0 30px 60px -24px rgba(var(--cr),0.55)}
-.gc-art{position:relative;aspect-ratio:16/11;overflow:hidden}
+.gc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px 10px}
+.gc-best span{display:block;font-size:10px;color:var(--mute);font-family:var(--f-num);letter-spacing:2px}
+.gc-best b{font-family:var(--f-num);font-size:16px;font-weight:700}
+.gc-best b.none{font-family:var(--f-body);font-size:13px;color:var(--sub);font-weight:700;white-space:nowrap}
+.gc-badges{display:flex;gap:6px;flex:none}
+.gc-new{background:var(--c);color:#05060c;font-family:var(--f-num);font-size:11px;font-weight:700;letter-spacing:2px;padding:5px 9px;border-radius:8px}
+.gc-today{background:rgba(255,209,102,.95);color:#2a1a00;font-size:11px;font-weight:700;padding:5px 9px;border-radius:8px}
+.gc-art{position:relative;aspect-ratio:16/10;overflow:hidden}
 .gc-art picture{display:block;width:100%;height:100%}
 .gc-art img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .gc:hover .gc-art img{transform:scale(1.06)}
-.gc-art::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(180deg,transparent 45%,var(--card))}
-.gc-no{position:absolute;left:16px;top:14px;z-index:1;font-family:var(--f-num);font-size:13px;font-weight:700;letter-spacing:2px;padding:6px 10px;border-radius:10px;
+.gc-no{position:absolute;left:12px;top:10px;z-index:1;font-family:var(--f-num);font-size:12px;font-weight:700;letter-spacing:2px;padding:5px 9px;border-radius:8px;
   background:rgba(5,6,12,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--c);border:1px solid rgba(var(--cr),0.4)}
-.gc-body{position:relative;padding:4px 22px 22px;display:flex;flex-direction:column;flex:1;margin-top:-28px;z-index:1}
-.gc-genre{font-family:var(--f-num);font-size:11px;letter-spacing:3px;color:var(--c);margin:0 0 6px}
-.gc h3{font-family:var(--f-display);font-weight:400;font-size:30px;margin:0 0 10px;letter-spacing:.5px}
-.gc p{margin:0 0 16px;color:var(--sub);font-size:15px;word-break:keep-all}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px;padding:0;list-style:none}
-.tags li{font-size:12px;font-weight:700;color:var(--sub);padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
-.gc-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px;border-top:1px solid var(--line)}
-.gc-best span{display:block;font-size:11px;color:var(--mute);font-family:var(--f-num);letter-spacing:2px}
-.gc-best b{font-family:var(--f-num);font-size:22px;font-weight:700}
-.gc-best b.none{font-family:var(--f-body);font-size:14px;color:var(--sub);font-weight:700}
-.play{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 20px;border-radius:14px;background:var(--c);color:#05060c;font-weight:800;font-size:15px;
-  box-shadow:0 10px 26px -10px var(--c)}
-.play svg{width:14px;height:14px}
+.gc-body{padding:0 16px 16px;display:flex;flex-direction:column;flex:1}
+.gc-genre{font-family:var(--f-num);font-size:10px;letter-spacing:3px;color:var(--c);margin:0 0 6px}
+.gc h3{font-family:var(--f-display);font-weight:400;font-size:20px;margin:0 0 6px;letter-spacing:.5px}
+.gc p{margin:0 0 12px;color:var(--sub);font-size:13.5px;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.tags li{font-size:11px;font-weight:700;color:var(--sub);padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
 .gc .cover{position:absolute;top:0;right:0;bottom:0;left:0;z-index:2}
-.gc .play{position:relative;z-index:3}
+.gc .cover:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:20px}
 .gc:focus-within{border-color:rgba(var(--cr),.8);box-shadow:0 0 0 2px rgba(var(--cr),.5)}
-.gc .play:focus-visible{outline:3px solid #fff;outline-offset:3px}
-
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin:-8px 0 22px}
-.filters button{font:inherit;color:var(--sub);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 18px;font-weight:700;font-size:14px;cursor:pointer}
-.filters button b{font-family:var(--f-num);color:#9aa1c8;margin-left:4px}
-.filters button.on{background:var(--ink);color:#05060c;border-color:var(--ink)}
-.filters button.on b{color:#05060c}
 .gc[hidden]{display:none}
-@media (min-width:981px){
-  .games:not(.filtered) .gc:last-child:nth-child(3n+1){grid-column:1/-1;display:grid;grid-template-columns:1.2fr 1fr}
-  .games:not(.filtered) .gc:last-child:nth-child(3n+1) .gc-art{aspect-ratio:auto;min-height:300px}
-  .games:not(.filtered) .gc:last-child:nth-child(3n+1) .gc-art::after{background:linear-gradient(90deg,transparent 55%,var(--card))}
-  .games:not(.filtered) .gc:last-child:nth-child(3n+1) .gc-body{margin-top:0;padding:30px 30px 26px;justify-content:center}
-}
-.gc-new,.gc-today{position:absolute;top:14px;z-index:1;font-family:var(--f-num);font-size:11px;font-weight:700;letter-spacing:2px;padding:6px 10px;border-radius:10px}
-.gc-new{right:14px;background:var(--c);color:#05060c}
-.gc-today{left:62px;background:rgba(255,209,102,.95);color:#2a1a00;font-family:var(--f-body);letter-spacing:0}
-/* 한 화면 2인 플레이 배지: 제목 옆에 붙어 NEW 배지·썸네일과 겹치지 않게 */
+/* 한 화면 2인 플레이 배지 */
 .gc-duo{display:inline-flex;align-items:center;gap:5px;vertical-align:middle;margin-left:10px;padding:3px 9px 3px 8px;
   border-radius:999px;font-family:var(--f-body);font-size:11px;font-weight:800;line-height:1.4;letter-spacing:0;white-space:nowrap;
   color:var(--c);background:rgba(var(--cr),.13);border:1px solid rgba(var(--cr),.5);transform:translateY(-3px)}
 .gc-duo::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
 
-/* 스토리 배너 */
+.filters{display:flex;flex-direction:column;gap:4px}
+.filters button{font:inherit;text-align:left;color:var(--sub);background:none;border:0;border-radius:12px;min-height:40px;padding:0 12px;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center}
+.filters button b{font-family:var(--f-num);color:#9aa1c8;margin-left:auto}
+.filters button:hover{background:rgba(255,255,255,.05);color:var(--ink)}
+.filters button.on{background:var(--ink);color:#05060c}
+.filters button.on b{color:#05060c}
+.search{display:flex;align-items:center;gap:8px;width:100%;height:46px;padding:0 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.search svg{width:18px;height:18px;color:var(--mute);flex:none}
+.search input{flex:1;min-width:0;background:none;border:0;color:var(--ink);font:inherit;font-size:15px;outline:none}
+.search:focus-within{border-color:rgba(94,231,255,.6)}
+.search input::-webkit-search-cancel-button{display:none}
+.sx{display:none;flex:none;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:var(--sub);font:inherit;font-size:16px;line-height:1;cursor:pointer}
+.search.has .sx{display:grid;place-items:center}
+.empty{color:var(--sub);text-align:center;padding:40px 0}
+
+/* 스토리 배너 (지금은 숨김) */
 .story{position:relative;border-radius:28px;overflow:hidden;border:1px solid rgba(255,122,168,.25);background:#1a0f1c;display:grid;grid-template-columns:1.15fr .85fr;min-height:420px;isolation:isolate}
 .story-bg{position:absolute;top:0;right:0;bottom:0;left:0;z-index:-2}
 .story-bg img{width:100%;height:100%;object-fit:cover;filter:blur(28px) saturate(1.2) brightness(.45);transform:scale(1.2)}
@@ -179,89 +211,77 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4vw,44px);l
 .story-art img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);mask-image:linear-gradient(90deg,transparent,#000 30%)}
 
-/* 특징 */
-.feats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.feat{padding:22px;border-radius:20px;background:var(--bg-2);border:1px solid var(--line)}
-.feat svg{width:26px;height:26px;color:var(--cyan);margin-bottom:14px}
-.feat b{display:block;font-size:16px;margin-bottom:6px}
-.feat span{font-size:14px;color:var(--sub);word-break:keep-all}
+/* About 통계 */
+.about{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.about-txt{color:var(--sub);font-size:16px;margin:0 0 24px;max-width:520px;word-break:keep-all}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stat{padding:22px;border-radius:20px;background:var(--bg-2);border:1px solid var(--line)}
+.stat b{display:block;font-family:var(--f-display);font-weight:400;font-size:44px;line-height:1;color:var(--cyan);margin-bottom:8px}
+.stat span{font-size:14px;color:var(--sub)}
 
 footer{padding:40px 0 max(48px,env(safe-area-inset-bottom));border-top:1px solid var(--line);color:var(--mute);font-size:13px}
-footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
-footer nav{display:flex;gap:18px;flex-wrap:wrap}
-footer nav a:hover{color:var(--ink)}
+.foot-games{columns:4;column-gap:24px;margin-bottom:32px}
+.foot-games a{display:block;padding:3px 0;color:var(--sub)}
+.foot-games a:hover{color:var(--ink)}
+.foot-bottom{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.foot-bottom nav{display:flex;gap:18px;flex-wrap:wrap}
+.foot-bottom nav a:hover{color:var(--ink)}
 
-@media (max-width:980px){
-  .hero-grid{grid-template-columns:1fr}
-  .stack{display:none}
-  .games{grid-template-columns:1fr 1fr}
-  .feats{grid-template-columns:1fr 1fr}
+@media (max-width:1180px){
+  .games{grid-template-columns:repeat(3,1fr)}
+  .foot-games{columns:3}
+}
+@media (max-width:1023px){
+  .hub-grid{grid-template-columns:1fr}
+  .hub-side{position:static;display:grid;grid-template-columns:1fr auto;gap:10px}
+  .hub-side .search{grid-column:1}
+  .hub-side .rand{grid-column:2}
+  .hub-side .side-sort{grid-column:1/-1}
+  .hub-side .side-card{grid-column:1/-1}
+  .hub-side .filters{flex-direction:row;flex-wrap:wrap}
+  .hub-side .filters button{flex:none}
+  .hub-side .filters button b{margin-left:4px}
+  .games{grid-template-columns:repeat(3,1fr)}
+  .about{grid-template-columns:1fr;gap:28px}
+}
+@media (max-width:860px){
+  .feat-grid{grid-template-columns:1fr;gap:28px}
+  .featured{padding:40px 0}
+  .games{grid-template-columns:repeat(2,1fr)}
 }
 @media (max-width:680px){
   .nav a:not(.keep){display:none}
-  .hero{min-height:auto;padding:100px 0 56px}
-  .cta .btn{flex:1 1 auto;padding:0 20px}
-  section{padding:52px 0}
-  .games{grid-template-columns:1fr}
-  .gc-art{aspect-ratio:16/9}
+  section{padding:40px 0}
   .story{grid-template-columns:1fr}
   .story-art{height:300px;order:-1}
   .story-art img{-webkit-mask-image:linear-gradient(180deg,#000 60%,transparent);mask-image:linear-gradient(180deg,#000 60%,transparent)}
   .story-txt{padding:4px 22px 30px}
-  .feats{grid-template-columns:1fr}
+  .foot-games{columns:2}
+}
+@media (max-width:560px){
+  .games{gap:10px}
+  .gc-body{padding:0 12px 12px}
+  .gc h3{font-size:18px}
+  .gc p,.tags,.gc-genre{display:none}
+  .gc-top{padding:10px 12px 8px}
+  .gc-best b{font-size:14px}.gc-best b.none{font-size:12px}
+  .gc-best span{display:none}
+  .gc-no{left:10px;top:10px;font-size:11px;padding:4px 7px}
+  .gc-new,.gc-today{font-size:10px;padding:4px 7px}
+  .gc-duo{margin-left:7px;padding:2px 7px 2px 6px;font-size:10px;transform:translateY(-2px)}
+  .cta .btn{flex:1 1 auto;padding:0 20px}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat b{font-size:34px}
 }
 .touch .k-only{display:none}
 .tesla-note{display:none;margin:0 0 22px;padding:14px 16px;border-radius:16px;background:rgba(255,77,109,.1);border:1px solid rgba(255,77,109,.35);font-size:14px;color:#ffd6de;max-width:600px;word-break:keep-all}
 .tesla .tesla-note{display:flex;gap:10px;align-items:flex-start}
 .tesla .tesla-note svg{flex:none;width:20px;height:20px;color:#ff4d6d;margin-top:1px}
-.touch .gc:hover,.touch .stack a:hover{transform:none}
-.touch .play{height:52px;padding:0 24px}
-@supports not (aspect-ratio:1/1){
-  .stack{height:470px}.stack a{height:76%}
-  .gc-art{height:0;padding-top:62%}.gc-art img{position:absolute;top:0;left:0}
-}
-
-/* 게임이 많아져 카드를 촘촘하게 */
-.games{grid-template-columns:repeat(4,1fr);gap:16px}
-.gc{border-radius:20px}
-.gc-art{aspect-ratio:16/10}
-.gc-body{padding:2px 16px 16px;margin-top:-22px}
-.gc h3{font-size:22px;margin-bottom:6px}
-.gc p{font-size:13.5px;margin-bottom:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.gc-genre{font-size:10px}
-.tags{margin-bottom:14px}
-.tags li{font-size:11px;padding:4px 8px}
-.gc-foot{padding-top:12px}
-.gc-best b{font-size:18px}
-.play{height:40px;padding:0 14px;font-size:14px}
-.gc-today{left:58px}
-.search{display:flex;align-items:center;gap:8px;min-width:min(320px,100%);height:46px;padding:0 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
-.search svg{width:18px;height:18px;color:var(--mute);flex:none}
-.search input{flex:1;min-width:0;background:none;border:0;color:var(--ink);font:inherit;font-size:15px;outline:none}
-.search:focus-within{border-color:rgba(94,231,255,.6)}
-.empty{color:var(--sub);text-align:center;padding:40px 0}
-@media (min-width:981px){.games:not(.filtered) .gc:last-child:nth-child(3n+1){grid-column:auto;display:flex}}
-@media (max-width:1180px){.games{grid-template-columns:repeat(3,1fr)}}
-@media (max-width:860px){.games{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:560px){
-  .games{gap:10px}
-  .gc-body{padding:0 12px 12px;margin-top:-16px}
-  .gc h3{font-size:18px}
-  .gc p,.tags,.gc-genre{display:none}
-  .gc-foot{padding-top:10px;border-top:0}
-  .gc-best span{display:none}
-  .gc-best b{font-size:15px}.gc-best b.none{font-size:12px}
-  .play{height:36px;padding:0 10px;font-size:0;gap:0}.play svg{width:14px;height:14px}
-  .gc-no{left:10px;top:10px;font-size:11px;padding:4px 7px}
-  .gc-new{right:10px;top:10px;font-size:10px;padding:4px 7px}
-  .gc-today{left:48px;top:10px;font-size:10px;padding:4px 7px}
-  .gc-duo{margin-left:7px;padding:2px 7px 2px 6px;font-size:10px;transform:translateY(-2px)}
-  .search{width:100%}
-}
-@media (prefers-reduced-motion:reduce){.kicker b{animation:none}html{scroll-behavior:auto}}
+.touch .gc:hover{transform:none}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 /* 즐겨찾기 */
-.gc-art .fav{position:absolute;right:12px;bottom:30px;z-index:3;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;
+.gc-art .fav{position:absolute;right:12px;bottom:12px;z-index:3;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;
   border:1px solid rgba(255,255,255,.18);background:rgba(5,6,12,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#dfe3ff}
 .gc-art .fav svg{width:21px;height:21px;fill:none}
 .gc-art .fav:hover{color:var(--gold);border-color:rgba(255,209,102,.6)}
@@ -270,42 +290,8 @@ footer nav a:hover{color:var(--ink)}
 .fav.pop{animation:favpop .35s cubic-bezier(.2,1.6,.4,1)}
 @keyframes favpop{0%{transform:scale(.6)}100%{transform:scale(1)}}
 .fav-chip svg{width:15px;height:15px;margin:0 5px -2px 0;fill:var(--gold);stroke:var(--gold)}
-@media (max-width:560px){.gc-art .fav{right:8px;bottom:20px;width:40px;height:40px}.gc-art .fav svg{width:19px;height:19px}}
+@media (max-width:560px){.gc-art .fav{right:8px;bottom:8px;width:40px;height:40px}.gc-art .fav svg{width:19px;height:19px}}
 @media (prefers-reduced-motion:reduce){.fav.pop{animation:none}}
-/* ---------- 게임 고르기 편하게 (상단 고정 도구줄, 이어서 하기, 랜덤) ---------- */
-.toolbar{position:-webkit-sticky;position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;margin:-8px 0 22px;padding:10px 0;
-  background:rgba(5,6,12,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 0 0 100vmax rgba(5,6,12,.94);clip-path:inset(0 -100vmax)}
-.toolbar.stuck{border-bottom:1px solid var(--line)}
-.toolbar .filters{flex:1;min-width:0;margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
-  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:24px}
-.toolbar .filters::-webkit-scrollbar{display:none}
-.toolbar .filters button{flex:none;white-space:nowrap}
-.toolbar .search{flex:none;width:280px;min-width:0;position:relative}
-.toolbar .rand{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;
-  color:var(--ink);background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.4)}
-.toolbar .rand:hover{background:rgba(255,209,102,.2)}
-.toolbar .rand svg{width:18px;height:18px;color:var(--gold)}
-.sec-head .search-slot{display:none}
-.sx{display:none;flex:none;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:var(--sub);font:inherit;font-size:16px;line-height:1;cursor:pointer}
-.search.has .sx{display:grid;place-items:center}
-.search input::-webkit-search-cancel-button{display:none}
-@media (max-width:860px){
-  .toolbar .search{width:46px;padding:0 13px;cursor:pointer}
-  .toolbar .search input{width:0;opacity:0}
-  .toolbar .search.open{position:absolute;left:0;right:0;top:10px;width:auto;z-index:2;background:#11142a;padding:0 14px}
-  .toolbar .search.open input{width:auto;opacity:1}
-  .toolbar .rand span{display:none}
-  .toolbar .rand{padding:0 12px}
-}
-/* 좁은 화면: 종류 버튼을 두 줄로 펼쳐 모두 보이게 */
-@media (max-width:560px){
-  .toolbar{flex-wrap:wrap;gap:8px;padding:8px 0}
-  .toolbar .rand{order:1;margin-left:auto}
-  .toolbar .search{order:2;margin-left:0}
-  .toolbar .filters{order:3;flex-basis:100%;flex-wrap:wrap;overflow:visible;padding-right:0;-webkit-mask-image:none;mask-image:none;gap:6px}
-  .toolbar .filters button{min-height:36px;padding:0 12px;font-size:13px}
-  .toolbar .filters button b{font-size:12px;margin-left:3px}
-}
 /* 이어서 하기 줄 */
 .mine{display:none;margin:0 0 26px}
 .mine.on{display:block}
@@ -321,31 +307,6 @@ footer nav a:hover{color:var(--ink)}
 .mine-row i{font-style:normal;font-size:12px;color:var(--mute);font-family:var(--f-num)}
 .gc.flash{animation:flash 1.6s ease 2}
 @keyframes flash{50%{border-color:var(--c);box-shadow:0 0 0 2px var(--c),0 20px 50px -20px var(--c)}}
-.gc-best b.none{white-space:nowrap}
-/* 테슬라·태블릿 가로·노트북처럼 키가 낮은 넓은 화면: 히어로를 줄여 게임 목록이 바로 보이게 */
-@media (min-width:681px) and (max-height:860px){
-  .hero{min-height:auto;padding:96px 0 36px}
-  h1{font-size:clamp(42px,6vw,72px);margin-bottom:16px}
-  .lead{margin-bottom:22px}
-  .stack{max-width:380px}
-  section{padding:48px 0}
-}
-@media (min-width:681px) and (max-height:780px){
-  .hero{padding:84px 0 28px}
-  h1{font-size:clamp(40px,5vw,62px)}
-  .kicker{margin-bottom:14px}
-  .stack{max-width:320px}
-}
-@media (max-height:500px) and (orientation:landscape){
-  .hero{padding:76px 0 20px}
-  h1{font-size:34px;margin-bottom:12px}
-  section{padding:32px 0}
-  .lead,.kicker{display:none}
-  .stack{display:none}
-  .hero-grid{grid-template-columns:1fr}
-}
-@media (max-width:1023px) and (min-width:861px){.games{grid-template-columns:repeat(3,1fr)}}
-@media (min-width:1024px){.games{grid-template-columns:repeat(4,1fr)}}
 @media (prefers-reduced-motion:reduce){.gc.flash{animation:none}.mine-row a{transition:none}}
 </style>
 </head>
@@ -355,837 +316,739 @@ footer nav a:hover{color:var(--ink)}
   <a href="https://pickle.com/i/VGQLR6Q8PCVS" target="_blank" rel="noopener">초대받기 ↗</a>
 </div>
 <header class="top">
-  <div class="wrap">
-    <a class="logo" href="./" aria-label="너와 아케이드 홈"><i aria-hidden="true">너</i>너와 <span>아케이드</span></a>
-    <nav class="nav" aria-label="바로가기">
-      <a class="keep" href="#games">게임</a>
-      <a class="keep" href="ranking/">랭킹</a>
-      <!-- 스토리 숨김: <a class="keep" href="#story">스토리</a> -->
-      <a href="about.html">소개</a>
-    </nav>
-  </div>
-</header>
-
-<main>
-  <div class="hero">
-    <canvas id="bg" aria-hidden="true"></canvas>
-    <div class="wrap hero-grid">
-      <div>
-        <p class="kicker" id="kicker"><b></b>무료 · 설치 없음 · 로그인 없음</p>
-        <h1>탭 한 번이면<br><em>바로 한 판.</em></h1>
-        <p class="lead">브라우저에서 바로 켜지는 게임 56종. 매번 새로 만들어지는 맵과 퍼즐이라 질리지 않아요. 휴대폰은 터치로, PC는 키보드로 지금 바로 시작하세요.</p>
-        <p class="tesla-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg><span>테슬라 화면에 맞춰 보여 드립니다. 게임은 <b>주차(P) 상태에서만</b> 즐겨 주세요.</span></p>
-        <div class="cta">
-          <a class="btn btn-p" id="quickPlay" href="shooting/"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>바로 플레이</a>
-          <a class="btn btn-g" href="#games">게임 고르기</a>
-          <button class="btn btn-g install" id="installBtn" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>홈 화면에 설치</button>
-        </div>
-        <p class="resume" id="resume"></p>
-      </div>
-      <div class="stack" aria-hidden="true">
-        <a class="s1" href="snake/" data-name="네온 스네이크" style="--c:var(--lime);--cr:125,255,155" tabindex="-1"><img src="assets/snake-card.jpg" alt="" loading="lazy" decoding="async"></a>
-        <a class="s2" href="shooting/" data-name="별빛 수호대" style="--c:var(--cyan);--cr:94,231,255" tabindex="-1"><img src="assets/shooting-card.jpg" alt="" loading="lazy" decoding="async"></a>
-        <a class="s3" href="breakout/" data-name="네온 브레이커" style="--c:var(--amber);--cr:255,181,71" tabindex="-1"><img src="assets/breakout-card.jpg" alt="" loading="lazy" decoding="async"></a>
-      </div>
+    <div class="wrap">
+      <a class="logo" href="/" aria-label="너와 아케이드 홈"><i>🎮</i>너와<span>아케이드</span></a>
+      <nav class="nav" aria-label="주요 이동">
+        <a href="#games" class="keep">게임 목록</a>
+        <a href="about.html">소개</a>
+        <a href="ranking.html">랭킹</a>
+        <a href="inquiry.html">문의</a>
+        <a href="privacy.html">개인정보처리방침</a>
+      </nav>
     </div>
-  </div>
+  </header>
 
-  <section id="games">
+  <main>
+    <section class="featured" aria-label="추천 게임">
+      <canvas id="bg" aria-hidden="true"></canvas>
+      <div class="wrap">
+        <div class="car" id="car" role="region" aria-roledescription="캐러셀" aria-label="추천 게임">
+          <div class="car-view">
+            <div class="car-track" id="carTrack">
+              <article class="car-slide on" data-id="shooting">
+                <div class="feat-grid">
+                  <a class="feat-art" href="shooting/"><img src="assets/shooting-card.jpg" alt="별빛 수호대 게임 화면" draggable="false"></a>
+                  <div class="feat-txt">
+                    <p class="eyebrow">FEATURED · 오늘의 추천</p>
+                    <h1 class="feat-name">별빛 수호대</h1>
+                    <p class="lead feat-desc">전투기 3종 중 하나를 골라 출격. 궁극기를 모아 3개 페이즈의 보스를 잡으세요.</p>
+                    <div class="cta">
+                      <a class="btn btn-p feat-play" href="shooting/"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>바로 플레이</a>
+                      <button class="btn btn-g install" id="installBtn" type="button" hidden>홈 화면에 설치</button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+              <article class="car-slide" data-id="shooting">
+                <div class="feat-grid">
+                  <a class="feat-art" href="shooting/"><img src="assets/shooting-card.jpg" alt="별빛 수호대 게임 화면" draggable="false"></a>
+                  <div class="feat-txt">
+                    <p class="eyebrow">FEATURED · 대표 게임</p>
+                    <h1 class="feat-name">별빛 수호대</h1>
+                    <p class="lead feat-desc">전투기 3종 중 하나를 골라 출격. 궁극기를 모아 3개 페이즈의 보스를 잡으세요.</p>
+                    <div class="cta">
+                      <a class="btn btn-p feat-play" href="shooting/"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>바로 플레이</a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+              <article class="car-slide" data-id="snake">
+                <div class="feat-grid">
+                  <a class="feat-art" href="snake/"><img src="assets/snake-card.jpg" alt="네온 스네이크 게임 화면" draggable="false"></a>
+                  <div class="feat-txt">
+                    <p class="eyebrow">FEATURED · 대표 게임</p>
+                    <h1 class="feat-name">네온 스네이크</h1>
+                    <p class="lead feat-desc">먹을수록 길어지고 빨라집니다. 벽은 통과, 내 꼬리와 바위만 조심. 사라지기 전에 황금 먹이를 노리세요.</p>
+                    <div class="cta">
+                      <a class="btn btn-p feat-play" href="snake/"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>바로 플레이</a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+              <article class="car-slide" data-id="breakout">
+                <div class="feat-grid">
+                  <a class="feat-art" href="breakout/"><img src="assets/breakout-card.jpg" alt="네온 브레이커 게임 화면" draggable="false"></a>
+                  <div class="feat-txt">
+                    <p class="eyebrow">FEATURED · 대표 게임</p>
+                    <h1 class="feat-name">네온 브레이커</h1>
+                    <p class="lead feat-desc">패들 끝으로 받아 각도를 노리세요. 멀티볼과 관통하는 불꽃공으로 8개 스테이지를 시원하게 깨부숩니다.</p>
+                    <div class="cta">
+                      <a class="btn btn-p feat-play" href="breakout/"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>바로 플레이</a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+            <button class="car-arrow prev" id="carPrev" type="button" aria-label="이전 추천 게임"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <button class="car-arrow next" id="carNext" type="button" aria-label="다음 추천 게임"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+          </div>
+          <div class="car-dots" id="carDots" aria-label="추천 게임 선택"></div>
+        </div>
+        <div class="resume" id="resume"></div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <!-- NEWS:START (docs/tools/build_hub.py 가 자동 생성) -->
+    <p class="news-line"><span class="news-tag">NEWS</span><span>최근 추가: <b>네온 마블</b> · <b>컬러 플로우</b> · <b>LAST CITY</b></span><a href="#games">목록 보기 →</a></p>
+    <!-- NEWS:END -->
+    </div>
+
+    <section id="games">
     <div class="wrap">
       <!-- GAMES:START (docs/tools/build_hub.py 가 자동 생성. 직접 고치지 마세요) -->
       <div class="sec-head">
         <div><p class="eyebrow">ARCADE · 56 GAMES</p><h2>오늘은 뭘 할까요?</h2></div>
-        <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="gameSearch" type="search" placeholder="게임 찾기 (예: 퍼즐, 원탭)" aria-label="게임 찾기"></label>
       </div>
-      <div class="filters" role="tablist" aria-label="게임 종류">
-        <button class="on" data-f="all" role="tab" aria-selected="true">전체 <b>56</b></button><button data-f="액션" role="tab" aria-selected="false">액션 <b>20</b></button><button data-f="원탭" role="tab" aria-selected="false">원탭 <b>7</b></button><button data-f="퍼즐" role="tab" aria-selected="false">퍼즐 <b>14</b></button><button data-f="보드·카드" role="tab" aria-selected="false">보드·카드 <b>6</b></button><button data-f="두뇌" role="tab" aria-selected="false">두뇌 <b>9</b></button>
-      </div>
+      <div class="hub-grid">
+      <div class="games-col">
       <p class="empty" id="emptyMsg" hidden>찾는 게임이 없어요. 다른 말로 찾아보세요.</p>
       <div class="games">
         <article class="gc" data-cat="액션" data-q="별빛 수호대 슈팅 전투기 3종 궁극기 페이즈 보스" style="--c:#5ee7ff;--cr:94,231,255">
           <a class="cover" href="shooting/" aria-label="별빛 수호대 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_shooting_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">01</span><picture><source type="image/webp" srcset="assets/thumbs/shooting.webp"><img src="assets/shooting-card.jpg" alt="별빛 수호대 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">SHOOTING</p>
             <h3>별빛 수호대</h3>
             <p>전투기 3종 중 하나를 골라 출격. 궁극기를 모아 3개 페이즈의 보스를 잡으세요.</p>
             <ul class="tags"><li>전투기 3종</li><li>궁극기</li><li>페이즈 보스</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_shooting_high">0</b></div>
-              <a class="play" href="shooting/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="액션" data-q="네온 스네이크 퍼즐 액션 스와이프 벽 통과 황금 먹이" style="--c:#7dff9b;--cr:125,255,155">
           <a class="cover" href="snake/" aria-label="네온 스네이크 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_snake_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">02</span><picture><source type="image/webp" srcset="assets/thumbs/snake.webp"><img src="assets/snake-card.jpg" alt="네온 스네이크 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">PUZZLE ACTION</p>
             <h3>네온 스네이크</h3>
             <p>먹을수록 길어지고 빨라집니다. 벽은 통과, 내 꼬리와 바위만 조심. 사라지기 전에 황금 먹이를 노리세요.</p>
             <ul class="tags"><li>스와이프</li><li>벽 통과</li><li>황금 먹이</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_snake_high">0</b></div>
-              <a class="play" href="snake/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="액션" data-q="네온 브레이커 벽돌깨기 드래그 패들 아이템 5종 8 스테이지" style="--c:#ffb547;--cr:255,181,71">
           <a class="cover" href="breakout/" aria-label="네온 브레이커 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_breakout_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">03</span><picture><source type="image/webp" srcset="assets/thumbs/breakout.webp"><img src="assets/breakout-card.jpg" alt="네온 브레이커 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">BREAKOUT</p>
             <h3>네온 브레이커</h3>
             <p>패들 끝으로 받아 각도를 노리세요. 멀티볼과 관통하는 불꽃공으로 8개 스테이지를 시원하게 깨부숩니다.</p>
             <ul class="tags"><li>드래그 패들</li><li>아이템 5종</li><li>8 스테이지</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_breakout_high">0</b></div>
-              <a class="play" href="breakout/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="원탭" data-q="네온 대시 원탭 러너 원탭 끝없는 맵 코인" style="--c:#b48cff;--cr:180,140,255">
           <a class="cover" href="runner/" aria-label="네온 대시 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_runner_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">04</span><picture><source type="image/webp" srcset="assets/thumbs/runner.webp"><img src="assets/runner-card.jpg" alt="네온 대시 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">ONE-TAP RUNNER</p>
             <h3>네온 대시</h3>
             <p>탭 한 번에 점프, 두 번에 이단 점프. 끝없이 새로 만들어지는 네온 도시를 점점 빠르게 달립니다.</p>
             <ul class="tags"><li>원탭</li><li>끝없는 맵</li><li>코인</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_runner_high">0</b></div>
-              <a class="play" href="runner/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="원탭" data-q="하늘 탑 쌓기 타이밍 원탭 완벽 콤보 무한 층" style="--c:#ffe066;--cr:255,224,102">
           <a class="cover" href="tower/" aria-label="하늘 탑 쌓기 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_tower_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">05</span><picture><source type="image/webp" srcset="assets/thumbs/tower.webp"><img src="assets/tower-card.jpg" alt="하늘 탑 쌓기 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">TIMING</p>
             <h3>하늘 탑 쌓기</h3>
             <p>움직이는 블록을 딱 맞는 순간에 탭. 어긋나면 잘리고, 완벽하면 다시 넓어집니다. 구름 위까지!</p>
             <ul class="tags"><li>원탭</li><li>완벽 콤보</li><li>무한 층</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_tower_high">0</b></div>
-              <a class="play" href="tower/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="원탭" data-q="오빗 점프 원탭 우주 원탭 중력 포획 별 수집" style="--c:#ff7a45;--cr:255,122,69">
           <a class="cover" href="orbit/" aria-label="오빗 점프 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_orbit_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">06</span><picture><source type="image/webp" srcset="assets/thumbs/orbit.webp"><img src="assets/orbit-card.jpg" alt="오빗 점프 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">ONE-TAP SPACE</p>
             <h3>오빗 점프</h3>
             <p>행성 주위를 도는 우주선을 알맞은 순간에 발사. 소행성 띠와 움직이는 행성을 넘어 더 깊은 우주로.</p>
             <ul class="tags"><li>원탭</li><li>중력 포획</li><li>별 수집</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_orbit_high">0</b></div>
-              <a class="play" href="orbit/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="액션" data-q="네온 회피 생존 드래그 패턴 6종 폭탄" style="--c:#ff4d6d;--cr:255,77,109">
           <a class="cover" href="dodge/" aria-label="네온 회피 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_dodge_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">07</span><picture><source type="image/webp" srcset="assets/thumbs/dodge.webp"><img src="assets/dodge-card.jpg" alt="네온 회피 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">SURVIVAL</p>
             <h3>네온 회피</h3>
             <p>추적탄, 레이저, 탄막을 손가락 하나로 피하세요. 한 번 맞으면 끝. 버틴 시간이 곧 점수입니다.</p>
             <ul class="tags"><li>드래그</li><li>패턴 6종</li><li>폭탄</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_dodge_high">0</b></div>
-              <a class="play" href="dodge/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="퍼즐" data-q="네온 블록 블록 퍼즐 끌어다 놓기 콤보 시간 제한 없음" style="--c:#7aa2ff;--cr:122,162,255">
           <a class="cover" href="blocks/" aria-label="네온 블록 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_blocks_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">08</span><picture><source type="image/webp" srcset="assets/thumbs/blocks.webp"><img src="assets/blocks-card.jpg" alt="네온 블록 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">BLOCK PUZZLE</p>
             <h3>네온 블록</h3>
             <p>조각을 8×8 판에 끌어다 놓고 가로·세로 줄을 채워 지우세요. 여러 줄을 한 번에 지우면 점수 폭발.</p>
             <ul class="tags"><li>끌어다 놓기</li><li>콤보</li><li>시간 제한 없음</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_blocks_high">0</b></div>
-              <a class="play" href="blocks/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="퍼즐" data-q="지뢰 탐색 클래식 퍼즐 탭·길게 누르기 3단계 최단 기록" style="--c:#4dffd2;--cr:77,255,210">
           <a class="cover" href="mines/" aria-label="지뢰 탐색 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_mines_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">09</span><picture><source type="image/webp" srcset="assets/thumbs/mines.webp"><img src="assets/mines-card.jpg" alt="지뢰 탐색 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">CLASSIC PUZZLE</p>
             <h3>지뢰 탐색</h3>
             <p>숫자를 단서로 지뢰를 피해 모든 칸을 여세요. 첫 칸은 항상 안전, 길게 누르면 깃발. 3단계 난이도.</p>
             <ul class="tags"><li>탭·길게 누르기</li><li>3단계</li><li>최단 기록</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_mines_high">0</b></div>
-              <a class="play" href="mines/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="퍼즐" data-q="스도쿠 숫자 퍼즐 매번 새 퍼즐 메모·힌트 3단계" style="--c:#c3ff5e;--cr:195,255,94">
           <a class="cover" href="sudoku/" aria-label="스도쿠 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_sudoku_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">10</span><picture><source type="image/webp" srcset="assets/thumbs/sudoku.webp"><img src="assets/sudoku-card.jpg" alt="스도쿠 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">NUMBER PUZZLE</p>
             <h3>스도쿠</h3>
             <p>매번 새로 만들어지는, 답이 하나뿐인 퍼즐. 메모와 힌트로 차근차근, 실수는 3번까지.</p>
             <ul class="tags"><li>매번 새 퍼즐</li><li>메모·힌트</li><li>3단계</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_sudoku_high">0</b></div>
-              <a class="play" href="sudoku/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="원탭" data-q="네온 동굴 원탭 비행 누르기 좁아지는 동굴 크리스털" style="--c:#5effc8;--cr:94,255,200">
           <a class="cover" href="cave/" aria-label="네온 동굴 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_cave_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">11</span><picture><source type="image/webp" srcset="assets/thumbs/cave.webp"><img src="assets/cave-card.jpg" alt="네온 동굴 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">HOLD &amp; FLY</p>
             <h3>네온 동굴</h3>
             <p>누르고 있으면 떠오르고, 떼면 내려갑니다. 점점 좁아지는 동굴 벽과 기둥 사이를 아슬아슬하게 빠져나가세요.</p>
             <ul class="tags"><li>누르기</li><li>좁아지는 동굴</li><li>크리스털</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_cave_high">0</b></div>
-              <a class="play" href="cave/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="원탭" data-q="타이밍 링 타이밍 원탭 반응 속도 방향 전환" style="--c:#ff9ecf;--cr:255,158,207">
           <a class="cover" href="ring/" aria-label="타이밍 링 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_ring_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">12</span><picture><source type="image/webp" srcset="assets/thumbs/ring.webp"><img src="assets/ring-card.jpg" alt="타이밍 링 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">TIMING</p>
             <h3>타이밍 링</h3>
             <p>돌아가는 바늘이 빛나는 구간에 들어왔을 때 탭! 맞힐 때마다 구간은 좁아지고 바늘은 빨라지고 방향이 바뀝니다.</p>
             <ul class="tags"><li>원탭</li><li>반응 속도</li><li>방향 전환</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_ring_high">0</b></div>
-              <a class="play" href="ring/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="액션" data-q="바람 궁수 양궁 당겨서 쏘기 바람 10발" style="--c:#ffd166;--cr:255,209,102">
           <a class="cover" href="archery/" aria-label="바람 궁수 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_archery_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">13</span><picture><source type="image/webp" srcset="assets/thumbs/archery.webp"><img src="assets/archery-card.jpg" alt="바람 궁수 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">ARCHERY</p>
             <h3>바람 궁수</h3>
             <p>활을 당겨 각도와 힘을 정하고 놓으세요. 바람과 거리가 매번 바뀌는 과녁, 화살 10발로 최고 점수에 도전!</p>
             <ul class="tags"><li>당겨서 쏘기</li><li>바람</li><li>10발</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_archery_high">0</b></div>
-              <a class="play" href="archery/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="원탭" data-q="네온 하이웨이 레이싱 좌우 탭 니트로 돌파 코인 콤보" style="--c:#ff7a45;--cr:255,122,69">
           <a class="cover" href="lanes/" aria-label="네온 하이웨이 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_lanes_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">14</span><picture><source type="image/webp" srcset="assets/thumbs/lanes.webp"><img src="assets/lanes-card.jpg" alt="네온 하이웨이 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">LANE RACER</p>
             <h3>네온 하이웨이</h3>
             <p>코인 콤보와 니트로로 질주하는 3차선 네온 레이싱. 니트로가 차면 차를 부수고 2배 점수, 방패는 부딪힘을 한 번 막아 줍니다.</p>
             <ul class="tags"><li>좌우 탭</li><li>니트로 돌파</li><li>코인 콤보</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_lanes_high">0</b></div>
-              <a class="play" href="lanes/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="원탭" data-q="중력 반전 원탭 러너 원탭 위아래 뒤집기 끝없는 맵" style="--c:#7aa2ff;--cr:122,162,255">
           <a class="cover" href="gravity/" aria-label="중력 반전 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_gravity_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">15</span><picture><source type="image/webp" srcset="assets/thumbs/gravity.webp"><img src="assets/gravity-card.jpg" alt="중력 반전 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">GRAVITY FLIP</p>
             <h3>중력 반전</h3>
             <p>탭하면 중력이 뒤집혀 바닥과 천장을 오갑니다. 위아래 가시와 낭떠러지를 피해 끝없이 달려 보세요.</p>
             <ul class="tags"><li>원탭</li><li>위아래 뒤집기</li><li>끝없는 맵</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_gravity_high">0</b></div>
-              <a class="play" href="gravity/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="액션" data-q="우주 광부 우주 슈팅 드래그 비행 자동 사격 운석 분열" style="--c:#9be7ff;--cr:155,231,255">
           <a class="cover" href="rocks/" aria-label="우주 광부 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_rocks_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">16</span><picture><source type="image/webp" srcset="assets/thumbs/rocks.webp"><img src="assets/rocks-card.jpg" alt="우주 광부 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">SPACE MINER</p>
             <h3>우주 광부</h3>
             <p>드래그한 방향으로 우주선이 날아가며 자동으로 쏩니다. 운석을 부수면 작게 쪼개져요. 광석을 모아 업그레이드!</p>
             <ul class="tags"><li>드래그 비행</li><li>자동 사격</li><li>운석 분열</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_rocks_high">0</b></div>
-              <a class="play" href="rocks/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="액션" data-q="네온 슬래시 베기 스와이프 콤보 베기 폭탄 주의" style="--c:#ff5ec4;--cr:255,94,196">
           <a class="cover" href="slash/" aria-label="네온 슬래시 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_slash_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">17</span><picture><source type="image/webp" srcset="assets/thumbs/slash.webp"><img src="assets/slash-card.jpg" alt="네온 슬래시 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">SLICE</p>
             <h3>네온 슬래시</h3>
             <p>튀어 오르는 도형을 손가락으로 그어 베세요. 한 번에 여러 개를 베면 콤보, 폭탄은 절대 건드리지 말 것!</p>
             <ul class="tags"><li>스와이프</li><li>콤보 베기</li><li>폭탄 주의</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_slash_high">0</b></div>
-              <a class="play" href="slash/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="액션" data-q="에어 하키 대전 드래그 컴퓨터 대전 7점 승부 2인 둘이서 2인용" style="--c:#5ee7ff;--cr:94,231,255">
           <a class="cover" href="hockey/" aria-label="에어 하키 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_hockey_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">18</span><picture><source type="image/webp" srcset="assets/thumbs/hockey.webp"><img src="assets/hockey-card.jpg" alt="에어 하키 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">AIR HOCKEY</p>
             <h3>에어 하키<span class="gc-duo" title="한 화면에서 둘이 함께 플레이">2인</span></h3>
             <p>컴퓨터와 하는 에어 하키. 말렛을 끌어 퍽을 쳐 넣으세요. 7점 먼저 내면 승리, 이길수록 상대가 강해집니다.</p>
             <ul class="tags"><li>드래그</li><li>컴퓨터 대전</li><li>7점 승부</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_hockey_high">0</b></div>
-              <a class="play" href="hockey/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="액션" data-q="골키퍼 막기 드래그 곡선 슛 3골 실점 끝" style="--c:#7dff9b;--cr:125,255,155">
           <a class="cover" href="keeper/" aria-label="골키퍼 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_keeper_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">19</span><picture><source type="image/webp" srcset="assets/thumbs/keeper.webp"><img src="assets/keeper-card.jpg" alt="골키퍼 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">GOALKEEPER</p>
             <h3>골키퍼</h3>
             <p>날아오는 슛을 손가락으로 막으세요. 곡선 슛, 빠른 슛, 페인트까지. 몇 골이나 막을 수 있을까요?</p>
             <ul class="tags"><li>드래그</li><li>곡선 슛</li><li>3골 실점 끝</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_keeper_high">0</b></div>
-              <a class="play" href="keeper/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="두뇌" data-q="두더지 탭 반응 탭 60초 황금 두더지" style="--c:#ffb547;--cr:255,181,71">
           <a class="cover" href="whack/" aria-label="두더지 탭 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_whack_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">20</span><picture><source type="image/webp" srcset="assets/thumbs/whack.webp"><img src="assets/whack-card.jpg" alt="두더지 탭 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">WHACK</p>
             <h3>두더지 탭</h3>
             <p>구멍에서 튀어나오는 두더지를 재빨리 탭! 황금 두더지는 3배, 폭탄 두더지는 피하세요. 60초 승부.</p>
             <ul class="tags"><li>탭</li><li>60초</li><li>황금 두더지</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_whack_high">0</b></div>
-              <a class="play" href="whack/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="액션" data-q="탑뷰 레이서 레이싱 드래그 조향 구불길 부스터" style="--c:#ffe066;--cr:255,224,102">
           <a class="cover" href="racer/" aria-label="탑뷰 레이서 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_racer_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">21</span><picture><source type="image/webp" srcset="assets/thumbs/racer.webp"><img src="assets/racer-card.jpg" alt="탑뷰 레이서 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">TOP-DOWN RACE</p>
             <h3>탑뷰 레이서</h3>
             <p>드래그로 핸들을 꺾어 구불구불한 도로를 달리세요. 길 밖으로 나가면 감속, 장애물은 피하고 부스터는 챙기고!</p>
             <ul class="tags"><li>드래그 조향</li><li>구불길</li><li>부스터</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_racer_high">0</b></div>
-              <a class="play" href="racer/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="액션" data-q="큰 물고기 성장 드래그 성장 먹이 사슬" style="--c:#4dd8ff;--cr:77,216,255">
           <a class="cover" href="fishy/" aria-label="큰 물고기 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_fishy_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">22</span><picture><source type="image/webp" srcset="assets/thumbs/fishy.webp"><img src="assets/fishy-card.jpg" alt="큰 물고기 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">GROW FISH</p>
             <h3>큰 물고기</h3>
             <p>나보다 작은 물고기를 먹고 점점 커지세요. 나보다 큰 물고기에게 먹히면 끝. 바다의 왕이 되어 보세요!</p>
             <ul class="tags"><li>드래그</li><li>성장</li><li>먹이 사슬</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_fishy_high">0</b></div>
-              <a class="play" href="fishy/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="액션" data-q="도시 방어 방어 탭 요격 연쇄 폭발 웨이브" style="--c:#ff7a45;--cr:255,122,69">
           <a class="cover" href="defense/" aria-label="도시 방어 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_defense_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">23</span><picture><source type="image/webp" srcset="assets/thumbs/defense.webp"><img src="assets/defense-card.jpg" alt="도시 방어 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">MISSILE DEFENSE</p>
             <h3>도시 방어</h3>
             <p>떨어지는 미사일을 탭해서 공중 폭발로 막으세요. 폭발에 휘말린 미사일도 함께 터집니다. 도시를 지켜라!</p>
             <ul class="tags"><li>탭 요격</li><li>연쇄 폭발</li><li>웨이브</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_defense_high">0</b></div>
-              <a class="play" href="defense/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="액션" data-q="네온 서바이버 생존 슈팅 드래그 이동 자동 공격 능력 선택" style="--c:#c3ff5e;--cr:195,255,94">
           <a class="cover" href="survivor/" aria-label="네온 서바이버 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_survivor_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">24</span><picture><source type="image/webp" srcset="assets/thumbs/survivor.webp"><img src="assets/survivor-card.jpg" alt="네온 서바이버 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">SURVIVOR</p>
             <h3>네온 서바이버</h3>
             <p>몰려드는 적 사이에서 버티세요. 공격은 자동, 레벨업마다 능력 3개 중 하나를 골라 점점 강해집니다.</p>
             <ul class="tags"><li>드래그 이동</li><li>자동 공격</li><li>능력 선택</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_survivor_high">0</b></div>
-              <a class="play" href="survivor/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="퍼즐" data-q="네온 미로 미로 스와이프 무한 미로 시간 제한" style="--c:#ffd166;--cr:255,209,102">
           <a class="cover" href="maze/" aria-label="네온 미로 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_maze_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">25</span><picture><source type="image/webp" srcset="assets/thumbs/maze.webp"><img src="assets/maze-card.jpg" alt="네온 미로 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">MAZE</p>
             <h3>네온 미로</h3>
             <p>매번 새로 만들어지는 미로를 빠져나가세요. 별을 모으면 보너스, 단계가 올라갈수록 미로가 커지고 시간은 빠듯해집니다.</p>
             <ul class="tags"><li>스와이프</li><li>무한 미로</li><li>시간 제한</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_maze_high">0</b></div>
-              <a class="play" href="maze/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="액션" data-q="구름 점프 점프 좌우 드래그 무한 상승 스프링·로켓" style="--c:#9be7ff;--cr:155,231,255">
           <a class="cover" href="jumper/" aria-label="구름 점프 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_jumper_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">26</span><picture><source type="image/webp" srcset="assets/thumbs/jumper.webp"><img src="assets/jumper-card.jpg" alt="구름 점프 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">SKY JUMPER</p>
             <h3>구름 점프</h3>
             <p>발판을 밟고 통통 튀어 하늘 높이 올라가세요. 좌우로 끌어 방향을 잡고, 스프링과 로켓으로 한 번에 쭉!</p>
             <ul class="tags"><li>좌우 드래그</li><li>무한 상승</li><li>스프링·로켓</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_jumper_high">0</b></div>
-              <a class="play" href="jumper/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="액션" data-q="포격전 포격 각도·힘 조절 바람 턴제 대결" style="--c:#ff9e4d;--cr:255,158,77">
           <a class="cover" href="artillery/" aria-label="포격전 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_artillery_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">27</span><picture><source type="image/webp" srcset="assets/thumbs/artillery.webp"><img src="assets/artillery-card.jpg" alt="포격전 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">ARTILLERY</p>
             <h3>포격전</h3>
             <p>언덕 너머 적 포대를 맞혀라! 각도와 힘을 정해 쏘고, 바람과 지형을 읽어야 합니다. 이길수록 적이 정확해져요.</p>
             <ul class="tags"><li>각도·힘 조절</li><li>바람</li><li>턴제 대결</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_artillery_high">0</b></div>
-              <a class="play" href="artillery/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="액션" data-q="네온 핀볼 핀볼 좌우 탭 범퍼 콤보 공 3개" style="--c:#ff5ec4;--cr:255,94,196">
           <a class="cover" href="pinball/" aria-label="네온 핀볼 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_pinball_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">28</span><picture><source type="image/webp" srcset="assets/thumbs/pinball.webp"><img src="assets/pinball-card.jpg" alt="네온 핀볼 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">PINBALL</p>
             <h3>네온 핀볼</h3>
             <p>화면 왼쪽·오른쪽을 눌러 플리퍼를 치세요. 범퍼와 타깃을 맞혀 점수를 쌓고, 공 3개로 최고 기록 도전!</p>
             <ul class="tags"><li>좌우 탭</li><li>범퍼 콤보</li><li>공 3개</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_pinball_high">0</b></div>
-              <a class="play" href="pinball/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="퍼즐" data-q="숫자 밀기 슬라이드 퍼즐 탭으로 밀기 3단계 최소 이동" style="--c:#5ee7ff;--cr:94,231,255">
           <a class="cover" href="slide/" aria-label="숫자 밀기 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_slide_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">29</span><picture><source type="image/webp" srcset="assets/thumbs/slide.webp"><img src="assets/slide-card.jpg" alt="숫자 밀기 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">SLIDING PUZZLE</p>
             <h3>숫자 밀기</h3>
             <p>빈칸 옆 숫자 조각을 밀어 1부터 순서대로 맞추세요. 3×3부터 5×5까지, 적은 횟수로 빨리 풀수록 고득점.</p>
             <ul class="tags"><li>탭으로 밀기</li><li>3단계</li><li>최소 이동</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_slide_high">0</b></div>
-              <a class="play" href="slide/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="퍼즐" data-q="불 끄기 논리 퍼즐 탭 논리 무한 단계" style="--c:#ffe066;--cr:255,224,102">
           <a class="cover" href="lights/" aria-label="불 끄기 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_lights_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">30</span><picture><source type="image/webp" srcset="assets/thumbs/lights.webp"><img src="assets/lights-card.jpg" alt="불 끄기 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">LIGHTS OUT</p>
             <h3>불 끄기</h3>
             <p>칸을 누르면 그 칸과 상하좌우가 함께 켜지고 꺼집니다. 모든 불을 끄세요! 단계가 오를수록 판이 커집니다.</p>
             <ul class="tags"><li>탭</li><li>논리</li><li>무한 단계</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_lights_high">0</b></div>
-              <a class="play" href="lights/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="퍼즐" data-q="보석 매치 매치 퍼즐 스와이프 연쇄 특수 보석" style="--c:#ff7aa8;--cr:255,122,168">
           <a class="cover" href="gems/" aria-label="보석 매치 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_gems_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">31</span><picture><source type="image/webp" srcset="assets/thumbs/gems.webp"><img src="assets/gems-card.jpg" alt="보석 매치 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">MATCH 3</p>
             <h3>보석 매치</h3>
             <p>옆 보석과 자리를 바꿔 같은 색 3개를 이으세요. 4개는 줄 폭탄, 5개는 색 폭탄! 30번 안에 최고 점수.</p>
             <ul class="tags"><li>스와이프</li><li>연쇄</li><li>특수 보석</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_gems_high">0</b></div>
-              <a class="play" href="gems/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="두뇌" data-q="카드 짝 맞추기 기억력 탭 기억력 단계 상승" style="--c:#b48cff;--cr:180,140,255">
           <a class="cover" href="memory/" aria-label="카드 짝 맞추기 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_memory_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">32</span><picture><source type="image/webp" srcset="assets/thumbs/memory.webp"><img src="assets/memory-card.jpg" alt="카드 짝 맞추기 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">MEMORY</p>
             <h3>카드 짝 맞추기</h3>
             <p>카드를 두 장씩 뒤집어 같은 그림을 찾으세요. 단계가 오를수록 카드가 많아집니다. 기억력 테스트!</p>
             <ul class="tags"><li>탭</li><li>기억력</li><li>단계 상승</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_memory_high">0</b></div>
-              <a class="play" href="memory/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="두뇌" data-q="빛 순서 기억 기억력 순서 기억 스피드 모드 음계 사운드" style="--c:#4dffd2;--cr:77,255,210">
           <a class="cover" href="sequence/" aria-label="빛 순서 기억 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_sequence_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">33</span><picture><source type="image/webp" srcset="assets/thumbs/sequence.webp"><img src="assets/sequence-card.jpg" alt="빛 순서 기억 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">SEQUENCE</p>
             <h3>빛 순서 기억</h3>
             <p>빛과 소리의 순서를 따라 누르는 기억력 게임. 기본 모드는 실수를 한 번 봐주고, 스피드 모드는 제한 시간 안에 1.5배 점수로 겨룹니다.</p>
             <ul class="tags"><li>순서 기억</li><li>스피드 모드</li><li>음계 사운드</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_sequence_high">0</b></div>
-              <a class="play" href="sequence/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="퍼즐" data-q="파이프 연결 연결 퍼즐 탭으로 회전 연결 무한 단계" style="--c:#5effc8;--cr:94,255,200">
           <a class="cover" href="pipes/" aria-label="파이프 연결 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_pipes_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">34</span><picture><source type="image/webp" srcset="assets/thumbs/pipes.webp"><img src="assets/pipes-card.jpg" alt="파이프 연결 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">PIPE PUZZLE</p>
             <h3>파이프 연결</h3>
             <p>파이프 조각을 돌려 물이 모든 집에 닿게 연결하세요. 매번 새로운 판, 판이 점점 커집니다.</p>
             <ul class="tags"><li>탭으로 회전</li><li>연결</li><li>무한 단계</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_pipes_high">0</b></div>
-              <a class="play" href="pipes/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="퍼즐" data-q="네모 로직 그림 퍼즐 논리 칠하기 3단계" style="--c:#ff9e4d;--cr:255,158,77">
           <a class="cover" href="nonogram/" aria-label="네모 로직 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_nonogram_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">35</span><picture><source type="image/webp" srcset="assets/thumbs/nonogram.webp"><img src="assets/nonogram-card.jpg" alt="네모 로직 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">NONOGRAM</p>
             <h3>네모 로직</h3>
             <p>줄마다 적힌 숫자를 단서로 칸을 칠해 숨은 그림을 완성하세요. 5×5부터 10×10까지 매번 새 퍼즐.</p>
             <ul class="tags"><li>논리</li><li>칠하기</li><li>3단계</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_nonogram_high">0</b></div>
-              <a class="play" href="nonogram/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="퍼즐" data-q="버블 팡 버블 슈터 조준·발사 연쇄 낙하 천장 하강" style="--c:#7aa2ff;--cr:122,162,255">
           <a class="cover" href="bubbles/" aria-label="버블 팡 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_bubbles_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">36</span><picture><source type="image/webp" srcset="assets/thumbs/bubbles.webp"><img src="assets/bubbles-card.jpg" alt="버블 팡 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">BUBBLE SHOOTER</p>
             <h3>버블 팡</h3>
             <p>조준해서 버블을 쏘아 같은 색 3개 이상을 터뜨리세요. 매달린 버블은 한꺼번에 떨어집니다. 천장이 내려오기 전에!</p>
             <ul class="tags"><li>조준·발사</li><li>연쇄 낙하</li><li>천장 하강</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_bubbles_high">0</b></div>
-              <a class="play" href="bubbles/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="퍼즐" data-q="색 채우기 색 퍼즐 색 고르기 전략 3단계" style="--c:#ff5ec4;--cr:255,94,196">
           <a class="cover" href="flood/" aria-label="색 채우기 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_flood_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">37</span><picture><source type="image/webp" srcset="assets/thumbs/flood.webp"><img src="assets/flood-card.jpg" alt="색 채우기 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">FLOOD FILL</p>
             <h3>색 채우기</h3>
             <p>왼쪽 위에서 시작해 색을 바꿔 판 전체를 한 색으로 채우세요. 정해진 횟수 안에 해내야 합니다.</p>
             <ul class="tags"><li>색 고르기</li><li>전략</li><li>3단계</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_flood_high">0</b></div>
-              <a class="play" href="flood/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="퍼즐" data-q="타일 짝 잇기 짝 잇기 탭 두 번 꺾기 셔플" style="--c:#c3ff5e;--cr:195,255,94">
           <a class="cover" href="pairs/" aria-label="타일 짝 잇기 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_pairs_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">38</span><picture><source type="image/webp" srcset="assets/thumbs/pairs.webp"><img src="assets/pairs-card.jpg" alt="타일 짝 잇기 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">TILE MATCH</p>
             <h3>타일 짝 잇기</h3>
             <p>같은 그림 타일 두 개를 선으로 이어 지우세요. 선은 두 번까지만 꺾일 수 있어요. 시간 안에 판을 비우세요!</p>
             <ul class="tags"><li>탭</li><li>두 번 꺾기</li><li>셔플</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_pairs_high">0</b></div>
-              <a class="play" href="pairs/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="보드·카드" data-q="점과 상자 두뇌 대전 탭으로 선 긋기 컴퓨터 대전 3단계 2인 둘이서 2인용" style="--c:#5ee7ff;--cr:94,231,255">
           <a class="cover" href="dots/" aria-label="점과 상자 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_dots_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">39</span><picture><source type="image/webp" srcset="assets/thumbs/dots.webp"><img src="assets/dots-card.jpg" alt="점과 상자 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">DOTS &amp; BOXES</p>
             <h3>점과 상자<span class="gc-duo" title="한 화면에서 둘이 함께 플레이">2인</span></h3>
             <p>점 사이에 선을 하나씩 그어 상자를 완성하세요. 상자를 닫으면 한 번 더! 컴퓨터보다 많은 상자를 차지하면 승리.</p>
             <ul class="tags"><li>탭으로 선 긋기</li><li>컴퓨터 대전</li><li>3단계</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_dots_high">0</b></div>
-              <a class="play" href="dots/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="보드·카드" data-q="오목 오목 탭으로 두기 컴퓨터 대전 3단계 2인 둘이서 2인용" style="--c:#ffd166;--cr:255,209,102">
           <a class="cover" href="gomoku/" aria-label="오목 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_gomoku_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">40</span><picture><source type="image/webp" srcset="assets/thumbs/gomoku.webp"><img src="assets/gomoku-card.jpg" alt="오목 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">GOMOKU</p>
             <h3>오목<span class="gc-duo" title="한 화면에서 둘이 함께 플레이">2인</span></h3>
             <p>가로·세로·대각선으로 5개를 먼저 놓으면 승리! 컴퓨터는 공격과 수비를 모두 계산합니다. 3단계 난이도.</p>
             <ul class="tags"><li>탭으로 두기</li><li>컴퓨터 대전</li><li>3단계</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_gomoku_high">0</b></div>
-              <a class="play" href="gomoku/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="보드·카드" data-q="리버시 뒤집기 탭 뒤집기 컴퓨터 대전 2인 둘이서 2인용" style="--c:#7dff9b;--cr:125,255,155">
           <a class="cover" href="reversi/" aria-label="리버시 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_reversi_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">41</span><picture><source type="image/webp" srcset="assets/thumbs/reversi.webp"><img src="assets/reversi-card.jpg" alt="리버시 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">REVERSI</p>
             <h3>리버시<span class="gc-duo" title="한 화면에서 둘이 함께 플레이">2인</span></h3>
             <p>상대 돌을 내 돌 사이에 가두면 내 색으로 뒤집힙니다. 판이 다 찼을 때 돌이 많은 쪽이 승리.</p>
             <ul class="tags"><li>탭</li><li>뒤집기</li><li>컴퓨터 대전</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_reversi_high">0</b></div>
-              <a class="play" href="reversi/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="보드·카드" data-q="솔리테어 카드 탭·드래그 클론다이크 자동 정리" style="--c:#ff7aa8;--cr:255,122,168">
           <a class="cover" href="solitaire/" aria-label="솔리테어 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_solitaire_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">42</span><picture><source type="image/webp" srcset="assets/thumbs/solitaire.webp"><img src="assets/solitaire-card.jpg" alt="솔리테어 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">SOLITAIRE</p>
             <h3>솔리테어</h3>
             <p>카드를 색을 번갈아 내림차순으로 쌓고, 무늬별로 A부터 K까지 모으세요. 끌어다 놓거나 탭하면 자동 이동!</p>
             <ul class="tags"><li>탭·드래그</li><li>클론다이크</li><li>자동 정리</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_solitaire_high">0</b></div>
-              <a class="play" href="solitaire/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="보드·카드" data-q="블랙잭 카드 베팅 히트·스탠드 칩 모으기" style="--c:#4dffd2;--cr:77,255,210">
           <a class="cover" href="blackjack/" aria-label="블랙잭 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_blackjack_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">43</span><picture><source type="image/webp" srcset="assets/thumbs/blackjack.webp"><img src="assets/blackjack-card.jpg" alt="블랙잭 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">BLACKJACK</p>
             <h3>블랙잭</h3>
             <p>딜러보다 21에 가깝게! 칩 1000개로 시작해 베팅하고, 히트·스탠드·더블로 승부하세요. 칩이 바닥나면 끝.</p>
             <ul class="tags"><li>베팅</li><li>히트·스탠드</li><li>칩 모으기</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_blackjack_high">0</b></div>
-              <a class="play" href="blackjack/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="두뇌" data-q="숫자 야구 숫자 추리 추리 후보 메모 랭크 S/A/B" style="--c:#9be7ff;--cr:155,231,255">
           <a class="cover" href="baseball/" aria-label="숫자 야구 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_baseball_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">44</span><picture><source type="image/webp" srcset="assets/thumbs/baseball.webp"><img src="assets/baseball-card.jpg" alt="숫자 야구 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">BULLS &amp; COWS</p>
             <h3>숫자 야구</h3>
             <p>네온 키패드와 후보 메모로 숨은 숫자를 맞히는 숫자 야구. 적게 물어볼수록 랭크가 높습니다(S+·S·A·B).</p>
             <ul class="tags"><li>추리</li><li>후보 메모</li><li>랭크 S/A/B</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_baseball_high">0</b></div>
-              <a class="play" href="baseball/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="두뇌" data-q="반응 속도 반응 탭 5회 평균 ms 측정 2인 둘이서 2인용" style="--c:#ff4d6d;--cr:255,77,109">
           <a class="cover" href="reaction/" aria-label="반응 속도 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_reaction_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">45</span><picture><source type="image/webp" srcset="assets/thumbs/reaction.webp"><img src="assets/reaction-card.jpg" alt="반응 속도 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">REACTION</p>
             <h3>반응 속도<span class="gc-duo" title="한 화면에서 둘이 함께 플레이">2인</span></h3>
             <p>화면이 초록으로 바뀌는 순간 탭! 5번 측정한 평균 반응 속도로 점수가 매겨집니다. 너무 빨리 누르면 실격.</p>
             <ul class="tags"><li>탭</li><li>5회 평균</li><li>ms 측정</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_reaction_high">0</b></div>
-              <a class="play" href="reaction/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="두뇌" data-q="암산 레이스 암산 숫자 입력 60초 콤보" style="--c:#ffd166;--cr:255,209,102">
           <a class="cover" href="math/" aria-label="암산 레이스 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_math_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">46</span><picture><source type="image/webp" srcset="assets/thumbs/math.webp"><img src="assets/math-card.jpg" alt="암산 레이스 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">MENTAL MATH</p>
             <h3>암산 레이스</h3>
             <p>60초 동안 계산 문제를 최대한 많이 푸세요. 맞히면 시간 +2초, 틀리면 -3초. 연속 정답일수록 어려워집니다.</p>
             <ul class="tags"><li>숫자 입력</li><li>60초</li><li>콤보</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_math_high">0</b></div>
-              <a class="play" href="math/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="두뇌" data-q="색깔 함정 집중력 색 고르기 45초 집중력" style="--c:#b48cff;--cr:180,140,255">
           <a class="cover" href="stroop/" aria-label="색깔 함정 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_stroop_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">47</span><picture><source type="image/webp" srcset="assets/thumbs/stroop.webp"><img src="assets/stroop-card.jpg" alt="색깔 함정 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">STROOP</p>
             <h3>색깔 함정</h3>
             <p>글자의 뜻이 아니라 글자의 색을 고르세요! 머리와 눈이 싸우는 집중력 게임. 45초 동안 최대한 많이.</p>
             <ul class="tags"><li>색 고르기</li><li>45초</li><li>집중력</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_stroop_high">0</b></div>
-              <a class="play" href="stroop/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="액션" data-q="에임 트레이너 에임 탭 30초 정확도" style="--c:#5ee7ff;--cr:94,231,255">
           <a class="cover" href="aim/" aria-label="에임 트레이너 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_aim_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">48</span><picture><source type="image/webp" srcset="assets/thumbs/aim.webp"><img src="assets/aim-card.jpg" alt="에임 트레이너 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">AIM TRAINER</p>
             <h3>에임 트레이너</h3>
             <p>나타났다 사라지는 과녁을 재빨리 탭하세요. 가운데를 맞힐수록 고득점, 30초 동안 정확도와 속도를 모두 잡아라!</p>
             <ul class="tags"><li>탭</li><li>30초</li><li>정확도</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_aim_high">0</b></div>
-              <a class="play" href="aim/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="두뇌" data-q="다른 색 찾기 색감 탭 색감 테스트 단계 상승" style="--c:#7dff9b;--cr:125,255,155">
           <a class="cover" href="oddcolor/" aria-label="다른 색 찾기 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_oddcolor_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">49</span><picture><source type="image/webp" srcset="assets/thumbs/oddcolor.webp"><img src="assets/oddcolor-card.jpg" alt="다른 색 찾기 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">ODD COLOR</p>
             <h3>다른 색 찾기</h3>
             <p>타일 중 딱 하나만 색이 미묘하게 다릅니다. 찾아서 탭! 단계가 오를수록 칸은 많아지고 색 차이는 작아집니다.</p>
             <ul class="tags"><li>탭</li><li>색감 테스트</li><li>단계 상승</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_oddcolor_high">0</b></div>
-              <a class="play" href="oddcolor/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="두뇌" data-q="숫자 순서 찾기 집중력 탭 시간 기록 집중력" style="--c:#ff9e4d;--cr:255,158,77">
           <a class="cover" href="schulte/" aria-label="숫자 순서 찾기 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_schulte_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">50</span><picture><source type="image/webp" srcset="assets/thumbs/schulte.webp"><img src="assets/schulte-card.jpg" alt="숫자 순서 찾기 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">SCHULTE TABLE</p>
             <h3>숫자 순서 찾기</h3>
             <p>흩어진 숫자를 1부터 차례대로 빠르게 누르세요. 5×5 판의 1~25를 몇 초 만에 찾을 수 있나요?</p>
             <ul class="tags"><li>탭</li><li>시간 기록</li><li>집중력</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_schulte_high">0</b></div>
-              <a class="play" href="schulte/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="보드·카드" data-q="바둑 묘수풀이 바둑 수읽기 탭 수읽기 연속 정답" style="--c:#f2c879;--cr:242,200,121">
           <a class="cover" href="baduk/" aria-label="바둑 묘수풀이 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_baduk_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">51</span><picture><source type="image/webp" srcset="assets/thumbs/baduk.webp"><img src="assets/baduk-card.jpg" alt="바둑 묘수풀이 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">GO PUZZLE</p>
             <h3>바둑 묘수풀이</h3>
             <p>표시된 백 돌을 정해진 수 안에 잡는 첫 수를 찾으세요. 2수 단수 문제부터 4수 수읽기까지 연속으로 도전!</p>
             <ul class="tags"><li>탭</li><li>수읽기</li><li>연속 정답</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_baduk_high">0</b></div>
-              <a class="play" href="baduk/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="퍼즐" data-q="떨어지는 블록 낙하 퍼즐 밀어서 이동 보관(홀드) 콤보" style="--c:#5ee7ff;--cr:94,231,255">
           <a class="cover" href="fall/" aria-label="떨어지는 블록 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_fall_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">52</span><picture><source type="image/webp" srcset="assets/thumbs/fall.webp"><img src="assets/fall-card.jpg" alt="떨어지는 블록 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">FALLING BLOCKS</p>
             <h3>떨어지는 블록</h3>
             <p>떨어지는 블록을 돌려 맞춰 가로 줄을 지우세요. 4줄을 한 번에 지우는 손맛과 연속 콤보에 도전!</p>
             <ul class="tags"><li>밀어서 이동</li><li>보관(홀드)</li><li>콤보</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_fall_high">0</b></div>
-              <a class="play" href="fall/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="액션" data-q="운명의 소환진 소환 디펜스 소환 합성 보스" style="--c:#c6a15a;--cr:198,161,90">
           <a class="cover" href="summon/" aria-label="운명의 소환진 플레이"></a>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_summon_high">0</b></div><span class="gc-badges"></span></div>
           <div class="gc-art"><span class="gc-no">53</span><picture><source type="image/webp" srcset="assets/thumbs/summon.webp"><img src="assets/summon-card.jpg" alt="운명의 소환진 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">SUMMON DEFENSE</p>
             <h3>운명의 소환진</h3>
             <p>영웅을 무작위로 소환하고 같은 영웅을 합쳐 성문을 지키세요. 10웨이브마다 보스와 운명의 카드가 나옵니다.</p>
             <ul class="tags"><li>소환</li><li>합성</li><li>보스</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_summon_high">0</b></div>
-              <a class="play" href="summon/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="액션" data-q="네온 마블 액션 퍼즐 조준 사격 연쇄 콤보 보스 웨이브" style="--c:#ff3f9a;--cr:255,63,154">
           <a class="cover" href="marble/" aria-label="네온 마블 플레이"></a>
-          <div class="gc-art"><span class="gc-no">54</span><span class="gc-new">NEW</span><picture><source type="image/webp" srcset="assets/thumbs/marble.webp"><img src="assets/marble-card.jpg" alt="네온 마블 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_marble_high">0</b></div><span class="gc-badges"><span class="gc-new">NEW</span></span></div>
+          <div class="gc-art"><span class="gc-no">54</span><picture><source type="image/webp" srcset="assets/thumbs/marble.webp"><img src="assets/marble-card.jpg" alt="네온 마블 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">MARBLE CHAIN</p>
             <h3>네온 마블</h3>
             <p>소용돌이를 도는 구슬 사슬에 구슬을 쏘아 끼우세요. 같은 색 3개를 붙이면 터지고, 연쇄가 이어지면 피버가 터집니다.</p>
             <ul class="tags"><li>조준 사격</li><li>연쇄 콤보</li><li>보스 웨이브</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_marble_high">0</b></div>
-              <a class="play" href="marble/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="퍼즐" data-q="컬러 플로우 컬러 플로우 드래그 퍼즐 30개 레벨 최단 기록" style="--c:#ffd08a;--cr:255,208,138">
           <a class="cover" href="flow/" aria-label="컬러 플로우 플레이"></a>
-          <div class="gc-art"><span class="gc-no">55</span><span class="gc-new">NEW</span><picture><source type="image/webp" srcset="assets/thumbs/flow.webp"><img src="assets/flow-card.jpg" alt="컬러 플로우 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_flow_high">0</b></div><span class="gc-badges"><span class="gc-new">NEW</span></span></div>
+          <div class="gc-art"><span class="gc-no">55</span><picture><source type="image/webp" srcset="assets/thumbs/flow.webp"><img src="assets/flow-card.jpg" alt="컬러 플로우 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">COLOR FLOW</p>
             <h3>컬러 플로우</h3>
             <p>같은 색 원끼리 길을 이어 빈칸을 모두 채우세요. 30개 레벨, 빨리 풀수록 좋은 기록!</p>
             <ul class="tags"><li>드래그 퍼즐</li><li>30개 레벨</li><li>최단 기록</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_flow_high">0</b></div>
-              <a class="play" href="flow/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
         <article class="gc" data-cat="액션" data-q="LAST CITY 3D 생존 3D WebGL 자동 조준 생존자 구조" style="--c:#a8ff60;--cr:168,255,96">
           <a class="cover" href="last-city/" aria-label="LAST CITY 플레이"></a>
-          <div class="gc-art"><span class="gc-no">56</span><span class="gc-new">NEW</span><picture><source type="image/webp" srcset="assets/thumbs/last-city.webp"><img src="assets/last-city-card.jpg" alt="LAST CITY 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_last-city_high">0</b></div><span class="gc-badges"><span class="gc-new">NEW</span></span></div>
+          <div class="gc-art"><span class="gc-no">56</span><picture><source type="image/webp" srcset="assets/thumbs/last-city.webp"><img src="assets/last-city-card.jpg" alt="LAST CITY 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">3D SURVIVAL</p>
             <h3>LAST CITY</h3>
             <p>불 꺼진 폐허 도시에 남은 생존자는 5명. 손전등과 권총 하나로 감염자 무리를 뚫고 경찰차 탈출 지점까지 살아 나오세요.</p>
             <ul class="tags"><li>3D WebGL</li><li>자동 조준</li><li>생존자 구조</li></ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_last-city_high">0</b></div>
-              <a class="play" href="last-city/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>
+      </div>
+      </div>
+      <aside class="hub-side" aria-label="게임 찾기 도구">
+        <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="gameSearch" type="search" placeholder="게임 찾기 (예: 퍼즐, 원탭)" aria-label="게임 찾기"></label>
+        <button class="rand" id="randBtn" type="button" aria-label="아무 게임이나 시작"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg><span>아무거나</span></button>
+        <div class="side-sort" role="group" aria-label="정렬">
+          <button class="on" data-sort="default" aria-pressed="true">기본순</button><button data-sort="new" aria-pressed="false">최신순</button>
+        </div>
+        <div class="side-card">
+          <h3>종류</h3>
+          <div class="filters" role="tablist" aria-label="게임 종류">
+            <button class="on" data-f="all" role="tab" aria-selected="true">전체 <b>56</b></button><button data-f="액션" role="tab" aria-selected="false">액션 <b>20</b></button><button data-f="원탭" role="tab" aria-selected="false">원탭 <b>7</b></button><button data-f="퍼즐" role="tab" aria-selected="false">퍼즐 <b>14</b></button><button data-f="보드·카드" role="tab" aria-selected="false">보드·카드 <b>6</b></button><button data-f="두뇌" role="tab" aria-selected="false">두뇌 <b>9</b></button>
+          </div>
+        </div>
+        <div class="side-card">
+          <h3>내 플레이</h3>
+          <div class="side-prog"><div class="side-prog-top"><span>플레이 완료</span><b id="playedText">0 / 56</b></div><div class="side-prog-bar"><i id="playedBar"></i></div></div>
+        </div>
+      </aside>
       </div>
       <!-- GAMES:END -->
     </div>
@@ -1212,28 +1075,99 @@ footer nav a:hover{color:var(--ink)}
   </section>
   -->
 
-  <section aria-label="특징">
-    <div class="wrap feats">
-      <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg><b>3초 만에 시작</b><span>설치·회원가입 없이 링크만 열면 됩니다.</span></div>
-      <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><b>한 손 터치 조작</b><span>휴대폰은 드래그·스와이프, PC는 키보드.</span></div>
-      <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v10H3z"/><path d="M7 21h10M12 17v4"/></svg><b>테슬라 화면 지원</b><span>차량 브라우저에서도 터치만으로 크게 플레이. 태블릿·PC도 OK.</span></div>
-      <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><b>내 최고기록 저장</b><span>기록은 이 기기 브라우저에만 남습니다.</span></div>
+  <section aria-label="소개">
+    <div class="wrap about">
+      <div>
+        <p class="eyebrow">ABOUT</p>
+        <h2>설치 없이, 바로 한 판</h2>
+        <p class="about-txt">너와 아케이드는 누구나 바로 즐길 수 있는 무료 게임 모음입니다. 회원가입도, 앱 설치도 필요 없습니다. 스마트폰, PC, 테슬라 차량 화면에서 바로 켜지는 게임을 골라 담았습니다.</p>
+        <div class="cta">
+          <a class="btn btn-g" href="about.html">소개 더 보기 →</a>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="statGames">56</b><span>무료 게임</span></div>
+        <div class="stat"><b>5</b><span>게임 장르</span></div>
+        <div class="stat"><b>0</b><span>설치 · 로그인</span></div>
+        <div class="stat"><b>3초</b><span>시작까지</span></div>
+      </div>
     </div>
   </section>
 </main>
 
 <footer>
-  <div class="wrap">
-    <span>© 너와 아케이드 · neowa.kr · <a href="https://pickle.com/i/VGQLR6Q8PCVS" target="_blank" rel="noopener" style="color:var(--amber);font-weight:700">공식 파트너: 피클 AI 비서 ↗</a></span>
-    <nav aria-label="사이트 정보">
-      <a href="ranking/">랭킹</a>
-      <a href="about.html">소개</a>
-      <!-- 스토리 숨김: <a href="characters.html">등장인물</a> -->
-      <a href="contact.html">문의</a>
-      <a href="privacy.html">개인정보처리방침</a>
-    </nav>
-  </div>
-</footer>
+    <div class="wrap">
+      <div class="foot-games">
+      <!-- FOOTGAMES:START (docs/tools/build_hub.py 가 자동 생성) -->
+      <a href="shooting/">별빛 수호대</a>
+      <a href="snake/">네온 스네이크</a>
+      <a href="breakout/">네온 브레이커</a>
+      <a href="runner/">네온 대시</a>
+      <a href="tower/">하늘 탑 쌓기</a>
+      <a href="orbit/">오빗 점프</a>
+      <a href="dodge/">네온 회피</a>
+      <a href="blocks/">네온 블록</a>
+      <a href="mines/">지뢰 탐색</a>
+      <a href="sudoku/">스도쿠</a>
+      <a href="cave/">네온 동굴</a>
+      <a href="ring/">타이밍 링</a>
+      <a href="archery/">바람 궁수</a>
+      <a href="lanes/">네온 하이웨이</a>
+      <a href="gravity/">중력 반전</a>
+      <a href="rocks/">우주 광부</a>
+      <a href="slash/">네온 슬래시</a>
+      <a href="hockey/">에어 하키</a>
+      <a href="keeper/">골키퍼</a>
+      <a href="whack/">두더지 탭</a>
+      <a href="racer/">탑뷰 레이서</a>
+      <a href="fishy/">큰 물고기</a>
+      <a href="defense/">도시 방어</a>
+      <a href="survivor/">네온 서바이버</a>
+      <a href="maze/">네온 미로</a>
+      <a href="jumper/">구름 점프</a>
+      <a href="artillery/">포격전</a>
+      <a href="pinball/">네온 핀볼</a>
+      <a href="slide/">숫자 밀기</a>
+      <a href="lights/">불 끄기</a>
+      <a href="gems/">보석 매치</a>
+      <a href="memory/">카드 짝 맞추기</a>
+      <a href="sequence/">빛 순서 기억</a>
+      <a href="pipes/">파이프 연결</a>
+      <a href="nonogram/">네모 로직</a>
+      <a href="bubbles/">버블 팡</a>
+      <a href="flood/">색 채우기</a>
+      <a href="pairs/">타일 짝 잇기</a>
+      <a href="dots/">점과 상자</a>
+      <a href="gomoku/">오목</a>
+      <a href="reversi/">리버시</a>
+      <a href="solitaire/">솔리테어</a>
+      <a href="blackjack/">블랙잭</a>
+      <a href="baseball/">숫자 야구</a>
+      <a href="reaction/">반응 속도</a>
+      <a href="math/">암산 레이스</a>
+      <a href="stroop/">색깔 함정</a>
+      <a href="aim/">에임 트레이너</a>
+      <a href="oddcolor/">다른 색 찾기</a>
+      <a href="schulte/">숫자 순서 찾기</a>
+      <a href="baduk/">바둑 묘수풀이</a>
+      <a href="fall/">떨어지는 블록</a>
+      <a href="summon/">운명의 소환진</a>
+      <a href="marble/">네온 마블</a>
+      <a href="flow/">컬러 플로우</a>
+      <a href="last-city/">LAST CITY</a>
+      <!-- FOOTGAMES:END -->
+      </div>
+      <div class="foot-bottom">
+        <span>© 2026 NEOWA ARCADE</span>
+        <nav aria-label="푸터">
+          <a href="ranking.html">랭킹</a>
+          <a href="about.html">소개</a>
+          <a href="inquiry.html">문의</a>
+          <a href="privacy.html">개인정보처리방침</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
 
 <script>
 (function () {
@@ -1244,10 +1178,7 @@ footer nav a:hover{color:var(--ink)}
   var mm = function (q) { return window.matchMedia && matchMedia(q).matches; };
   var isTesla = /Tesla\//.test(navigator.userAgent);
   if (isTesla || mm('(pointer:coarse)') || mm('(any-pointer:coarse)')) document.documentElement.classList.add('touch');
-  if (isTesla) {
-    document.documentElement.classList.add('tesla');
-    document.getElementById('kicker').lastChild.textContent = '테슬라 차량 브라우저 최적화 · 무료';
-  }
+  if (isTesla) document.documentElement.classList.add('tesla');
   /* NAMES:START */ var NAMES = {"shooting": "별빛 수호대", "snake": "네온 스네이크", "breakout": "네온 브레이커", "runner": "네온 대시", "tower": "하늘 탑 쌓기", "orbit": "오빗 점프", "dodge": "네온 회피", "blocks": "네온 블록", "mines": "지뢰 탐색", "sudoku": "스도쿠", "cave": "네온 동굴", "ring": "타이밍 링", "archery": "바람 궁수", "lanes": "네온 하이웨이", "gravity": "중력 반전", "rocks": "우주 광부", "slash": "네온 슬래시", "hockey": "에어 하키", "keeper": "골키퍼", "whack": "두더지 탭", "racer": "탑뷰 레이서", "fishy": "큰 물고기", "defense": "도시 방어", "survivor": "네온 서바이버", "maze": "네온 미로", "jumper": "구름 점프", "artillery": "포격전", "pinball": "네온 핀볼", "slide": "숫자 밀기", "lights": "불 끄기", "gems": "보석 매치", "memory": "카드 짝 맞추기", "sequence": "빛 순서 기억", "pipes": "파이프 연결", "nonogram": "네모 로직", "bubbles": "버블 팡", "flood": "색 채우기", "pairs": "타일 짝 잇기", "dots": "점과 상자", "gomoku": "오목", "reversi": "리버시", "solitaire": "솔리테어", "blackjack": "블랙잭", "baseball": "숫자 야구", "reaction": "반응 속도", "math": "암산 레이스", "stroop": "색깔 함정", "aim": "에임 트레이너", "oddcolor": "다른 색 찾기", "schulte": "숫자 순서 찾기", "baduk": "바둑 묘수풀이", "fall": "떨어지는 블록", "summon": "운명의 소환진", "marble": "네온 마블", "flow": "컬러 플로우", "last-city": "LAST CITY"}; /* NAMES:END */
 
   // 최고기록
@@ -1257,12 +1188,148 @@ footer nav a:hover{color:var(--ink)}
     else { el.textContent = '첫 도전!'; el.classList.add('none'); }
   });
 
+  // 오늘의 추천 (날짜마다 바뀜) + Featured 채우기
+  var ids = Object.keys(NAMES), d = new Date(), today = ids[(d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) % ids.length];
+  var pickEl = document.querySelector('.gc .cover[href="' + today + '/"]');
+  if (pickEl) {
+    var pickCard = pickEl.closest('.gc');
+    var badge = document.createElement('span'); badge.className = 'gc-today'; badge.textContent = '오늘의 추천';
+    var badges = pickCard.querySelector('.gc-badges'); if (badges) badges.appendChild(badge);
+  }
+
+  // Featured 캐러셀: 오늘의 추천 + 대표 게임 3종 (겹치면 뒤에서 채움)
+  var car = document.getElementById('car'), carTrack = document.getElementById('carTrack'),
+    carDots = document.getElementById('carDots');
+  var carSlides = carTrack ? Array.prototype.slice.call(carTrack.querySelectorAll('.car-slide')) : [];
+  var carN = carSlides.length, carCur = 0, carTimer = null, carPaused = false, carDrag = null, carSuppress = false;
+  var carReduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function carCard(id) {
+    var cover = document.querySelector('.gc .cover[href="' + id + '/"]');
+    if (!cover) return null;
+    var card = cover.closest('.gc');
+    var img = card.querySelector('.gc-art img');
+    var ps = card.querySelectorAll('.gc-body p');
+    return { name: NAMES[id] || id, img: img ? img.src : '', alt: img ? (img.alt || NAMES[id] || id) : (NAMES[id] || id), desc: ps[1] ? ps[1].textContent : '' };
+  }
+  function carFill(slide, id) {
+    var d = carCard(id); if (!d) return;
+    slide.setAttribute('data-id', id);
+    var art = slide.querySelector('.feat-art'), img = slide.querySelector('.feat-art img'),
+      name = slide.querySelector('.feat-name'), desc = slide.querySelector('.feat-desc'),
+      play = slide.querySelector('.feat-play');
+    if (art) art.href = id + '/';
+    if (img) { img.src = d.img; img.alt = d.alt; }
+    if (name) name.textContent = d.name;
+    if (desc && d.desc) desc.textContent = d.desc;
+    if (play) play.href = id + '/';
+  }
+  (function () {
+    var order = [today, 'shooting', 'snake', 'breakout'], fill = ['runner', 'tower', 'orbit', 'dodge'], used = [], k;
+    for (k = 0; k < order.length; k++) if (used.indexOf(order[k]) < 0) used.push(order[k]);
+    for (k = 0; k < fill.length && used.length < 4; k++) if (used.indexOf(fill[k]) < 0) used.push(fill[k]);
+    carSlides.forEach(function (s, i) { carFill(s, used[i] || used[0]); });
+  })();
+  var carDotBtns = [];
+  if (carDots) {
+    for (var di = 0; di < carN; di++) {
+      (function (k) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('aria-label', (k + 1) + '번째 추천 게임 보기');
+        b.addEventListener('click', function () { carGo(k, true); });
+        carDots.appendChild(b); carDotBtns.push(b);
+      })(di);
+    }
+  }
+  function carMetrics() {
+    if (!car || carN < 2) return null;
+    return { w: car.clientWidth, sw: carSlides[0].offsetWidth, pitch: carSlides[1].offsetLeft - carSlides[0].offsetLeft };
+  }
+  function carPlace() {
+    var m = carMetrics(); if (!m) return;
+    var x = (m.w - m.sw) / 2 - carCur * m.pitch;
+    carTrack.style.transform = 'translateX(' + Math.round(x) + 'px)';
+  }
+  function carMark() {
+    carSlides.forEach(function (s, i) {
+      var on = i === carCur;
+      if (on) s.classList.add('on'); else s.classList.remove('on');
+      s.setAttribute('aria-hidden', on ? 'false' : 'true');
+      var f = s.querySelectorAll('a,button');
+      for (var j = 0; j < f.length; j++) { if (on) f[j].removeAttribute('tabindex'); else f[j].setAttribute('tabindex', '-1'); }
+    });
+    carDotBtns.forEach(function (b, i) {
+      if (i === carCur) { b.classList.add('on'); b.setAttribute('aria-current', 'true'); }
+      else { b.classList.remove('on'); b.removeAttribute('aria-current'); }
+    });
+  }
+  function carGo(i, user) {
+    if (!carTrack || carN < 2) return;
+    carCur = ((i % carN) + carN) % carN;
+    carTrack.classList.remove('drag');
+    carPlace(); carMark();
+    if (user) carRestart();
+  }
+  function carStop() { if (carTimer) { clearTimeout(carTimer); carTimer = null; } }
+  function carStart() {
+    carStop();
+    if (carReduce || carN < 2 || carPaused || document.hidden) return;
+    carTimer = setTimeout(function () { carGo(carCur + 1); carStart(); }, 5000);
+  }
+  function carRestart() { carStop(); carStart(); }
+  if (car && carTrack) {
+    var carPrev = document.getElementById('carPrev'), carNext = document.getElementById('carNext');
+    if (carPrev) carPrev.addEventListener('click', function () { carGo(carCur - 1, true); });
+    if (carNext) carNext.addEventListener('click', function () { carGo(carCur + 1, true); });
+    car.addEventListener('mouseenter', function () { carPaused = true; carStop(); });
+    car.addEventListener('mouseleave', function () { carPaused = false; carStart(); });
+    car.addEventListener('focusin', function () { carPaused = true; carStop(); });
+    car.addEventListener('focusout', function (e) { if (!car.contains(e.relatedTarget)) { carPaused = false; carStart(); } });
+    car.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); carGo(carCur - 1, true); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); carGo(carCur + 1, true); }
+    });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) carStop(); else carStart(); });
+    window.addEventListener('resize', function () { carTrack.classList.add('drag'); carPlace(); void carTrack.offsetWidth; carTrack.classList.remove('drag'); });
+    carTrack.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    carTrack.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      carSuppress = false;
+      carDrag = { x: e.clientX, moved: 0 };
+      carTrack.classList.add('drag');
+      carStop();
+      try { carTrack.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    carTrack.addEventListener('pointermove', function (e) {
+      if (!carDrag) return;
+      var dx = e.clientX - carDrag.x; carDrag.moved = dx;
+      var m = carMetrics(); if (!m) return;
+      var base = (m.w - m.sw) / 2 - carCur * m.pitch;
+      carTrack.style.transform = 'translateX(' + Math.round(base + dx) + 'px)';
+    });
+    var carEnd = function () {
+      if (!carDrag) return;
+      var dx = carDrag.moved; carDrag = null;
+      carTrack.classList.remove('drag');
+      if (Math.abs(dx) > 10) carSuppress = true;
+      if (dx < -60) carGo(carCur + 1, true);
+      else if (dx > 60) carGo(carCur - 1, true);
+      else { carPlace(); carMark(); carRestart(); }
+    };
+    carTrack.addEventListener('pointerup', carEnd);
+    carTrack.addEventListener('pointercancel', carEnd);
+    carTrack.addEventListener('click', function (e) {
+      if (carSuppress) { e.preventDefault(); e.stopPropagation(); carSuppress = false; }
+    }, true);
+    carTrack.classList.add('drag'); carPlace(); carMark(); void carTrack.offsetWidth; carTrack.classList.remove('drag');
+    carStart();
+  }
+
   // 최근 플레이 이어서
   var last = get('neowa_last');
   if (NAMES[last]) {
-    document.getElementById('quickPlay').href = last + '/';
     var r = document.getElementById('resume'), best = num('neowa_hub_' + last + '_high');
-    r.innerHTML = '<img src="assets/' + last + '-card.jpg" alt=""><span>최근 플레이 <b></b>' + (best ? ' · 최고 <b>' + best.toLocaleString('ko-KR') + '</b>' : '') + '</span>';
+    r.innerHTML = '<img src="assets/' + last + '-card.jpg" alt=""><span>최근 플레이 <a href="' + last + '/"><b></b></a>' + (best ? ' · 최고 <b>' + best.toLocaleString('ko-KR') + '</b>' : '') + '</span>';
     r.querySelector('b').textContent = NAMES[last];
     r.classList.add('on');
   }
@@ -1318,11 +1385,21 @@ footer nav a:hover{color:var(--ink)}
   });
   document.getElementById('gameSearch').addEventListener('input', function (e) { q = e.target.value.trim().toLowerCase(); applyFilter(); });
 
-  // 오늘의 추천 (날짜마다 바뀜)
-  var ids = Object.keys(NAMES), d = new Date(), today = ids[(d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) % ids.length];
-  var pickEl = document.querySelector('.gc .cover[href="' + today + '/"]');
-  if (pickEl) { var badge = document.createElement('span'); badge.className = 'gc-today'; badge.textContent = '오늘의 추천'; pickEl.parentNode.querySelector('.gc-art').appendChild(badge); }
-  if (!NAMES[get('neowa_last')]) document.getElementById('quickPlay').href = today + '/';
+  // 정렬 (기본순: 목록 순서, 최신순: 번호 거꾸로)
+  var sortBtns = document.querySelectorAll('[data-sort]');
+  var gamesBox = document.querySelector('.games');
+  function applySort(mode) {
+    var cards = [].slice.call(document.querySelectorAll('.gc'));
+    cards.sort(function (a, b) {
+      var na = a.querySelector('.gc-no').textContent, nb = b.querySelector('.gc-no').textContent;
+      return mode === 'new' ? nb.localeCompare(na) : na.localeCompare(nb);
+    });
+    cards.forEach(function (c) { gamesBox.appendChild(c); });
+    sortBtns.forEach(function (x) { var on = x.getAttribute('data-sort') === mode; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  }
+  sortBtns.forEach(function (b) {
+    b.addEventListener('click', function () { applySort(b.getAttribute('data-sort')); });
+  });
 
   // 숫자키 1·2·3 바로 시작
   window.addEventListener('keydown', function (e) {
@@ -1346,57 +1423,39 @@ footer nav a:hover{color:var(--ink)}
   });
   window.addEventListener('appinstalled', function () { if (inst) inst.hidden = true; });
   // ---------- 게임 고르기 편하게 ----------
-  var gamesBox = document.querySelector('.games'), filtersEl = document.querySelector('.filters'), searchEl = document.querySelector('.search');
+  var searchEl = document.querySelector('.search');
   var searchIn = document.getElementById('gameSearch');
-  // 1) 종류 버튼 + 검색 + 랜덤을 한 줄로 묶어 목록을 내려도 위에 붙어 있게
-  var bar = document.createElement('div'); bar.className = 'toolbar';
-  filtersEl.parentNode.insertBefore(bar, filtersEl);
-  bar.appendChild(filtersEl);
-  var rand = document.createElement('button'); rand.type = 'button'; rand.className = 'rand'; rand.setAttribute('aria-label', '아무 게임이나 시작');
-  rand.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg><span>아무거나</span>';
-  bar.appendChild(rand);
+  // 1) 아무거나: 지금 보이는 게임 중 하나로 바로 이동
+  var rand = document.getElementById('randBtn');
+  if (rand) rand.addEventListener('click', function () {
+    var vis = [].slice.call(document.querySelectorAll('.gc:not([hidden]) .cover'));
+    if (!vis.length) vis = [].slice.call(document.querySelectorAll('.gc .cover'));
+    var pick = vis[Math.floor(Math.random() * vis.length)];
+    if (pick) location.href = pick.getAttribute('href');
+  });
+  // 검색어 지우기 버튼
   if (searchEl) {
-    bar.appendChild(searchEl);
     var sx = document.createElement('button'); sx.type = 'button'; sx.className = 'sx'; sx.setAttribute('aria-label', '검색어 지우기'); sx.textContent = '×';
     searchEl.appendChild(sx);
     sx.addEventListener('click', function (e) { e.preventDefault(); searchIn.value = ''; q = ''; searchEl.classList.remove('has'); applyFilter(); searchIn.focus(); });
-    // 좁은 화면: 돋보기만 보이다가 누르면 펼쳐짐
-    searchEl.addEventListener('click', function () { searchEl.classList.add('open'); });
-    searchIn.addEventListener('focus', function () { searchEl.classList.add('open'); });
-    searchIn.addEventListener('blur', function () { setTimeout(function () { if (!searchIn.value) searchEl.classList.remove('open'); }, 150); });
     searchIn.addEventListener('input', function () { searchEl.classList.toggle('has', !!searchIn.value); });
     searchIn.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { var first = document.querySelector('.gc:not([hidden]) .cover'); if (first) location.href = first.getAttribute('href'); }
       else if (e.key === 'Escape') { searchIn.value = ''; q = ''; searchEl.classList.remove('has'); applyFilter(); searchIn.blur(); }
     });
   }
-  // 종류를 바꾸면 목록 맨 위로 (도구줄 아래)
+  // 종류를 바꾸면 목록 맨 위로
   function toList() {
-    var y = gamesBox.getBoundingClientRect().top + window.pageYOffset - bar.offsetHeight - 16;
+    var y = gamesBox.getBoundingClientRect().top + window.pageYOffset - 16;
     if (window.pageYOffset > y + 4) window.scrollTo(0, y);
   }
   fbtns.forEach(function (b) {
     b.addEventListener('click', function () {
       toList();
       try { sessionStorage.setItem('neowa_filter', cur); } catch (e) {}
-      var bl = b.offsetLeft - filtersEl.offsetLeft, sl = filtersEl.scrollLeft, cw = filtersEl.clientWidth - 28;
-      if (bl < sl) filtersEl.scrollLeft = bl - 8;
-      else if (bl + b.offsetWidth > sl + cw) filtersEl.scrollLeft = bl + b.offsetWidth - cw + 8;
     });
   });
-  if ('IntersectionObserver' in window) {
-    var sentinel = document.createElement('div'); sentinel.style.height = '1px';
-    bar.parentNode.insertBefore(sentinel, bar);
-    new IntersectionObserver(function (en) { bar.classList.toggle('stuck', !en[0].isIntersecting); }).observe(sentinel);
-  }
-  // 2) 아무거나: 지금 보이는 게임 중 하나로 바로 이동
-  rand.addEventListener('click', function () {
-    var vis = [].slice.call(document.querySelectorAll('.gc:not([hidden]) .cover'));
-    if (!vis.length) vis = [].slice.call(document.querySelectorAll('.gc .cover'));
-    var pick = vis[Math.floor(Math.random() * vis.length)];
-    if (pick) location.href = pick.getAttribute('href');
-  });
-  // 3) 이어서 하기: 해 본 게임 (최근 → 많이 한 순)
+  // 2) 이어서 하기: 해 본 게임 (최근 → 많이 한 순)
   var played = Object.keys(NAMES).map(function (id) { return { id: id, n: num('neowa_plays_' + id), b: num('neowa_hub_' + id + '_high') }; })
     .filter(function (g) { return g.n > 0; })
     .sort(function (a, b) { return (b.id === last) - (a.id === last) || b.n - a.n; }).slice(0, 10);
@@ -1413,8 +1472,15 @@ footer nav a:hover{color:var(--ink)}
       a.querySelector('i').textContent = g.b ? 'BEST ' + g.b.toLocaleString('ko-KR') : g.n + '판';
       row.appendChild(a);
     });
-    bar.parentNode.insertBefore(mine, bar.previousSibling && bar.previousSibling.nodeType === 1 && !bar.previousSibling.className ? bar.previousSibling : bar);
+    document.querySelector('.games-col').insertBefore(mine, gamesBox);
   }
+  // 3) 플레이 완료 진행 바 + About 게임 수
+  var playedAll = Object.keys(NAMES).filter(function (id) { return num('neowa_plays_' + id) > 0; }).length;
+  var playedText = document.getElementById('playedText'), playedBar = document.getElementById('playedBar');
+  if (playedText) playedText.textContent = playedAll + ' / ' + ids.length;
+  if (playedBar) playedBar.style.width = (ids.length ? playedAll / ids.length * 100 : 0) + '%';
+  var statGames = document.getElementById('statGames');
+  if (statGames) statGames.textContent = ids.length;
   // 4) 게임에서 돌아오면 그 게임 카드 자리로 (종류 선택도 유지)
   try {
     var savedF = sessionStorage.getItem('neowa_filter');
@@ -1426,18 +1492,14 @@ footer nav a:hover{color:var(--ink)}
     var card = document.querySelector('.gc .cover[href="' + m[1] + '/"]'); card = card && card.closest('.gc');
     if (!card || card.hidden) return;
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-    var y = card.getBoundingClientRect().top + window.pageYOffset - bar.offsetHeight - 40;
+    var y = card.getBoundingClientRect().top + window.pageYOffset - 16;
     window.scrollTo(0, Math.max(0, y));
     card.classList.add('flash');
   })();
-  // 키보드: 카드마다 Tab 이 두 번 서지 않게 (카드 전체 링크는 마우스·터치용), 방향키로 카드 사이 이동
-  document.querySelectorAll('.gc .cover').forEach(function (a) { a.setAttribute('tabindex', '-1'); a.setAttribute('aria-hidden', 'true'); });
-  document.querySelectorAll('.gc .play').forEach(function (a) {
-    var h = a.closest('.gc').querySelector('h3'); if (h) a.setAttribute('aria-label', h.textContent + ' 플레이');
-  });
+  // 키보드: 카드 전체가 링크. 방향키로 카드 사이 이동
   gamesBox.addEventListener('keydown', function (e) {
-    if (!/^Arrow/.test(e.key) || !e.target.classList || !e.target.classList.contains('play')) return;
-    var list = [].slice.call(document.querySelectorAll('.gc:not([hidden]) .play')), i = list.indexOf(e.target);
+    if (!/^Arrow/.test(e.key) || !e.target.classList || !e.target.classList.contains('cover')) return;
+    var list = [].slice.call(document.querySelectorAll('.gc:not([hidden]) .cover')), i = list.indexOf(e.target);
     if (i < 0) return;
     var cols = 1, top0 = list[0].getBoundingClientRect().top;
     while (cols < list.length && Math.abs(list[cols].getBoundingClientRect().top - top0) < 4) cols++;
@@ -1449,7 +1511,7 @@ footer nav a:hover{color:var(--ink)}
     if (e.key === '/' && searchIn && !(e.target.closest && e.target.closest('input,textarea'))) { e.preventDefault(); searchIn.focus(); toList(); }
   });
 
-  // 히어로 배경: 별 + 네온 격자 (화면 밖이거나 동작 줄이기 설정이면 멈춤)
+  // Featured 배경: 별 + 네온 격자 (화면 밖이거나 동작 줄이기 설정이면 멈춤)
   var cv = document.getElementById('bg'), c = cv.getContext('2d'), W, H, dpr, stars = [], t = 0, run = true;
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function size() {

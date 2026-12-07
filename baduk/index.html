@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/arcade/arcade.css?v=8">
+<link rel="stylesheet" href="../assets/arcade/arcade.css?v=9">
 <style>:root{--accent:#f2c879;--accent-ink:#2a1c04;--ar:242,200,121}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-T386KYRRLK"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-T386KYRRLK');</script>
@@ -33,7 +33,7 @@
   </header>
 
   <main class="g-wrap" id="wrap">
-    <aside class="g-side">
+    <aside class="g-side side-l">
       <div class="g-card"><h3>CONTROLS</h3>
         <div class="g-keys">
           <div class="k-only"><kbd>↑↓←→</kbd> 이동 <kbd>Space</kbd> 두기</div>
@@ -69,6 +69,25 @@
           <span><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/></svg>탭으로 고르고 한 번 더 탭</span>
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>빨리 풀수록 고득점</span>
         </div>
+        <details class="ov-keys" data-nostart>
+          <summary>조작법 · 규칙 보기</summary>
+          <div class="ov-keys-body">
+            <h4>CONTROLS</h4>
+            <div class="g-keys">
+              <div class="k-only"><kbd>↑↓←→</kbd> 이동 <kbd>Space</kbd> 두기</div>
+          <div class="k-only"><kbd>클릭</kbd> 돌 놓기</div>
+          <div class="t-only"><kbd>탭</kbd> 자리 고르기 → <kbd>한 번 더 탭</kbd> 두기</div>
+          <div><kbd>H</kbd> 힌트 (3번, 점수 절반)</div>
+              <div class="k-only"><kbd>P</kbd> 일시정지 <kbd>M</kbd> 소리 <kbd>F</kbd> 전체</div>
+            </div>
+            <h4>RULES</h4>
+            <div class="g-keys">
+              <div>◎ 표시된 백 돌을 잡으면 정답</div>
+          <div>틀리거나 시간이 끝나면 ♥ 하나 잃음</div>
+          <div>연속으로 맞히면 점수 배율 상승</div>
+            </div>
+          </div>
+        </details>
         
         <button class="btn btn-p ov-start-btn" data-act="start"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>문제 풀기</button>
         <p class="ov-best">최고기록<b data-best>0</b></p>
@@ -98,21 +117,21 @@
       </section>
     </div>
 
-    <aside class="g-side">
+    <aside class="g-side side-r">
       <div class="g-card"><h3>RECORD</h3>
         <div class="g-stat"><span>최고기록</span><b data-best>0</b></div>
         <div class="g-stat"><span>플레이 횟수</span><b data-plays>0</b></div>
       </div>
       <div class="g-card"><h3>MORE GAMES</h3>
         <a class="g-more" href="../fall/"><img src="../assets/fall-card.jpg" alt=""><span><b>떨어지는 블록</b><span>낙하 퍼즐</span></span></a>
-        <a class="g-more" href="../breakout/"><img src="../assets/breakout-card.jpg" alt=""><span><b>네온 브레이커</b><span>벽돌깨기</span></span></a>
+        <a class="g-more" href="../flow/"><img src="../assets/flow-card.jpg" alt=""><span><b>컬러 플로우</b><span>컬러 플로우</span></span></a>
       </div>
     </aside>
   </main>
   <div></div>
 </div>
 
-<script src="../assets/arcade/arcade.js?v=6"></script>
+<script src="../assets/arcade/arcade.js?v=7"></script>
 <script>
 (function () {
   'use strict';

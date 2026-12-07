@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/arcade/arcade.css?v=7">
+<link rel="stylesheet" href="../assets/arcade/arcade.css?v=9">
 <style>
 :root{--accent:#a8ff60;--accent-ink:#0d1a00;--ar:168,255,96}
 /* 3D 장면 캔버스(#gl)는 #cv 아래에 깔립니다. HUD 판독성을 위해 위쪽을 살짝 어둡게 */
@@ -53,7 +53,7 @@ body[data-state="over"] #ovOver,body[data-state="paused"] #ovPause{background:ra
   </header>
 
   <main class="g-wrap" id="wrap">
-    <aside class="g-side">
+    <aside class="g-side side-l">
       <div class="g-card"><h3>CONTROLS</h3>
         <div class="g-keys">
           <div class="k-only"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동</div>
@@ -92,6 +92,25 @@ body[data-state="over"] #ovOver,body[data-state="paused"] #ovPause{background:ra
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.4"/></svg>자동 조준 사격</span>
           <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>SPACE 대시</span>
         </div>
+        <details class="ov-keys" data-nostart>
+          <summary>조작법 · 규칙 보기</summary>
+          <div class="ov-keys-body">
+            <h4>CONTROLS</h4>
+            <div class="g-keys">
+              <div class="k-only"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동</div>
+              <div class="t-only"><kbd>조이스틱</kbd> 왼쪽 화면을 끌어 이동</div>
+              <div><kbd>자동</kbd> 가까운 감염자 자동 사격</div>
+              <div><kbd>SPACE</kbd> 대시 (터치는 오른쪽 버튼)</div>
+              <div class="k-only"><kbd>P</kbd> 일시정지 <kbd>M</kbd> 소리 <kbd>F</kbd> 전체</div>
+            </div>
+            <h4>MISSION</h4>
+            <div class="g-keys">
+              <div><kbd style="color:#a8ff60">●</kbd> 생존자 5명 구조</div>
+              <div><kbd style="color:#ffd166">▣</kbd> 보급 상자에서 체력·점수</div>
+              <div><kbd style="color:#5ee7ff">▲</kbd> 경찰차 탈출 지점으로</div>
+            </div>
+          </div>
+        </details>
         <button class="btn btn-p ov-start-btn" data-act="start"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>구조 작전 시작</button>
         <p class="ov-best">최고기록<b data-best>0</b></p>
         <p class="ov-hint">화면 아무 곳이나 탭</p>
@@ -120,7 +139,7 @@ body[data-state="over"] #ovOver,body[data-state="paused"] #ovPause{background:ra
       </section>
     </div>
 
-    <aside class="g-side">
+    <aside class="g-side side-r">
       <div class="g-card"><h3>RECORD</h3>
         <div class="g-stat"><span>최고기록</span><b data-best>0</b></div>
         <div class="g-stat"><span>플레이 횟수</span><b data-plays>0</b></div>
@@ -134,7 +153,7 @@ body[data-state="over"] #ovOver,body[data-state="paused"] #ovPause{background:ra
   <div></div>
 </div>
 
-<script src="../assets/arcade/arcade.js?v=6"></script>
+<script src="../assets/arcade/arcade.js?v=7"></script>
 <script type="module" src="game.js?v=1"></script>
 </body>
 </html>

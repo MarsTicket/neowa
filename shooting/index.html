@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/arcade/arcade.css?v=8">
+<link rel="stylesheet" href="../assets/arcade/arcade.css?v=9">
 <style>:root{--accent:#5ee7ff;--accent-ink:#03161c;--ar:94,231,255}.sh-fx{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;background:radial-gradient(ellipse 75% 62% at 50% 48%,rgba(0,0,8,0) 55%,rgba(0,0,8,.6) 100%),linear-gradient(to bottom,rgba(0,0,0,0) 55%,rgba(70,12,80,.2))}.sh-danger{background:radial-gradient(ellipse 72% 60% at 50% 50%,rgba(255,30,60,0) 55%,rgba(255,30,60,.6) 100%);opacity:0}.boss-portrait{position:absolute;left:12px;right:12px;top:64px;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(10,6,20,.85);border:1px solid #7a2a4a;pointer-events:none;z-index:4}.boss-portrait canvas{position:static;width:96px;height:54px;object-fit:cover;border-radius:8px;flex:none;background:#0a0616}.boss-portrait b{display:block;font-size:14px}.boss-portrait span{font-size:12px;color:#c8cdea}
 .ship-pick{display:flex;gap:8px;justify-content:center;margin:12px 0 2px}
 .ship{flex:1;max-width:150px;background:rgba(8,14,30,.72);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:8px 4px 10px;color:#e8ecf8;cursor:pointer;font-family:inherit}
@@ -47,7 +47,7 @@ body[data-state="playing"] .ult-btn{display:flex}
   </header>
 
   <main class="g-wrap" id="wrap">
-    <aside class="g-side">
+    <aside class="g-side side-l">
       <div class="g-card"><h3>CONTROLS</h3>
         <div class="g-keys">
           <div class="k-only"><kbd>↑↓←→</kbd><kbd>WASD</kbd> 이동</div>
@@ -93,6 +93,27 @@ body[data-state="playing"] .ult-btn{display:flex}
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 11V5a2 2 0 1 1 4 0v6m0-1a2 2 0 1 1 4 0v3a7 7 0 0 1-7 7h-.5A6.5 6.5 0 0 1 4 13.5V12a2 2 0 1 1 4 0"/></svg>드래그로 이동</span>
           <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 9 9H2l6 4.5L5.5 21 12 16.5 18.5 21 16 13.5 22 9h-7z"/></svg>4웨이브마다 보스</span>
         </div>
+        <details class="ov-keys" data-nostart>
+          <summary>조작법 · 규칙 보기</summary>
+          <div class="ov-keys-body">
+            <h4>CONTROLS</h4>
+            <div class="g-keys">
+              <div class="k-only"><kbd>↑↓←→</kbd><kbd>WASD</kbd> 이동</div>
+              <div class="t-only"><kbd>드래그</kbd> 화면 어디서든 끌면 이동</div>
+              <div><kbd>X</kbd> / <kbd>스페이스</kbd> 궁극기 발동</div>
+              <div class="t-only"><kbd>궁극</kbd> 오른쪽 아래 버튼</div>
+              <div class="k-only"><kbd>P</kbd> 일시정지 <kbd>M</kbd> 소리 <kbd>F</kbd> 전체</div>
+            </div>
+            <h4>ITEMS</h4>
+            <div class="g-keys">
+              <div><kbd style="color:#5ee7ff">P</kbd> 화력 강화 (최대 5단)</div>
+              <div><kbd style="color:#7aa2ff">S</kbd> 보호막 1회</div>
+              <div><kbd style="color:#ff4d6d">♥</kbd> 목숨 +1 (최대 5)</div>
+              <div><kbd style="color:#ffd166">★</kbd> 격추·콤보로 궁극 게이지 충전</div>
+              <div><kbd style="color:#7dff9b">✓</kbd> 안 맞고 웨이브 통과 = 보너스</div>
+            </div>
+          </div>
+        </details>
         <button class="btn btn-p ov-start-btn" data-act="start"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>출격하기</button>
         <button class="btn btn-g" type="button" data-gfx3d data-nostart>3D 켜는 중</button>
         <p class="ov-best">최고기록<b data-best>0</b></p>
@@ -122,7 +143,7 @@ body[data-state="playing"] .ult-btn{display:flex}
       </section>
     </div>
 
-    <aside class="g-side">
+    <aside class="g-side side-r">
       <div class="g-card"><h3>RECORD</h3>
         <div class="g-stat"><span>최고기록</span><b data-best>0</b></div>
         <div class="g-stat"><span>플레이 횟수</span><b data-plays>0</b></div>
@@ -136,7 +157,7 @@ body[data-state="playing"] .ult-btn{display:flex}
   <div></div>
 </div>
 
-<script src="../assets/arcade/arcade.js?v=6"></script>
+<script src="../assets/arcade/arcade.js?v=7"></script>
 <script>
 (function () {
   'use strict';

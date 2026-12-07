@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/arcade/arcade.css?v=8">
+<link rel="stylesheet" href="../assets/arcade/arcade.css?v=9">
 <style>:root{--accent:#9be7ff;--accent-ink:#03141c;--ar:155,231,255}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-T386KYRRLK"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-T386KYRRLK');</script>
@@ -33,7 +33,7 @@
   </header>
 
   <main class="g-wrap" id="wrap">
-    <aside class="g-side">
+    <aside class="g-side side-l">
       <div class="g-card"><h3>CONTROLS</h3>
         <div class="g-keys">
           <div class="k-only"><kbd>0</kbd>~<kbd>9</kbd> 입력 <kbd>Enter</kbd> 확인 <kbd>⌫</kbd> 지우기</div>
@@ -71,6 +71,27 @@
           <span><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/></svg>숫자 키패드</span>
           <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 9 9H2l6 4.5L5.5 21 12 16.5 18.5 21 16 13.5 22 9h-7z"/></svg>랭크 S/A/B</span>
         </div>
+        <details class="ov-keys" data-nostart>
+          <summary>조작법 · 규칙 보기</summary>
+          <div class="ov-keys-body">
+            <h4>CONTROLS</h4>
+            <div class="g-keys">
+              <div class="k-only"><kbd>0</kbd>~<kbd>9</kbd> 입력 <kbd>Enter</kbd> 확인 <kbd>⌫</kbd> 지우기</div>
+          <div class="k-only"><kbd>Tab</kbd> 메모 켜기/끄기</div>
+          <div><kbd>탭</kbd> 숫자 키패드·메모</div>
+              <div class="k-only"><kbd>P</kbd> 일시정지 <kbd>M</kbd> 소리 <kbd>F</kbd> 전체</div>
+            </div>
+            <h4>RULES</h4>
+            <div class="g-keys">
+              <div>같은 숫자는 두 번 안 씀</div>
+          <div>10번 안에 맞히기</div>
+          <div>OUT 나온 숫자는 숫자판에 X 표시</div>
+          <div>메모를 켜고 후보 숫자에 ✓ / ✗ 표시</div>
+          <div>적게 맞힐수록 높은 랭크 (S+·S·A·B)</div>
+          <div>오늘의 도전: 오늘은 모두 같은 문제(3자리)</div>
+            </div>
+          </div>
+        </details>
         <div class="ov-diff" data-nostart role="group" aria-label="난이도"><button type="button" data-diff="0">3자리</button><button type="button" data-diff="1">4자리</button><button type="button" data-diff="2">오늘의 도전</button></div>
         <button class="btn btn-p ov-start-btn" data-act="start"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>시작하기</button>
         <p class="ov-best">최고기록<b data-best>0</b></p>
@@ -100,7 +121,7 @@
       </section>
     </div>
 
-    <aside class="g-side">
+    <aside class="g-side side-r">
       <div class="g-card"><h3>RECORD</h3>
         <div class="g-stat"><span>최고기록</span><b data-best>0</b></div>
         <div class="g-stat"><span>플레이 횟수</span><b data-plays>0</b></div>
@@ -114,7 +135,7 @@
   <div></div>
 </div>
 
-<script src="../assets/arcade/arcade.js?v=6"></script>
+<script src="../assets/arcade/arcade.js?v=7"></script>
 <script>
 (function () {
   'use strict';

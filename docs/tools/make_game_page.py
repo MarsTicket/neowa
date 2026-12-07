@@ -44,6 +44,9 @@ def build(gid):
     chips = '\n          '.join(f'<span>{ICON[c[0]]}{e(c[1])}</span>' for c in cfg['chips'])
     keys = '\n          '.join(f'<div class="{c[0]}">{c[1]}</div>' if c[0] else f'<div>{c[1]}</div>' for c in cfg['keys'])
     rules = '\n          '.join(f'<div>{r}</div>' for r in cfg['rules'])
+    # 시작 화면 안 조작법·규칙 사본: 원문에서 가져오되 em dash는 쓰지 않는다
+    keys_ov = keys.replace('—', '·')
+    rules_ov = rules.replace('—', '·')
     hud = cfg['hud']
     diff = ''
     if cfg.get('diff'):
@@ -72,7 +75,7 @@ def build(gid):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/arcade/arcade.css?v=8">
+<link rel="stylesheet" href="../assets/arcade/arcade.css?v=9">
 <style>:root{{--accent:{cfg['accent']};--accent-ink:{cfg['ink']};--ar:{cfg['rgb']}}}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-T386KYRRLK"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-T386KYRRLK');</script>
@@ -90,7 +93,7 @@ def build(gid):
   </header>
 
   <main class="g-wrap" id="wrap">
-    <aside class="g-side">
+    <aside class="g-side side-l">
       <div class="g-card"><h3>CONTROLS</h3>
         <div class="g-keys">
           {keys}
@@ -120,6 +123,20 @@ def build(gid):
         <div class="ov-ctrl">
           {chips}
         </div>
+        <details class="ov-keys" data-nostart>
+          <summary>조작법 · 규칙 보기</summary>
+          <div class="ov-keys-body">
+            <h4>CONTROLS</h4>
+            <div class="g-keys">
+              {keys_ov}
+              <div class="k-only"><kbd>P</kbd> 일시정지 <kbd>M</kbd> 소리 <kbd>F</kbd> 전체</div>
+            </div>
+            <h4>RULES</h4>
+            <div class="g-keys">
+              {rules_ov}
+            </div>
+          </div>
+        </details>
         {diff}
         <button class="btn btn-p ov-start-btn" data-act="start"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>{e(cfg.get('startLabel', '시작하기'))}</button>
         <p class="ov-best">최고기록<b data-best>0</b></p>
@@ -149,7 +166,7 @@ def build(gid):
       </section>
     </div>
 
-    <aside class="g-side">
+    <aside class="g-side side-r">
       <div class="g-card"><h3>RECORD</h3>
         <div class="g-stat"><span>최고기록</span><b data-best>0</b></div>
         <div class="g-stat"><span>플레이 횟수</span><b data-plays>0</b></div>
@@ -162,7 +179,7 @@ def build(gid):
   {pad or '<div></div>'}
 </div>
 
-<script src="../assets/arcade/arcade.js?v=6"></script>
+<script src="../assets/arcade/arcade.js?v=7"></script>
 <script>
 {code}
 </script>

@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/arcade/arcade.css?v=8">
+<link rel="stylesheet" href="../assets/arcade/arcade.css?v=9">
 <style>:root{--accent:#ff5ec4;--accent-ink:#2a0420;--ar:255,94,196}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-T386KYRRLK"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-T386KYRRLK');</script>
@@ -33,7 +33,7 @@
   </header>
 
   <main class="g-wrap" id="wrap">
-    <aside class="g-side">
+    <aside class="g-side side-l">
       <div class="g-card"><h3>CONTROLS</h3>
         <div class="g-keys">
           <div><kbd>드래그</kbd> 그어서 베기 (마우스도 가능)</div>
@@ -69,6 +69,25 @@
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>그어서 베기</span>
           <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 9 9H2l6 4.5L5.5 21 12 16.5 18.5 21 16 13.5 22 9h-7z"/></svg>빠르게 이어 베면 콤보</span>
         </div>
+        <details class="ov-keys" data-nostart>
+          <summary>조작법 · 규칙 보기</summary>
+          <div class="ov-keys-body">
+            <h4>CONTROLS</h4>
+            <div class="g-keys">
+              <div><kbd>드래그</kbd> 그어서 베기 (마우스도 가능)</div>
+          <div class="k-only"><kbd>↑↓←→</kbd><kbd>WASD</kbd> 칼날 움직여 베기</div>
+              <div class="k-only"><kbd>P</kbd> 일시정지 <kbd>M</kbd> 소리 <kbd>F</kbd> 전체</div>
+            </div>
+            <h4>RULES</h4>
+            <div class="g-keys">
+              <div>도형 3개 놓치면 끝</div>
+          <div><kbd style="color:#ff4d6d">●</kbd> 폭탄을 베면 즉시 끝</div>
+          <div>빠르게 이어 베면 콤보 (3개부터 보너스)</div>
+          <div><kbd style="color:#ffd166">★</kbd> 황금 도형 +50, 놓침 1 회복</div>
+          <div>45초부터 30초마다 폭탄 없는 RUSH</div>
+            </div>
+          </div>
+        </details>
         
         <button class="btn btn-p ov-start-btn" data-act="start"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>시작하기</button>
         <p class="ov-best">최고기록<b data-best>0</b></p>
@@ -98,7 +117,7 @@
       </section>
     </div>
 
-    <aside class="g-side">
+    <aside class="g-side side-r">
       <div class="g-card"><h3>RECORD</h3>
         <div class="g-stat"><span>최고기록</span><b data-best>0</b></div>
         <div class="g-stat"><span>플레이 횟수</span><b data-plays>0</b></div>
@@ -112,7 +131,7 @@
   <div></div>
 </div>
 
-<script src="../assets/arcade/arcade.js?v=6"></script>
+<script src="../assets/arcade/arcade.js?v=7"></script>
 <script>
 (function () {
   'use strict';

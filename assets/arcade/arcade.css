@@ -8,7 +8,7 @@
   --f-display:"Black Han Sans","Pretendard Variable",Pretendard,system-ui,sans-serif;
   --f-body:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
   --f-num:"Chakra Petch","Pretendard Variable",system-ui,sans-serif;
-  --top:60px;
+  --top:52px;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -42,15 +42,15 @@ body.muted .g-ic .off{display:block}
 body:not([data-state="playing"]) .g-ic[data-act="pause"],body:not([data-state="playing"]) .gp-btn[data-act="pause"]{opacity:.35;pointer-events:none}
 
 /* 무대 */
-.g-wrap{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;gap:28px;padding:4px 12px 12px}
-.g-stage{position:relative;flex:none;width:var(--sw,360px);height:var(--sh,640px);border-radius:20px;overflow:hidden;background:#000;
-  box-shadow:0 0 0 1px rgba(var(--ar),0.3),0 24px 80px rgba(0,0,0,.7),0 0 140px -30px rgba(var(--ar),0.6);
+.g-wrap{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;gap:16px;padding:0}
+.g-stage{position:relative;flex:none;width:var(--sw,360px);height:var(--sh,640px);border-radius:0;overflow:hidden;background:#000;
+  box-shadow:0 0 0 1px rgba(var(--ar),0.25),0 0 60px -20px rgba(var(--ar),0.5);
   touch-action:none}
 .g-stage canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block}
 
 /* 넓은 화면 옆 패널 */
-.g-side{display:none;width:220px;flex:none;flex-direction:column;gap:14px;align-self:center}
-.g-wrap.wide .g-side{display:flex}
+.g-side{display:none;width:264px;flex:none;flex-direction:column;gap:14px;align-self:center}
+.g-wrap.wide .g-side.side-r{display:flex}
 .g-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
 .g-card h3{margin:0 0 12px;font-size:11px;font-family:var(--f-num);letter-spacing:2.5px;color:var(--mute);font-weight:600}
 .g-keys{display:grid;gap:10px;font-size:13px;color:var(--sub)}
@@ -85,9 +85,11 @@ body:not([data-state="playing"]):not([data-state="paused"]) .g-hud{opacity:0}
 .h-bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:inherit;transition:width .2s}
 
 /* 오버레이 화면 */
-.g-ov{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:0;padding:24px;
+.g-ov{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:0;padding:24px;overflow-y:auto;
   background:radial-gradient(80% 60% at 50% 50%,rgba(5,6,12,.55),rgba(5,6,12,.88));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
   opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.g-ov>*:first-child{margin-top:auto}
+.g-ov>*:last-child{margin-bottom:auto}
 body[data-state="ready"] #ovStart,body[data-state="paused"] #ovPause,body[data-state="over"] #ovOver{opacity:1;visibility:visible}
 body[data-state="ready"] #ovStart{background:radial-gradient(85% 42% at 50% 50%,rgba(5,6,12,.9),rgba(5,6,12,.55) 70%,rgba(5,6,12,.3));backdrop-filter:none;-webkit-backdrop-filter:none;cursor:pointer}
 .ov-kick{font-family:var(--f-num);font-size:11px;font-weight:600;letter-spacing:4px;color:var(--accent);margin:0 0 8px}
@@ -111,6 +113,16 @@ body[data-state="ready"] #ovStart{background:radial-gradient(85% 42% at 50% 50%,
 .ov-best{margin-top:16px;font-size:13px;color:var(--mute)}
 .ov-best b{font-family:var(--f-num);color:var(--ink);font-size:15px;margin-left:4px}
 .ov-hint{margin-top:6px;font-size:12px;color:var(--mute)}
+/* 시작 화면 접는 조작법·규칙 (왼쪽 패널 대신 여기에 둠. 넓은 화면 오른쪽 레일에는 기록·다른 게임만) */
+.ov-keys{margin:0 0 18px;width:min(320px,100%);text-align:left}
+.ov-keys summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--sub)}
+.ov-keys summary::-webkit-details-marker{display:none}
+.ov-keys summary:hover{color:var(--ink)}
+.ov-keys[open ] summary{border-radius:12px 12px 0 0;border-bottom:0}
+.ov-keys-body{padding:12px 14px;border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;background:rgba(255,255,255,.04)}
+.ov-keys-body h4{margin:0 0 8px;font-family:var(--f-num);font-size:10px;letter-spacing:2.5px;color:var(--mute);font-weight:600}
+.ov-keys-body .g-keys{margin-bottom:12px}
+.ov-keys-body .g-keys:last-child{margin-bottom:0}
 .ov-col{display:flex;flex-direction:column;gap:10px;width:min(280px,100%)}
 .ov-score{font-family:var(--f-num);font-weight:700;font-size:64px;font-size:clamp(46px,16cqw,76px);line-height:1;margin:2px 0 6px;font-variant-numeric:tabular-nums;
   text-shadow:0 0 34px rgba(var(--ar),0.7)}
@@ -144,7 +156,7 @@ body.won[data-state="over"] #ovOver .ov-kick{color:var(--gold)}
 .pad .u{grid-column:2;grid-row:1}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
 
 @media (max-height:520px) and (orientation:landscape){
-  :root{--top:48px}
+  :root{--top:44px}
   .g-name{font-size:17px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -155,8 +167,8 @@ body.won[data-state="over"] #ovOver .ov-kick{color:var(--gold)}
 .t-only{display:none!important}
 .touch .t-only{display:flex!important}
 .touch .k-only{display:none!important}
-.touch .g-ic{width:52px;height:52px}
-.touch .g-back{height:52px}
+.touch .g-ic{width:48px;height:48px}
+.touch .g-back{height:48px}
 .touch .btn{min-height:58px}
 .g-ic[data-act="fs"]{display:none}
 .can-fs .g-ic[data-act="fs"]{display:grid}
@@ -203,10 +215,10 @@ body.duo .ov-diff:not(.ov-mode){display:none}
    게임판은 세로를 꽉 채우고, 오른쪽 패널에 큰 버튼과 설명 카드가 들어갑니다. */
 .g-panel{display:none}
 body.land .g-shell{grid-template-rows:1fr auto}
-body.land .g-wrap{gap:20px;padding:12px 16px}
+body.land .g-wrap{gap:16px;padding:0}
 body.land .g-side{display:none!important}
 body.land [data-land-hide]{display:none!important}
-body.land .g-panel{display:flex;flex-direction:column;gap:12px;flex:none;width:var(--pw,360px);align-self:stretch;min-height:0;padding:4px 0}
+body.land .g-panel{display:flex;flex-direction:column;gap:12px;flex:none;width:var(--pw,360px);align-self:stretch;min-height:0;padding:10px 14px 10px 0}
 .g-panel .g-top{flex-wrap:wrap;padding:0;gap:2px 4px}
 .g-panel .g-back{margin-right:auto;margin-left:-10px}
 .g-panel .g-name{order:3;flex-basis:100%;text-align:left;font-size:34px;line-height:1.1;text-shadow:0 0 26px rgba(var(--ar),.45)}
@@ -279,7 +291,7 @@ body.land .g-panel{display:flex;flex-direction:column;gap:12px;flex:none;width:v
   .ov-kick{margin-bottom:2px;font-size:10px;letter-spacing:3px}
   .ov-title{font-size:30px;font-size:clamp(24px,10cqw,34px);margin-bottom:4px}
   .ov-desc{font-size:12px;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .ov-ctrl,.ov-hint{display:none!important}
+  .ov-ctrl,.ov-hint,.ov-keys{display:none!important}
   .ov-diff{gap:4px;margin-bottom:6px}
   .ov-diff button{min-height:40px;padding:0 10px;font-size:13px;border-radius:10px}
   .ov-mode button{min-width:0}

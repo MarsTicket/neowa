@@ -5,7 +5,7 @@
   /* NAMES:START */ ~ /* NAMES:END */ 사이만 바꿉니다. 나머지는 손대지 않습니다.
 - 사용법: python3 docs/tools/build_hub.py
 """
-import json, re, os, html
+import json, os, html
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 CAT = json.load(open(os.path.join(os.path.dirname(__file__), 'catalog.json'), encoding='utf-8'))
@@ -31,16 +31,13 @@ def card(i, g):
     q = g['name'] + ' ' + g['kgenre'] + ' ' + ' '.join(g['tags']) + (' 2인 둘이서 2인용' if g.get('duo') else '')
     return f'''        <article class="gc" data-cat="{g['cat']}" data-q="{e(q)}" style="--c:{g['accent']};--cr:{g['rgb']}">
           <a class="cover" href="{g['id']}/" aria-label="{e(g['name'])} 플레이"></a>
-          <div class="gc-art"><span class="gc-no">{i + 1:02d}</span>{new}{art(g, alt)}</div>
+          <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_{g['id']}_high">0</b></div><span class="gc-badges">{new}</span></div>
+          <div class="gc-art"><span class="gc-no">{i + 1:02d}</span>{art(g, alt)}</div>
           <div class="gc-body">
             <p class="gc-genre">{e(g['genre'])}</p>
             <h3>{e(g['name'])}{duo}</h3>
             <p>{e(g['desc'])}</p>
             <ul class="tags">{tags}</ul>
-            <div class="gc-foot">
-              <div class="gc-best"><span>BEST</span><b data-key="neowa_hub_{g['id']}_high">0</b></div>
-              <a class="play" href="{g['id']}/">플레이<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></a>
-            </div>
           </div>
         </article>'''
 
@@ -55,14 +52,31 @@ def build():
     block = f'''<!-- GAMES:START (docs/tools/build_hub.py 가 자동 생성. 직접 고치지 마세요) -->
       <div class="sec-head">
         <div><p class="eyebrow">ARCADE · {n} GAMES</p><h2>오늘은 뭘 할까요?</h2></div>
-        <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="gameSearch" type="search" placeholder="게임 찾기 (예: 퍼즐, 원탭)" aria-label="게임 찾기"></label>
       </div>
-      <div class="filters" role="tablist" aria-label="게임 종류">
-        {"".join(btns)}
-      </div>
+      <div class="hub-grid">
+      <div class="games-col">
       <p class="empty" id="emptyMsg" hidden>찾는 게임이 없어요. 다른 말로 찾아보세요.</p>
       <div class="games">
 {chr(10).join(card(i, g) for i, g in enumerate(CAT))}
+      </div>
+      </div>
+      <aside class="hub-side" aria-label="게임 찾기 도구">
+        <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="gameSearch" type="search" placeholder="게임 찾기 (예: 퍼즐, 원탭)" aria-label="게임 찾기"></label>
+        <button class="rand" id="randBtn" type="button" aria-label="아무 게임이나 시작"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg><span>아무거나</span></button>
+        <div class="side-sort" role="group" aria-label="정렬">
+          <button class="on" data-sort="default" aria-pressed="true">기본순</button><button data-sort="new" aria-pressed="false">최신순</button>
+        </div>
+        <div class="side-card">
+          <h3>종류</h3>
+          <div class="filters" role="tablist" aria-label="게임 종류">
+            {"".join(btns)}
+          </div>
+        </div>
+        <div class="side-card">
+          <h3>내 플레이</h3>
+          <div class="side-prog"><div class="side-prog-top"><span>플레이 완료</span><b id="playedText">0 / {n}</b></div><div class="side-prog-bar"><i id="playedBar"></i></div></div>
+        </div>
+      </aside>
       </div>
       <!-- GAMES:END -->'''
     names = '/* NAMES:START */ var NAMES = ' + json.dumps({g['id']: g['name'] for g in CAT}, ensure_ascii=False) + '; /* NAMES:END */'
@@ -72,7 +86,15 @@ def build():
     s = s[:a] + block + s[b:]
     a, b = s.index('/* NAMES:START */'), s.index('/* NAMES:END */') + len('/* NAMES:END */')
     s = s[:a] + names + s[b:]
-    s = re.sub(r'(바로 켜지는 게임 )\d+(종)', lambda m: m.group(1) + str(n) + m.group(2), s)
+    # NEWS 한 줄: 새 게임(new:true)이 있으면 그 이름, 없으면 가장 최근 3개
+    news_games = [g for g in CAT if g.get('new')] or CAT[-3:]
+    news = '<!-- NEWS:START (docs/tools/build_hub.py 가 자동 생성) -->\n    <p class="news-line"><span class="news-tag">NEWS</span><span>최근 추가: ' + ' · '.join(f'<b>{e(g["name"])}</b>' for g in news_games) + '</span><a href="#games">목록 보기 →</a></p>\n    <!-- NEWS:END -->'
+    a, b = s.index('<!-- NEWS:START'), s.index('<!-- NEWS:END -->') + len('<!-- NEWS:END -->')
+    s = s[:a] + news + s[b:]
+    # 푸터 전체 게임 목록
+    foot = '<!-- FOOTGAMES:START (docs/tools/build_hub.py 가 자동 생성) -->\n      ' + '\n      '.join(f'<a href="{g["id"]}/">{e(g["name"])}</a>' for g in CAT) + '\n      <!-- FOOTGAMES:END -->'
+    a, b = s.index('<!-- FOOTGAMES:START'), s.index('<!-- FOOTGAMES:END -->') + len('<!-- FOOTGAMES:END -->')
+    s = s[:a] + foot + s[b:]
     open(p, 'w', encoding='utf-8').write(s)
     print(f'메인 갱신: 게임 {n}개', counts)
     # 랭킹 페이지가 쓰는 게임 목록

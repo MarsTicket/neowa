@@ -521,14 +521,15 @@
       S.W = useLand ? cfg.land[0] : cfg.W; S.H = useLand ? cfg.land[1] : cfg.H;
       var ar = S.W / S.H, wide = false, aw, ah;
       if (land) {
-        var pw = Math.max(260, Math.min(420, Math.round(window.innerWidth * 0.32)));
+        var pw = Math.max(260, Math.min(360, Math.round(window.innerWidth * 0.28)));
         body.style.setProperty('--pw', pw + 'px');
         if (padIn) body.style.setProperty('--pb', Math.max(56, Math.min(96, Math.floor((pw - 20) / 3), Math.floor(window.innerHeight * 0.14))) + 'px');
-        aw = S.wrap.clientWidth - 32 - pw - 20; ah = S.wrap.clientHeight - 24;
+        aw = S.wrap.clientWidth - pw - 16; ah = S.wrap.clientHeight;
       } else {
-        aw = S.wrap.clientWidth - 24; ah = S.wrap.clientHeight - 16;
-        wide = aw > 900 && aw - ah * ar > 520;
-        if (wide) aw -= 2 * (220 + 28);
+        aw = S.wrap.clientWidth; ah = S.wrap.clientHeight;
+        // 넓은 화면: 오른쪽 레일(기록·다른 게임, 264px) 하나만 두고 왼쪽 조작법·규칙 패널은 시작 화면 접는 칸으로 옮김
+        wide = aw > 900 && aw - ah * ar > 340;
+        if (wide) aw -= (264 + 16);
       }
       S.wrap.classList.toggle('wide', wide);
       // 휴대폰 가로 + 세로형 게임: 세로로 돌리라는 안내

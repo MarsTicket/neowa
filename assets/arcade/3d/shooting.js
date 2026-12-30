@@ -1,4 +1,4 @@
-/* 별빛 수호대 3D 장면 (게임 규칙은 shooting/index.html 2D 그대로, 그림만 3D)
+/* 별빛 수호대 3D 장면 (게임 규칙은 shooting/index.html, 그림은 여기. 이 게임은 3D 전용)
    - 전투기·적기·보스는 art/*.webp 그림을 입힌 평면으로 그립니다. 외곽선은 alphaTest로 자르고,
      그림자를 따로 깔아 입체감을 냅니다. 그림이 안 뜨면 예전 기본 도형으로 되돌아갑니다.
    - 평면이 종이처럼 얇아 보이지 않게, 그림 뒤에 어두운 테두리층을 한 겹 더 깔고(전투기·적기·보스),
@@ -10,7 +10,7 @@
    - 볼류메트릭 빛줄기: 보스 등장 시 원뿔 빛줄기 + 탐색광 글로우
    - 피격 소프트바디: 맞으면 찌그러졌다 복원되는 스케일 변형 (물리 엔진 없음)
    - 분절형 보스: 최종 보스 심연의 여제 촉수·몸통을 마디별로 따로 움직임
-   - WebGL 불가·느림이면 g3d.js가 자동으로 2D로 되돌림 */
+   - 느리면 해상도만 낮추고, WebGL2가 없으면 게임 쪽에서 안내 화면을 보여 줌 (2D 없음) */
 Arcade.G3D.define('shooting', function (X) {
   'use strict';
   var THREE = X.THREE, A = Arcade, scene = X.scene;
@@ -99,7 +99,7 @@ Arcade.G3D.define('shooting', function (X) {
   }
   rockGroup.visible = false; fortGroup.visible = false; pillarGroup.visible = false;
 
-  /* ---------- 그림 파일 불러오기 (art/*.webp, 2D와 같은 파일) ----------
+  /* ---------- 그림 파일 불러오기 (art/*.webp) ----------
      불러오는 동안은 예전 기본 도형으로 그리고, 다 뜨면 그림 입힌 평면으로 바꿉니다.
      하나라도 실패하면 기본 도형 그대로 둡니다.
      적기·보스 그림은 한 장의 아틀라스로 모아 드로우콜을 1개로 줄입니다. */
@@ -262,7 +262,7 @@ Arcade.G3D.define('shooting', function (X) {
     { key: 'debris4', geo: new THREE.TetrahedronGeometry(5), color: '#5ee7ff', count: 12 },
     { key: 'debris5', geo: new THREE.TetrahedronGeometry(5), color: '#ffd166', count: 12 }
   ], new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.45, metalness: 0.3, flatShading: true }));
-  /* 그림 입힌 적기 묶음 (2D와 같은 크기: r*2 + 26, 보스는 r*2 + 44) */
+  /* 그림 입힌 적기 묶음 (판정 반경 r에 맞춘 크기: r*2 + 26) */
   var ENEMY_SZ = { drone: 60, weaver: 60, gunner: 66, tank: 86, dasher: 60, splitter: 70, mini: 46, sniper: 62, shielded: 74, meteor: 58 };
   var ENEMY_COUNT = { drone: 40, weaver: 30, gunner: 12, tank: 6, dasher: 12, splitter: 8, mini: 12, sniper: 8, shielded: 6, meteor: 10 };
   /* 그림 입힌 적기 묶음: 아틀라스 1장 + 종류별 UV 평면으로 드로우콜 1개 */
@@ -343,7 +343,7 @@ Arcade.G3D.define('shooting', function (X) {
   me.position.z = 30; scene.add(me);
   var lastShipColor = '', lastShipId = '';
 
-  /* 보스 3종: 게임 쪽에서 그린 보스별 그림(e.spr)을 그대로 입힙니다. 2D·보스 소개 그림과 같은 모습입니다 */
+  /* 보스 3종: 게임 쪽에서 그린 보스별 그림(e.spr)을 그대로 입힙니다. 보스 소개 그림과 같은 모습입니다 */
   var BOSS_DEF = {
     1: { size: 172, glow: '#c05eff' },
     2: { size: 188, glow: '#ff9a3c' },

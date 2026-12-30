@@ -704,7 +704,7 @@
       st.balls = balls; st.shots = shots; st.pops = pops; st.R = R; st.SP = SP; st.path = pathPts; st.total = totalSlots; st.cx = cx; st.cy = cy; st.pr = portal.r; st.posAt = posAt; st.ballPos = ballPos;
       st.aim = aim; st.cur = curC; st.next = nextC; st.recoil = recoil; st.swap = swapT / 0.16; st.ev = EV; st.state = S.state; st.danger = danger; st.fever = feverT > 0; st.slow = slowT > 0; st.back = backT > 0; st.aimR = S.state === 'playing' && !choosing && clearT <= 0 && dying <= 0 ? calcAim() : null; st.boss = bossRef; st.bossMax = bossMax; st.COL = COL;
       return st;
-    }, { ver: 1 });
+    }, { ver: 1, pr: 1.75, soft: true });
   }); });
 })();
 

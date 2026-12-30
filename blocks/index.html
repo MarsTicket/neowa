@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="../assets/arcade/arcade.css?v=10">
-<style>:root{--accent:#7aa2ff;--accent-ink:#060f2a;--ar:122,162,255}</style>
+<style>:root{--accent:#f0b45a;--accent-ink:#2a1600;--ar:240,180,90}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-T386KYRRLK"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-T386KYRRLK');</script>
 </head>
@@ -45,10 +45,11 @@
       </div>
       <div class="g-card"><h3>RULES</h3>
         <div class="g-keys">
-          <div>가로·세로 한 줄 채우면 삭제</div>
-          <div><kbd style="color:#ffd166">×2</kbd> 3번 놓는 안에 또 지우면 콤보 유지</div>
-          <div>놓을 곳이 없으면 끝</div>
-          <div>↶ 되돌리기 1번, 1000점마다 +1 (최대 3)</div>
+          <div>가로나 세로 한 줄을 채우면 삭제. 여러 줄을 한 번에 지우면 큰 점수</div>
+          <div><kbd style="color:#ffd166">콤보</kbd> 3번 놓는 안에 또 지우면 이어짐</div>
+          <div>10줄마다 레벨 상승 · 점수가 레벨만큼 곱해지고 큰 조각이 늘어남</div>
+          <div>별 3개를 지울 때마다 ↶ 되돌리기 +1 (최대 3)</div>
+          <div>세 조각 모두 놓을 곳이 없으면 끝</div>
         </div>
       </div>
     </aside>
@@ -57,7 +58,7 @@
       <canvas id="cv"></canvas>
       <div class="g-hud">
         <div class="h-box"><span class="h-lb">SCORE</span><span class="h-v" id="hA">0</span><span class="h-mult" id="hMult"></span></div>
-        <div class="h-box c"><span class="h-lb">LINES</span><span class="h-v sm" id="hB">0</span></div>
+        <div class="h-box c"><span class="h-lb">LEVEL</span><span class="h-v sm" id="hB">1</span></div>
         <div class="h-box r"><span class="h-lb">COMBO</span><span class="h-v sm" id="hC">0</span></div>
       </div>
       <div class="g-banner" id="banner"></div>
@@ -65,10 +66,10 @@
       <section class="g-ov" id="ovStart" aria-label="시작 화면">
         <p class="ov-kick">NEOWA ARCADE · 08</p>
         <h1 class="ov-title">블록 채우기</h1>
-        <p class="ov-desc">조각 3개를 판 위로 끌어다 놓으세요. 가로·세로 한 줄을 다 채우면 사라집니다. 세 조각 모두 놓을 곳이 없으면 끝.</p>
+        <p class="ov-desc">조각 3개를 판 위로 끌어다 놓으세요. 가로나 세로 한 줄을 채우면 사라지고, 별을 지우면 되돌리기가 늘어납니다.</p>
         <div class="ov-ctrl">
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>끌어다 놓기</span>
-          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>여러 줄 동시 = 큰 점수</span>
+          <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 9 9H2l6 4.5L5.5 21 12 16.5 18.5 21 16 13.5 22 9h-7z"/></svg>별 3개 = 되돌리기 +1</span>
         </div>
         <details class="ov-keys" data-nostart>
           <summary>조작법 · 규칙 보기</summary>
@@ -83,10 +84,11 @@
             </div>
             <h4>RULES</h4>
             <div class="g-keys">
-              <div>가로·세로 한 줄 채우면 삭제</div>
-          <div><kbd style="color:#ffd166">×2</kbd> 3번 놓는 안에 또 지우면 콤보 유지</div>
-          <div>놓을 곳이 없으면 끝</div>
-          <div>↶ 되돌리기 1번, 1000점마다 +1 (최대 3)</div>
+              <div>가로나 세로 한 줄을 채우면 삭제. 여러 줄을 한 번에 지우면 큰 점수</div>
+          <div><kbd style="color:#ffd166">콤보</kbd> 3번 놓는 안에 또 지우면 이어짐</div>
+          <div>10줄마다 레벨 상승 · 점수가 레벨만큼 곱해지고 큰 조각이 늘어남</div>
+          <div>별 3개를 지울 때마다 ↶ 되돌리기 +1 (최대 3)</div>
+          <div>세 조각 모두 놓을 곳이 없으면 끝</div>
             </div>
           </div>
         </details>
@@ -147,7 +149,13 @@
   }
   var fx = new A.FX();
   var grid, tray, score, lines, streak, drag = null, cursor = { x: 3, y: 3, sel: 0 }, kbd = false, clearing = [], pops = [], dyingT = 0, maxStreak = 0, streakLife = 0;
-  var COLORS = ['#5ee7ff', '#7dff9b', '#ffb547', '#ff7aa8', '#b48cff', '#ffe066', '#ff7a45', '#7aa2ff'];
+  // 색칠한 나무 블록 8색. 판(grid)에는 색 번호(1~8)를 저장. 순서는 3d/blocks.js 의 기호 순서와 같음
+  var COLORS = ['#e2573f', '#f0b02e', '#6fae4c', '#2f9c96', '#4c8fd6', '#9464b8', '#ea8398', '#f3e3c3'];
+  var starG = [], stars = 0, starSum = 0, level = 1, ev = [], hudPop = 0;
+  // 3D 그림 (assets/arcade/3d/blocks.js). 켜지지 않으면 아래 2D 그림으로 그대로 할 수 있음
+  var G3 = { draw: function () { return false; } };
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=1'; s.onload = function () { A.table3D('blocks', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
+  function on3() { return !!G3.on; }
   // 조각 모양 (x,y 칸 목록)
   var SHAPES = [
     [[0, 0]],
@@ -163,19 +171,24 @@
     [[0, 0], [1, 0], [1, 1], [2, 1]], [[1, 0], [0, 1], [1, 1], [0, 2]],
     [[0, 0], [0, 1], [0, 2], [1, 0], [2, 0]], [[0, 0], [1, 0], [2, 0], [2, 1], [2, 2]]
   ];
+  // 조각이 나오는 비율. 레벨이 오르면 작은 조각은 줄고 큰 조각이 늘어남
   var WEIGHT = [3, 3, 3, 3, 3, 2, 2, 1, 1, 3, 1, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+  function weight(i) { var n = SHAPES[i].length, k = Math.min(level - 1, 9); return Math.max(0.6, WEIGHT[i] * (n <= 2 ? 1 - k * 0.07 : n >= 4 ? 1 + k * 0.05 : 1)); }
   function randPiece() {
-    var tot = 0, i; for (i = 0; i < WEIGHT.length; i++) tot += WEIGHT[i];
-    var r = Math.random() * tot; for (i = 0; i < WEIGHT.length; i++) { r -= WEIGHT[i]; if (r <= 0) break; }
+    var tot = 0, i; for (i = 0; i < WEIGHT.length; i++) tot += weight(i);
+    var r = Math.random() * tot; for (i = 0; i < WEIGHT.length; i++) { r -= weight(i); if (r <= 0) break; }
     var cells = SHAPES[Math.min(i, SHAPES.length - 1)], w = 0, h = 0;
     cells.forEach(function (c) { w = Math.max(w, c[0] + 1); h = Math.max(h, c[1] + 1); });
-    return { cells: cells, w: w, h: h, c: A.pick(COLORS), used: false };
+    return { cells: cells, w: w, h: h, c: A.irand(1, 8), star: Math.random() < 0.2 ? A.irand(0, cells.length - 1) : -1, used: false, age: 0 };
   }
-  // 새 조각 3개: 판이 비좁아도 적어도 하나는 놓을 수 있게 몇 번 다시 뽑음 (운으로만 끝나는 판 줄이기)
+  // 새 조각 3개: 판이 비좁아도 놓을 수 있는 조각이 섞여 나오게 다시 뽑음 (레벨 4까지는 2개 이상, 그 뒤는 1개 이상)
   function refill() {
-    for (var tries = 0; tries < 25; tries++) {
+    var need = level <= 4 ? 2 : 1;
+    for (var tries = 0; tries < 40; tries++) {
+      if (tries === 25) need = 1;
       tray = [randPiece(), randPiece(), randPiece()];
-      if (!grid || canFit(tray[0]) || canFit(tray[1]) || canFit(tray[2])) return;
+      tray[1].age = -0.07; tray[2].age = -0.14;
+      if (!grid || (canFit(tray[0]) ? 1 : 0) + (canFit(tray[1]) ? 1 : 0) + (canFit(tray[2]) ? 1 : 0) >= need) return;
     }
   }
   function fits(p, gx, gy) {
@@ -193,21 +206,22 @@
     for (var i = 0; i < N; i++) { if (g[i].every(Boolean)) rows.push(i); var full = true; for (var j = 0; j < N; j++) if (!g[j][i]) full = false; if (full) cols.push(i); }
     return { rows: rows, cols: cols };
   }
-  // 되돌리기: 판마다 1번으로 시작, 1000점마다 +1 (최대 3). 바로 앞 한 수만 되돌림
-  var undos = 1, undoUsed = 0, nextUndoAt = 1000, hist = null;
+  // 되돌리기: 판마다 1번으로 시작, 별 3개를 지울 때마다 +1 (최대 3). 바로 앞 한 수만 되돌림
+  var undos = 1, undoUsed = 0, hist = null;
   var tut = A.get('neowa_blocks_tut', '') !== '1';
   function tutDone() { if (tut) { tut = false; A.set('neowa_blocks_tut', '1'); } }
   var UB = { w: 200, h: 46 }; // 세로 화면 캔버스 안 되돌리기 버튼 (판과 조각 줄 사이)
   function ubY() { return GY + N * CS + 22; }
   function onUndoBtn(p) { return !land && Math.abs(p.x - W / 2) < UB.w / 2 && p.y > ubY() && p.y < ubY() + UB.h; }
   function snapshot() {
-    return { grid: grid.map(function (r) { return r.slice(); }), tray: tray.map(function (q) { return { cells: q.cells, w: q.w, h: q.h, c: q.c, used: q.used }; }),
+    return { grid: grid.map(function (r) { return r.slice(); }), starG: starG.map(function (r) { return r.slice(); }), stars: stars, starSum: starSum, level: level,
+      tray: tray.map(function (q) { return { cells: q.cells, w: q.w, h: q.h, c: q.c, star: q.star, used: q.used, age: 0.2 }; }), undos: undos,
       score: score, lines: lines, streak: streak, streakLife: streakLife, maxStreak: maxStreak };
   }
   function doUndo() {
     if (S.state !== 'playing') return;
     if (!hist || undos <= 0) { A.sfx('wall'); if (undos <= 0) fx.text(W / 2, land ? H / 2 : ubY() - 10, '되돌리기가 없어요', '#ff7aa8', 18); return; }
-    grid = hist.grid; tray = hist.tray; score = hist.score; lines = hist.lines; streak = hist.streak; streakLife = hist.streakLife; maxStreak = hist.maxStreak;
+    grid = hist.grid; starG = hist.starG; stars = hist.stars; starSum = hist.starSum; level = hist.level; undos = hist.undos; tray = hist.tray; score = hist.score; lines = hist.lines; streak = hist.streak; streakLife = hist.streakLife; maxStreak = hist.maxStreak;
     hist = null; undos--; undoUsed++; dyingT = 0; clearing = []; pops = []; drag = null;
     for (var s2 = 0; s2 < 3; s2++) if (!tray[s2].used) { cursor.sel = s2; break; }
     A.sfx('turn', 0.8); fx.text(W / 2, land ? H / 2 : ubY() - 10, '한 수 되돌림', '#9fe8ff', 20); hud();
@@ -216,32 +230,43 @@
     var p = tray[k]; if (!p || p.used || !fits(p, gx, gy)) return false;
     hist = snapshot(); tutDone();
     var wc = wouldClear(p, gx, gy);
-    p.cells.forEach(function (c) { grid[gy + c[1]][gx + c[0]] = p.c; pops.push({ x: gx + c[0], y: gy + c[1], t: 0 }); });
-    p.used = true; score += p.cells.length; A.sfx('place', 1 + Math.min(p.cells.length, 9) * 0.02);
-    var n = wc.rows.length + wc.cols.length;
+    p.cells.forEach(function (c, i) { var x = gx + c[0], y = gy + c[1]; grid[y][x] = p.c; starG[y][x] = p.star === i ? 1 : 0; pops.push({ x: x, y: y, t: 0 }); });
+    p.used = true; score += p.cells.length; A.sfx('place', 1.15 - Math.min(p.cells.length, 9) * 0.04);
+    ev.push({ k: 'place', cells: p.cells.map(function (c) { return [gx + c[0], gy + c[1]]; }) });
+    var n = wc.rows.length + wc.cols.length, cx = A.clamp(GX + (gx + p.w / 2) * CS, GX + CS * 1.6, GX + CS * (N - 1.6)), cy = GY + (gy + p.h / 2) * CS;
     if (n) {
       streak++; streakLife = 3; maxStreak = Math.max(maxStreak, streak); lines += n;
-      var pts = n * n * 10 + (streak - 1) * 10 * n; score += pts;
-      var cells = {};
+      var pts = (n * n * 10 + (streak - 1) * 10 * n) * level; score += pts;
+      var cells = {}, gone = [], got = 0;
       wc.rows.forEach(function (r) { for (var x = 0; x < N; x++) cells[x + ',' + r] = 1; });
       wc.cols.forEach(function (cc) { for (var y = 0; y < N; y++) cells[cc + ',' + y] = 1; });
-      Object.keys(cells).forEach(function (key, idx) {
-        var xy = key.split(',').map(Number), col = grid[xy[1]][xy[0]];
-        clearing.push({ x: xy[0], y: xy[1], c: col, t: -idx * 0.012 });
-        grid[xy[1]][xy[0]] = 0;
+      Object.keys(cells).forEach(function (key) {
+        var xy = key.split(',').map(Number), x = xy[0], y = xy[1], col = grid[y][x], st = starG[y][x];
+        // 놓은 자리에서 가까운 칸부터 물결처럼 터짐
+        var d = Math.abs(x + 0.5 - gx - p.w / 2) + Math.abs(y + 0.5 - gy - p.h / 2);
+        clearing.push({ x: x, y: y, c: col, star: st, t: -d * 0.028 }); gone.push([x, y, col]);
+        if (st) { got++; ev.push({ k: 'star', x: GX + (x + 0.5) * CS, y: GY + (y + 0.5) * CS }); }
+        grid[y][x] = 0; starG[y][x] = 0;
       });
-      var cx = GX + (gx + p.w / 2) * CS, cy = GY + (gy + p.h / 2) * CS;
-      fx.text(cx, cy - 30, (n > 1 ? n + '줄! ' : '') + '+' + pts, n > 1 ? '#ffd166' : '#fff', n > 1 ? 26 : 20);
-      if (streak > 1) fx.text(cx, cy + 4, 'COMBO ×' + streak, '#7aa2ff', 18);
-      fx.shake(3 + n * 2, 0.25); A.sfx('line', 1 + Math.min(streak, 12) * 0.05); if (n > 1) A.sfx('gold'); if (streak > 1) A.sfx('combo', 1 + Math.min(streak, 12) * 0.05); A.vibrate(n > 1 ? [20, 30, 20] : 15);
-      if (grid.every(function (r) { return r.every(function (v) { return !v; }); })) { score += 300; S.banner('판 비우기!', '+300'); A.sfx('win'); }
+      ev.push({ k: 'clear', n: n, streak: streak, cells: gone, x: cx, y: cy, lines: wc.rows.map(function (r) { return [-1, r]; }).concat(wc.cols.map(function (q) { return [q, -1]; })) });
+      fx.text(cx, cy - 30, (n > 1 ? n + '줄! ' : '') + '+' + A.fmt(pts), n > 1 ? '#ffd166' : '#fff', n > 1 ? 30 : 22);
+      if (streak > 1) fx.text(cx, cy + 6, '콤보 ×' + streak, '#ffe9c2', 20 + Math.min(streak, 8));
+      fx.shake(3 + n * 2.5, 0.25); A.sfx('line', 1 + Math.min(streak, 12) * 0.05); if (n > 1) A.sfx('gold'); if (streak > 1) A.sfx('combo', 1 + Math.min(streak, 12) * 0.05); A.vibrate(n > 1 ? [20, 30, 20] : 15);
+      if (n > 2 && S.slow) S.slow(0.35, 0.12);
+      if (got) {
+        starSum += got; score += got * 50 * level; stars += got; A.sfx('coin', 1.1);
+        fx.text(cx, cy + 34, '별 +' + A.fmt(got * 50 * level), '#ffd45e', 20);
+        while (stars >= 3) { stars -= 3; if (undos < 3) { undos++; fx.text(W / 2, land ? 60 : ubY() - 10, '되돌리기 +1', '#ffd45e', 22); A.sfx('power'); } else score += 200 * level; }
+      }
+      if (grid.every(function (r) { return r.every(function (v) { return !v; }); })) { score += 300 * level; S.banner('판 비우기!', '+' + A.fmt(300 * level)); A.sfx('win'); ev.push({ k: 'party' }); }
+      var lv = 1 + Math.floor(lines / 10);
+      if (lv > level) { level = lv; S.banner('레벨 ' + level, '점수 ×' + level); A.sfx('level'); if (level % 5 === 0) ev.push({ k: 'party' }); }
     } else if (streak > 0) { streakLife--; if (streakLife <= 0) { streak = 0; } } // 콤보는 3번 놓는 동안 유지
-    if (tray.every(function (q) { return q.used; })) refill();
-    while (score >= nextUndoAt) { nextUndoAt += 1000; if (undos < 3) { undos++; fx.text(W / 2, land ? 60 : ubY() - 10, '되돌리기 +1', '#9fe8ff', 20); A.sfx('power'); } }
+    if (tray.every(function (q) { return q.used; })) { refill(); A.sfx('deal', 0.9); }
     if (!canPlaceAny()) {
       // 되돌리기가 남아 있으면 4초 동안 살릴 기회를 줌
-      dyingT = undos > 0 ? 4 : 1.2; A.sfx('hurt'); fx.shake(6, 0.3);
-      fx.text(GX + N * CS / 2, land ? GY + N * CS / 2 : SLOT_Y[0] - 130, undos > 0 ? '놓을 곳이 없어요 · 되돌리기로 살리기!' : '놓을 곳이 없어요', '#ff7aa8', undos > 0 ? 20 : 24);
+      dyingT = undos > 0 ? 4 : 1.6; A.sfx('hurt'); fx.shake(6, 0.3); ev.push({ k: 'dead' });
+      fx.text(GX + N * CS / 2, GY + N * CS / 2, undos > 0 ? '되돌리기로 살릴 수 있어요!' : '놓을 곳이 없어요', '#ffd9c9', undos > 0 ? 24 : 28);
     }
     // 키보드 선택을 남은 조각으로
     if (tray[cursor.sel].used) for (var s = 0; s < 3; s++) if (!tray[s].used) { cursor.sel = s; break; }
@@ -249,18 +274,22 @@
   }
   function reset() {
     grid = []; for (var y = 0; y < N; y++) { grid.push([]); for (var x = 0; x < N; x++) grid[y].push(0); }
-    refill(); score = 0; lines = 0; streak = 0; maxStreak = 0; streakLife = 0; undos = 1; undoUsed = 0; nextUndoAt = 1000; hist = null; clearing = []; pops = []; dyingT = 0; drag = null; cursor = { x: 3, y: 3, sel: 0 };
+    starG = grid.map(function (r) { return r.slice(); }); stars = 0; starSum = 0; level = 1; ev = [{ k: 'reset' }]; score = 0; refill(); lines = 0; streak = 0; maxStreak = 0; streakLife = 0; undos = 1; undoUsed = 0; hist = null; clearing = []; pops = []; dyingT = 0; drag = null; cursor = { x: 3, y: 3, sel: 0 };
     fx.clear(); hud();
   }
-  function update(dt) {
-    fx.update(dt);
+  function tick(dt) {
     for (var i = clearing.length - 1; i >= 0; i--) {
       var c = clearing[i]; c.t += dt;
-      if (c.t > 0 && !c.burst) { c.burst = true; fx.burst(GX + c.x * CS + CS / 2, GY + c.y * CS + CS / 2, c.c, 6, 220, 0.5, 3); }
-      if (c.t > 0.35) clearing.splice(i, 1);
+      if (c.t > 0 && !c.burst) { c.burst = true; if (!on3()) fx.burst(GX + c.x * CS + CS / 2, GY + c.y * CS + CS / 2, COLORS[c.c - 1], 6, 220, 0.5, 3); }
+      if (c.t > 0.62) clearing.splice(i, 1);
     }
-    for (i = pops.length - 1; i >= 0; i--) { pops[i].t += dt; if (pops[i].t > 0.2) pops.splice(i, 1); }
-    if (dyingT > 0) { dyingT -= dt; if (dyingT <= 0) S.gameOver(score, [['지운 줄', String(lines)], ['최대 콤보', String(maxStreak)], ['되돌리기', String(undoUsed)]]); }
+    for (i = pops.length - 1; i >= 0; i--) { pops[i].t += dt; if (pops[i].t > 0.3) pops.splice(i, 1); }
+    if (tray) for (i = 0; i < 3; i++) tray[i].age += dt;
+    if (!on3() && ev.length) ev.length = 0;
+  }
+  function update(dt) {
+    fx.update(dt); tick(dt);
+    if (dyingT > 0) { dyingT -= dt; if (dyingT <= 0) S.gameOver(score, [['레벨', String(level)], ['지운 줄', String(lines)], ['최대 콤보', '×' + maxStreak]]); }
   }
 
   // 색마다 다른 무늬: 색이 비슷해 보여도 무늬로 구분됨 (타일 안에만, 흰색 옅게)
@@ -298,32 +327,21 @@
     }
     x.restore();
   }
-  function cellSpr(col) {
+  function shade(h) { var n = parseInt(h.slice(1), 16), k = 0.72; return 'rgb(' + Math.round((n >> 16 & 255) * k) + ',' + Math.round((n >> 8 & 255) * k) + ',' + Math.round((n & 255) * k) + ')'; }
+  function cellSpr(ci) {
+    var col = COLORS[ci - 1];
     return A.sprite('bc' + col, CS, CS, function (x) {
-      var g = x.createLinearGradient(0, 0, 0, CS); g.addColorStop(0, col); g.addColorStop(1, A.hexA(col, 0.6));
+      var g = x.createLinearGradient(0, 0, 0, CS); g.addColorStop(0, col); g.addColorStop(1, shade(col));
       x.fillStyle = g; A.rr(x, 3, 3, CS - 6, CS - 6, 9); x.fill();
       drawPattern(x, PATTERNS[COLORS.indexOf(col)] || 'dots');
       x.fillStyle = 'rgba(255,255,255,.45)'; A.rr(x, 8, 7, CS - 16, 6, 3); x.fill();
-      x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 1.5; A.rr(x, 3.5, 3.5, CS - 7, CS - 7, 9); x.stroke();
+      x.strokeStyle = 'rgba(70,32,12,.45)'; x.lineWidth = 1.5; A.rr(x, 3.5, 3.5, CS - 7, CS - 7, 9); x.stroke();
     });
   }
-  // 판 뒤 은은한 네온 격자 질감: 판 중심 광택 + 판 격자선을 옅게 (타일 가독성 유지)
-  function boardSpr() {
-    return A.sprite('bbg' + W + 'x' + H + 'c' + CS, W, H, function (x) {
-      var bx = GX + N * CS / 2, by = GY + N * CS / 2, i;
-      var rg = x.createRadialGradient(bx, by, 0, bx, by, N * CS * 0.75);
-      rg.addColorStop(0, 'rgba(122,162,255,.10)'); rg.addColorStop(1, 'rgba(122,162,255,0)');
-      x.fillStyle = rg; x.fillRect(0, 0, W, H);
-      x.strokeStyle = 'rgba(122,162,255,.07)'; x.lineWidth = 1;
-      for (i = 0; i <= N; i++) {
-        x.beginPath(); x.moveTo(GX + i * CS, GY - 10); x.lineTo(GX + i * CS, GY + N * CS + 10); x.stroke();
-        x.beginPath(); x.moveTo(GX - 10, GY + i * CS); x.lineTo(GX + N * CS + 10, GY + i * CS); x.stroke();
-      }
-    });
-  }
+  function starAt(c, x, y, r) { c.fillStyle = '#ffd45e'; c.strokeStyle = 'rgba(80,40,0,.6)'; c.lineWidth = 2; c.beginPath(); for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.48 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fill(); c.stroke(); }
   function drawPiece(c, p, x, y, s, alpha) {
     c.globalAlpha = alpha == null ? 1 : alpha;
-    p.cells.forEach(function (q) { c.drawImage(cellSpr(p.c), x + q[0] * CS * s, y + q[1] * CS * s, CS * s, CS * s); });
+    p.cells.forEach(function (q, i) { c.drawImage(cellSpr(p.c), x + q[0] * CS * s, y + q[1] * CS * s, CS * s, CS * s); if (p.star === i) starAt(c, x + (q[0] + 0.5) * CS * s, y + (q[1] + 0.5) * CS * s, 15 * s); });
     c.globalAlpha = 1;
   }
   // 드래그 중인 조각의 판 위치 계산
@@ -339,80 +357,114 @@
     }
     return best;
   }
+  // 지금 놓일 자리 (끌고 있는 조각 또는 키보드로 고른 조각)
+  function ghostNow() {
+    if (!grid || !tray || S.state === 'ready') return null;
+    var tgt = dragTarget(); if (tgt) return { p: tray[drag.k], gx: tgt.gx, gy: tgt.gy };
+    if (!kbd || drag || S.state !== 'playing' || dyingT > 0 || tray[cursor.sel].used) return null;
+    var kp = tray[cursor.sel]; cursor.x = A.clamp(cursor.x, 0, N - kp.w); cursor.y = A.clamp(cursor.y, 0, N - kp.h);
+    return { p: kp, gx: cursor.x, gy: cursor.y, bad: !fits(kp, cursor.x, cursor.y) };
+  }
+  // 3D 장면에 넘기는 상태
+  var V = { COL: COLORS };
+  function view() {
+    var g = ghostNow();
+    V.key = land + '|' + CS; V.land = land; V.CS = CS; V.GX = GX; V.GY = GY; V.SX = SLOT_X; V.SY = SLOT_Y; V.SBW = SBW; V.SBH = SBH;
+    V.grid = grid; V.star = starG; V.tray = tray; V.pops = pops; V.clearing = clearing; V.drag = drag; V.kbd = kbd; V.ghost = g; V.ev = ev;
+    V.hl = g && !g.bad ? wouldClear(g.p, g.gx, g.gy) : null; V.sel = kbd && S.state === 'playing' && tray && !tray[cursor.sel].used ? cursor.sel : -1;
+    V.shake = dyingT > 0 && undos > 0 ? 1 : 0; V.dead = S.state === 'over' || (dyingT > 0 && undos <= 0);
+    if (tray) for (var i = 0; i < 3; i++) tray[i].ok = tray[i].used || canFit(tray[i]);
+    return V;
+  }
   function render(c) {
+    if (G3.draw(c, fx)) { ui(c); return; }
     var o = fx.offset(), t = S.time;
     c.save(); c.translate(o[0], o[1]);
-    var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#070b1c'); g.addColorStop(1, '#0d0820'); c.fillStyle = g; c.fillRect(-10, -10, W + 20, H + 20);
-    c.drawImage(boardSpr(), 0, 0, W, H);
+    var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#d8b07c'); g.addColorStop(1, '#a87646'); c.fillStyle = g; c.fillRect(-10, -10, W + 20, H + 20);
     // 판
-    c.fillStyle = 'rgba(122,162,255,.08)'; A.rr(c, GX - 10, GY - 10, N * CS + 20, N * CS + 20, 18); c.fill();
-    c.strokeStyle = 'rgba(122,162,255,.35)'; c.lineWidth = 2; c.stroke();
-    var gr = grid || [];
-    var tgt = dragTarget(), hl = null, ghost = null;
-    if (tgt) { ghost = { p: tray[drag.k], gx: tgt.gx, gy: tgt.gy }; }
-    else if (kbd && tray && S.state === 'playing' && !tray[cursor.sel].used) { var kp = tray[cursor.sel]; cursor.x = A.clamp(cursor.x, 0, N - kp.w); cursor.y = A.clamp(cursor.y, 0, N - kp.h); ghost = { p: kp, gx: cursor.x, gy: cursor.y, bad: !fits(kp, cursor.x, cursor.y) }; }
-    if (ghost && !ghost.bad) hl = wouldClear(ghost.p, ghost.gx, ghost.gy);
+    c.fillStyle = '#6b4327'; A.rr(c, GX - 14, GY - 14, N * CS + 28, N * CS + 28, 20); c.fill();
+    c.strokeStyle = 'rgba(40,18,6,.5)'; c.lineWidth = 2; c.stroke(); c.fillStyle = '#b98a58'; A.rr(c, GX - 3, GY - 3, N * CS + 6, N * CS + 6, 10); c.fill();
+    var gr = grid || [], ghost = ghostNow(), hl = ghost && !ghost.bad ? wouldClear(ghost.p, ghost.gx, ghost.gy) : null;
     for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
       var px = GX + x * CS, py = GY + y * CS, v = gr[y] && gr[y][x];
       var lit = hl && (hl.rows.indexOf(y) >= 0 || hl.cols.indexOf(x) >= 0);
-      c.fillStyle = lit ? 'rgba(255,209,102,.18)' : 'rgba(255,255,255,.035)'; A.rr(c, px + 3, py + 3, CS - 6, CS - 6, 9); c.fill();
+      c.fillStyle = lit ? 'rgba(255,216,115,.75)' : 'rgba(64,34,14,.38)'; A.rr(c, px + 3, py + 3, CS - 6, CS - 6, 9); c.fill();
       if (v) {
         var pp = null; for (var k = 0; k < pops.length; k++) if (pops[k].x === x && pops[k].y === y) pp = pops[k];
-        var s = pp ? 0.8 + pp.t : 1;
+        var s = pp ? Math.min(1, 0.8 + pp.t) : 1;
         c.drawImage(cellSpr(v), px + CS * (1 - s) / 2, py + CS * (1 - s) / 2, CS * s, CS * s);
+        if (starG[y][x]) starAt(c, px + CS / 2, py + CS / 2, 15);
         if (lit) { c.fillStyle = 'rgba(255,255,255,' + (0.25 + Math.sin(t * 10) * 0.15) + ')'; A.rr(c, px + 3, py + 3, CS - 6, CS - 6, 9); c.fill(); }
       }
     }
     for (var i = 0; i < clearing.length; i++) {
-      var cl = clearing[i], k2 = Math.max(0, cl.t) / 0.35, sz = CS * (1 - k2);
+      var cl = clearing[i], k2 = Math.min(1, Math.max(0, cl.t) / 0.35), sz = CS * (1 - k2);
       c.globalAlpha = 1 - k2; c.drawImage(cellSpr(cl.c), GX + cl.x * CS + (CS - sz) / 2, GY + cl.y * CS + (CS - sz) / 2, sz, sz); c.globalAlpha = 1;
     }
     if (ghost) {
-      if (ghost.bad) { c.globalAlpha = 0.3; ghost.p.cells.forEach(function (q) { c.fillStyle = '#ff4d6d'; A.rr(c, GX + (ghost.gx + q[0]) * CS + 3, GY + (ghost.gy + q[1]) * CS + 3, CS - 6, CS - 6, 9); c.fill(); }); c.globalAlpha = 1; }
-      else drawPiece(c, ghost.p, GX + ghost.gx * CS, GY + ghost.gy * CS, 1, 0.35);
+      if (ghost.bad) { c.globalAlpha = 0.5; ghost.p.cells.forEach(function (q) { c.fillStyle = '#e0402f'; A.rr(c, GX + (ghost.gx + q[0]) * CS + 3, GY + (ghost.gy + q[1]) * CS + 3, CS - 6, CS - 6, 9); c.fill(); }); c.globalAlpha = 1; }
+      else drawPiece(c, ghost.p, GX + ghost.gx * CS, GY + ghost.gy * CS, 1, 0.6);
     }
     // 조각 받침
     if (tray) {
-      for (i = 0; i < 3; i++) { c.fillStyle = 'rgba(255,255,255,.03)'; A.rr(c, SLOT_X[i] - SBW, SLOT_Y[i] - SBH, SBW * 2, SBH * 2, 16); c.fill(); }
+      for (i = 0; i < 3; i++) { c.fillStyle = '#efe2c8'; A.rr(c, SLOT_X[i] - SBW, SLOT_Y[i] - SBH, SBW * 2, SBH * 2, 18); c.fill(); }
       for (i = 0; i < 3; i++) {
-        var p = tray[i]; if (kbd && i === cursor.sel && S.state === 'playing') { c.strokeStyle = 'rgba(122,162,255,.7)'; c.lineWidth = 2; A.rr(c, SLOT_X[i] - SBW, SLOT_Y[i] - SBH, SBW * 2, SBH * 2, 16); c.stroke(); }
+        var p = tray[i]; if (kbd && i === cursor.sel && S.state === 'playing') { c.strokeStyle = '#c2452f'; c.lineWidth = 4; A.rr(c, SLOT_X[i] - SBW, SLOT_Y[i] - SBH, SBW * 2, SBH * 2, 18); c.stroke(); }
         if (p.used || (drag && drag.k === i)) continue;
-        var ok = !grid || canFit(p);
-        drawPiece(c, p, SLOT_X[i] - p.w * CS * TS / 2, SLOT_Y[i] - p.h * CS * TS / 2, TS, ok ? 1 : 0.3);
-        if (kbd) { c.fillStyle = 'rgba(255,255,255,.4)'; c.font = '700 14px "Chakra Petch",system-ui'; c.textAlign = 'center'; c.fillText(String(i + 1), land ? SLOT_X[i] - SBW + 14 : SLOT_X[i], land ? SLOT_Y[i] - SBH + 22 : SLOT_Y[i] + 80); }
+        drawPiece(c, p, SLOT_X[i] - p.w * CS * TS / 2, SLOT_Y[i] - p.h * CS * TS / 2, TS, canFit(p) ? 1 : 0.3);
       }
       if (drag) drawPiece(c, tray[drag.k], drag.x - tray[drag.k].w * CS / 2, drag.y - tray[drag.k].h * CS / 2, 1, 0.95);
-    } else {
-      [[0, '#5ee7ff', 2], [4, '#ff7aa8', 9], [6, '#ffe066', 13]].forEach(function (d, j) { drawPiece(c, { cells: SHAPES[d[2]], c: d[1] }, SLOT_X[j] - 30, SLOT_Y[j] - 30, TS); });
-    }
-    if (tray && !land && S.state === 'playing') {
-      var by = ubY(), on = undos > 0 && hist, pulse = dyingT > 0 && undos > 0 ? 0.5 + Math.sin(t * 10) * 0.5 : 0;
-      c.save(); c.globalAlpha = on ? 1 : 0.4;
-      c.fillStyle = pulse ? 'rgba(122,162,255,' + (0.25 + pulse * 0.35) + ')' : 'rgba(122,162,255,.14)'; A.rr(c, W / 2 - UB.w / 2, by, UB.w, UB.h, 23); c.fill();
-      c.strokeStyle = 'rgba(122,162,255,.6)'; c.lineWidth = 2; c.stroke();
-      c.fillStyle = '#fff'; c.font = '700 17px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText('↶ 되돌리기 ' + undos + (kbd ? '  (Z)' : ''), W / 2, by + UB.h / 2 + 1); c.restore();
-    }
-    if (tut && tray && S.state === 'playing' && !drag) {
-      // 조각 → 판 방향 안내 (첫 조각을 놓으면 사라짐)
-      var touch = document.body.classList.contains('touch'), msg = touch || !kbd ? '조각을 끌어서 판에 놓으세요' : '1·2·3 고르고 방향키, Space로 놓기';
-      var mx = land ? GX + N * CS / 2 : W / 2, my = land ? GY + N * CS / 2 : GY + N * CS / 2;
-      c.save(); c.font = '700 19px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      var tw = c.measureText(msg).width + 40; c.fillStyle = 'rgba(6,10,30,.9)'; A.rr(c, mx - tw / 2, my - 23, tw, 46, 23); c.fill();
-      c.strokeStyle = '#7aa2ff'; c.lineWidth = 2; c.globalAlpha = 0.6 + Math.sin(t * 5) * 0.4; c.stroke(); c.globalAlpha = 1; c.fillStyle = '#fff'; c.fillText(msg, mx, my + 1);
-      var k3 = (t * 0.8) % 1, sx0 = SLOT_X[0], sy0 = SLOT_Y[0], ex = GX + 2.5 * CS, ey = GY + 5.5 * CS;
-      c.globalAlpha = 1 - k3; c.fillStyle = '#7aa2ff'; c.beginPath(); c.arc(A.lerp(sx0, ex, k3), A.lerp(sy0, ey, k3), 14, 0, Math.PI * 2); c.fill(); c.restore();
     }
     fx.draw(c);
-    c.restore(); fx.drawFlash(c, W, H);
+    c.restore(); fx.drawFlash(c, W, H); ui(c);
+  }
+  // 글자와 버튼: 2D와 3D 위에 똑같이 그림
+  function ui(c) {
+    var t = S.time, i;
+    if (!tray || (S.state !== 'playing' && S.state !== 'paused')) return;
+    c.save(); c.textAlign = 'center'; c.textBaseline = 'middle';
+    if (kbd) for (i = 0; i < 3; i++) if (!tray[i].used) {
+      var kx = SLOT_X[i] - SBW + 18, ky = SLOT_Y[i] - SBH + 18; c.fillStyle = i === cursor.sel ? '#c2452f' : '#7a5232'; c.beginPath(); c.arc(kx, ky, 13, 0, 7); c.fill(); c.fillStyle = '#fff'; c.font = '700 16px "Chakra Petch",system-ui'; c.fillText(String(i + 1), kx, ky + 1);
+    }
+    if (!land) {
+      var by = ubY(), on = undos > 0 && hist, pulse = dyingT > 0 && undos > 0 ? 0.5 + Math.sin(t * 10) * 0.5 : 0, bx = W / 2 - UB.w / 2;
+      c.fillStyle = 'rgba(50,24,8,.35)'; A.rr(c, bx, by + 4, UB.w, UB.h, 23); c.fill();
+      c.fillStyle = pulse ? 'rgb(' + Math.round(200 + 40 * pulse) + ',' + Math.round(70 + 30 * pulse) + ',50)' : on ? '#8a5430' : '#a58561'; A.rr(c, bx, by, UB.w, UB.h, 23); c.fill();
+      c.strokeStyle = 'rgba(255,236,206,.6)'; c.lineWidth = 2; c.stroke();
+      c.fillStyle = on ? '#fff' : 'rgba(255,255,255,.75)'; c.font = '700 17px "Pretendard Variable",system-ui';
+      c.fillText('↶ 되돌리기 ' + undos + (kbd ? '  (Z)' : ''), W / 2, by + UB.h / 2 + 1);
+      // 별 3개를 모으면 되돌리기 +1
+      for (i = 0; i < 3; i++) { c.globalAlpha = i < stars ? 1 : 0.28; starAt(c, W / 2 + UB.w / 2 + 34 + i * 32, by + UB.h / 2, 13); } c.globalAlpha = 1;
+      // 다음 레벨까지 남은 줄
+      c.textAlign = 'left'; c.fillStyle = 'rgba(50,24,8,.45)'; A.rr(c, GX + 4, by + 27, 118, 8, 4); c.fill(); c.fillStyle = '#ffd45e'; A.rr(c, GX + 4, by + 27, Math.max(8, 118 * (lines % 10) / 10), 8, 4); c.fill();
+      label(c, '다음 레벨 ' + (10 - lines % 10) + '줄', GX + 4, by + 13, 15);
+    }
+    c.textAlign = 'center';
+    if (tut && S.state === 'playing' && !drag) {
+      // 조각 → 판 방향 안내 (첫 조각을 놓으면 사라짐)
+      var touch = document.body.classList.contains('touch'), msg = touch || !kbd ? '조각을 끌어서 판에 놓으세요' : '1·2·3 고르고 방향키, Space로 놓기';
+      var mx = GX + N * CS / 2, my = GY + N * CS / 2;
+      c.font = '700 19px "Pretendard Variable",system-ui'; var tw = c.measureText(msg).width + 44;
+      c.fillStyle = 'rgba(58,28,10,.92)'; A.rr(c, mx - tw / 2, my - 24, tw, 48, 24); c.fill(); c.strokeStyle = '#ffd45e'; c.lineWidth = 2.5; c.stroke(); c.fillStyle = '#fff'; c.fillText(msg, mx, my + 1);
+      var k3 = (t * 0.7) % 1, k4 = k3 * k3 * (3 - 2 * k3), hx = A.lerp(SLOT_X[0], GX + 2.5 * CS, k4), hy = A.lerp(SLOT_Y[0], GY + 5.5 * CS, k4);
+      c.globalAlpha = Math.min(1, (1 - k3) * 3); c.fillStyle = '#fff'; c.strokeStyle = '#8a3a1e'; c.lineWidth = 4; c.beginPath(); c.arc(hx, hy, 13, 0, Math.PI * 2); c.fill(); c.stroke();
+    }
+    c.restore();
+  }
+  function label(c, s, x, y, z) { c.font = '700 ' + z + 'px "Pretendard Variable",system-ui'; c.lineJoin = 'round'; c.lineWidth = 4; c.strokeStyle = 'rgba(50,24,8,.55)'; c.strokeText(s, x, y); c.fillStyle = '#fff6e4'; c.fillText(s, x, y); }
+  // 시작 화면 뒤에 보일 판
+  function demo() {
+    var m = ['........', '..1.....', '.11..5..', '333.555.', '3.44.722', '..447722', '6.8.7711', '668888.1'];
+    grid = m.map(function (r) { return r.split('').map(function (q) { return q === '.' ? 0 : +q; }); }); starG = m.map(function (r, y) { return r.split('').map(function (q, x) { return (y === 4 && x === 6) || (y === 2 && x === 1) ? 1 : 0; }); });
+    tray = [[15, 1, 0], [21, 5, -1], [9, 2, -1]].map(function (d, i) { var cells = SHAPES[d[0]], w = 0, h = 0; cells.forEach(function (c) { w = Math.max(w, c[0] + 1); h = Math.max(h, c[1] + 1); }); return { cells: cells, w: w, h: h, c: d[1], star: d[2], used: false, age: -i * 0.08 }; });
   }
   function canFit(p) { for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) if (fits(p, x, y)) return true; return false; }
   function hud() {
     document.getElementById('hA').textContent = A.fmt(score);
-    document.getElementById('hB').textContent = lines;
+    document.getElementById('hB').textContent = level;
     document.getElementById('hC').textContent = streak;
-    document.getElementById('hMult').textContent = streak > 1 ? 'COMBO ×' + streak : '';
-    if (pEl.score) { pEl.score.textContent = A.fmt(score); pEl.lines.textContent = lines; pEl.combo.textContent = streak > 1 ? '×' + streak : '0'; pEl.undo.textContent = undos; }
+    document.getElementById('hMult').textContent = streak > 1 ? '×' + streak : '';
+    if (pEl.score) { pEl.score.textContent = A.fmt(score); pEl.lines.textContent = level; pEl.star.textContent = stars + '/3'; pEl.combo.textContent = streak > 1 ? '×' + streak : '0'; pEl.undo.textContent = undos; }
   }
   // 입력
   var stage = document.getElementById('stage');
@@ -439,13 +491,13 @@
   stage.addEventListener('pointerup', function (e) {
     if (!drag || drag.id !== e.pointerId) return;
     var tg = dragTarget(), k = drag.k; drag = null;
-    if (tg) place(k, tg.gx, tg.gy); else A.sfx('wall');
+    if (tg) place(k, tg.gx, tg.gy); else { tray[k].age = 0; A.sfx('wall'); }
   });
   stage.addEventListener('pointercancel', function () { drag = null; });
 
   var pEl = {};
   var S = new A.Shell({
-    id: 'blocks', W: W, H: H, land: [820, 600], onResize: geo, reset: reset, update: update, idle: function (dt) { fx.update(dt); update0(dt); }, render: render,
+    id: 'blocks', W: W, H: H, land: [820, 600], onResize: geo, bloom: 0, init: demo, reset: reset, update: update, idle: function (dt) { fx.update(dt); tick(dt); }, render: render,
     keydown: function (e) {
       var k = e.key;
       if (k === 'z' || k === 'Z' || k === 'u' || k === 'U') { doUndo(); return; }
@@ -462,12 +514,11 @@
   });
   // 가로 화면: 점수판을 오른쪽 패널로 (게임판 위 점수판은 가로에서 숨김)
   document.querySelector('.g-hud').setAttribute('data-land-hide', '');
-  S.panelSlot.innerHTML = '<div class="g-card gp-stats"><div><span>SCORE</span><b id="pkScore">0</b></div><div><span>LINES</span><b id="pkLines">0</b></div><div><span>COMBO</span><b id="pkCombo">0</b></div></div>' +
+  S.panelSlot.innerHTML = '<div class="g-card gp-stats"><div><span>SCORE</span><b id="pkScore">0</b></div><div><span>LEVEL</span><b id="pkLines">1</b></div><div><span>COMBO</span><b id="pkCombo">0</b></div><div><span>별 모으기</span><b id="pkStar">0/3</b></div></div>' +
     '<button class="gp-btn main" id="pkUndo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>한 수 되돌리기 <span class="cnt" id="pkUndoN">1</span></button>';
-  pEl = { score: document.getElementById('pkScore'), lines: document.getElementById('pkLines'), combo: document.getElementById('pkCombo'), undo: document.getElementById('pkUndoN') };
+  pEl = { score: document.getElementById('pkScore'), lines: document.getElementById('pkLines'), combo: document.getElementById('pkCombo'), star: document.getElementById('pkStar'), undo: document.getElementById('pkUndoN') };
   document.getElementById('pkUndo').addEventListener('click', doUndo);
-  if (score != null) hud();
-  function update0(dt) { for (var i = clearing.length - 1; i >= 0; i--) { clearing[i].t += dt; if (clearing[i].t > 0.35) clearing.splice(i, 1); } }
+  if (S.state === 'playing') hud();
 })();
 
 </script>

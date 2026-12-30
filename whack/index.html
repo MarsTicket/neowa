@@ -6,9 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#05060c">
 <title>두더지 탭 · 너와 아케이드</title>
-<meta name="description" content="설치 없이 바로 하는 두더지 잡기. 튀어나오는 두더지를 재빨리 탭하세요. 60초 동안 최고 점수에 도전!">
+<meta name="description" content="햇살 가득한 3D 텃밭에서 튀어나오는 두더지를 뿅망치로 잡는 게임. 안전모 두더지, 별 두더지, 대왕 두더지까지 60초 승부! 설치 없이 바로 즐기세요.">
 <meta property="og:title" content="두더지 탭 · 너와 아케이드">
-<meta property="og:description" content="60초 동안 두더지를 잡아라!">
+<meta property="og:description" content="뿅망치로 두더지를 잡는 60초 승부!">
 <meta property="og:image" content="https://neowa.kr/assets/whack-card.jpg">
 <link rel="icon" href="../assets/favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="../assets/arcade/arcade.css?v=10">
-<style>:root{--accent:#ffb547;--accent-ink:#241400;--ar:255,181,71}</style>
+<style>:root{--accent:#ffb23e;--accent-ink:#241400;--ar:255,178,62}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-T386KYRRLK"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-T386KYRRLK');</script>
 </head>
@@ -43,10 +43,11 @@
       </div>
       <div class="g-card"><h3>RULES</h3>
         <div class="g-keys">
-          <div>60초 동안 최대한 많이</div>
-          <div><kbd style="color:#ffd166">●</kbd> 황금 = 3배 + 2초</div>
-          <div><kbd style="color:#ff4d6d">✕</kbd> 폭탄 누르면 -5초</div>
-          <div>마지막 10초는 FEVER 점수 2배</div>
+          <div>안전모 두더지는 두 번, 별 두더지는 한꺼번에 모두 잡아요</div>
+          <div>황금 두더지 = 3배 + 1초, 나오자마자 잡으면 빠르기 보너스</div>
+          <div>폭탄은 -5초, 병아리는 누르면 안 돼요</div>
+          <div>30초쯤 대왕 두더지가 나와요. 마구 두드리세요</div>
+          <div>5번 이어 잡을 때마다 배율 상승, 마지막 10초는 2배</div>
         </div>
       </div>
     </aside>
@@ -63,10 +64,10 @@
       <section class="g-ov" id="ovStart" aria-label="시작 화면">
         <p class="ov-kick">NEOWA ARCADE · 17</p>
         <h1 class="ov-title">두더지 탭</h1>
-        <p class="ov-desc">튀어나오는 두더지를 탭하세요. 폭탄(✕)을 누르면 -5초, 놓치거나 헛치면 콤보가 끊깁니다.</p>
+        <p class="ov-desc">튀어나오는 두더지를 톡! 폭탄과 병아리는 피하고, 콤보를 이어 대왕 두더지까지 잡으세요. 60초 승부.</p>
         <div class="ov-ctrl">
           <span><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/></svg>탭으로 잡기</span>
-          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>60초 승부</span>
+          <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 9 9H2l6 4.5L5.5 21 12 16.5 18.5 21 16 13.5 22 9h-7z"/></svg>대왕 두더지 등장</span>
         </div>
         <details class="ov-keys" data-nostart>
           <summary>조작법 · 규칙 보기</summary>
@@ -79,10 +80,11 @@
             </div>
             <h4>RULES</h4>
             <div class="g-keys">
-              <div>60초 동안 최대한 많이</div>
-          <div><kbd style="color:#ffd166">●</kbd> 황금 = 3배 + 2초</div>
-          <div><kbd style="color:#ff4d6d">✕</kbd> 폭탄 누르면 -5초</div>
-          <div>마지막 10초는 FEVER 점수 2배</div>
+              <div>안전모 두더지는 두 번, 별 두더지는 한꺼번에 모두 잡아요</div>
+          <div>황금 두더지 = 3배 + 1초, 나오자마자 잡으면 빠르기 보너스</div>
+          <div>폭탄은 -5초, 병아리는 누르면 안 돼요</div>
+          <div>30초쯤 대왕 두더지가 나와요. 마구 두드리세요</div>
+          <div>5번 이어 잡을 때마다 배율 상승, 마지막 10초는 2배</div>
             </div>
           </div>
         </details>
@@ -133,10 +135,17 @@
 <script>
 (function () {
   'use strict';
-  var A = Arcade, W = 540, H = 960, CX = [110, 270, 430], CY = [330, 540, 750], HR = 62;
+  /* 두더지 탭: 60초 동안 튀어나오는 두더지를 잡는 게임
+     - 두더지 종류: mole 보통, hard 안전모(두 번), gold 황금(3배 +1초), star 별(보이는 두더지를 한꺼번에), bomb 폭탄(-5초), chick 병아리(누르면 안 됨)
+     - 한가운데(남은 30초쯤) 대왕 두더지: 6.5초 안에 여러 번 눌러 잡으면 큰 점수와 +3초
+     - 튀어나오자마자 잡으면 '빠르다!' 보너스. 이어서 잡으면 배율(최대 5배)
+     - 3D 그림은 assets/arcade/3d/whack.js. 3D를 못 쓰면 아래 2D 그림 */
+  var A = Arcade, W = 540, H = 960, CX = [110, 270, 430], CY = [350, 556, 780], HR = 62, G3 = null, EV = [];
+  function on3() { return !!(G3 && G3.on); }
+  function ev(t, i, o) { if (!on3()) return; o = o || {}; o.t = t; o.i = i; if (EV.length < 80) EV.push(o); }
   // 가로 화면은 720x720 정사각형 판: 구멍 간격을 넓혀 판이 크게 보이게. 진행 중인 두더지는 위치만 옮김
   function geo(sh) { W = sh ? sh.W : 540; H = sh ? sh.H : 960; var land = !!(sh && sh.land);
-    CX = land ? [160, 360, 560] : [110, 270, 430]; CY = land ? [210, 425, 640] : [330, 540, 750];
+    CX = land ? [170, 360, 550] : [110, 270, 430]; CY = land ? [240, 420, 618] : [350, 556, 780];
     if (holes) holes.forEach(function (h, i) { h.x = CX[i % 3]; h.y = CY[Math.floor(i / 3)]; }); }
   var fx = new A.FX();
   // 첫 판 안내: 처음 한 번만 판 위에 띄우고, 올바른 행동을 하면 사라짐 (저장 키 neowa_whack_tut)
@@ -157,44 +166,54 @@
   }
   // 종료 화면용: 개인 최고 기록과 비교
   function vsBest(sc) { sc = Math.floor(sc); return !S.best ? '첫 기록' : sc > S.best ? '+' + A.fmt(sc - S.best) + ' 신기록' : sc === S.best ? '타이' : '-' + A.fmt(S.best - sc); }
-  var holes, time, score, combo, bestCombo, hits, spawnT, over, el, feverShown;
-  function reset() { holes = []; for (var i = 0; i < 9; i++) holes.push({ x: CX[i % 3], y: CY[Math.floor(i / 3)], up: 0, kind: null, life: 0, hit: 0 }); time = 60; score = 0; combo = 0; bestCombo = 0; hits = 0; spawnT = 0.5; over = false; el = 0; feverShown = false; A.music.mood(null); fx.clear(); hud(); }
+  var holes, time, score, combo, bestCombo, hits, spawnT, over, el, feverShown, boss = null, bossDone = false, fastN = 0, lastKind = '';
+  function reset() { holes = []; for (var i = 0; i < 9; i++) holes.push({ x: CX[i % 3], y: CY[Math.floor(i / 3)], up: 0, kind: null, life: 0, hit: 0, hp: 1, age: 0 }); time = 60; boss = null; bossDone = false; fastN = 0; EV.length = 0; ev('reset', 0); score = 0; combo = 0; bestCombo = 0; hits = 0; spawnT = 0.5; over = false; el = 0; feverShown = false; A.music.mood(null); fx.clear(); hud(); }
+  function pan(h) { return A.clamp(h.x / W * 2 - 1, -1, 1); }
+  function mult() { return Math.min(5, 1 + Math.floor(combo / 5)) * (fever() ? 2 : 1); }
   function spawn() {
-    var lv = Math.min(1, el / 60), free = holes.filter(function (h) { return !h.kind; }); if (!free.length) return;
-    var h = A.pick(free), r = Math.random();
-    h.kind = r < 0.1 ? 'gold' : r < 0.1 + 0.12 + lv * 0.08 ? 'bomb' : 'mole';
-    h.life = A.rand(0.9, 1.3) - lv * 0.5; h.up = 0; h.hit = 0;
-    A.sfx(h.kind === 'gold' ? 'chip' : 'slide', h.kind === 'bomb' ? 0.6 : 1.2, A.clamp(h.x / W * 2 - 1, -1, 1));
-    spawnT = Math.max(0.28, 0.75 - lv * 0.45) * A.rand(0.7, 1.2);
+    var lv = Math.min(1, el / 55), free = holes.filter(function (h) { return !h.kind; }); if (free.length < 2) { spawnT = 0.15; return; }
+    var h = A.pick(free), r = Math.random(), k = 'mole', b0 = el < 6 ? 0 : 0.09 + lv * 0.08; if (r < 0.09) k = 'gold'; else if (r < 0.09 + b0) k = 'bomb'; else if (el > 12 && r < 0.09 + b0 + 0.07) k = 'chick'; else if (el > 9 && r < 0.09 + b0 + 0.07 + 0.10 + lv * 0.08) k = 'hard'; else if (el > 16 && r > 0.955) k = 'star';
+    if (k !== 'mole' && k === lastKind && k !== 'hard') k = 'mole'; lastKind = k; h.kind = k; h.hp = k === 'hard' ? 2 : 1; h.life = A.rand(0.95, 1.35) - lv * 0.45 + (k === 'hard' ? 0.45 : 0); h.up = 0; h.hit = 0; h.age = 0; ev('up', holes.indexOf(h), { k: k });
+    A.sfx(k === 'gold' || k === 'star' ? 'chip' : 'slide', k === 'bomb' ? 0.6 : k === 'chick' ? 1.7 : 1.2, pan(h)); spawnT = Math.max(0.26, 0.72 - lv * 0.42) * A.rand(0.7, 1.2) * (fever() ? 0.75 : 1);
+  }
+  function hitMole(i, chain) { // 두더지 하나 잡기
+    var h = holes[i], gold = h.kind === 'gold', fast = !chain && h.age < 0.42; h.hit = 0.32; combo++; hits++; bestCombo = Math.max(bestCombo, combo); var pts = ((gold ? 30 : h.kind === 'hard' ? 20 : 10) + (fast ? 5 : 0)) * mult(); score += pts;
+    if (gold) { time = Math.min(99, time + 1); fx.text(h.x, h.y - 128, '+1초', '#b8ffb0', 22); } if (fast) { fastN++; fx.text(h.x, h.y - 122, '빠르다!', '#cfeaff', 19); }
+    fx.text(h.x, h.y - 92, '+' + pts, gold ? '#ffe066' : '#ffffff', 22 + Math.min(12, combo * 0.5)); ev('hit', i, { k: h.kind, c: combo }); if (!on3()) fx.burst(h.x, h.y - 30, gold ? '#ffd166' : '#ffb547', 16, 260, 0.45, 3);
+    if (combo % 10 === 0) { fx.text(W / 2, Math.round(H * 0.21), combo + ' 콤보!', '#ffd166', 38); A.sfx('level'); ev('combo', i); }
+    A.sfx(gold ? 'gold' : 'hit', 1 + Math.min(combo, 15) * 0.04, pan(h)); if (combo % 5 === 0) A.sfx('combo', 1 + Math.min(combo, 12) * 0.05); A.vibrate(14); fx.shake(gold ? 6 : 3.5, 0.09);
   }
   function whack(i) {
-    if (S.state !== 'playing' || over) return; var h = holes[i];
-    if (h.hit > 0) return; // 이미 잡은 두더지를 한 번 더 눌러도 콤보는 그대로
-    if (!h.kind) { if (combo > 0) fx.text(h.x, h.y - 60, '헛방!', '#ff9e9e', 18); combo = 0; A.sfx('whoosh', 1.2, A.clamp(h.x / W * 2 - 1, -1, 1)); hud(); return; }
-    h.hit = 0.25;
-    if (h.kind === 'bomb') { time = Math.max(0, time - 5); combo = 0; fx.burst(h.x, h.y - 30, '#ff4d6d', 30, 360, 0.6, 4); fx.flashIt('#ff2244', 0.4); fx.shake(8, 0.3); fx.text(h.x, h.y - 80, '-5초', '#ff4d6d', 26); A.sfx('boom', 1, A.clamp(h.x / W * 2 - 1, -1, 1)); A.vibrate(120); }
-    else {
-      tutDone(); combo++; hits++; bestCombo = Math.max(bestCombo, combo);
-      var pts = (h.kind === 'gold' ? 30 : 10) * Math.min(4, 1 + Math.floor(combo / 5)) * (fever() ? 2 : 1); score += pts;
-      if (h.kind === 'gold') { time = Math.min(99, time + 2); fx.text(h.x, h.y - 120, '+2초', '#7dff9b', 20); }
-      if (combo % 10 === 0) { fx.text(W / 2, Math.round(H * 0.21), combo + ' 콤보!', '#ffd166', 34); A.sfx('level'); fx.ring(h.x, h.y - 30, '#ffd166', 110, 0.4); }
-      fx.burst(h.x, h.y - 30, h.kind === 'gold' ? '#ffd166' : '#ffb547', 16, 260, 0.45, 3); fx.text(h.x, h.y - 90, '+' + pts, h.kind === 'gold' ? '#ffd166' : '#fff', 22);
-      A.sfx(h.kind === 'gold' ? 'gold' : 'hit', 1 + Math.min(combo, 15) * 0.04, A.clamp(h.x / W * 2 - 1, -1, 1)); if (combo % 5 === 0) A.sfx('combo', 1 + Math.min(combo, 12) * 0.05); A.vibrate(12); fx.shake(2, 0.06);
-    }
+    if (S.state !== 'playing' || over) return; var h = holes[i]; ev('swing', i);
+    if (boss) { hitBoss(); return; } if (h.hit > 0) return; // 이미 잡은 두더지를 한 번 더 눌러도 콤보는 그대로
+    if (!h.kind) { if (combo > 0) fx.text(h.x, h.y - 60, '헛방!', '#ffb8a8', 20); combo = 0; A.sfx('whoosh', 1.2, pan(h)); ev('miss', i); hud(); return; }
+    if (h.kind === 'bomb') { h.hit = 0.3; time = Math.max(0, time - 5); combo = 0; ev('bomb', i); if (!on3()) fx.burst(h.x, h.y - 30, '#ff8a4d', 30, 360, 0.6, 4); fx.flashIt('#ff5533', 0.3); fx.shake(16, 0.4); fx.text(h.x, h.y - 80, '-5초', '#ff8a7a', 32); A.sfx('bigboom', 1, pan(h)); A.vibrate(140); }
+    else if (h.kind === 'chick') { h.hit = 0.3; combo = 0; score = Math.max(0, score - 20); ev('chick', i); fx.text(h.x, h.y - 80, '병아리는 안 돼요 -20', '#ffe9a0', 20); A.sfx('wrong', 1.3, pan(h)); A.vibrate(60); }
+    else if (h.kind === 'hard' && h.hp > 1) { h.hp--; h.life = Math.max(h.life, 0.55); ev('clang', i); fx.text(h.x, h.y - 100, '한 번 더!', '#ffe9a0', 20); A.sfx('puck', 1.3, pan(h)); fx.shake(3, 0.08); A.vibrate(20); tutDone(); }
+    else if (h.kind === 'star') { tutDone(); ev('star', i); A.sfx('power'); fx.shake(12, 0.3); S.slow(0.4, 0.2); hitMole(i); holes.forEach(function (o, n) { if (n !== i && o.kind && !(o.hit > 0) && o.kind !== 'chick') { if (o.kind === 'bomb') { o.hit = 0.3; ev('puff', n); } else hitMole(n, true); } }); }
+    else { tutDone(); hitMole(i); }
     hud();
+  }
+  // 대왕 두더지
+  function startBoss() { bossDone = true; holes.forEach(function (h) { h.kind = null; h.up = 0; h.hit = 0; }); boss = { hp: 14, max: 14, t: 6.5, up: 0, hit: 0, out: 0 }; S.banner('대왕 두더지!', '가라앉기 전에 마구 두드리세요'); A.sfx('warn'); A.sfx('bigboom', 0.7); fx.shake(10, 0.6); ev('boss', 4); }
+  function hitBoss() {
+    if (boss.up < 0.5 || boss.out) return; boss.hp--; boss.hit = 0.16; var pts = 10 * mult(); score += pts; hits += 0; fx.text(holes[4].x + A.rand(-60, 60), holes[4].y - 190, '+' + pts, '#ffffff', 24); ev('bossHit', 4, { hp: boss.hp }); A.sfx('hit', 0.7 + (boss.max - boss.hp) * 0.05); fx.shake(6, 0.1); A.vibrate(20);
+    if (boss.hp <= 0) { boss.out = 1; boss.win = true; combo += 5; bestCombo = Math.max(bestCombo, combo); score += 300; time = Math.min(99, time + 3); fx.text(W / 2, holes[4].y - 230, '대왕 두더지 +300', '#ffe066', 36); fx.text(W / 2, holes[4].y - 190, '+3초', '#b8ffb0', 26); A.sfx('win'); A.sfx('bigboom'); fx.shake(18, 0.5); S.slow(0.3, 0.5); A.vibrate([60, 40, 100]); ev('bossWin', 4); } hud();
   }
   function fever() { return time <= 10 && time > 0; }
   function update(dt) {
     fx.update(dt); if (over) return;
-    var pt = Math.ceil(time); time -= dt; el += dt;
-    if (!feverShown && time <= 10) { feverShown = true; S.banner('FEVER!', '마지막 10초 점수 2배'); A.sfx('level'); A.music.mood('danger'); }
-    if (pt !== Math.ceil(time) && pt <= 5 && time > 0) A.sfx('warn'); if (time <= 0) { time = 0; over = true; hud(); S.gameOver(score, [['잡은 두더지', String(hits)], ['최대 콤보', String(bestCombo)], ['최고 대비', vsBest(score)]], { kick: 'TIME UP', win: true }); return; }
+    if (boss) { // 대왕이 나온 동안 시간은 멈춤
+      boss.hit = Math.max(0, boss.hit - dt); if (boss.out) { boss.out += dt; boss.up = Math.max(0, boss.up - dt * (boss.win ? 1.4 : 2.5)); if (boss.out > 2) { boss = null; spawnT = 0.4; } } else { boss.up = Math.min(1, boss.up + dt * 2.4); boss.t -= dt; if (boss.t <= 0) { boss.out = 1; fx.text(W / 2, holes[4].y - 190, '달아났어요', '#ffd8c8', 28); A.sfx('drop'); ev('bossGone', 4); } } hud(); return; }
+    var pt = Math.ceil(time); time -= dt; el += dt; if (!bossDone && time <= 31) { startBoss(); return; }
+    if (!feverShown && time <= 10) { feverShown = true; S.banner('피버 타임!', '마지막 10초 점수 2배'); A.sfx('level'); A.music.mood('danger'); ev('fever', 4); }
+    if (pt !== Math.ceil(time) && pt <= 5 && time > 0) A.sfx('warn'); if (time <= 0) { time = 0; over = true; hud(); ev('over', 4); S.gameOver(score, [['잡은 두더지', String(hits)], ['최대 콤보', String(bestCombo)], ['최고 대비', vsBest(score)]], { kick: 'TIME UP', win: true }); return; }
     spawnT -= dt; if (spawnT <= 0) spawn();
-    holes.forEach(function (h) {
-      if (!h.kind) return;
-      if (h.hit > 0) { h.hit -= dt; h.up = Math.max(0, h.up - dt * 6); if (h.hit <= 0) h.kind = null; return; }
+    holes.forEach(function (h, i) {
+      if (!h.kind) return; h.age += dt;
+      if (h.hit > 0) { h.hit -= dt; h.up = Math.max(0, h.up - dt * 4.5); if (h.hit <= 0) { h.kind = null; h.up = 0; } return; }
       h.life -= dt; h.up = h.life > 0.15 ? Math.min(1, h.up + dt * 8) : Math.max(0, h.up - dt * 8);
-      if (h.life <= 0) { if (h.kind !== 'bomb') { if (combo >= 3) A.sfx('wrong', 1, A.clamp(h.x / W * 2 - 1, -1, 1)); combo = 0; } h.kind = null; }
+      if (h.life <= 0) { if (h.kind !== 'bomb' && h.kind !== 'chick') { if (combo >= 3) { A.sfx('wrong', 1, pan(h)); fx.text(h.x, h.y - 60, '놓쳤다', '#ffb8a8', 18); } combo = 0; ev('escape', i); } h.kind = null; h.up = 0; }
     });
     hud();
   }
@@ -260,17 +279,20 @@
       }
     });
   }
-  function render(c) {
+  // 안전모·별·병아리 덧그림
+  function extra(c, h, x, y) { if (h.kind === 'hard') { c.fillStyle = h.hp > 1 ? '#4a96e8' : '#8aa8c8'; c.beginPath(); c.arc(x, y - 30, 38, Math.PI, 0); c.fill(); A.rr(c, x - 46, y - 34, 92, 9, 4); c.fill(); c.fillStyle = '#fff'; c.fillRect(x - 5, y - 67, 10, 32); } else if (h.kind === 'star') { c.fillStyle = '#ff6a5a'; A.rr(c, x - 38, y - 42, 76, 11, 5); c.fill(); c.fillStyle = '#ffe066'; c.beginPath(); for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 7 : 16; c.lineTo(x + Math.cos(a) * r, y - 40 + Math.sin(a) * r); } c.fill(); } }
+  function chick(c, x, y) { c.fillStyle = '#ffe04a'; c.beginPath(); c.ellipse(x, y + 14, 36, 34, 0, 0, 7); c.fill(); c.beginPath(); c.arc(x, y - 14, 25, 0, 7); c.fill(); c.fillStyle = '#ff9a2a'; c.beginPath(); c.moveTo(x - 7, y - 10); c.lineTo(x + 7, y - 10); c.lineTo(x, y + 1); c.fill(); c.fillStyle = '#222'; c.beginPath(); c.arc(x - 10, y - 18, 3.5, 0, 7); c.arc(x + 10, y - 18, 3.5, 0, 7); c.fill(); }
+  function render2D(c) {
     var o = fx.offset(), t = S.time;
     c.save(); c.translate(o[0], o[1]);
     c.drawImage(bgSpr(), -10, -10, W + 20, H + 20);
-    var hs = holes || CX.concat(CX, CX).map(function (x, i) { return { x: x, y: CY[Math.floor(i / 3)], kind: (i * 7 + Math.floor(t)) % 4 === 0 ? 'mole' : null, up: 1, hit: 0 }; });
+    var hs = holes || CX.concat(CX, CX).map(function (x, i) { return { x: x, y: CY[Math.floor(i / 3)], kind: (i * 7 + Math.floor(t)) % 4 === 0 ? 'mole' : null, up: 1, hit: 0 }; }); if (boss) hs = hs.map(function (h, i) { return i === 4 ? { x: h.x, y: h.y, kind: null, up: 0, hit: 0, boss: 1 } : h; });
     hs.forEach(function (h, i) {
       A.draw(c, HOLE, h.x, h.y);
       if (h.kind) {
         c.save(); c.beginPath(); c.rect(h.x - 80, h.y - 170, 160, 170); c.clip();
         var y = h.y + 30 - h.up * 100, wob = h.hit > 0 ? Math.sin(t * 40) * 0.08 : Math.sin(t * 6 + i) * 0.03;
-        A.draw(c, moleSpr(h.kind, h.hit > 0), h.x, y, 1, wob);
+        if (h.kind === 'chick') chick(c, h.x, y); else { A.draw(c, moleSpr(h.kind === 'hard' || h.kind === 'star' ? 'mole' : h.kind, h.hit > 0), h.x, y, 1, wob); extra(c, h, h.x, y); }
         c.restore();
         if (h.kind === 'bomb' && !(h.hit > 0) && h.up > 0.5) { // 도화선 불꽃
           c.save(); c.globalCompositeOperation = 'lighter'; A.draw(c, A.glowDot('#ffb547', 6), h.x + 6, h.y + 30 - h.up * 100 - 70, 0.8 + Math.random() * 0.5); c.restore();
@@ -280,23 +302,34 @@
         }
         if (h.kind === 'gold' && !(h.hit > 0)) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.5 + Math.sin(t * 10) * 0.3; A.draw(c, A.glowDot('#ffd166', 10), h.x + Math.sin(t * 3) * 30, h.y - 80 * h.up - 20, 1); c.restore(); }
       }
+      if (h.boss) { c.save(); c.beginPath(); c.rect(h.x - 170, h.y - 330, 340, 330); c.clip(); A.draw(c, moleSpr('mole', boss.hit > 0), h.x, h.y + 60 - boss.up * 200, 2.3, Math.sin(t * 5) * 0.03); c.restore(); }
       A.draw(c, LIP, h.x, h.y + 20);
       { c.fillStyle = 'rgba(255,255,255,.28)'; c.font = '700 13px "Chakra Petch",system-ui'; c.textAlign = 'center'; c.fillText(String([7, 8, 9, 4, 5, 6, 1, 2, 3][i]), h.x, h.y + 52); }
     });
-    if (holes && fever() && S.state === 'playing') { c.strokeStyle = 'rgba(255,209,102,' + (0.35 + Math.sin(t * 10) * 0.25) + ')'; c.lineWidth = 8; c.strokeRect(4, 4, W - 8, H - 8); }
-    fx.draw(c); c.restore(); fx.drawFlash(c, W, H);
+    c.restore();
+  }
+  function drawOver(c, t, d3) {
+    var o = fx.offset(); c.save(); c.translate(o[0], o[1]);
+    if (holes && S.state === 'playing' && !document.body.classList.contains('touch')) { c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 15px "Chakra Petch",system-ui'; holes.forEach(function (h, i) { c.fillStyle = 'rgba(20,14,8,.45)'; c.beginPath(); c.arc(h.x, h.y + 58, 12, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.9)'; c.fillText(String([7, 8, 9, 4, 5, 6, 1, 2, 3][i]), h.x, h.y + 59); }); }
+    if (boss && !boss.out) { var bw = 260, bx = W / 2 - bw / 2, by = H < 900 ? 66 : 150; c.fillStyle = 'rgba(20,14,8,.6)'; A.rr(c, bx - 10, by - 24, bw + 20, 50, 16); c.fill(); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.font = '800 15px "Pretendard Variable",system-ui'; c.fillText('대왕 두더지', bx, by - 10); c.textAlign = 'right'; c.fillText(boss.t.toFixed(1) + '초', bx + bw, by - 10); c.fillStyle = 'rgba(255,255,255,.22)'; A.rr(c, bx, by + 4, bw, 12, 6); c.fill(); c.fillStyle = '#ff7a4a'; A.rr(c, bx, by + 4, Math.max(12, bw * boss.hp / boss.max), 12, 6); c.fill(); }
+    if (holes && fever() && S.state === 'playing') { c.strokeStyle = 'rgba(255,209,102,' + (0.45 + Math.sin(t * 10) * 0.25) + ')'; c.lineWidth = 8; c.strokeRect(4, 4, W - 8, H - 8); }
+    if (!d3) fx.draw(c); c.restore(); if (!d3) fx.drawFlash(c, W, H);
     if (holes && tutOn) { var tm = null; holes.forEach(function (h) { if (!tm && h.kind === 'mole' && !h.hit) tm = h; }); tutDraw(c, Math.max(50, CY[0] - 170), '튀어나온 두더지를 탭!', '두더지를 클릭하거나 숫자 키 1~9', tm ? tm.x : null, tm ? tm.y - 80 : null); }
   }
+  function render(c) { var d3 = !!(G3 && G3.draw(c, fx)); if (!d3) render2D(c); drawOver(c, S.time, d3); }  // 3D일 때 fx는 G3.draw가 그림
+  function state3() { return { ev: EV, state: S.state, W: W, H: H, CX: CX, CY: CY, holes: holes, boss: boss, fever: !!holes && fever() && S.state === 'playing', el: el || 0, time: time, combo: combo || 0, over: over }; }
   var last = '';
-  function hud() { var k = score + '|' + Math.ceil(time) + '|' + combo + '|' + fever(); if (k === last) return; last = k; document.getElementById('hA').textContent = A.fmt(score); document.getElementById('hB').textContent = Math.ceil(time); document.getElementById('hC').textContent = combo; var tt = document.getElementById('hB'); tt.style.color = time <= 10 ? '#ff4d6d' : ''; var m = Math.min(4, 1 + Math.floor(combo / 5)) * (fever() ? 2 : 1); document.getElementById('hMult').textContent = m > 1 ? '×' + m : ''; }
+  function hud() { var k = score + '|' + Math.ceil(time) + '|' + combo + '|' + fever(); if (k === last) return; last = k; document.getElementById('hA').textContent = A.fmt(score); document.getElementById('hB').textContent = Math.ceil(time); document.getElementById('hC').textContent = combo; var tt = document.getElementById('hB'); tt.style.color = time <= 10 ? '#ff4d6d' : ''; var m = mult(); document.getElementById('hMult').textContent = m > 1 ? '×' + m : ''; }
   document.getElementById('stage').addEventListener('pointerdown', function (e) {
     if (S.state !== 'playing') return; var p = S.toLocal(e), best = -1, bd = 1e9;
     holes.forEach(function (h, i) { var d = Math.hypot(p.x - h.x, (p.y - (h.y - 40)) * 0.8); if (d < bd) { bd = d; best = i; } });
-    if (bd < 100) whack(best);
+    if (boss && Math.hypot(p.x - holes[4].x, p.y - (holes[4].y - 110)) < 210) { whack(4); return; } if (bd < 104) whack(best);
   });
   var KEYPAD = { '7': 0, '8': 1, '9': 2, '4': 3, '5': 4, '6': 5, '1': 6, '2': 7, '3': 8 };
   var S = new A.Shell({ id: 'whack', W: W, H: H, land: [720, 720], onResize: geo, reset: reset, update: update, idle: function (dt) { fx.update(dt); }, render: render,
-    keydown: function (e) { if (KEYPAD[e.key] != null && !e.repeat) whack(KEYPAD[e.key]); } });
+    keydown: function (e) { if (KEYPAD[e.key] != null && !e.repeat) whack(KEYPAD[e.key]); else if (boss && e.key === ' ' && !e.repeat) whack(4); } });
+  function js(u, f) { var s = document.createElement('script'); s.src = u; s.onload = f; document.head.appendChild(s); }
+  js('../assets/arcade/g3d.js?v=1', function () { js('../assets/arcade/3d/kit.js?v=1', function () { G3 = A.G3D.boot('whack', state3, { ver: 1, pr: 1.75, soft: true }); }); });
   // 가로 화면: 점수판을 오른쪽 패널로 옮김 (게임판 위 점수판은 가로에서 숨김)
   (function () {
     var hudEl = document.querySelector('.g-hud'); if (!hudEl || !S.panelSlot) return; hudEl.setAttribute('data-land-hide', '');

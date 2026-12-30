@@ -369,8 +369,8 @@
     })();
 
     /* ---------- 화면 후처리 ---------- */
-    // K.look: exp 밝기, sat 채도, con 대비, vig 가장자리, bloom 번짐, th 번짐 시작 밝기, tint[r,g,b], blur 빠를 때 번짐(0~1), cx cy 번짐 중심, fade 어두워짐(1 = 그대로), flash[r,g,b,세기]
-    var L = K.look = Object.assign({ exp: 1, sat: 1.05, con: 1.04, vig: 0.28, bloom: 0.5, th: 0.95, tint: [1, 1, 1], blur: 0, cx: 0.5, cy: 0.55, fade: 1, flash: [1, 1, 1, 0], tone: 0 }, opt.look || {});
+    // K.look: exp 밝기, sat 채도, con 대비, vig 가장자리, bloom 번짐, th 번짐 시작 밝기, tint[r,g,b], blur 빠를 때 번짐(0~1), cx cy 번짐 중심, fade 어두워짐(1 = 그대로), tilt [흐림 크기, 또렷한 높이, 흐려지기 시작, 끝](미니어처 느낌), flash[r,g,b,세기]
+    var L = K.look = Object.assign({ exp: 1, sat: 1.05, con: 1.04, vig: 0.28, bloom: 0.5, th: 0.95, tint: [1, 1, 1], blur: 0, cx: 0.5, cy: 0.55, fade: 1, flash: [1, 1, 1, 0], tone: 0, tilt: null }, opt.look || {});
     var post = null, SZ = new THREE.Vector2();
     function makePost() {
       var hf = R.extensions.has('EXT_color_buffer_float') || R.extensions.has('EXT_color_buffer_half_float'), ty = hf ? THREE.HalfFloatType : THREE.UnsignedByteType;
@@ -381,12 +381,13 @@
       return { main: new THREE.WebGLRenderTarget(4, 4, { type: ty, samples: K.q.msaa ? 4 : 0 }), a: rt(), a2: rt(), b: rt(), b2: rt(), q: q, qs: qs, qc: qc, w: 0, h: 0,
         down: mat({ t: { value: null }, px: { value: new THREE.Vector2() }, th: { value: 0 } }, 'uniform sampler2D t; uniform vec2 px; uniform float th; varying vec2 vUv; void main(){ vec3 c = (min(texture2D(t, vUv + px * vec2(-1., -1.)).rgb, 12.) + min(texture2D(t, vUv + px * vec2(1., -1.)).rgb, 12.) + min(texture2D(t, vUv + px * vec2(-1., 1.)).rgb, 12.) + min(texture2D(t, vUv + px).rgb, 12.)) * .25; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * (th > 0. ? max(0., l - th) / max(l, .001) : 1.), 1.); }'),
         blur: mat({ t: { value: null }, d: { value: new THREE.Vector2() } }, 'uniform sampler2D t; uniform vec2 d; varying vec2 vUv; void main(){ vec3 c = texture2D(t, vUv).rgb * .227; c += (texture2D(t, vUv + d * 1.385).rgb + texture2D(t, vUv - d * 1.385).rgb) * .316; c += (texture2D(t, vUv + d * 3.231).rgb + texture2D(t, vUv - d * 3.231).rgb) * .0703; gl_FragColor = vec4(c, 1.); }'),
-        out: mat({ t: { value: null }, a: { value: null }, b: { value: null }, uN: { value: noiseTex }, uB: { value: 0 }, uE: { value: 1 }, uG: { value: new THREE.Vector4() }, uTi: { value: new THREE.Vector3(1, 1, 1) }, uF: { value: new THREE.Vector4() }, uC: { value: new THREE.Vector3() }, uTone: { value: 0 } },
-          'uniform sampler2D t, a, b, uN; uniform float uB, uE, uTone; uniform vec4 uG, uF; uniform vec3 uTi, uC; varying vec2 vUv;\n' +
+        out: mat({ t: { value: null }, a: { value: null }, b: { value: null }, uN: { value: noiseTex }, uB: { value: 0 }, uE: { value: 1 }, uG: { value: new THREE.Vector4() }, uTi: { value: new THREE.Vector3(1, 1, 1) }, uF: { value: new THREE.Vector4() }, uC: { value: new THREE.Vector3() }, uTone: { value: 0 }, uTS: { value: new THREE.Vector4() } },
+          'uniform sampler2D t, a, b, uN; uniform float uB, uE, uTone; uniform vec4 uG, uF; uniform vec3 uTi, uC; uniform vec4 uTS; varying vec2 vUv;\n' +
           'vec3 aces(vec3 v){ v *= .6; vec3 q = v * (v * 2.51 + .03) / (v * (v * 2.43 + .59) + .14); return clamp(q, 0., 1.); }\n' +
           'vec3 neu(vec3 c){ float s = .8 - .04, d = .15; float x = min(c.r, min(c.g, c.b)); float o = x < .08 ? x - 6.25 * x * x : .04; c -= o; float p = max(c.r, max(c.g, c.b)); if (p < s) return c; float dd = 1. - s; float np = 1. - dd * dd / (p + dd - s); c *= np / p; float g = 1. - 1. / (d * (p - np) + 1.); return mix(c, vec3(np), g); }\n' +
           'void main(){ vec2 uv = vUv, dd = uv - uC.xy; vec3 c = texture2D(t, uv).rgb;\n' +
           ' if (uC.z > .002) { float r = dot(dd, dd); float k = uC.z * smoothstep(.02, .5, r); for (int i = 1; i < 7; i++) c += texture2D(t, uv - dd * k * float(i) * .028).rgb; c /= 7.; }\n' +
+          ' if (uTS.x > .0002) { float k = smoothstep(uTS.z, uTS.w, abs(uv.y - uTS.y)); if (k > .01) { vec2 r = vec2(uTS.x, uTS.x) * k; r.x *= float(textureSize(t, 0).y) / float(textureSize(t, 0).x); for (int i = 1; i < 11; i++) { float f = float(i), g = f * 2.39996; c += texture2D(t, uv + r * sqrt(f / 10.) * vec2(cos(g), sin(g))).rgb; } c /= 11.; } }\n' +
           ' if (uB > 0.) c += (texture2D(a, uv).rgb * .5 + texture2D(b, uv).rgb * .6) * uB;\n' +
           ' c *= uE * uTi; vec2 e = (vUv - .5) * 2.; c *= 1. - uG.z * smoothstep(.45, 1.9, dot(e, e));\n' +
           ' c = uTone > .5 ? neu(c) : aces(c); float l = dot(c, vec3(.299, .587, .114)); c = mix(vec3(l), c, uG.x); c = clamp((c - .42) * uG.y + .42, 0., 1.);\n' +
@@ -401,7 +402,7 @@
       var am = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false;
       var bl = K.q.bloom && L.bloom > 0, d = p.down.uniforms;
       if (bl) { d.t.value = p.main.texture; d.px.value.set(1 / p.w, 1 / p.h); d.th.value = L.th; pass(p.down, p.a); blur(p.a, p.a2); d.t.value = p.a.texture; d.px.value.set(1 / p.a.width, 1 / p.a.height); d.th.value = 0; pass(p.down, p.b); blur(p.b, p.b2); blur(p.b, p.b2); }
-      var u = p.out.uniforms; u.t.value = p.main.texture; u.a.value = p.a.texture; u.b.value = p.b.texture; u.uB.value = bl ? L.bloom : 0; u.uE.value = L.exp; u.uTone.value = L.tone; u.uG.value.set(L.sat, L.con, L.vig, L.fade); u.uTi.value.fromArray(L.tint); u.uF.value.fromArray(L.flash); u.uC.value.set(L.cx, L.cy, L.blur);
+      var u = p.out.uniforms; u.t.value = p.main.texture; u.a.value = p.a.texture; u.b.value = p.b.texture; u.uB.value = bl ? L.bloom : 0; u.uE.value = L.exp; u.uTone.value = L.tone; u.uG.value.set(L.sat, L.con, L.vig, L.fade); u.uTi.value.fromArray(L.tint); u.uF.value.fromArray(L.flash); u.uC.value.set(L.cx, L.cy, L.blur); if (L.tilt) u.uTS.value.fromArray(L.tilt); else u.uTS.value.x = 0;
       pass(p.out, null); r.shadowMap.autoUpdate = am;
     };
 

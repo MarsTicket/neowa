@@ -1,153 +1,173 @@
 (function () {
   'use strict';
-  var A = Arcade, W = 540, H = 960, TOP = 70, giants = 0;
-  var fx = new A.FX();
+  var A = Arcade, W = 540, H = 960, TOP = 70;
+  var fx = new A.FX(), ev = [];
   // 3D 그래픽(assets/arcade/3d/rocks.js). 못 쓰는 기기에서는 아래 2D 그림 그대로
-  var G3 = { draw: function () { return false; } };
-  A.load3D = A.load3D || function (id, get, done) { var s = document.createElement('script'); s.src = '../assets/arcade/g3d.js?v=1'; s.onload = function () { done(A.G3D.boot(id, get)); }; document.head.appendChild(s); };
-  A.load3D('rocks', function () { return { P: P, rocks: rocks, shots: shots, ores: ores, dying: dyingT }; }, function (h) { G3 = h; });
-  var P, rocks, shots, ores, wave, score, lives, power, oreN, dyingT, drag = null, keys = {}, nextWaveT;
-  function wrap(o) { if (o.x < -40) o.x += W + 80; if (o.x > W + 40) o.x -= W + 80; if (o.y < TOP - 40) o.y += H - TOP + 80; if (o.y > H + 40) o.y -= H - TOP + 80; }
-  // 화면 비율이 바뀌면(세로↔가로) 진행 중인 물체 위치를 새 판에 맞게 늘이고 줄임
+  var G3 = { draw: function () { return false; }, on: false };
+  (function () { var s = document.createElement('style'); s.textContent = '.g-banner b{color:#fff;text-shadow:0 3px 0 rgba(24,28,40,.45),0 0 16px rgba(24,28,40,.6)}.g-banner span{color:#fff;letter-spacing:1px;font-size:14px;font-weight:700;text-shadow:0 1px 5px rgba(24,28,40,.95)}' +
+    '.rk-g{position:absolute;left:14px;right:14px;bottom:14px;pointer-events:none;z-index:3;max-width:460px;margin:0 auto;opacity:0;transition:opacity .2s;display:flex;gap:8px}body[data-state="playing"] .rk-g,body[data-state="paused"] .rk-g{opacity:1}.rk-g div{flex:1;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:rgba(24,28,48,.62)}.rk-g span{font-size:12px;font-weight:800;color:#fff;white-space:nowrap}.rk-g i{flex:1;height:8px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden;display:block}.rk-g b{display:block;height:100%;width:0;border-radius:9px;background:#ffc63a;transition:width .15s}.rk-g .d b{background:#ff8a3c}.rk-g .d.hot{background:rgba(206,92,30,.92)}'; document.head.appendChild(s); })();
+  function put(src, ok) { var s = document.createElement('script'); s.src = '../assets/arcade/' + src; s.onload = ok; document.head.appendChild(s); }
+  function boot3D() { put('g3d.js?v=2', function () { put('3d/realkit.js?v=3', function () { G3 = A.G3D.boot('rocks', state, { ver: 2 }); }); }); }
+  function state() { return { P: P, rocks: rocks, shots: shots, mis: mis, ores: ores, items: items, thief: thief, comets: comets, dying: dyingT, W: W, H: H, top: TOP, power: power, shield: shield, drill: drillT, ready: gauge >= 100, zone: zone, push: push, dr: dr, ev: ev, state: S.state }; }
+  var P = null, rocks = [], shots = [], mis = [], ores = [], items = [], thief = null, comets = [], comT = 9, wave = 0, waveT = 0, zone = 0, score = 0, lives = 3, power = 1, oreN = 0, oreG = 0, gauge = 0, shield = 0, combo = 0, comboT = 0, best = 0, broke = 0, dyingT = 0, drillT = 0, drags = {}, drag = null, keys = {}, push = [0, 0], dr = 0, gap = 0, clock = 0, says = 0, sayT = 0, wideK = '';
+  var ORE_N = 8, LV = ['', '한 발', '두 발', '빠른 두 발', '세 발', '도우미 로봇', '추적탄'], RAD = [0, 18, 32, 53, 94], ZN = [['고리 행성 광산', '금맥이 박힌 돌을 노리세요'], ['얼음 띠', '얼음을 깨면 둘레가 느려져요'], ['불꽃 띠', '붉은 돌은 터지니 떨어져서!'], ['수정 골짜기', '수정에서 도움 물건이 나와요'], ['끝없는 광산', '모든 돌이 한꺼번에']];
+  // 돌 종류 0 돌 1 금 2 얼음 3 불돌 4 수정
+  var MIX = [[8, 3, 0, 0, 0.6], [5, 2, 5, 0, 0.7], [5, 2, 0.6, 4, 0.7], [5, 3, 1, 1, 2.4], [4, 3, 2.4, 2.4, 1.2]], IT = [['방패', '#8fd0ff'], ['자석', '#ff8aa0'], ['번쩍 폭탄', '#ffd23f']];
+  var tut = A.get('neowa_rocks_tut', '') !== '1', tut2 = A.get('neowa_rocks_tut2', '') !== '1';
+  function pan(x) { return A.clamp(x / W * 2 - 1, -1, 1); }
+  function mult() { return 1 + Math.min(4, Math.floor(combo / 6)); }
+  function burst(x, y, c, n, s, l, r) { if (!G3.on) fx.burst(x, y, c, n, s, l, r); }
+  function say(x, y, m, c, z) { if (clock - sayT < 0.6) says = (says + 1) % 4; else says = 0; sayT = clock; var hw = Math.min(W / 2, m.length * (z || 22) * 0.44 + 10); fx.text(A.clamp(x, hw, W - hw), Math.max(TOP + 60, y - says * 30), m, c, z || 22); }
+  function wrap(o, m) { if (o.x < -m) o.x += W + 2 * m; else if (o.x > W + m) o.x -= W + 2 * m; if (o.y < TOP - m) o.y += H - TOP + 2 * m; else if (o.y > H + m) o.y -= H - TOP + 2 * m; }
+  // 가로 화면에서는 판을 넓히되 넓이는 비슷하게 해서 난이도를 맞춤
+  function wide() { var iw = window.innerWidth, ih = window.innerHeight, k = iw + 'x' + ih; if (k === wideK) return; wideK = k; var pw = Math.max(260, Math.min(360, Math.round(iw * 0.28))), r = A.clamp((iw - pw - 16) / ih, 0.9, 2.2), h = Math.round(Math.sqrt(610000 / r)); S.cfg.land = [Math.round(h * r), h]; S.fit(); }
   function geo(sh) {
-    landStats(sh); var nW = sh.W, nH = sh.H, nT = sh.land ? 12 : 70; if (nW === W && nH === H) return;
-    var sx = nW / W, sy = (nH - nT) / (H - TOP);
-    function m(o) { o.x *= sx; o.y = nT + (o.y - TOP) * sy; }
-    if (P) { m(P); rocks.forEach(m); shots.forEach(m); ores.forEach(m); if (drag) drag = null; }
-    W = nW; H = nH; TOP = nT;
+    var nW = sh.W, nH = sh.H, nT = sh.land ? 0 : 70; if (nW === W && nH === H && nT === TOP) return;
+    var sx = nW / W, sy = (nH - nT) / (H - TOP); function m(o) { o.x *= sx; o.y = nT + (o.y - TOP) * sy; }
+    if (P) { m(P); [rocks, shots, mis, ores, items, comets].forEach(function (l) { l.forEach(m); }); if (thief) m(thief); drags = {}; drag = null; } W = nW; H = nH; TOP = nT;
   }
-  function rockShape(r) { var pts = [], n = 11; for (var i = 0; i < n; i++) pts.push(r * A.rand(0.72, 1.08)); return pts; }
-  function addRock(x, y, size) { var r = [0, 18, 32, 52, 80][size], a = Math.random() * Math.PI * 2, sp = size === 4 ? 45 : A.rand(40, 90) * (4 - size) * 0.5 + Math.min(wave, 10) * 6; rocks.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: r, size: size, hp: size === 4 ? 16 : size, rot: 0, vr: A.rand(-1, 1) * (size === 4 ? 0.4 : 1), shape: rockShape(r), hit: 0 }); }
+  function pickKind() { var m = MIX[zone % 5], s = 0, i; for (i = 0; i < 5; i++) s += m[i]; s *= Math.random(); for (i = 0; i < 5; i++) if ((s -= m[i]) < 0) return i; return 0; }
+  function addRock(x, y, size, k, a) {
+    if (a == null) a = Math.random() * 6.2832; var sp = size === 4 ? 34 : (A.rand(40, 84) + Math.min(wave, 22) * 8) * [0, 1.75, 1.3, 1][size]; if (k === 4 && size > 2) size = 2;
+    var r = { x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: RAD[size], size: size, k: k, hp: size === 4 ? 24 + wave * 7 : Math.round([0, 1, 3, 7][size] * (1 + Math.max(0, wave - 4) * (k === 2 ? 0.1 : 0.2))), rot: Math.random() * 6, vr: A.rand(-1, 1) * [0, 2.4, 1.5, 0.8, 0.25][size], ax: Math.random() * 6, v: A.irand(0, 2), hit: 0, cold: 0, t: 0, thr: 3 }; r.mh = r.hp; rocks.push(r); return r;
+  }
   function startWave() {
-    wave++; var n = Math.min(10, 2 + wave);
-    for (var i = 0; i < n; i++) {
-      // 화면 가장자리에서 나오되, 화면이 이어져 있으니 우주선과 220px 이상 떨어진 곳에서만
-      for (var tries = 0, x, y; tries < 12; tries++) {
-        var side = Math.random() < 0.5; x = side ? (Math.random() < 0.5 ? -30 : W + 30) : A.rand(0, W); y = side ? A.rand(TOP, H) : (Math.random() < 0.5 ? TOP - 30 : H + 30);
-        var dx = Math.abs(x - P.x), dy = Math.abs(y - P.y); dx = Math.min(dx, W + 80 - dx); dy = Math.min(dy, H - TOP + 80 - dy);
-        if (Math.hypot(dx, dy) > 220) break;
-      }
-      addRock(x, y, i === 0 && wave % 5 === 0 ? 4 : 3);
+    wave++; waveT = 0; gap = 0; var nz = Math.floor((wave - 1) / 3), n = Math.min(14, 2 + Math.ceil(wave * 0.9)), big = wave % 5 === 0; if (big) n = Math.max(2, n - 4); var fresh = nz !== zone || wave === 1; zone = nz;
+    for (var i = 0; i < n + (big ? 1 : 0); i++) { // 화면 밖에서 들어오게 함. 우주선에서 가까운 쪽은 피함
+      var g = big && i === 0, R = RAD[g ? 4 : 3], x, y, tr = 0; do { var side = Math.random() < H / (W + H); x = side ? (Math.random() < 0.5 ? -R : W + R) : A.rand(0, W); y = side ? A.rand(TOP, H) : (Math.random() < 0.5 ? TOP - R : H + R); } while (tr++ < 14 && Math.hypot(x - P.x, y - P.y) < 260);
+      addRock(x, y, g ? 4 : 3, g ? 1 : wave < 3 && i === 0 ? 1 : pickKind(), Math.atan2(P.y + A.rand(-190, 190) - y, P.x + A.rand(-190, 190) - x));
     }
-    if (wave > 1 && (wave - 1) % 3 === 0 && lives < 5) { lives++; fx.text(P.x, P.y - 50, '목숨 +1', '#ff9ecf', 22); A.sfx('power'); }
-    if (wave % 5 === 0) S.banner('WAVE ' + wave, '거대 운석 출현!'); else S.banner('WAVE ' + wave, '운석 접근'); if (wave > 1) A.sfx('level');
+    if (wave >= 4 && wave % 3 === 1) thief = { x: Math.random() < 0.5 ? -60 : W + 60, y: A.rand(TOP + 80, H - 120), vx: 0, vy: 0, hp: 14 + wave, bag: 0, t: 14, hit: 0, out: false };
+    S.banner(big ? '거대 운석!' : fresh ? ZN[zone % 5][0] : wave + '번째 광맥', big ? '금덩이가 가득 들었어요' : fresh ? ZN[zone % 5][1] : thief ? '도둑 접시가 광석을 노려요' : '운석이 다가와요'); if (wave > 1) A.sfx(big ? 'warn' : 'level'); if (A.music) A.music.intensity(big ? 2 : null); ev.push({ t: fresh && wave > 1 ? 'zone' : 'wave' });
   }
-  function reset() { giants = 0; P = { x: W / 2, y: H * 0.6, vx: 0, vy: 0, a: -Math.PI / 2, inv: 2, fire: 0 }; rocks = []; shots = []; ores = []; wave = 0; score = 0; lives = 3; power = 1; oreN = 0; dyingT = 0; nextWaveT = 0; drag = null; keys = {}; startWave(); fx.clear(); hud(); }
-  function hurt() {
-    if (P.inv > 0 || dyingT > 0) return; lives--; P.inv = 2.2; power = Math.max(1, power - 1);
-    fx.burst(P.x, P.y, '#9be7ff', 30, 380, 0.7, 3.5); fx.shake(10, 0.4); fx.flashIt('#ff2244', 0.5); A.sfx('hurt', 1, A.clamp(P.x / W * 2 - 1, -1, 1)); A.vibrate(150);
-    if (lives <= 0) { dyingT = 1.3; A.sfx('bigboom'); } else if (lives === 1) A.sfx('warn', 1.2); hud();
+  function reset() {
+    P = { x: W / 2, y: TOP + (H - TOP) * 0.58, vx: 0, vy: 0, a: -Math.PI / 2, inv: 2.4, fire: 0.5, mf: 2, h: -Math.PI / 2 }; rocks = []; shots = []; mis = []; ores = []; items = []; thief = null; comets = []; comT = 6; wave = 0; zone = 0; score = 0; lives = 3; power = 1; oreN = 0; oreG = 0; gauge = 0; shield = 0; combo = 0; comboT = 0; best = 0; broke = 0; dyingT = 0; drillT = 0; drags = {}; drag = null; keys = {}; push = [0, 0]; clock = 0; ev.length = 0; ev.push({ t: 'reset' }); fx.clear(); startWave(); hud();
   }
-  function breakRock(r, i) {
-    rocks.splice(i, 1); score += [0, 100, 50, 20, 1000][r.size];
-    if (r.size === 4) { giants++; fx.text(r.x, r.y - 40, '거대 운석 격파 +1000', '#ffd166', 26); fx.shake(14, 0.6); A.sfx('bigboom'); for (var g = 0; g < 4; g++) ores.push({ x: r.x + A.rand(-30, 30), y: r.y + A.rand(-30, 30), t: 0 }); addRock(r.x, r.y, 3); addRock(r.x, r.y, 3); return; }
-    fx.burst(r.x, r.y, '#b8a48c', 10 + r.size * 6, 200 + r.size * 40, 0.6, 3); fx.ring(r.x, r.y, '#9be7ff', r.r * 2, 0.3);
-    A.sfx(r.size > 1 ? 'boom' : 'hit', 1 + (3 - r.size) * 0.2, A.clamp(r.x / W * 2 - 1, -1, 1)); fx.shake(r.size * 1.5, 0.12);
-    if (r.size > 1) { addRock(r.x, r.y, r.size - 1); addRock(r.x, r.y, r.size - 1); }
-    if (Math.random() < 0.18 + (r.size === 3 ? 0.3 : 0)) ores.push({ x: r.x, y: r.y, t: 0 });
+  function charge(n) { if (drillT > 0) return; var was = gauge; gauge = Math.min(100, gauge + n); if (was < 100 && gauge >= 100) { say(P.x, P.y - 46, '드릴 준비!', '#ffc07a', 24); A.sfx('charge', 1.2); ev.push({ t: 'full' }); } }
+  function drill() {
+    if (S.state !== 'playing' || dyingT > 0 || gauge < 100 || drillT > 0) return; gauge = 0; drillT = 3.2; if (tut2) { tut2 = false; A.set('neowa_rocks_tut2', '1'); }
+    P.h = Math.hypot(push[0], push[1]) > 0.2 ? Math.atan2(push[1], push[0]) : P.a; ev.push({ t: 'drill', x: P.x, y: P.y }); S.banner('드릴 돌진!', '돌을 그대로 뚫고 가요'); A.sfx('power'); A.sfx('whoosh', 0.7); fx.shake(8, 0.3); A.vibrate(50); if (A.music) A.music.intensity(2);
   }
+  function hurt(x, y) {
+    if (P.inv > 0 || dyingT > 0 || drillT > 0) return;
+    if (shield > 0) { shield = 0; P.inv = 1.4; ev.push({ t: 'block', x: P.x, y: P.y }); say(P.x, P.y - 46, '방패가 막았어요', '#bfe4ff'); A.sfx('steel'); fx.shake(6, 0.2); return; }
+    lives--; P.inv = 2.4; oreG = 0; combo = 0; var a = Math.atan2(P.y - y, P.x - x); P.vx = Math.cos(a) * 320; P.vy = Math.sin(a) * 320; ev.push({ t: 'hurt', x: P.x, y: P.y }); burst(P.x, P.y, '#ffb070', 30, 380, 0.7, 3.5); fx.shake(13, 0.45); if (!G3.on) fx.flashIt('#ff5a3a', 0.4); S.slow(0.35, 0.25); A.sfx('hurt', 1, pan(P.x)); A.sfx('boom', 0.8, pan(P.x)); A.vibrate(150);
+    if (lives <= 0) { dyingT = 1.7; ev.push({ t: 'die', x: P.x, y: P.y }); A.sfx('bigboom'); if (A.music) A.music.intensity(null); } else if (lives === 1) A.sfx('warn', 1.2); hud();
+  }
+  function dropOre(x, y, n, p) { for (var i = 0; i < n; i++) { var a = Math.random() * 6.2832, s = A.rand(40, 120) * (p || 1); ores.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 0, s: Math.random() }); } }
+  function hitRock(r, d, q) { if (r.dead) return; r.hp -= d; r.hit = 0.1; if (r.hp <= 0) breakRock(r); else if (!q) { ev.push({ t: 'hit', x: r.x, y: r.y, r: r.r, k: r.k, a: Math.atan2(P.y - r.y, P.x - r.x) }); A.sfx('steel', 0.9 + (3 - r.size) * 0.15, pan(r.x)); } }
+  function breakRock(r) {
+    r.dead = true; broke++; combo++; comboT = 2.4; best = Math.max(best, combo); var g = [0, 100, 60, 40, 2000][r.size] * mult(), i, a = Math.random() * 6.28; score += g; charge([0, 1.4, 2, 3, 30][r.size]);
+    ev.push({ t: 'break', x: r.x, y: r.y, r: r.r, k: r.k, size: r.size }); burst(r.x, r.y, ['#b09a84', '#ffc63a', '#bfe8ff', '#ff8a4a', '#d8a0f0'][r.k], 8 + r.size * 6, 180 + r.size * 50, 0.6, 3); A.sfx(r.size > 1 ? 'boom' : 'hit', 1.1 + (3 - r.size) * 0.18, pan(r.x)); fx.shake(r.size * 1.8, 0.14); if (combo > 4 && combo % 6 === 0) { say(r.x, r.y - 20, '연속 ' + combo + ' · 점수 ×' + mult(), '#ffe08a', 24); A.sfx('combo', 1 + Math.min(combo, 40) * 0.015); }
+    if (r.size === 4) { lives = Math.min(5, lives + 1); say(r.x, r.y - 30, '거대 운석 격파! +' + A.fmt(g), '#ffe08a', 28); say(P.x, P.y - 50, '목숨 +1', '#ffb0c0', 24); fx.shake(20, 0.8); S.slow(0.25, 0.5); A.sfx('bigboom'); A.sfx('gold'); A.vibrate(200); dropOre(r.x, r.y, 14, 2.4); for (i = 0; i < 3; i++) addRock(r.x, r.y, 3, i ? 0 : 1, a + i * 2.1); if (A.music) A.music.intensity(null); return; }
+    if (r.k === 1) { dropOre(r.x, r.y, r.size + 1, 1.2); A.sfx('coin', 0.8, pan(r.x)); } else if (Math.random() < 0.2) dropOre(r.x, r.y, 1);
+    if (r.k === 4) { items.push({ x: r.x, y: r.y, k: pickItem(), t: 12 }); A.sfx('ding', 1.2, pan(r.x)); return; }
+    if (r.k === 3) { later.push({ t: 0.09, x: r.x, y: r.y, R: 70 + r.size * 34 }); return; }
+    if (r.k === 2) { ev.push({ t: 'freeze', x: r.x, y: r.y, R: 170 }); A.sfx('ring', 1.4, pan(r.x)); rocks.forEach(function (q) { if (!q.dead && Math.hypot(q.x - r.x, q.y - r.y) < 170 + q.r) q.cold = 3.2; }); }
+    if (r.size > 1) { addRock(r.x + Math.cos(a) * r.r * 0.4, r.y + Math.sin(a) * r.r * 0.4, r.size - 1, r.k, a); addRock(r.x - Math.cos(a) * r.r * 0.4, r.y - Math.sin(a) * r.r * 0.4, r.size - 1, r.k, a + Math.PI + A.rand(-0.5, 0.5)); }
+  }
+  function pickItem() { return shield ? A.irand(1, 2) : A.irand(0, 2); }
+  var later = [];
+  function blast(b) { // 불돌 폭발: 둘레 돌에 큰 피해, 연달아 터짐
+    ev.push({ t: 'blast', x: b.x, y: b.y, R: b.R }); burst(b.x, b.y, '#ff9a4a', 40, 460, 0.6, 5); A.sfx('bigboom', 1.25, pan(b.x)); fx.shake(10, 0.25); rocks.slice().forEach(function (q) { if (!q.dead && Math.hypot(q.x - b.x, q.y - b.y) < b.R + q.r) hitRock(q, 5, 1); }); if (thief && Math.hypot(thief.x - b.x, thief.y - b.y) < b.R + 40) hitThief(6); if (Math.hypot(P.x - b.x, P.y - b.y) < b.R * 0.62) hurt(b.x, b.y);
+  }
+  function hitThief(d) { var h = thief; h.hp -= d; h.hit = 0.1; if (h.hp > 0) { A.sfx('steel', 1.4, pan(h.x)); ev.push({ t: 'hit', x: h.x, y: h.y, r: 34, k: 9, a: 0 }); return; } thief = null; var g = 800 * mult(); score += g; say(h.x, h.y - 40, '도둑 잡았다! +' + g, '#ffe08a', 26); dropOre(h.x, h.y, 6 + h.bag, 1.8); items.push({ x: h.x, y: h.y, k: pickItem(), t: 12 }); ev.push({ t: 'thief', x: h.x, y: h.y }); burst(h.x, h.y, '#9ae0a0', 40, 420, 0.8, 4); A.sfx('bigboom', 1.1); A.sfx('gold'); fx.shake(12, 0.4); charge(25); }
+  function near(x, y, far) { var b = null, bd = far || 1e9; rocks.forEach(function (r) { if (r.dead) return; var d = Math.hypot(r.x - x, r.y - y) - r.r; if (r.x < -r.r * 0.6 || r.x > W + r.r * 0.6 || r.y < TOP - r.r * 0.6 || r.y > H + r.r * 0.6) return; if (d < bd) { bd = d; b = r; } }); if (thief) { var d = Math.hypot(thief.x - x, thief.y - y) - 60; if (d < bd) b = thief; } return b; }
+  function levelUp() { oreG = 0; if (power < 6) { power++; say(P.x, P.y - 50, LV[power] + '!', '#ffe08a', 26); ev.push({ t: 'level', x: P.x, y: P.y }); A.sfx('level'); A.sfx('power', 1.2); } else { score += 500 * mult(); say(P.x, P.y - 50, '광석 가득 +' + 500 * mult(), '#ffe08a', 24); A.sfx('gold'); ev.push({ t: 'level', x: P.x, y: P.y }); } }
   function update(dt) {
-    fx.update(dt);
-    if (dyingT > 0) { dyingT -= dt; if (dyingT <= 0) S.gameOver(score, [['웨이브', String(wave)], ['거대 운석', String(giants)], vsBest(score)]); return; }
-    var tx = 0, ty = 0;
-    // 가상 조이스틱: 누른 곳에서 끈 방향·거리만큼 추진 (손가락이 우주선을 가리지 않음)
-    if (drag && tut && Math.hypot(drag.x - drag.sx, drag.y - drag.sy) > 40) tutDone();
-    if ((keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight || keys.w || keys.a || keys.s || keys.d) && tut) tutDone();
-    if (drag) { tx = drag.x - drag.sx; ty = drag.y - drag.sy; var d = Math.hypot(tx, ty); if (d > 10) { var pw = Math.min(1, d / 60); tx = tx / d * pw; ty = ty / d * pw; } else { tx = 0; ty = 0; } }
-    var kx = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0), ky = (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.w ? 1 : 0);
-    if (kx || ky) { var l = Math.hypot(kx, ky); tx = kx / l; ty = ky / l; }
-    P.vx += tx * 900 * dt; P.vy += ty * 900 * dt; P.vx *= 1 - 1.6 * dt; P.vy *= 1 - 1.6 * dt;
-    var sp = Math.hypot(P.vx, P.vy); if (sp > 360) { P.vx *= 360 / sp; P.vy *= 360 / sp; }
-    P.x += P.vx * dt; P.y += P.vy * dt; wrap(P);
-    // 조준: 가장 가까운 운석 (없으면 진행 방향)
-    var best = null, bd = 1e9; rocks.forEach(function (r) { var dd = Math.hypot(r.x - P.x, r.y - P.y); if (dd < bd) { bd = dd; best = r; } });
-    var want = best ? Math.atan2(best.y - P.y, best.x - P.x) : (sp > 30 ? Math.atan2(P.vy, P.vx) : P.a);
-    var da = Math.atan2(Math.sin(want - P.a), Math.cos(want - P.a)); P.a += A.clamp(da, -8 * dt, 8 * dt);
-    if (P.inv > 0) P.inv -= dt;
-    if (tx || ty) fx.spark(P.x - Math.cos(Math.atan2(ty, tx)) * 16, P.y - Math.sin(Math.atan2(ty, tx)) * 16, A.pick(['#9be7ff', '#ffd166']), -tx * 200, -ty * 200, 0.25, 2.4);
-    P.fire -= dt;
-    if (P.fire <= 0 && rocks.length) {
-      P.fire = Math.max(0.09, 0.2 - power * 0.02);
-      var spread = power >= 3 ? [-0.12, 0, 0.12] : power >= 2 ? [-0.06, 0.06] : [0];
-      spread.forEach(function (s) { shots.push({ x: P.x + Math.cos(P.a) * 18, y: P.y + Math.sin(P.a) * 18, vx: Math.cos(P.a + s) * 760, vy: Math.sin(P.a + s) * 760, life: 0.75 }); });
-      A.sfx('shoot', 1, A.clamp(P.x / W * 2 - 1, -1, 1));
+    fx.update(dt); clock += dt; waveT += dt; dr += dt * 2.6; var i, j, r, o, d, a;
+    for (i = later.length - 1; i >= 0; i--) if ((later[i].t -= dt) <= 0) blast(later.splice(i, 1)[0]);
+    if (dyingT > 0) { dyingT -= dt; rocks.forEach(function (q) { move(q, dt); }); if (dyingT <= 0) { later.length = 0; S.gameOver(score, [['광맥', String(wave)], ['부순 돌', String(broke)], ['최고 연속', String(best)]]); } return; }
+    if (comboT > 0 && (comboT -= dt) <= 0) combo = 0;
+    // 조이스틱: 누른 곳에서 끈 쪽으로. 너무 멀리 끌면 중심이 따라옴
+    var tx = 0, ty = 0; if (drag) { tx = drag.x - drag.sx; ty = drag.y - drag.sy; d = Math.hypot(tx, ty); if (d > 62) { drag.sx += tx / d * (d - 62); drag.sy += ty / d * (d - 62); } if (d > 9) { a = Math.min(1, d / 48); tx = tx / d * a; ty = ty / d * a; if (d > 30) tutDone(); } else tx = ty = 0; }
+    var kx = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0), ky = (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.w ? 1 : 0); if (kx || ky) { d = Math.hypot(kx, ky); tx = kx / d; ty = ky / d; tutDone(); } push[0] = tx; push[1] = ty;
+    if (drillT > 0) {
+      drillT -= dt; var tg = near(P.x, P.y), w = Math.hypot(tx, ty) > 0.2 ? Math.atan2(ty, tx) : tg ? Math.atan2(tg.y - P.y, tg.x - P.x) : P.h; a = Math.atan2(Math.sin(w - P.h), Math.cos(w - P.h)); P.h += A.clamp(a, -5.5 * dt, 5.5 * dt); P.a = P.h; P.vx = Math.cos(P.h) * 560; P.vy = Math.sin(P.h) * 560; if (drillT <= 0) { P.inv = Math.max(P.inv, 1.1); P.vx *= 0.4; P.vy *= 0.4; ev.push({ t: 'drillend' }); if (A.music) A.music.intensity(null); }
+    } else {
+      P.vx += tx * 1250 * dt; P.vy += ty * 1250 * dt; a = Math.exp(-(tx || ty ? 2.4 : 2.9) * dt); P.vx *= a; P.vy *= a; d = Math.hypot(P.vx, P.vy); if (d > 390) { P.vx *= 390 / d; P.vy *= 390 / d; }
+      var aim = near(P.x, P.y), want = aim ? Math.atan2(aim.y + aim.vy * 0.15 - P.y, aim.x + aim.vx * 0.15 - P.x) : d > 30 ? Math.atan2(P.vy, P.vx) : P.a; a = Math.atan2(Math.sin(want - P.a), Math.cos(want - P.a)); P.a += A.clamp(a, -11 * dt, 11 * dt);
+      P.fire -= dt; if (P.fire <= 0 && aim) { P.fire = [0, 0.21, 0.22, 0.17, 0.2, 0.19, 0.18][power]; var L = power >= 4 ? [[-7, -0.13], [0, 0], [7, 0.13]] : power >= 2 ? [[-7, 0], [7, 0]] : [[0, 0]]; L.forEach(function (q) { shots.push({ x: P.x + Math.cos(P.a) * 24 - Math.sin(P.a) * q[0], y: P.y + Math.sin(P.a) * 24 + Math.cos(P.a) * q[0], vx: Math.cos(P.a + q[1]) * 800, vy: Math.sin(P.a + q[1]) * 800, life: 0.72 }); }); ev.push({ t: 'shot', x: P.x + Math.cos(P.a) * 26, y: P.y + Math.sin(P.a) * 26 }); A.sfx('shoot', 0.85, pan(P.x)); }
+      if (power >= 6 && (P.mf -= dt) <= 0 && aim) { P.mf = 1.5; for (i = -1; i < 2; i += 2) mis.push({ x: P.x, y: P.y, a: P.a + i * 1.1, sp: 200, t: 2.4 }); A.sfx('whoosh', 1.5, pan(P.x)); }
     }
-    var i, j;
-    for (i = shots.length - 1; i >= 0; i--) { var s = shots[i]; s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt; wrap(s); if (s.life <= 0) shots.splice(i, 1); }
+    P.x += P.vx * dt; P.y += P.vy * dt; wrap(P, 22); if (P.inv > 0) P.inv -= dt;
+    for (i = shots.length - 1; i >= 0; i--) { o = shots[i]; o.x += o.vx * dt; o.y += o.vy * dt; o.life -= dt; if (o.life <= 0 || o.x < -20 || o.x > W + 20 || o.y < TOP - 30 || o.y > H + 20) shots.splice(i, 1); }
+    for (i = mis.length - 1; i >= 0; i--) { o = mis[i]; o.t -= dt; o.sp = Math.min(620, o.sp + 700 * dt); var tt = near(o.x, o.y); if (tt) { a = Math.atan2(tt.y - o.y, tt.x - o.x) - o.a; a = Math.atan2(Math.sin(a), Math.cos(a)); o.a += A.clamp(a, -7 * dt, 7 * dt); } o.x += Math.cos(o.a) * o.sp * dt; o.y += Math.sin(o.a) * o.sp * dt; if (o.t <= 0) mis.splice(i, 1); }
+    var dx = P.x + Math.cos(dr) * 62, dy = P.y + Math.sin(dr) * 62;
     for (i = rocks.length - 1; i >= 0; i--) {
-      var r = rocks[i]; r.x += r.vx * dt; r.y += r.vy * dt; r.rot += r.vr * dt; wrap(r); if (r.hit > 0) r.hit -= dt;
-      for (j = shots.length - 1; j >= 0; j--) { if (Math.hypot(shots[j].x - r.x, shots[j].y - r.y) < r.r) { shots.splice(j, 1); r.hp--; r.hit = 0.08; if (r.hp <= 0) { breakRock(r, i); break; } else A.sfx('steel', 1 + (3 - r.size) * 0.15, A.clamp(r.x / W * 2 - 1, -1, 1)); } }
-      if (rocks[i] === r && Math.hypot(r.x - P.x, r.y - P.y) < r.r * 0.85 + 12) hurt();
+      r = rocks[i]; if (r.dead) { rocks.splice(i, 1); continue; } move(r, dt);
+      if (r.size === 4 && (r.thr -= dt) <= 0) { r.thr = 3.4; a = Math.atan2(P.y - r.y, P.x - r.x); var q = addRock(r.x + Math.cos(a) * 80, r.y + Math.sin(a) * 80, 1, 0, a); q.vx *= 1.5; q.vy *= 1.5; ev.push({ t: 'throw', x: q.x, y: q.y }); A.sfx('drop', 0.8, pan(r.x)); }
+      for (j = shots.length - 1; j >= 0 && !r.dead; j--) if (Math.hypot(shots[j].x - r.x, shots[j].y - r.y) < r.r + 5) { ev.push({ t: 'spark', x: shots[j].x, y: shots[j].y }); shots.splice(j, 1); hitRock(r, 1); }
+      for (j = mis.length - 1; j >= 0 && !r.dead; j--) if (Math.hypot(mis[j].x - r.x, mis[j].y - r.y) < r.r + 10) { ev.push({ t: 'pop', x: mis[j].x, y: mis[j].y }); mis.splice(j, 1); hitRock(r, 4); }
+      if (r.dead) continue; if (power >= 5 && Math.hypot(dx - r.x, dy - r.y) < r.r + 13 && (r.saw = (r.saw || 0) - dt) <= 0) { r.saw = 0.12; hitRock(r, 1); if (r.dead) continue; }
+      d = Math.hypot(r.x - P.x, r.y - P.y); if (drillT > 0) { if (d < r.r + 30 && (r.saw = (r.saw || 0) - dt) <= 0) { r.saw = 0.1; hitRock(r, r.size === 4 ? 4 : 99); fx.shake(5, 0.1); } } else if (d < r.r * 0.86 + 13) hurt(r.x, r.y);
     }
+    if (thief) stepThief(dt); stepComets(dt);
     for (i = ores.length - 1; i >= 0; i--) {
-      var o = ores[i]; o.t += dt; var od = Math.hypot(P.x - o.x, P.y - o.y);
-      if (od < 140) { o.x += (P.x - o.x) * 5 * dt; o.y += (P.y - o.y) * 5 * dt; }
-      if (od < 26) { ores.splice(i, 1); oreN++; score += 30; A.sfx('coin', 1 + (oreN % 5) * 0.08, A.clamp(o.x / W * 2 - 1, -1, 1)); if (oreN % 5 === 0 && power < 4) { power++; fx.text(P.x, P.y - 40, '화력 UP', '#ffd166', 20); A.sfx('power'); } }
-      else if (o.t > 9) ores.splice(i, 1);
+      o = ores[i]; o.t += dt; d = Math.hypot(P.x - o.x, P.y - o.y); a = Math.exp(-1.6 * dt); o.vx *= a; o.vy *= a; if (o.pull || (d < 135 && o.t > 0.25)) { a = (o.pull ? 900 : 620) / Math.max(d, 1); o.x += (P.x - o.x) * a * dt; o.y += (P.y - o.y) * a * dt; } else { o.x += o.vx * dt; o.y += o.vy * dt; } o.x = A.clamp(o.x, 14, W - 14); o.y = A.clamp(o.y, TOP + 14, H - 14);
+      if (d < 28) { ores.splice(i, 1); oreN++; oreG++; score += 30 * mult(); charge(2.4); ev.push({ t: 'ore', x: o.x, y: o.y }); A.sfx('coin', 1 + (oreN % 8) * 0.05, pan(o.x)); if (oreG >= ORE_N) levelUp(); } else if (o.t > 11) ores.splice(i, 1);
     }
-    if (!rocks.length) { nextWaveT += dt; if (nextWaveT > 1.2) { nextWaveT = 0; score += wave * 200; fx.text(W / 2, H / 2, 'CLEAR +' + wave * 200, '#ffd166', 24); A.sfx('gold'); startWave(); } }
+    for (i = items.length - 1; i >= 0; i--) { o = items[i]; o.t -= dt; if (o.t <= 0) { items.splice(i, 1); continue; } if (Math.hypot(P.x - o.x, P.y - o.y) < 44) { items.splice(i, 1); score += 200; say(o.x, o.y - 30, IT[o.k][0] + '!', IT[o.k][1], 26); ev.push({ t: 'item', x: o.x, y: o.y, k: o.k }); A.sfx('power'); if (o.k === 0) shield = 1; else if (o.k === 1) ores.forEach(function (q) { q.pull = true; }), dropOre(o.x, o.y, 5, 1), ores.slice(-5).forEach(function (q) { q.pull = true; }); else { ev.push({ t: 'nova', x: P.x, y: P.y }); fx.shake(16, 0.5); A.sfx('bigboom'); rocks.slice().forEach(function (q) { if (q.x > -40 && q.x < W + 40 && q.y > TOP - 40 && q.y < H + 40) hitRock(q, 4, 1); }); if (thief) hitThief(8); } } }
+    if (!rocks.length || waveT > (wave % 5 ? 21 : 34) - Math.min(11, wave * 0.7)) { gap += dt; if (gap > 1) { if (!rocks.length) { var cg = 200 + wave * 50; score += cg; say(W / 2, TOP + (H - TOP) * 0.42, '광맥 정리 +' + cg, '#ffe08a', 24); A.sfx('gold'); } startWave(); } }
     hud();
   }
-  function tutLayer(c) {
-    if (tut && P && S.state === 'playing' && !drag) tutText(c, isTouch() ? '누른 채 끌면 그 방향으로 날아가요' : '방향키·WASD 또는 끌어서 비행', '총은 가까운 운석을 자동으로 쏩니다', H * 0.78);
-  }
-  function render(c) {
-    if (G3.draw(c, fx)) { tutLayer(c); return; } // 3D 화면에서도 첫 판 안내는 위에 겹쳐 그림
-    var o = fx.offset(), t = S.time;
-    c.save(); c.translate(o[0], o[1]);
-    c.fillStyle = '#03060f'; c.fillRect(-10, -10, W + 20, H + 20);
-    for (var i = 0; i < 90; i++) { c.globalAlpha = 0.2 + (i % 7) / 10; c.fillStyle = '#fff'; c.fillRect((i * 97) % W, (i * 233) % H, 1.5, 1.5); } c.globalAlpha = 1;
-    (rocks || []).forEach(function (r) {
-      c.save(); c.translate(r.x, r.y); c.rotate(r.rot); c.beginPath();
-      r.shape.forEach(function (d, k) { var a = k / r.shape.length * Math.PI * 2; c[k ? 'lineTo' : 'moveTo'](Math.cos(a) * d, Math.sin(a) * d); }); c.closePath();
-      c.fillStyle = r.hit > 0 ? '#fff' : '#3a3240'; c.fill(); c.strokeStyle = '#b8a48c'; c.lineWidth = 2.5; c.stroke(); c.restore();
-    });
-    c.save(); c.globalCompositeOperation = 'lighter';
-    (ores || []).forEach(function (or) { A.draw(c, A.glowDot('#ffd166', 5), or.x, or.y, 1); });
-    (shots || []).forEach(function (s) { A.draw(c, A.glowDot('#9be7ff', 4), s.x, s.y, 0.9); });
-    c.restore();
-    if (P && (dyingT <= 0) && !(P.inv > 0 && Math.floor(P.inv * 14) % 2)) {
-      c.save(); c.translate(P.x, P.y); c.rotate(P.a); c.shadowColor = '#9be7ff'; c.shadowBlur = 16; c.fillStyle = '#e8fbff';
-      c.beginPath(); c.moveTo(20, 0); c.lineTo(-14, -13); c.lineTo(-8, 0); c.lineTo(-14, 13); c.closePath(); c.fill(); c.restore();
-    } else if (!P) { c.fillStyle = '#e8fbff'; c.beginPath(); c.arc(W / 2, H * 0.6, 10, 0, 7); c.fill(); }
-    tutLayer(c);
-    if (drag && S.state === 'playing') {
-      var jx = drag.x - drag.sx, jy = drag.y - drag.sy, jl = Math.hypot(jx, jy), jk = jl > 60 ? 60 / jl : 1;
-      c.strokeStyle = 'rgba(155,231,255,.35)'; c.lineWidth = 3; c.beginPath(); c.arc(drag.sx, drag.sy, 60, 0, 7); c.stroke();
-      c.fillStyle = 'rgba(155,231,255,.45)'; c.beginPath(); c.arc(drag.sx + jx * jk, drag.sy + jy * jk, 22, 0, 7); c.fill();
+  function move(r, dt) { r.t += dt; if (r.cold > 0) r.cold -= dt; if (r.hit > 0) r.hit -= dt; var k = r.cold > 0 ? 0.3 : 1; r.x += r.vx * dt * k; r.y += r.vy * dt * k; r.rot += r.vr * dt * k; wrap(r, r.r + 6); }
+  // 불꼬리 혜성: 붉은 선으로 먼저 알려 주고 우주선이 있던 쪽으로 빠르게 지나감. 총으로는 못 막고 드릴로만 부숨
+  function stepComets(dt) {
+    if (wave > 2 && (comT -= dt) <= 0) { comT = Math.max(1.5, 7.5 - wave * 0.32) * A.rand(0.8, 1.25); var a = Math.random() * 6.2832, R = Math.hypot(W, H) * 0.62, tx = P.x + P.vx * 0.5, ty = P.y + P.vy * 0.5; comets.push({ x: tx - Math.cos(a) * R, y: ty - Math.sin(a) * R, a: a, w: 1, t: 0 }); A.sfx('warn', 1.3, pan(P.x)); }
+    for (var i = comets.length - 1; i >= 0; i--) {
+      var c = comets[i], sp = 620 + Math.min(260, wave * 12); if (c.w > 0) { c.w -= dt; if (c.w <= 0) A.sfx('whoosh', 0.8); continue; } c.t += dt; c.x += Math.cos(c.a) * sp * dt; c.y += Math.sin(c.a) * sp * dt; var d = Math.hypot(c.x - P.x, c.y - P.y);
+      if (d < 46 && drillT > 0) { comets.splice(i, 1); score += 300 * mult(); say(c.x, c.y - 30, '혜성 격파 +' + 300 * mult(), '#ffe08a', 24); ev.push({ t: 'blast', x: c.x, y: c.y, R: 70 }); A.sfx('bigboom', 1.3); fx.shake(10, 0.2); dropOre(c.x, c.y, 3, 1.5); continue; }
+      if (d < 31) hurt(c.x - Math.cos(c.a) * 20, c.y - Math.sin(c.a) * 20); if (c.t * sp > Math.hypot(W, H) * 1.5) comets.splice(i, 1);
     }
+  }
+  function stepThief(dt) {
+    var h = thief, t = null, bd = 1e9, i; h.t -= dt; if (h.hit > 0) h.hit -= dt; if (h.t < 0) h.out = true; if (!h.out) ores.forEach(function (o) { var d = Math.hypot(o.x - h.x, o.y - h.y); if (d < bd) { bd = d; t = o; } });
+    var gx = h.out ? (h.x < W / 2 ? -120 : W + 120) : t ? t.x : W / 2 + Math.cos(clock * 0.7) * W * 0.36, gy = h.out ? h.y : t ? t.y : TOP + (H - TOP) * (0.4 + Math.sin(clock * 0.9) * 0.28), d2 = Math.hypot(gx - h.x, gy - h.y) || 1, sp = h.out ? 230 : 135; h.vx += ((gx - h.x) / d2 * sp - h.vx) * Math.min(1, dt * 3); h.vy += ((gy - h.y) / d2 * sp - h.vy) * Math.min(1, dt * 3); h.x += h.vx * dt; h.y += h.vy * dt;
+    for (i = ores.length - 1; i >= 0; i--) if (!h.out && Math.hypot(ores[i].x - h.x, ores[i].y - h.y) < 34) { ores.splice(i, 1); h.bag++; A.sfx('pop', 0.7, pan(h.x)); }
+    for (i = shots.length - 1; i >= 0; i--) if (Math.hypot(shots[i].x - h.x, shots[i].y - h.y) < 36) { ev.push({ t: 'spark', x: shots[i].x, y: shots[i].y }); shots.splice(i, 1); hitThief(1); if (!thief) return; }
+    for (i = mis.length - 1; i >= 0; i--) if (Math.hypot(mis[i].x - h.x, mis[i].y - h.y) < 40) { ev.push({ t: 'pop', x: mis[i].x, y: mis[i].y }); mis.splice(i, 1); hitThief(4); if (!thief) return; }
+    if (Math.hypot(P.x - h.x, P.y - h.y) < 46) { if (drillT > 0) { hitThief(99); return; } hurt(h.x, h.y); } if (h.out && (h.x < -90 || h.x > W + 90)) { if (h.bag) say(W / 2, TOP + 90, '도둑이 광석 ' + h.bag + '개를 가져갔어요', '#ffc0a8', 20); thief = null; }
+  }
+
+  /* ---------- 2D 그림(3D를 못 쓰는 기기) ---------- */
+  var BG = [['#33407a', '#c98f78', '#e8c08a'], ['#1f5a86', '#7fc0d8', '#d8f0fa'], ['#5a3358', '#d8785a', '#8a4038'], ['#2f5a62', '#7ac0a0', '#b890d8'], ['#2a2f62', '#7a78c0', '#d0a0b8']], RC = [['#8d7d6e', '#b3a291', '#665a50'], ['#8a765a', '#ffcf4a', '#64543e'], ['#9fd3ea', '#e6f7ff', '#6aa6c4'], ['#5a3f3c', '#ff8a3c', '#3a2a2c'], ['#8a6aa8', '#e2b0ff', '#5f4678']];
+  function rng(i) { var s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+  function rock2(k, v) { return A.sprite('rkr' + k + v, 200, 200, function (x) { var C = RC[k], i, a, n = 13, g; x.translate(100, 100); x.beginPath(); for (i = 0; i < n; i++) { a = i / n * 6.2832; var d = 78 + rng(i + v * 31 + k * 7) * 22; x.lineTo(Math.cos(a) * d, Math.sin(a) * d); } x.closePath(); g = x.createRadialGradient(-35, -40, 10, 0, 0, 105); g.addColorStop(0, C[k === 1 || k === 3 ? 0 : 1]); g.addColorStop(0.6, C[0]); g.addColorStop(1, C[2]); x.fillStyle = g; x.fill(); x.save(); x.clip(); for (i = 0; i < 6; i++) { var px = (rng(i + v * 11 + 60) - 0.5) * 130, py = (rng(i + v * 17 + 90) - 0.5) * 130, pr = 8 + rng(i + v) * 15; if (k === 1 || k === 3 || k === 4) { x.fillStyle = C[1]; x.beginPath(); x.moveTo(px, py - pr); x.lineTo(px + pr, py); x.lineTo(px + 2, py + pr); x.lineTo(px - pr, py + 2); x.fill(); } else { x.fillStyle = 'rgba(0,0,0,.16)'; x.beginPath(); x.arc(px, py, pr, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.14)'; x.beginPath(); x.arc(px + 2, py + 3, pr * 0.8, 0, 7); x.fill(); } } x.restore(); }); }
+  function draw2D(c) {
+    var o = fx.offset(), t = S.time, i, B = BG[zone % 5], g = c.createLinearGradient(0, 0, W * 0.4, H); g.addColorStop(0, B[0]); g.addColorStop(1, B[1]); c.save(); c.translate(o[0], o[1]); c.fillStyle = g; c.fillRect(-20, -20, W + 40, H + 40);
+    for (i = 0; i < 70; i++) { c.fillStyle = 'rgba(255,255,255,' + (0.2 + rng(i) * 0.5) + ')'; c.fillRect(rng(i + 60) * W, rng(i + 90) * H, 2, 2); }
+    c.save(); c.globalAlpha = 0.55; c.translate(W * 0.84, H * 0.86); g = c.createRadialGradient(-70, -90, 20, 0, 0, 220); g.addColorStop(0, B[2]); g.addColorStop(1, B[0]); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 210, 0, 7); c.fill(); c.strokeStyle = B[2]; c.lineWidth = 16; c.beginPath(); c.ellipse(0, 0, 320, 70, -0.4, 0.35, 2.8); c.stroke(); c.restore();
+    var L = P ? rocks : [{ x: 120, y: 260, r: 53, k: 1, v: 0, rot: t * 0.3 }, { x: 420, y: 380, r: 53, k: 0, v: 1, rot: -t * 0.2 }, { x: 160, y: 700, r: 32, k: 2, v: 2, rot: t * 0.5 }, { x: 400, y: 780, r: 32, k: 4, v: 0, rot: t * 0.4 }];
+    L.forEach(function (r) { A.draw(c, rock2(r.k, r.v), r.x, r.y, r.r / 90, r.rot); if (r.hit > 0) { c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.arc(r.x, r.y, r.r * 0.95, 0, 7); c.fill(); } if (r.cold > 0) { c.strokeStyle = 'rgba(200,240,255,.8)'; c.lineWidth = 3; c.beginPath(); c.arc(r.x, r.y, r.r + 4, 0, 7); c.stroke(); } if (r.size === 4) bar(c, r); });
+    ores.forEach(function (q) { if (q.t > 8.5 && Math.floor(q.t * 8) % 2) return; c.save(); c.translate(q.x, q.y); c.rotate(q.t * 2 + q.s * 6); c.fillStyle = '#ffc62e'; c.beginPath(); c.moveTo(0, -11); c.lineTo(9, -2); c.lineTo(5, 9); c.lineTo(-6, 9); c.lineTo(-9, -3); c.fill(); c.fillStyle = '#fff0a8'; c.beginPath(); c.moveTo(0, -8); c.lineTo(5, -2); c.lineTo(-3, 0); c.fill(); c.restore(); });
+    items.forEach(function (q) { c.save(); c.translate(q.x, q.y + Math.sin(t * 4) * 3); c.fillStyle = '#fff'; A.rr(c, -22, -22, 44, 44, 12); c.fill(); c.fillStyle = IT[q.k][1]; A.rr(c, -18, -18, 36, 36, 9); c.fill(); c.fillStyle = '#20304a'; c.font = '800 19px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(['막', '석', '펑'][q.k], 0, 1); c.restore(); });
+    comets.forEach(function (q) { var ca = Math.cos(q.a), sa = Math.sin(q.a); if (q.w > 0) { c.strokeStyle = 'rgba(255,90,60,' + (0.3 + 0.35 * Math.sin(q.w * 22)) + ')'; c.lineWidth = 6; c.setLineDash([22, 14]); c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(q.x + ca * 2400, q.y + sa * 2400); c.stroke(); c.setLineDash([]); } else { c.fillStyle = 'rgba(255,170,80,.45)'; c.beginPath(); c.moveTo(q.x - sa * 20, q.y + ca * 20); c.lineTo(q.x - ca * 150, q.y - sa * 150); c.lineTo(q.x + sa * 20, q.y - ca * 20); c.fill(); c.fillStyle = '#c8542a'; c.beginPath(); c.arc(q.x, q.y, 21, 0, 7); c.fill(); } });
+    if (thief) { c.save(); c.translate(thief.x, thief.y); c.rotate(Math.sin(t * 5) * 0.1); c.fillStyle = 'rgba(190,240,255,.8)'; c.beginPath(); c.arc(0, -8, 18, 3.14, 0); c.fill(); c.fillStyle = thief.hit > 0 ? '#fff' : '#5fae78'; c.beginPath(); c.ellipse(0, 0, 38, 14, 0, 0, 7); c.fill(); c.fillStyle = '#ffd23f'; for (i = -2; i < 3; i++) { c.beginPath(); c.arc(i * 13, 3, 3, 0, 7); c.fill(); } c.restore(); }
+    c.lineCap = 'round'; shots.forEach(function (s) { c.strokeStyle = '#ffb03a'; c.lineWidth = 6; c.beginPath(); c.moveTo(s.x, s.y); c.lineTo(s.x - s.vx * 0.022, s.y - s.vy * 0.022); c.stroke(); c.strokeStyle = '#fff6d8'; c.lineWidth = 2.5; c.stroke(); }); mis.forEach(function (s) { c.strokeStyle = '#e8503a'; c.lineWidth = 7; c.beginPath(); c.moveTo(s.x, s.y); c.lineTo(s.x - Math.cos(s.a) * 14, s.y - Math.sin(s.a) * 14); c.stroke(); });
+    if (dyingT <= 0 && !(P && P.inv > 0 && Math.floor(P.inv * 12) % 2)) { var x = P ? P.x : W / 2, y = P ? P.y : H * 0.55, a = P ? P.a : -1.57; if (power >= 5 && P) { c.fillStyle = '#f0f4f8'; c.beginPath(); c.arc(x + Math.cos(dr) * 62, y + Math.sin(dr) * 62, 11, 0, 7); c.fill(); c.fillStyle = '#3f8fd0'; c.beginPath(); c.arc(x + Math.cos(dr) * 62, y + Math.sin(dr) * 62, 5, 0, 7); c.fill(); } c.save(); c.translate(x, y); c.rotate(a); if (drillT > 0) c.scale(1.35, 1.35); if (push[0] || push[1] || drillT > 0) { c.fillStyle = '#ff9a3a'; [-10, 10].forEach(function (q) { c.beginPath(); c.moveTo(-15, q - 5); c.lineTo(-28 - Math.random() * 9, q); c.lineTo(-15, q + 5); c.fill(); }); } c.fillStyle = '#5a6470'; A.rr(c, -18, -17, 20, 10, 4); c.fill(); A.rr(c, -18, 7, 20, 10, 4); c.fill(); c.fillStyle = '#f2b21e'; A.rr(c, -14, -12, 28, 24, 10); c.fill(); c.fillStyle = '#c8d2dc'; c.beginPath(); c.moveTo(13, -8); c.lineTo(29, 0); c.lineTo(13, 8); c.fill(); c.fillStyle = '#5ab8e8'; c.beginPath(); c.arc(1, 0, 7, 0, 7); c.fill(); c.restore(); if (shield) { c.strokeStyle = 'rgba(160,215,255,.9)'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 34, 0, 7); c.stroke(); } }
     fx.draw(c); c.restore(); fx.drawFlash(c, W, H);
   }
-  var last = '';
-  function hud() { var k = score + '|' + wave + '|' + lives + power; if (k === last) return; last = k; document.getElementById('hA').textContent = A.fmt(score); document.getElementById('hB').textContent = wave; document.getElementById('hC').textContent = lives; document.getElementById('hMult').textContent = '화력 LV ' + power; }
-  var stage = document.getElementById('stage');
-  stage.addEventListener('pointerdown', function (e) { if (S.state !== 'playing') return; drag = S.toLocal(e); drag.id = e.pointerId; drag.sx = drag.x; drag.sy = drag.y; try { stage.setPointerCapture(e.pointerId); } catch (er) {} });
-  stage.addEventListener('pointermove', function (e) { if (drag && drag.id === e.pointerId) { var p = S.toLocal(e); drag.x = p.x; drag.y = p.y; } });
-  function end(e) { if (drag && e.pointerId !== drag.id) return; drag = null; } stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+  function bar(c, r) { var w = 110; c.fillStyle = 'rgba(20,24,40,.6)'; A.rr(c, r.x - w / 2 - 3, r.y - 6, w + 6, 13, 6); c.fill(); c.fillStyle = '#ff8a3c'; A.rr(c, r.x - w / 2, r.y - 3, Math.max(6, w * r.hp / r.mh), 7, 3); c.fill(); }
+  function chip(c, m, y, col) { c.font = '700 18px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; var w = c.measureText(m).width + 38; c.fillStyle = 'rgba(28,34,58,.86)'; A.rr(c, W / 2 - w / 2, y - 22, w, 44, 22); c.fill(); c.fillStyle = col || '#fff'; c.fillText(m, W / 2, y + 1); }
+  var shade = null;
+  function over(c) {
+    if (S.state !== 'playing' && S.state !== 'paused') return; var touch = document.body.classList.contains('touch');
+    if (!S.land) { if (!shade) { shade = c.createLinearGradient(0, 0, 0, 110); shade.addColorStop(0, 'rgba(18,20,44,.6)'); shade.addColorStop(1, 'rgba(18,20,44,0)'); } c.fillStyle = shade; c.fillRect(0, 0, W, 110); }
+    if (G3.on) rocks.forEach(function (r) { if (r.size === 4 && r.hp < r.mh) bar(c, r); });
+    if (drag && S.state === 'playing') { var jx = drag.x - drag.sx, jy = drag.y - drag.sy, jl = Math.hypot(jx, jy), jk = jl > 50 ? 50 / jl : 1; c.strokeStyle = 'rgba(255,255,255,.34)'; c.lineWidth = 3; c.beginPath(); c.arc(drag.sx, drag.sy, 54, 0, 7); c.stroke(); c.fillStyle = 'rgba(255,255,255,.34)'; c.beginPath(); c.arc(drag.sx + jx * jk, drag.sy + jy * jk, 21, 0, 7); c.fill(); }
+    if (S.state !== 'playing' || dyingT > 0) return; var y = H - (S.land ? 84 : 96); if (gauge >= 100 && (tut2 || clock % 6 < 3)) chip(c, touch ? '화면을 톡 눌렀다 떼면 드릴 돌진!' : 'Space를 누르면 드릴 돌진!', y, '#ffc88a'); else if (tut && clock > 2.2) chip(c, touch ? '누른 채 끌면 그쪽으로 날아가요. 총은 저절로 나가요' : '방향키로 날아요. 총은 저절로 나가요', y);
+  }
+  function render(c) { wide(); if (!G3.draw(c, fx)) { draw2D(c); ev.length = 0; } over(c); }
+  function tutDone() { if (tut && clock > 1) { tut = false; A.set('neowa_rocks_tut', '1'); } }
+  var last = '', gBox = document.createElement('div'), $ = function (i) { return document.getElementById(i); }; gBox.className = 'rk-g'; gBox.innerHTML = '<div><span></span><i><b></b></i></div><div class="d"><span>드릴</span><i><b></b></i></div>'; $('stage').appendChild(gBox); var gs = gBox.querySelectorAll('b'), gt = gBox.querySelector('span');
+  function hud() { var g = drillT > 0 ? drillT / 3.2 * 100 : gauge, k = [score, wave, lives, power, oreG, g | 0, combo].join(); if (k === last) return; last = k; $('hA').textContent = A.fmt(score); $('hB').textContent = wave; $('hC').textContent = lives; if ($('hMult')) $('hMult').textContent = mult() > 1 ? '연속 ' + combo + ' · ×' + mult() : ''; gt.textContent = LV[power]; gs[0].style.width = oreG / ORE_N * 100 + '%'; gs[1].style.width = g + '%'; gBox.lastChild.className = 'd' + (gauge >= 100 || drillT > 0 ? ' hot' : ''); }
+  var stage = $('stage');
+  stage.addEventListener('pointerdown', function (e) { if (S.state !== 'playing') return; var p = S.toLocal(e); if (drag) { drill(); return; } drag = { x: p.x, y: p.y, sx: p.x, sy: p.y, id: e.pointerId, t: performance.now(), far: 0 }; try { stage.setPointerCapture(e.pointerId); } catch (er) {} });
+  stage.addEventListener('pointermove', function (e) { if (drag && drag.id === e.pointerId) { var p = S.toLocal(e); drag.far = Math.max(drag.far, Math.hypot(p.x - drag.sx, p.y - drag.sy)); drag.x = p.x; drag.y = p.y; } });
+  function end(e) { if (!drag || e.pointerId !== drag.id) return; var tap = e.type === 'pointerup' && drag.far < 16 && performance.now() - drag.t < 320; drag = null; if (tap) drill(); } stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
   window.addEventListener('blur', function () { keys = {}; drag = null; });
-  // 가로 화면: 판 위 점수판이 판을 가리지 않게, 오른쪽 패널에 같은 점수판을 만들어 글자를 따라 씀
-  function landStats(S) {
-    var hd = document.querySelector('.g-hud'); if (!hd || !S.panelSlot || S.panelSlot.firstChild) return; hd.setAttribute('data-land-hide', '');
-    var src = ['hA', 'hB', 'hC'].map(function (id) { return document.getElementById(id); }), mult = document.getElementById('hMult');
-    var card = document.createElement('div'); card.className = 'g-card gp-stats';
-    var outs = src.map(function (el) { var d = document.createElement('div'), sp = document.createElement('span'), b = document.createElement('b'), lb = el.parentNode.querySelector('.h-lb'); sp.textContent = lb ? lb.textContent : ''; d.appendChild(sp); d.appendChild(b); card.appendChild(d); return b; });
-    var om = document.createElement('div'); om.className = 'g-card'; om.style.cssText = 'text-align:center;font-weight:800;color:var(--gold)';
-    S.panelSlot.appendChild(card); S.panelSlot.appendChild(om);
-    function sync() { src.forEach(function (el, i) { outs[i].textContent = el.textContent; }); om.textContent = mult ? mult.textContent : ''; om.style.display = om.textContent ? '' : 'none'; }
-    var mo = new MutationObserver(sync); src.concat(mult ? [mult] : []).forEach(function (el) { mo.observe(el, { childList: true, characterData: true, subtree: true }); }); sync();
-  }
-  // 첫 판 안내(한 번 제대로 하면 다시 안 나옴)와 종료 화면 '최고 대비'
-  var tut = A.get('neowa_rocks_tut', '') !== '1';
-  function tutDone() { if (tut) { tut = false; A.set('neowa_rocks_tut', '1'); } }
-  function isTouch() { return document.body.classList.contains('touch'); }
-  function vsBest(sc) { var b = S.best || 0; return ['최고 대비', !b ? '첫 기록' : sc > b ? '+' + A.fmt(sc - b) + ' 신기록' : '-' + A.fmt(b - sc)]; }
-  function tutText(c, a, b, y) {
-    c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; var w = Math.max(a.length * 23, b ? b.length * 15 : 0) + 40;
-    c.fillStyle = 'rgba(0,0,0,.55)'; A.rr(c, W / 2 - w / 2, y - 30, w, b ? 82 : 60, 16); c.fill();
-    c.fillStyle = 'rgba(255,255,255,' + (0.8 + Math.sin(S.time * 5) * 0.2) + ')'; c.font = '800 24px "Pretendard Variable",system-ui'; c.fillText(a, W / 2, y);
-    if (b) { c.font = '600 16px "Pretendard Variable",system-ui'; c.fillStyle = 'rgba(255,255,255,.7)'; c.fillText(b, W / 2, y + 30); }
-    c.restore();
-  }
-  var S = new A.Shell({ id: 'rocks', W: W, H: H, land: [780, 720], onResize: geo, reset: reset, update: update, idle: function (dt) { fx.update(dt); }, render: render,
-    keydown: function (e) { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = true; }, keyup: function (e) { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; } });
+  function kn(e) { return e.key.length === 1 ? e.key.toLowerCase() : e.key; }
+  var S = new A.Shell({ id: 'rocks', W: W, H: H, land: [780, 720], bloom: 0, onResize: geo, reset: reset, update: update, idle: function (dt) { fx.update(dt); }, render: render, keydown: function (e) { keys[kn(e)] = true; if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) drill(); }, keyup: function (e) { keys[kn(e)] = false; } });
+  boot3D();
 })();

@@ -56,7 +56,7 @@ Style: premium mobile arcade game key art, glossy neon on a very dark navy-black
 | 16 | 골키퍼 | `assets/keeper-card.jpg` | ✅ 일러스트 | 공을 막는 골키퍼 장갑 |
 | 17 | 두더지 탭 | `assets/whack-card.jpg` | ✅ 일러스트 | 구멍에서 튀어나온 두더지들 |
 | 18 | 탑뷰 레이서 | `assets/racer-card.jpg` | ✅ 일러스트 | 구불구불한 도로를 달리는 노란 레이싱카 |
-| 19 | 나 홀로 서바이버 | `assets/survivor-card.jpg` | ✅ 일러스트 | 적 무리에 둘러싸여 자동 사격하는 주인공 |
+| 19 | 나 홀로 서바이버 | `assets/survivor-card.jpg` | ✅ 일러스트 | 달밤 숲에서 등불을 든 주인공이 버섯 무리와 숲의 주인에게 둘러싸인 장면 |
 | 20 | 포격전 | `assets/artillery-card.jpg` | ✅ 일러스트 | 언덕 너머로 포탄을 쏘는 두 탱크 |
 | 21 | 핀볼 | `assets/pinball-card.jpg` | ✅ 일러스트 | 네온 핀볼 테이블과 은빛 공 |
 | 22 | 숫자 밀기 | `assets/slide-card.jpg` | ✅ 일러스트 | 숫자 슬라이드 퍼즐 타일 |

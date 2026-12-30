@@ -12,6 +12,11 @@
    그러면 3D 장면은 assets/arcade/3d/<id>.js 가 그리고, 파티클·점수 글자(fx)는 그 위 2D 캔버스에 겹쳐 그립니다.
 
    3D 장면 파일은 A.G3D.define('<id>', function (X) { ... return { camera, update(state, dt, shake), map? } }) 로 만듭니다.
+   3D 전용 게임(2D 그림이 없는 게임, 별빛 수호대 참고): boot(id, get, { only: true, ver: 2, onReady: f, onFail: f })
+   - 저사양·느림이면 끄지 않고 해상도만 낮춥니다. 'neowa_3d' = '0' 설정도 따르지 않습니다.
+   - 켤 수 없으면 onFail(이유)을 부릅니다. 게임이 안내 화면을 보여 줘야 합니다. ver는 3d/<id>.js 주소의 v 값입니다.
+   장면이 돌려주는 값에 더할 수 있는 것: render(renderer) 직접 그리기 / warm(renderer, done) 셰이더 미리 만들기 / lighter() 느릴 때 가볍게.
+   X.lite: 휴대폰·낮은 품질·느렸던 기기면 true.
    X: THREE, scene, renderer, S(게임 틀), W/H(논리 크기), 도우미들(planeCam, glowTex, gradTex, project 등) */
 (function () {
   'use strict';
@@ -41,13 +46,13 @@
   /* three.js r187 모듈 로더: import map에 'three'를 등록하고, module 스크립트에서 동적 import합니다.
      오래된 브라우저는 module 스크립트를 실행하지 않으므로, 타임아웃이 지나면 불러오기 실패로 보고 2D로 돌아갑니다. */
   var threeLoading = false, threeTried = false;
-  function loadThree(next) {
+  function loadThree(next, wait) {
     if (window.THREE) { next(); return; }
     if (threeLoading) { var iv = setInterval(function () { if (threeTried) { clearInterval(iv); if (!window.THREE) next(); } }, 100); return; } // 성공 때는 finish가 이미 next를 불렀으므로 실패 때만 부름
     threeLoading = true;
     var done = false;
     function finish() { if (done) return; done = true; threeTried = true; next(); }
-    setTimeout(finish, 8000);
+    setTimeout(finish, wait || 8000);
     window.__neowaThreeOk = function (mod) { window.THREE = mod; finish(); };
     try {
       var url = new URL(BASE + '../three.module.js?v=2', document.baseURI).href;
@@ -80,21 +85,24 @@
   G.define = function (id, factory) { defs[id] = factory; };
 
   /* 게임이 부르는 시작점. 돌려주는 객체(h)의 h.draw(c, fx) 가 true면 3D로 그린 것 */
-  G.boot = function (id, getState) {
+  G.boot = function (id, getState, o) {
+    o = o || {};
+    var only = !!o.only, fail = function (why) { if (only && o.onFail) o.onFail(why); };
     var h = { on: false, id: id, draw: function () { return false; } };
     var tries = 0;
     (function wait() {
       // gfx.js(품질 단계)와 게임 틀(A.shell)이 준비될 때까지 잠깐 기다림
-      if (!A.gfx || !A.shell) { if (++tries < 80) setTimeout(wait, 50); return; }
+      if (!A.gfx || !A.shell) { if (++tries < (only ? 600 : 80)) setTimeout(wait, 50); else fail('load'); return; }
       var setting = '';
       try { setting = A.get('neowa_3d', ''); } catch (e) {}
-      if (setting === '0' || A.gfx.level < 1 || !webgl()) return;
+      if (!only && (setting === '0' || A.gfx.level < 1)) return;
+      if (!webgl()) { fail('webgl'); return; }
       // 느림 기록이 있어도 시도를 막지 않는다. 수동 '1'이면 보통 해상도로, 아니면 낮은 해상도로 다시 시도한다.
       var bad = false; try { bad = sessionStorage.getItem('neowa_3d_slow_' + id) === '1'; } catch (e) {}
-      var low = bad && setting !== '1';
-      var go = function () { if (defs[id] && window.THREE) start(h, id, getState, low ? { low: true } : null); };
-      var next = function () { if (defs[id]) go(); else load(BASE + '3d/' + id + '.js?v=1', go); };
-      loadThree(next);
+      var low = (bad && setting !== '1') || (only && A.gfx.level < 1);
+      var go = function () { if (defs[id] && window.THREE) start(h, id, getState, { low: low, only: only, fail: fail, ready: o.onReady }); else fail('load'); };
+      var next = function () { if (defs[id]) go(); else load(BASE + '3d/' + id + '.js?v=' + (o.ver || 1), go, function () { fail('load'); }); };
+      loadThree(next, only ? 60000 : 0); // 3D 전용은 느린 통신에서도 끝까지 기다림
     })();
     return h;
   };
@@ -183,7 +191,7 @@
 
   function start(h, id, getState, opts) {
     var THREE = window.THREE, S = A.shell, lvl = A.gfx.level;
-    var lowStart = !!(opts && opts.low);
+    var lowStart = !!opts.low, only = !!opts.only, errN = 0;
     var holder = S.canvas.parentNode;
     var canvas = document.createElement('canvas');
     canvas.className = 'g-3d';
@@ -191,7 +199,7 @@
     var renderer;
     try {
       renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: lvl >= 2 && !lowStart && !isMobile, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
-    } catch (e) { return; }
+    } catch (e) { opts.fail('webgl'); return; }
     holder.insertBefore(canvas, S.canvas);
     // 모바일은 처음부터 낮은 해상도로 시작한다. 안티앨리어싱·그림자도 기본 끔이다.
     var maxPr = isMobile ? 1 : lowStart ? 1 : (lvl >= 2 ? 2 : 1.5), pr = Math.min(window.devicePixelRatio || 1, maxPr);
@@ -199,15 +207,16 @@
     if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
     if (lvl >= 2 && !lowStart && !isMobile) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; } // r186에서 PCFSoftShadowMap이 제거됨
-    var X = { THREE: THREE, renderer: renderer, canvas: canvas, scene: new THREE.Scene(), S: S, level: lvl, shadows: lvl >= 2, get W() { return S.W; }, get H() { return S.H; } };
+    var X = { THREE: THREE, renderer: renderer, canvas: canvas, scene: new THREE.Scene(), S: S, level: lvl, shadows: lvl >= 2, lite: isMobile || lowStart || lvl < 2, get W() { return S.W; }, get H() { return S.H; } };
     helpers(X);
     var mod;
-    try { mod = defs[id](X); if (mod.tone === 'none') renderer.toneMapping = THREE.NoToneMapping; else if (mod.exposure) renderer.toneMappingExposure = mod.exposure; } catch (e) { cleanup(); if (window.console) console.warn('3D 장면 준비 실패:', e); return; }
+    try { mod = defs[id](X); if (mod.tone === 'none') renderer.toneMapping = THREE.NoToneMapping; else if (mod.exposure) renderer.toneMappingExposure = mod.exposure; } catch (e) { cleanup(); if (window.console) console.warn('3D 장면 준비 실패:', e); opts.fail('error'); return; }
     X.camera = mod.camera;
     var cw = 0, chh = 0, ftAvg = 16.7, slowT = 0, last = 0, lastT = performance.now(), startT = performance.now();
     function cleanup() { try { renderer.dispose(); } catch (e) {} if (canvas.parentNode) canvas.parentNode.removeChild(canvas); h.on = false; G.on = false; G.canvas = null; S.canvas.style.background = ''; document.body.classList.remove('is-3d'); }
     function off(reason) {
       cleanup();
+      if (only) { if (window.console) console.warn('3D 멈춤:', reason); opts.fail('error'); return; }
       try { sessionStorage.setItem('neowa_3d_slow_' + id, '1'); } catch (e) {}
       if (window.console) console.info('3D 끔:', reason);
       toast(reason === '느림' ? '기기가 느려 2D로 전환했습니다' : '3D 그림을 켜지 못해 2D로 표시합니다');
@@ -224,17 +233,22 @@
         if (S.state === 'playing' && ftAvg > slowLim && !A.gfx.forced) slowT += ft; else slowT = Math.max(0, slowT - ft * 0.5);
         if (slowT > slowNeed) {
           slowT = 0; ftAvg = 16.7;
-          var prFloor = isMobile ? 0.6 : 0.75, prStep = isMobile ? 0.25 : 0.5;
+          if (mod.lighter) mod.lighter();
+          if (only) try { sessionStorage.setItem('neowa_3d_slow_' + id, '1'); } catch (e) {} // 다음에는 가볍게 시작
+          var prFloor = only ? 0.5 : isMobile ? 0.6 : 0.75, prStep = isMobile ? 0.25 : 0.5;
           if (pr > prFloor) { pr = Math.max(prFloor, pr - prStep); renderer.setPixelRatio(pr); cw = 0; if (renderer.shadowMap.enabled && pr <= 1) renderer.shadowMap.enabled = false; }
-          else { off('느림'); return false; }
+          else if (!only) { off('느림'); return false; }
         }
       }
       last = now;
       var w = holder.clientWidth, hh = holder.clientHeight;
       if (w !== cw || hh !== chh) { cw = w; chh = hh; renderer.setSize(w, hh, false); if (mod.resize) mod.resize(w, hh); }
       var o = fx ? fx.offset() : [0, 0];
-      try { mod.update(getState(), dt, o, S.time); renderer.render(X.scene, mod.camera); }
-      catch (e) { off('오류 ' + e.message); return false; }
+      try { mod.update(getState(), dt, o, S.time); if (mod.render) mod.render(renderer); else renderer.render(X.scene, mod.camera); errN = 0; }
+      catch (e) {
+        if (only && ++errN < 30) return true; // 3D 전용은 한두 번의 오류로 끝내지 않음
+        off('오류 ' + e.message); return false;
+      }
       // 위 2D 캔버스는 투명하게 비우고 파티클·글자만 겹쳐 그림
       c.clearRect(0, 0, S.W + 1, S.H + 1);
       if (fx) {
@@ -244,10 +258,20 @@
       if (mod.overlay) mod.overlay(c, getState());
       return true;
     };
-    S.canvas.style.background = 'transparent';
-    h.on = true; G.on = true; G.canvas = canvas;
-    document.body.classList.add('is-3d');
-    // 3D 시작에 성공했으면 지난 느림 기록을 지운다. 다음에는 보통 해상도로 다시 시도한다.
-    try { sessionStorage.removeItem('neowa_3d_slow_' + id); } catch (e) {}
+    function begin() {
+      lastT = startT = performance.now(); last = 0;
+      canvas.style.visibility = '';
+      S.canvas.style.background = 'transparent';
+      h.on = true; G.on = true; G.canvas = canvas;
+      document.body.classList.add('is-3d');
+      // 3D 시작에 성공했으면 지난 느림 기록을 지운다. 다음에는 보통 해상도로 다시 시도한다. (3D 전용 게임은 접속해 있는 동안 기억)
+      if (!only) try { sessionStorage.removeItem('neowa_3d_slow_' + id); } catch (e) {}
+      if (opts.ready) opts.ready();
+    }
+    // 장면이 warm(renderer, done)을 주면 셰이더를 미리 만든 뒤 시작한다 (플레이 중 멈춤 방지)
+    if (mod.warm) {
+      canvas.style.visibility = 'hidden';
+      try { mod.warm(renderer, begin); } catch (e) { cleanup(); if (window.console) console.warn('3D 장면 준비 실패:', e); opts.fail('error'); }
+    } else begin();
   }
 })();

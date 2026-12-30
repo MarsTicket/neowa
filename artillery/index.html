@@ -145,6 +145,31 @@
      - 3D 그림은 assets/arcade/3d/artillery.js. 3D를 못 쓰면 아래 2D 그림 */
   var A = Arcade, W = 540, H = 960, G = 400, STEP = 6;
   var fx = new A.FX(), G3 = null, EV = [];
+  /* 튀어나오는 글자 정리: 처음 뜰 때 한 번 화면 자리를 정해 서로 비켜 놓고 화면 안에 가둠.
+     모두 같은 빠르기로 떠오르므로 그 뒤로도 겹치지 않음. 같은 말의 점수가 한꺼번에 뜨면 하나로 합침 */
+  (function (fx) {
+    var NONE = [], TRY = [[0, 0], [0, 1], [0, -1], [0, 2], [0, -2], [1, 0], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1], [0, 3], [0, -3]], NUM = /^(.*\S \+)(\d+)(\D*)$/;
+    function hits(q, x, y) { for (var i = 0, T = fx.texts, o; i < T.length; i++) { o = T[i]; if (o.on && o !== q && Math.abs(o.x - x) < o.hw + q.hw + 6 && Math.abs(o.y - y) < (o.z + q.z) * 0.6 + 2) return o; } return null; }
+    function place(q, c) {
+      var top = (S.land ? 14 : 100) + 36 + q.z * 0.6, low = S.H - q.z * 0.7 - 6, x = q.x, y = q.y, r, i, o, a, b, nx, ny;
+      if (fx.map && A.G3D && A.G3D.on) { r = fx.map(x, y); x = r[0]; y = r[1]; }
+      c.font = '700 ' + q.z + 'px "Chakra Petch", system-ui, sans-serif'; q.hw = c.measureText(q.s).width / 2; b = q.s.match(NUM);
+      var side = Math.min(S.W / 2, q.hw * 1.15 + 10);
+      function cx(v) { return Math.max(side, Math.min(S.W - side, v)); }
+      function cy(v) { return Math.max(top, Math.min(low, v)); }
+      o = hits(q, cx(x), cy(y)); a = o && b && o.max - o.life < 0.35 && o.s.match(NUM);
+      if (a && a[1] === b[1] && a[3] === b[3]) { o.s = a[1] + (+a[2] + +b[2]) + a[3]; o.life = o.max; o.hw = c.measureText(o.s).width / 2 * o.z / q.z; o.x = Math.max(o.hw + 10, Math.min(S.W - o.hw - 10, o.x)); return false; }
+      for (i = 0; i < TRY.length; i++) { nx = cx(x + TRY[i][0] * (q.hw * 2 + 14)); ny = cy(y + TRY[i][1] * q.z * 1.32); if (!hits(q, nx, ny)) break; }
+      if (i === TRY.length) { nx = cx(x); ny = cy(y); while ((o = hits(q, nx, ny))) { o.on = false; o.life = 0; } }
+      q.x = nx; q.y = ny; return (q.on = true);
+    }
+    fx.draw = function (c) {
+      var D = A.FX.prototype.draw, T = fx.texts, P = fx.p, R = fx.rings, m = fx.map, i;
+      if (T.length) { c.save(); for (i = 0; i < T.length; i++) if (!T[i].on && T[i].life > 0 && !place(T[i], c)) T.splice(i--, 1); c.restore(); }
+      fx.texts = NONE; D.call(fx, c); fx.texts = T; if (!T.length) return;
+      fx.p = fx.rings = NONE; fx.map = null; D.call(fx, c); fx.p = P; fx.rings = R; fx.map = m;
+    };
+  })(fx);
   function on3() { return !!(G3 && G3.on); }
   function ev(t, x, y, o) { if (!on3()) return; o = o || {}; o.t = t; o.x = x; o.y = y; if (EV.length < 80) EV.push(o); }
   var TH = [{ n: '초원', s: ['#3f8fd8', '#cfe8f4'], g: '#6aa83c', d: '#8a5c38' }, { n: '사막', s: ['#4a9ad8', '#f6dcae'], g: '#e0b060', d: '#b87a42' }, { n: '단풍 언덕', s: ['#5a5fa8', '#ffc08a'], g: '#c8742e', d: '#7a4a30' }, { n: '눈밭', s: ['#6aa6dc', '#e8f4fc'], g: '#f4f9ff', d: '#7f8ea6' }, { n: '해변', s: ['#2f9ad8', '#d4f2f4'], g: '#f0dca0', d: '#c89a5c' }, { n: '달밤 성터', s: ['#141c44', '#4a5a92'], g: '#4f7a58', d: '#54465a' }];

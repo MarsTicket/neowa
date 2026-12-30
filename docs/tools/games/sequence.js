@@ -6,7 +6,7 @@
   var fx = new A.FX();
   // 3D 그림 (assets/arcade/3d/sequence.js). 켜지지 않으면 아래 2D 그림으로 그대로 할 수 있음
   var G3 = { draw: function () { return false; } }, ev = [];
-  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=5'; s.onload = function () { A.popText(fx); A.table3D('sequence', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=6'; s.onload = function () { A.popText(fx); A.table3D('sequence', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
   function on3() { return !!G3.on; }
   var COLS = ['#35b096', '#e8533c', '#f4bd36', '#4a80d8', '#f28db6', '#9b6cd2'];
   var NOTES = [1, 1.125, 1.25, 1.5, 1.6875, 2];   // 펜타토닉 음계 (배음 비율)

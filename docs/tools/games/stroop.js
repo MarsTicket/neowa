@@ -5,7 +5,7 @@
   var fx = new A.FX();
   // 3D 그림 (assets/arcade/3d/stroop.js). 켜지지 않으면 아래 2D 그림으로 그대로 할 수 있음. 글자 색과 단추 색은 조명이 바꾸지 않음
   var G3 = { draw: function () { return false; } }, ev = [], mark = null; // mark = 틀렸을 때 잠깐 보여 주는 정답
-  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=5'; s.onload = function () { A.popText(fx); A.table3D('stroop', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=6'; s.onload = function () { A.popText(fx); A.table3D('stroop', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
   function on3() { return !!G3.on; }
   var word, ink, askMeaning, time, score, combo, n, endT, qT = 0, order = [0, 1, 2, 3], qn = 0, maxCombo = 0, miss = 0, fastN = 0, diff = A.get('neowa_stroop_diff', '0') === '1' ? 1 : 0;
   // 오늘의 도전: 로컬 날짜(YYYYMMDD)로 시드를 고정해 오늘은 누구나 같은 문제. rnd()는 평소엔 Math.random

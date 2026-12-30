@@ -351,7 +351,7 @@
      자리는 처음 뜰 때 한 번 정함(모두 같은 빠르기로 떠오르므로 그 뒤로도 겹치지 않음).
      연달아 뜬 글자가 같은 자리에 오면 앞의 것이 비켜 주고, 한순간에 같이 뜬 글자는 위아래로 나란히 놓임 */
   A.popText = function (fx) {
-    var NONE = [], FT = '"Pretendard Variable",system-ui,sans-serif', TRY = [0, 1, -1, 2, -2, 3, -3];
+    var NONE = [], FT = '"Pretendard Variable",system-ui,sans-serif', TRY = [0], k0; for (k0 = 1; k0 < 14; k0++) TRY.push(k0 * 0.5, -k0 * 0.5);
     function font(q) { return '800 ' + q.z + 'px ' + FT; }
     function hit(q, y) { for (var i = 0, T = fx.texts, o; i < T.length; i++) { o = T[i]; if (o !== q && o.on && o.life > 0 && Math.abs(o.x - q.x) < o.hw + q.hw + 8 && Math.abs(o.y - y) < (o.z + q.z) * 0.62) return o; } return null; }
     fx.draw = function (c) { var T = fx.texts; fx.texts = NONE; A.FX.prototype.draw.call(fx, c); fx.texts = T; };
@@ -360,7 +360,7 @@
       for (i = 0; i < T.length; i++) { q = T[i]; if (q.on) continue; c.font = font(q); q.hw = c.measureText(q.s).width / 2 * 1.06 + q.z * 0.12; if (q.hw * 2 > S.W - 16) { q.z *= (S.W - 16) / (q.hw * 2); q.hw = (S.W - 16) / 2; }
         top = (S.land ? 10 : 100) + 36 + q.z * 0.62; low = S.H - q.z * 0.7 - 4; q.x = Math.max(q.hw + 6, Math.min(S.W - q.hw - 6, q.x)); q.y = Math.max(top, Math.min(low, q.y));
         for (j = 0; j < T.length; j++) { o = T[j]; if (o !== q && o.on && o.max - o.life > 0.09 && Math.abs(o.x - q.x) < o.hw + q.hw + 8 && Math.abs(o.y - q.y) < (o.z + q.z) * 0.62) { o.on = false; o.life = 0; } }
-        for (j = 0; j < TRY.length; j++) { y = Math.max(top, Math.min(low, q.y + TRY[j] * q.z * 1.3)); if (!hit(q, y)) break; } q.y = y; q.on = true; }
+        for (j = 0; j < TRY.length; j++) { y = Math.max(top, Math.min(low, q.y + TRY[j] * q.z)); if (!hit(q, y)) break; } q.y = y; q.on = true; }
       for (i = 0; i < T.length; i++) { q = T[i]; if (q.life <= 0) continue; var age = q.max - q.life, k = age < 0.12 ? 1.3 - age / 0.12 * 0.3 : 1; c.globalAlpha = Math.min(1, q.life / q.max * 2.5); c.save(); c.translate(q.x, q.y); if (k !== 1) c.scale(k, k); c.font = font(q); c.lineWidth = Math.max(4, q.z * 0.24); c.strokeStyle = 'rgba(38,22,10,.82)'; c.strokeText(q.s, 0, 1); c.fillStyle = q.c; c.fillText(q.s, 0, 0); c.restore(); }
       c.restore();
     };

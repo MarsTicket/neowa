@@ -178,7 +178,7 @@
   var ev = [], chests = 0, chestSum = 0, sinceChest = 0, dropT = 0, dropY = 0, dropN = 0;
   // 3D 그림 (assets/arcade/3d/fall.js). 켜지지 않으면 아래 2D 그림으로 그대로 할 수 있음
   var G3 = { draw: function () { return false; } };
-  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=5'; s.onload = function () { A.popText(fx); A.table3D('fall', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=6'; s.onload = function () { A.popText(fx); A.table3D('fall', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
   function on3() { return !!G3.on; }
   function colorOf(v) { return v % 10 === 9 ? '#6f7780' : COL[v % 10 - 1]; }
   var grid, cur, bag, queue, holdT, canHold, score, lines, level, combo, maxCombo, b2b, quads;

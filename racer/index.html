@@ -140,7 +140,7 @@
   // 3D 그래픽(assets/arcade/3d/racer.js). 못 쓰는 기기에서는 아래 2D 그림 그대로
   var G3 = { draw: function () { return false; }, on: false };
   function put(src, ok) { var s = document.createElement('script'); s.src = '../assets/arcade/' + src; s.onload = ok; document.head.appendChild(s); }
-  function boot3D() { put('g3d.js?v=2', function () { put('3d/realkit.js?v=2', function () { G3 = A.G3D.boot('racer', state, { ver: 2 }); }); }); }
+  function boot3D() { put('g3d.js?v=2', function () { put('3d/realkit.js?v=3', function () { G3 = A.G3D.boot('racer', state, { ver: 2 }); }); }); }
   function state() { return { car: car, obs: obs, dist: dist, spd: speed, boost: boostT, pad: padT, airT: airT, air: airH, spin: spinT, dying: dyingT, fuel: fuel, drift: drifting, ev: ev, state: S.state, zlen: ZLEN, rw: RW, cx: cx, rel: relX() }; }
 
   var car, obs, dist = 0, speed, fuel, score, boostT = 0, padT = 0, gauge, dyingT = 0, airT = 0, airH = 0, spinT = 0, invT = 0, drifting = false, driftP, driftQ, keys = {}, drag = null, nextD, canD, passN, passT, chain, zone, maxSp = 0, lowMood = false, lowF, smashN, clock, coinN, lastPat;

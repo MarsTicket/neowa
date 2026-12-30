@@ -50,6 +50,7 @@
   function ui(c) {
     var FT = '"Pretendard Variable",system-ui', s = sail(), mx = s[0] + s[2] / 2, my = s[1] + s[3] / 2, z = at3(mx, my + (on3() ? 12 : 0), 46), play = S.state !== 'ready', mean = askMeaning && play;
     if (!land && A.topShade && play) A.topShade(c, W, '16,50,66');
+    if (!play) return; // 시작 화면에서는 안내 글과 겹치지 않게 글자를 숨김
     c.textAlign = 'center'; c.textBaseline = 'middle';
     // 돛의 글자: 빛의 영향 없이 단추와 똑같은 색
     var e = play ? Math.min(1, qT / 0.1) : 1, fs = land ? 128 : 146; c.save(); c.translate(z.x, z.y + 4); c.scale(0.86 + 0.14 * e, 0.86 + 0.14 * e); c.font = '800 ' + fs + 'px ' + FT; c.lineJoin = 'round'; c.lineWidth = 9; c.strokeStyle = 'rgba(52,34,20,.9)'; c.strokeText(C[word == null ? 0 : word][0], 0, 0); c.fillStyle = C[ink == null ? 1 : ink][1]; c.fillText(C[word == null ? 0 : word][0], 0, 0); c.restore();

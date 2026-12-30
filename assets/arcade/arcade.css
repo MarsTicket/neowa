@@ -119,6 +119,11 @@ body[data-state="ready"] #ovStart{background:radial-gradient(90% 62% at 50% 50%,
 #ovStart .ov-ctrl span,#ovStart .ov-keys summary,#ovStart .ov-diff button:not(.on){color:#eef1fa;background:rgba(10,14,26,.62);border-color:rgba(255,255,255,.22)}
 #ovStart .ov-keys-body{background:rgba(10,14,26,.8)}
 #ovStart .ov-keys-body h4{color:var(--sub)}
+/* 일시정지 화면도 같은 까닭으로: 소리 칸과 단추 뒤를 짙게, 작은 글은 밝게 */
+#ovPause .snd{background:rgba(10,14,26,.74);border-color:rgba(255,255,255,.2);color:#eef1fa}
+#ovPause .snd label,#ovPause .snd span,#ovPause .snd button:not(.on){color:#eef1fa}
+#ovPause .nw-now span,#ovPause .nw-credit,#ovPause .nw-credit a{color:#c3cae0}
+#ovPause .btn:not(.btn-p),#ovOver .btn:not(.btn-p){background:rgba(10,14,26,.62);border-color:rgba(255,255,255,.22)}
 /* 시작 화면 접는 조작법·규칙 (왼쪽 패널 대신 여기에 둠. 넓은 화면 오른쪽 레일에는 기록·다른 게임만) */
 .ov-keys{margin:0 0 18px;width:min(320px,100%);text-align:left}
 .ov-keys summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--sub)}

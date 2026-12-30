@@ -2,7 +2,7 @@
   'use strict';
   var A = Arcade, W = 540, H = 960, CX = W / 2, CY = 500, K = 1, land = false, S;
   // 세로: 540×960 / 가로 화면: 720×720 정사각형에 패드를 키워 (점수판·남은 기회는 오른쪽 패널)
-  function geo(sh) { land = !!sh.land; W = sh.W; H = sh.H; CX = W / 2; CY = land ? H / 2 : 500; K = land ? 1.35 : 1; if (S && score != null) hud(); }
+  function geo(sh) { land = !!sh.land; W = sh.W; H = sh.H; CX = W / 2; CY = land ? H / 2 : A.ui.MID; K = land ? 1.35 : 1.06; if (S && score != null) hud(); }
   var fx = new A.FX();
   var COLS = ['#4dffd2', '#ff4d6d', '#ffd166', '#7aa2ff', '#ff9ecf', '#c3ff5e'];
   var NOTES = [1, 1.125, 1.25, 1.5, 1.6875, 2];   // 펜타토닉 음계 (배음 비율)

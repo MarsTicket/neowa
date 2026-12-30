@@ -22,17 +22,30 @@ def art(g, alt):
     return jpg
 
 
+# 맞는 기기 표시: catalog.json 의 dev 값. mobile 세로 화면만 있음 / pad 휴대폰에서는 작고 답답함 / all 모두 잘 맞음
+DEV = {
+    'mobile': ('모바일', '모바일 휴대폰', '<rect x="7" y="2.5" width="10" height="19" rx="2.4"/>'),
+    'pad': ('패드·테슬라', '패드 태블릿 테슬라', '<rect x="2.5" y="5" width="19" height="14" rx="2.4"/>'),
+    'all': ('모든 기기', '모바일 휴대폰 패드 태블릿 테슬라', '<rect x="2" y="4" width="14" height="11" rx="2"/><rect x="14.5" y="9" width="7.5" height="12" rx="1.8" fill="#0a0d18"/>'),
+}
+
+
+def device(g):
+    name, _, icon = DEV[g['dev']]
+    return f'<span class="gc-dev" title="{name}에 잘 맞아요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">{icon}</svg>{name}</span>'
+
+
 def card(i, g):
     tags = ''.join(f'<li>{e(t)}</li>' for t in g['tags'])
     new = '<span class="gc-new">NEW</span>' if g.get('new') else ''
     alt = e(g['name'] + ' 게임 화면')
     # 한 화면 2인 모드가 있는 게임: 제목 옆 '2인' 배지 + 검색어('2인', '둘이서')에도 걸리게
     duo = '<span class="gc-duo" title="한 화면에서 둘이 함께 플레이">2인</span>' if g.get('duo') else ''
-    q = g['name'] + ' ' + g['kgenre'] + ' ' + ' '.join(g['tags']) + (' 2인 둘이서 2인용' if g.get('duo') else '')
+    q = g['name'] + ' ' + g['kgenre'] + ' ' + ' '.join(g['tags']) + (' 2인 둘이서 2인용' if g.get('duo') else '') + ' ' + DEV[g['dev']][1]
     return f'''        <article class="gc" data-cat="{g['cat']}" data-q="{e(q)}" style="--c:{g['accent']};--cr:{g['rgb']}">
           <a class="cover" href="{g['id']}/" aria-label="{e(g['name'])} 플레이"></a>
           <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_{g['id']}_high">0</b></div><span class="gc-badges">{new}</span></div>
-          <div class="gc-art"><span class="gc-no">{i + 1:02d}</span>{art(g, alt)}</div>
+          <div class="gc-art"><span class="gc-no">{i + 1:02d}</span>{device(g)}{art(g, alt)}</div>
           <div class="gc-body">
             <p class="gc-genre">{e(g['genre'])}</p>
             <h3>{e(g['name'])}{duo}</h3>

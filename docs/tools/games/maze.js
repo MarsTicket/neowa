@@ -2,7 +2,7 @@
   'use strict';
   var A = Arcade, W = 540, H = 960, land = false;
   // 칸 크기·판 위치. 가로 화면은 720x720 정사각형 판을 거의 꽉 채움 (미로 내용은 그대로)
-  function layout() { if (land) { CS = Math.floor(690 / N); GX = (W - N * CS) / 2; GY = (H - N * CS) / 2; } else { CS = Math.floor(Math.min(500 / N, 780 / N)); GX = (W - N * CS) / 2; GY = 110 + (800 - N * CS) / 2; } }
+  function layout() { if (land) { CS = Math.floor(690 / N); GX = (W - N * CS) / 2; GY = (H - N * CS) / 2; } else { CS = Math.floor(A.ui.WIDE / N); GX = (W - N * CS) / 2; GY = A.ui.MID - N * CS / 2; } }
   function geo(sh) { W = sh ? sh.W : 540; H = sh ? sh.H : 960; land = !!(sh && sh.land); if (N) layout(); }
   var fx = new A.FX();
   // 첫 판 안내: 처음 한 번만 판 위에 띄우고, 올바른 행동을 하면 사라짐 (저장 키 neowa_maze_tut)

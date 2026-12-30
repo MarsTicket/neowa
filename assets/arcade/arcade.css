@@ -68,7 +68,7 @@ kbd{display:inline-grid;flex:none;white-space:nowrap;place-items:center;min-widt
 .g-more span{font-size:12px;color:var(--mute)}
 
 /* HUD */
-.g-hud{position:absolute;left:0;right:0;top:0;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:12px 14px 22px;pointer-events:none;
+.g-hud{position:absolute;left:0;right:0;top:0;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:12px var(--hr,14px) 22px 14px;pointer-events:none;
   background:linear-gradient(180deg,rgba(0,0,0,.62),rgba(0,0,0,.30) 55%,transparent);transition:opacity .25s}
 body:not([data-state="playing"]):not([data-state="paused"]) .g-hud{opacity:0}
 .h-box{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -225,6 +225,7 @@ body.land .g-panel{display:flex;flex-direction:column;gap:12px;flex:none;width:v
 .g-panel .g-name small{font-size:11px;margin-bottom:4px;text-shadow:none}
 .g-panel .g-ic[data-act="pause"]{display:none}
 .gp-slot{display:flex;flex-direction:column;gap:12px}
+.gp-slot>.gp-stats{order:-1} /* 점수판은 모든 게임에서 패널 맨 위 */
 .gp-slot:empty,.gp-padbox:empty{display:none}
 .gp-padbox{display:flex;justify-content:center}
 .g-panel .g-pad{display:flex;padding:0}
@@ -276,7 +277,7 @@ body.land .g-panel{display:flex;flex-direction:column;gap:12px;flex:none;width:v
    컨테이너 쿼리를 모르는 옛 브라우저는 아래 스크롤 대체 규칙만 적용됩니다. */
 #ovStart,#ovPause{overflow-y:auto;justify-content:center;justify-content:safe center;scrollbar-width:none}
 #ovStart::-webkit-scrollbar,#ovPause::-webkit-scrollbar,#ovOver::-webkit-scrollbar{display:none}
-@container (max-height:620px){
+@container (max-height:672px){
   .g-ov{padding:18px 18px}
   .ov-title{margin-bottom:6px}
   .ov-desc{font-size:13px;line-height:1.5;margin-bottom:12px}
@@ -316,11 +317,11 @@ body.land .g-panel{display:flex;flex-direction:column;gap:12px;flex:none;width:v
    순서 그대로 모든 게임이 같다. 다만 게임판이 짧으면(스네이크 휴대폰 세로 439px,
    솔리테어, 지뢰 탐색 등 테슬라 가로 500px 안팎) 소리 설정 칸 때문에 처음부터,
    아케이드 홈 버튼이 게임판 아래로 밀려나 스크롤해야 보였다. 그래서 게임판 높이
-   620px 이하에서는 일시정지 메뉴만 안쪽 여백과 소리 설정 칸을 줄인다. 테마 버튼은
+   672px 이하에서는 일시정지 메뉴만 안쪽 여백과 소리 설정 칸을 줄인다. 테마 버튼은
    2줄에서 1줄 4칸으로, 지금 곡 설명 한 줄은 가린다. 곡 제목과 출처 표기는 그대로
-   두어 라디오 테마에서도 곡 정보가 남는다. 높이가 620px을 넘는 게임판은 예전
+   두어 라디오 테마에서도 곡 정보가 남는다. 높이가 672px을 넘는 게임판은 예전
    모양 그대로이다. */
-@container (max-height:620px){
+@container (max-height:672px){
   #ovPause{padding:12px 14px}
   #ovPause .ov-kick{margin-bottom:2px}
   #ovPause .ov-title{font-size:34px;margin-bottom:4px}
@@ -390,4 +391,40 @@ body.land .g-panel>.gp-cards{flex-shrink:1}
   .g-panel .g-name{font-size:20px}
   .gp-btn{min-height:48px;font-size:15px}
   .gp-btn.main{min-height:52px}
+}
+
+/* ---------- 세로 화면 틀 (휴대폰·세운 태블릿): 모든 게임이 같은 모양 ----------
+   위 메뉴줄을 게임판 위에 겹쳐서 판이 화면 높이를 다 씁니다. 시작·일시정지·끝난 화면에서는
+   메뉴줄이 모두 보이고, 게임 중에는 오른쪽 위 일시정지 버튼 하나만 남습니다.
+   (소리는 일시정지 화면의 소리 설정 칸에서 끕니다. 자리 값 --st, --ovt, --hr 은 arcade.js 의 seat) */
+body.slim .g-shell{grid-template-rows:minmax(0,1fr) auto}
+body.slim .g-top{position:absolute;z-index:40;height:52px;padding:0 10px;
+  top:0;top:env(safe-area-inset-top);left:0;left:env(safe-area-inset-left);right:0;right:env(safe-area-inset-right);
+  background:linear-gradient(180deg,rgba(5,6,12,.8),rgba(5,6,12,0))}
+body.slim .g-stage{align-self:flex-start;margin-top:var(--st,0px)}
+body.slim #ovStart,body.slim #ovPause,body.slim #ovOver{padding-top:calc(14px + var(--ovt,0px))}
+body.slim[data-state="playing"] .g-top{background:none;pointer-events:none}
+body.slim[data-state="playing"] .g-top .g-back,body.slim[data-state="playing"] .g-top .g-name,
+body.slim[data-state="playing"] .g-icons>:not([data-act="pause"]){visibility:hidden}
+body.slim[data-state="playing"] .g-ic[data-act="pause"]{pointer-events:auto;color:#fff;background:rgba(5,6,12,.42)}
+body.slim .nw-toast{top:64px;top:calc(env(safe-area-inset-top) + 64px);bottom:auto}
+
+/* ---------- 가로 화면 점수판: 판 위가 아니라 오른쪽 패널 맨 위 카드 ---------- */
+.g-panel .g-hud{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:14px 16px;opacity:1!important;
+  background:var(--panel);border:1px solid var(--line);border-radius:18px}
+.g-panel .h-box,.g-panel .h-box.c,.g-panel .h-box.r{align-items:flex-start;text-align:left}
+.g-panel .h-lb{color:var(--mute);text-shadow:none}
+.g-panel .h-v,.g-panel .h-v.sm{font-size:24px;line-height:1.1;text-shadow:none}
+.g-panel .h-mult{font-size:12px;min-height:0;text-shadow:none}
+.g-panel .h-bar{width:100%}
+.g-panel .h-lives{flex-wrap:wrap}
+@media (max-height:560px){.g-panel .g-hud{padding:10px 14px}.g-panel .h-v,.g-panel .h-v.sm{font-size:20px}}
+
+/* 휴대폰 방향 버튼: 한 줄로 낮게 (밀어서 조작하는 것이 기본, 버튼은 보조) */
+@media (max-width:600px){
+  body.slim .g-pad{padding:6px 12px 10px}
+  body.slim .pad{width:100%;max-width:420px;grid-template-columns:repeat(4,1fr);grid-template-rows:46px;gap:8px}
+  body.slim .pad .l{grid-column:1;grid-row:1}body.slim .pad .u{grid-column:2;grid-row:1}
+  body.slim .pad .d{grid-column:3;grid-row:1}body.slim .pad .r{grid-column:4;grid-row:1}
+  body.slim .pad button{border-radius:14px}
 }

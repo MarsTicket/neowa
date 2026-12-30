@@ -17,7 +17,8 @@
     "made": "hand",
     "new": false,
     "art": "illust",
-    "maxScore": 10000000
+    "maxScore": 10000000,
+    "dev": "mobile"
   },
   {
     "id": "snake",
@@ -37,7 +38,8 @@
     "made": "hand",
     "new": false,
     "art": "illust",
-    "maxScore": 10000000
+    "maxScore": 10000000,
+    "dev": "all"
   },
   {
     "id": "breakout",
@@ -57,7 +59,8 @@
     "made": "hand",
     "new": false,
     "art": "illust",
-    "maxScore": 10000000
+    "maxScore": 10000000,
+    "dev": "mobile"
   },
   {
     "id": "runner",
@@ -77,7 +80,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 10000000
+    "maxScore": 10000000,
+    "dev": "mobile"
   },
   {
     "id": "tower",
@@ -97,7 +101,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 10000000
+    "maxScore": 10000000,
+    "dev": "mobile"
   },
   {
     "id": "orbit",
@@ -117,7 +122,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 10000000
+    "maxScore": 10000000,
+    "dev": "mobile"
   },
   {
     "id": "dodge",
@@ -137,7 +143,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 10000000
+    "maxScore": 10000000,
+    "dev": "mobile"
   },
   {
     "id": "blocks",
@@ -157,7 +164,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 10000000
+    "maxScore": 10000000,
+    "dev": "all"
   },
   {
     "id": "mines",
@@ -177,7 +185,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 10000000
+    "maxScore": 10000000,
+    "dev": "all"
   },
   {
     "id": "sudoku",
@@ -197,7 +206,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 10000000
+    "maxScore": 10000000,
+    "dev": "all"
   },
   {
     "id": "cave",
@@ -217,7 +227,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 200000
+    "maxScore": 200000,
+    "dev": "all"
   },
   {
     "id": "ring",
@@ -237,7 +248,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 20000
+    "maxScore": 20000,
+    "dev": "all"
   },
   {
     "id": "archery",
@@ -257,7 +269,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 5000
+    "maxScore": 5000,
+    "dev": "all"
   },
   {
     "id": "lanes",
@@ -277,7 +290,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 300000
+    "maxScore": 300000,
+    "dev": "mobile"
   },
   {
     "id": "gravity",
@@ -297,7 +311,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 200000
+    "maxScore": 200000,
+    "dev": "mobile"
   },
   {
     "id": "rocks",
@@ -317,7 +332,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 500000
+    "maxScore": 500000,
+    "dev": "all"
   },
   {
     "id": "slash",
@@ -337,7 +353,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 300000
+    "maxScore": 300000,
+    "dev": "all"
   },
   {
     "id": "hockey",
@@ -358,7 +375,8 @@
     "new": false,
     "duo": true,
     "art": "illust",
-    "maxScore": 100000
+    "maxScore": 100000,
+    "dev": "mobile"
   },
   {
     "id": "keeper",
@@ -378,7 +396,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 10000
+    "maxScore": 10000,
+    "dev": "mobile"
   },
   {
     "id": "whack",
@@ -398,7 +417,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 20000
+    "maxScore": 20000,
+    "dev": "all"
   },
   {
     "id": "racer",
@@ -418,7 +438,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 500000
+    "maxScore": 500000,
+    "dev": "mobile"
   },
   {
     "id": "fishy",
@@ -438,7 +459,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 300000
+    "maxScore": 300000,
+    "dev": "all"
   },
   {
     "id": "defense",
@@ -458,7 +480,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 1000000
+    "maxScore": 1000000,
+    "dev": "all"
   },
   {
     "id": "survivor",
@@ -478,7 +501,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 2000000
+    "maxScore": 2000000,
+    "dev": "all"
   },
   {
     "id": "maze",
@@ -498,7 +522,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 200000
+    "maxScore": 200000,
+    "dev": "all"
   },
   {
     "id": "jumper",
@@ -518,7 +543,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 1000000
+    "maxScore": 1000000,
+    "dev": "mobile"
   },
   {
     "id": "artillery",
@@ -538,7 +564,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 100000
+    "maxScore": 100000,
+    "dev": "pad"
   },
   {
     "id": "pinball",
@@ -558,7 +585,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 50000000
+    "maxScore": 50000000,
+    "dev": "mobile"
   },
   {
     "id": "slide",
@@ -578,7 +606,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 100000
+    "maxScore": 100000,
+    "dev": "all"
   },
   {
     "id": "lights",
@@ -598,7 +627,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 1000000
+    "maxScore": 1000000,
+    "dev": "all"
   },
   {
     "id": "gems",
@@ -618,7 +648,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 10000000
+    "maxScore": 10000000,
+    "dev": "all"
   },
   {
     "id": "memory",
@@ -638,7 +669,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 1000000
+    "maxScore": 1000000,
+    "dev": "all"
   },
   {
     "id": "sequence",
@@ -658,7 +690,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 100000
+    "maxScore": 100000,
+    "dev": "all"
   },
   {
     "id": "pipes",
@@ -678,7 +711,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 1000000
+    "maxScore": 1000000,
+    "dev": "all"
   },
   {
     "id": "nonogram",
@@ -698,7 +732,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 100000
+    "maxScore": 100000,
+    "dev": "all"
   },
   {
     "id": "bubbles",
@@ -718,7 +753,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 10000000
+    "maxScore": 10000000,
+    "dev": "mobile"
   },
   {
     "id": "flood",
@@ -738,7 +774,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 1000000
+    "maxScore": 1000000,
+    "dev": "all"
   },
   {
     "id": "pairs",
@@ -758,7 +795,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 1000000
+    "maxScore": 1000000,
+    "dev": "all"
   },
   {
     "id": "dots",
@@ -779,7 +817,8 @@
     "new": false,
     "duo": true,
     "art": "illust",
-    "maxScore": 100000
+    "maxScore": 100000,
+    "dev": "all"
   },
   {
     "id": "gomoku",
@@ -800,7 +839,8 @@
     "new": false,
     "duo": true,
     "art": "illust",
-    "maxScore": 100000
+    "maxScore": 100000,
+    "dev": "all"
   },
   {
     "id": "reversi",
@@ -821,7 +861,8 @@
     "new": false,
     "duo": true,
     "art": "illust",
-    "maxScore": 100000
+    "maxScore": 100000,
+    "dev": "all"
   },
   {
     "id": "solitaire",
@@ -841,7 +882,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 100000
+    "maxScore": 100000,
+    "dev": "all"
   },
   {
     "id": "blackjack",
@@ -861,7 +903,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 1000000
+    "maxScore": 1000000,
+    "dev": "all"
   },
   {
     "id": "baseball",
@@ -881,7 +924,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 1000000
+    "maxScore": 1000000,
+    "dev": "all"
   },
   {
     "id": "reaction",
@@ -902,7 +946,8 @@
     "new": false,
     "duo": true,
     "art": "illust",
-    "maxScore": 2000
+    "maxScore": 2000,
+    "dev": "mobile"
   },
   {
     "id": "math",
@@ -922,7 +967,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 100000
+    "maxScore": 100000,
+    "dev": "all"
   },
   {
     "id": "stroop",
@@ -942,7 +988,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 100000
+    "maxScore": 100000,
+    "dev": "all"
   },
   {
     "id": "aim",
@@ -962,7 +1009,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 100000
+    "maxScore": 100000,
+    "dev": "all"
   },
   {
     "id": "oddcolor",
@@ -982,7 +1030,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 100000
+    "maxScore": 100000,
+    "dev": "all"
   },
   {
     "id": "schulte",
@@ -1002,7 +1051,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 100000
+    "maxScore": 100000,
+    "dev": "all"
   },
   {
     "id": "baduk",
@@ -1022,7 +1072,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 400000
+    "maxScore": 400000,
+    "dev": "all"
   },
   {
     "id": "fall",
@@ -1042,7 +1093,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 10000000
+    "maxScore": 10000000,
+    "dev": "mobile"
   },
   {
     "id": "summon",
@@ -1062,7 +1114,8 @@
     "made": "gen",
     "new": false,
     "art": "illust",
-    "maxScore": 900000
+    "maxScore": 900000,
+    "dev": "pad"
   },
   {
     "id": "marble",
@@ -1082,7 +1135,8 @@
     "made": "gen",
     "new": true,
     "art": "illust",
-    "maxScore": 500000
+    "maxScore": 500000,
+    "dev": "all"
   },
   {
     "id": "flow",
@@ -1102,7 +1156,8 @@
     "made": "gen",
     "new": true,
     "art": "illust",
-    "maxScore": 20000
+    "maxScore": 20000,
+    "dev": "all"
   },
   {
     "id": "last-city",
@@ -1122,7 +1177,8 @@
     "made": "hand",
     "new": true,
     "art": "illust",
-    "maxScore": 120000
+    "maxScore": 120000,
+    "dev": "all"
   },
   {
     "id": "colorroll",
@@ -1142,6 +1198,7 @@
     "made": "gen",
     "new": true,
     "art": "capture",
-    "maxScore": 30000
+    "maxScore": 30000,
+    "dev": "all"
   }
 ]

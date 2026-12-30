@@ -14,7 +14,7 @@
   var fx = new A.FX();
   var land = false, D, cols, rows, CS, GX, GY, cells, started, time, flags, opened, dyingT, winT, flagMode, cur = { x: 0, y: 0 }, kbd = false, boomAt = null, press = null, reveals = [], revT = 0;
   var NUMC = ['', '#5ee7ff', '#7dff9b', '#ff7aa8', '#b48cff', '#ffb547', '#4dffd2', '#ffe066', '#ffffff'];
-  var BTN = { x: W / 2 - 130, y: 880, w: 260, h: 58 };
+  var BTN = { x: W / 2 - 130, y: 872, w: 260, h: 60 };
 
   function layout() {
     D = DIFFS[diff]; cols = D.c; rows = D.r;
@@ -23,8 +23,8 @@
       CS = Math.floor(Math.min((W - 30) / rows, (H - 30) / cols));
       GX = (W - rows * CS) / 2; GY = (H - cols * CS) / 2;
     } else {
-      CS = Math.floor(Math.min((W - 30) / cols, (860 - 112) / rows));
-      GX = (W - cols * CS) / 2; GY = 112 + (860 - 112 - rows * CS) / 2;
+      CS = Math.floor(Math.min((W - 10) / cols, (864 - 104) / rows, 62));
+      GX = (W - cols * CS) / 2; GY = 104 + (864 - 104 - rows * CS) / 2;
     }
   }
   // 칸 → 화면 좌표 (가로 화면에서는 x·y를 바꿔 그림)
@@ -219,6 +219,12 @@
       }
     }
     if (kbd && cells && S.state === 'playing') { c.strokeStyle = '#4dffd2'; c.lineWidth = 3; A.rr(c, sx(cur) + 1, sy(cur) + 1, CS - 2, CS - 2, CS * 0.18); c.stroke(); }
+    // 누르고 있는 칸: 손가락에 가려도 어느 칸인지 보이게 가로줄·세로줄을 함께 밝힘 (떼기 전에 옆으로 밀면 취소)
+    if (press && !press.done && S.state === 'playing') {
+      var hx = sx(press.c), hy = sy(press.c);
+      c.fillStyle = 'rgba(77,255,210,.13)'; c.fillRect(GX, hy, (land ? rows : cols) * CS, CS); c.fillRect(hx, GY, CS, (land ? cols : rows) * CS);
+      c.strokeStyle = '#fff'; c.lineWidth = 3; A.rr(c, hx + 1, hy + 1, CS - 2, CS - 2, CS * 0.18); c.stroke();
+    }
     // 깃발 모드 버튼 (가로 화면에서는 오른쪽 패널의 큰 버튼)
     if (!land) {
     c.fillStyle = flagMode ? '#ff4d6d' : 'rgba(255,255,255,.07)'; A.rr(c, BTN.x, BTN.y, BTN.w, BTN.h, 16); c.fill();
@@ -235,7 +241,7 @@
     var touch = isTouch(), lines;
     if (tut === 1) lines = [touch ? '아무 칸이나 탭해서 시작!' : '아무 칸이나 클릭해서 시작!', '숫자 = 주변 8칸에 숨은 지뢰 수'];
     else lines = [touch ? '지뢰 같으면 길게 눌러 🚩 깃발' : '지뢰 같으면 우클릭(X 키)으로 🚩 깃발', '깃발 수가 맞는 숫자를 누르면 한 번에 열려요'];
-    var a = Math.min(1, tutT * 3), bw = Math.min(W - 40, 470), bx = (W - bw) / 2, by = land ? H - 112 : 784;
+    var a = Math.min(1, tutT * 3), bw = Math.min(W - 40, 470), bx = (W - bw) / 2, by = land ? H - 112 : 768;
     c.globalAlpha = a * 0.92; c.fillStyle = '#04201a'; A.rr(c, bx, by, bw, 92, 18); c.fill();
     c.strokeStyle = '#4dffd2'; c.lineWidth = 2; c.stroke(); c.globalAlpha = a;
     c.textAlign = 'center'; c.textBaseline = 'middle';

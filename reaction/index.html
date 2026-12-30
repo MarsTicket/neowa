@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/arcade/arcade.css?v=9">
+<link rel="stylesheet" href="../assets/arcade/arcade.css?v=10">
 <style>:root{--accent:#ff4d6d;--accent-ink:#2a0410;--ar:255,77,109}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-T386KYRRLK"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-T386KYRRLK');</script>
@@ -64,7 +64,7 @@
       <section class="g-ov" id="ovStart" aria-label="시작 화면">
         <p class="ov-kick">NEOWA ARCADE · 45</p>
         <h1 class="ov-title">반응 속도</h1>
-        <p class="ov-desc">빨간 화면에서 기다리다 초록으로 바뀌는 순간 탭하세요. 혼자서는 5번 평균에 도전하고, 둘이서는 같은 신호에 먼저 누르는 사람이 라운드를 가져갑니다(5라운드). 파란 화면은 속임수라 누르면 반칙!</p>
+        <p class="ov-desc">빨간 화면에서 기다리다 초록으로 바뀌는 순간 탭하세요. 파란 화면은 속임수라 누르면 반칙입니다.</p>
         <div class="ov-ctrl">
           <span><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/></svg>초록이 되면 탭</span>
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>평균 ms 기록</span>
@@ -132,7 +132,7 @@
   <div></div>
 </div>
 
-<script src="../assets/arcade/arcade.js?v=7"></script>
+<script src="../assets/arcade/arcade.js?v=8"></script>
 <script>
 (function () {
   'use strict';
@@ -364,7 +364,7 @@
   /* ---------- 화면 조작 ---------- */
   // 2인용에서는 게임판 위 점수판(HUD)이 위쪽 P2 자리를 가리므로 숨깁니다
   var st = document.createElement('style');
-  st.textContent = 'body.duo #stage .g-hud{display:none}body.duo #ovOver .ov-best{display:none}';
+  st.textContent = 'body.duo .g-hud{display:none!important}body.duo #ovOver .ov-best{display:none}';
   document.head.appendChild(st);
 
   var stage = document.getElementById('stage');

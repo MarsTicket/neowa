@@ -228,7 +228,7 @@
   /* ---------- 화면 조작 ---------- */
   // 2인용에서는 게임판 위 점수판(HUD)이 위쪽 P2 자리를 가리므로 숨깁니다
   var st = document.createElement('style');
-  st.textContent = 'body.duo #stage .g-hud{display:none}body.duo #ovOver .ov-best{display:none}';
+  st.textContent = 'body.duo .g-hud{display:none!important}body.duo #ovOver .ov-best{display:none}';
   document.head.appendChild(st);
 
   var stage = document.getElementById('stage');

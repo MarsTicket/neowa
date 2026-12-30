@@ -37,7 +37,7 @@
     moves = 0; done = 0; failT = 0; cur = { x: Math.floor(N / 2), y: Math.floor(N / 2) };
   }
 // 세로: 540×960 / 가로 화면: 720×720 정사각형 판 (♥·목표·힌트는 오른쪽 패널)
-  function layout() { if (!N) return; if (land) { CS = Math.floor(650 / N); GX = (W - N * CS) / 2; GY = (H - N * CS) / 2; } else { CS = Math.floor(470 / N); GX = (W - N * CS) / 2; GY = 200 + (540 - N * CS) / 2; } }
+  function layout() { if (!N) return; if (land) { CS = Math.floor(650 / N); GX = (W - N * CS) / 2; GY = (H - N * CS) / 2; } else { CS = Math.floor(504 / N); GX = (W - N * CS) / 2; GY = A.ui.MID + 10 - N * CS / 2; } }
   function geo(sh) { land = !!sh.land; W = sh.W; H = sh.H; layout(); if (S && score != null) hud(); }
   function msgY() { return land ? H / 2 : GY - 40; }
   function flipAt(i, silent) {
@@ -111,9 +111,9 @@
     }
     if (kbd && S.state === 'playing') { c.strokeStyle = '#fff'; c.lineWidth = 3; A.rr(c, GX + cur.x * CS + 2, GY + cur.y * CS + 2, CS - 4, CS - 4, 16); c.stroke(); }
     if (!land) {
-    c.fillStyle = hints > 0 ? 'rgba(94,231,255,.15)' : 'rgba(255,255,255,.04)'; A.rr(c, W / 2 - 100, 840, 200, 56, 16); c.fill();
-    c.fillStyle = hints > 0 ? '#5ee7ff' : 'rgba(255,255,255,.3)'; c.font = '700 18px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('힌트 ' + (hints == null ? 3 : hints), W / 2, 868);
-    if (S.state === 'playing' && par) { c.font = '600 16px "Pretendard Variable",system-ui'; c.fillStyle = 'rgba(255,224,102,.75)'; c.fillText('목표 ' + par + '번 · 제한 ' + limit + '번', W / 2, GY - 70); c.fillStyle = '#ff4d6d'; c.font = '700 22px system-ui'; c.fillText('♥♥♥'.slice(0, lives) + '♡♡♡'.slice(0, 3 - lives), W / 2, GY - 104); }
+    c.fillStyle = hints > 0 ? 'rgba(94,231,255,.15)' : 'rgba(255,255,255,.04)'; A.rr(c, 150, 872, 240, 60, 16); c.fill();
+    c.fillStyle = hints > 0 ? '#5ee7ff' : 'rgba(255,255,255,.3)'; c.font = '700 18px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('힌트 ' + (hints == null ? 3 : hints), W / 2, 902);
+    if (S.state === 'playing' && par) { c.font = '600 16px "Pretendard Variable",system-ui'; c.fillStyle = 'rgba(255,224,102,.75)'; c.fillText('목표 ' + par + '번 · 제한 ' + limit + '번', W / 2, land ? GY - 70 : 150); c.fillStyle = '#ff4d6d'; c.font = '700 22px system-ui'; c.fillText('♥♥♥'.slice(0, lives) + '♡♡♡'.slice(0, 3 - lives), W / 2, land ? GY - 104 : A.ui.INFO); }
     }
     if (tut && sol && !done) { var ti = sol.indexOf(true); if (ti >= 0) { var tx = GX + (ti % N + 0.5) * CS, ty = GY + (Math.floor(ti / N) + 0.5) * CS; drawTut(c, tx, ty, isTouch() ? '칸을 탭하면 위아래 양옆도 함께 바뀌어요' : '클릭(또는 방향키+Space)하면 주변도 함께 바뀌어요', ty > H / 2); } }
     fx.draw(c); c.restore(); fx.drawFlash(c, W, H);
@@ -123,7 +123,7 @@
     var hb = document.getElementById('pkHint'); if (hb) { hb.querySelector('.cnt').textContent = hints; hb.disabled = !(hints > 0); } }
   document.getElementById('stage').addEventListener('pointerdown', function (e) {
     if (S.state !== 'playing') return; kbd = false; var p = S.toLocal(e);
-    if (!land && p.y > 840 && p.y < 896 && Math.abs(p.x - W / 2) < 100) { hint(); return; }
+    if (!land && A.ui.hit(p, A.ui.row(1)[0])) { hint(); return; }
     var x = Math.floor((p.x - GX) / CS), y = Math.floor((p.y - GY) / CS); if (x >= 0 && y >= 0 && x < N && y < N) press(y * N + x);
   });
     // 가로 화면 패널: 점수판 복사본 + 큰 버튼 (게임판 위 점수판은 가로에서 숨김)

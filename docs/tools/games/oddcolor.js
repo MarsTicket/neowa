@@ -19,7 +19,7 @@
     cur.x = Math.min(cur.x, n - 1); cur.y = Math.min(cur.y, n - 1);
   }
   function reset() { level = 1; time = 60; score = 0; endT = 0; streak = 0; fastN = 0; bestStreak = 0; seedRnd(diff === 1); next(); document.getElementById('hMult') && (document.getElementById('hMult').textContent = diff === 1 ? '오늘의 도전' : ''); fx.clear(); hud(); }
-  function geo() { var size = land ? 600 : 480, gap = n > 6 ? 4 : 8, cs = (size - gap * (n - 1)) / n; return { x0: (W - size) / 2, y0: land ? 70 : 200, cs: cs, gap: gap }; } // 가로 화면은 720x720 정사각형 판
+  function geo() { var size = land ? 600 : 504, gap = n > 6 ? 4 : 8, cs = (size - gap * (n - 1)) / n; return { x0: (W - size) / 2, y0: land ? 70 : A.ui.MID - 252, cs: cs, gap: gap }; } // 가로 화면은 720x720 정사각형 판
   function tap(i) {
     if (S.state !== 'playing' || endT > 0) return;
     if (i === odd) { var fast = qT < 2, pts = 10 * level + (fast ? 5 * level : 0); score += pts; streak = fast ? streak + 1 : 0; if (fast) fastN++; bestStreak = Math.max(bestStreak, streak); // 2초 안에 찾으면 1.5배
@@ -54,7 +54,7 @@
       c.drawImage(GL, x + dx, y, g.cs, g.cs);
       if (endT > 0 && i === odd) { c.strokeStyle = '#fff'; c.lineWidth = 4; A.rr(c, x - 3, y - 3, g.cs + 6, g.cs + 6, Math.min(20, g.cs * 0.22)); c.stroke(); } }
     if (kbd && S.state === 'playing') { c.strokeStyle = '#fff'; c.lineWidth = 3; A.rr(c, g.x0 + cur.x * (g.cs + g.gap) - 3, g.y0 + cur.y * (g.cs + g.gap) - 3, g.cs + 6, g.cs + 6, Math.min(20, g.cs * 0.22)); c.stroke(); }
-    c.fillStyle = 'rgba(255,255,255,.5)'; c.font = '600 16px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.fillText('하나만 다른 색을 찾아 탭하세요 · 2초 안에 찾으면 보너스', W / 2, land ? 700 : 740);
+    c.fillStyle = 'rgba(255,255,255,.5)'; c.font = '600 16px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.fillText('하나만 다른 색을 찾아 탭하세요 · 2초 안에 찾으면 보너스', W / 2, land ? 700 : 792);
     fx.draw(c); c.restore(); fx.drawFlash(c, W, H);
   }
   var last = '';

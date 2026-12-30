@@ -63,7 +63,7 @@ var LEVELS = {
   function layout() {
     if (!N) return;
     if (land) { CS = Math.floor(680 / N); GX = (W - N * CS) / 2; GY = (H - N * CS) / 2; }
-    else { CS = Math.floor(500 / N); GX = (W - N * CS) / 2; GY = 150 + (560 - N * CS) / 2; }
+    else { CS = Math.floor(A.ui.WIDE / N); GX = (W - N * CS) / 2; GY = A.ui.MID - N * CS / 2; }
   }
   function geo(sh) { land = !!sh.land; W = sh.W; H = sh.H; layout(); }
   function loadLevel(i) {
@@ -193,8 +193,8 @@ var LEVELS = {
   }
   function btnRects() {
     if (land) return null;
-    var bw = (N * CS - 12) / 2, by = GY + N * CS + 26;
-    return { undo: [GX, by, bw, 52], clear: [GX + bw + 12, by, bw, 52], next: [GX, by, N * CS, 52] };
+    var two = A.ui.row(2);
+    return { undo: two[0], clear: two[1], next: [14, two[0][1], 512, two[0][3]] };
   }
   function drawBtn(c, r, label, on) {
     c.save(); c.globalAlpha = on ? 1 : 0.35;
@@ -361,10 +361,9 @@ var LEVELS = {
       if (k === 'c' || k === 'C') { clearAll(); return; }
       if (k === 'n' || k === 'N') { nextLevel(); return; }
     } });
-  // 가로 화면 오른쪽 패널: 점수판 + 큰 버튼 3개
+  // 가로 화면 오른쪽 패널: 큰 버튼 3개 (점수판은 엔진이 패널로 옮김)
   if (S.panelSlot) {
-    S.panelSlot.innerHTML = '<div class="g-card gp-stats"><div><span>SCORE</span><b id="pkScore">0</b></div><div><span>TIME</span><b id="pkTime">0:00</b></div></div>' +
-      '<button class="gp-btn" id="pkUndo">되돌리기</button>' +
+    S.panelSlot.innerHTML = '<button class="gp-btn" id="pkUndo">되돌리기</button>' +
       '<button class="gp-btn" id="pkClear">전체 지우기</button>' +
       '<button class="gp-btn main" id="pkNext">다음 레벨 ▶</button>';
     document.getElementById('pkUndo').addEventListener('click', function () { if (S.state === 'playing') undo(); });

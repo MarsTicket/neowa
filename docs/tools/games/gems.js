@@ -2,7 +2,7 @@
   'use strict';
   var A = Arcade, W = 540, H = 960, N = 8, CS = 62, GX = (540 - 8 * 62) / 2, GY = 220, NC = 6, land = false;
   // 세로: 540×960 / 가로 화면: 720×720 정사각형 판 (점수판은 오른쪽 패널)
-  function geo(sh) { land = !!sh.land; W = sh.W; H = sh.H; if (land) { CS = 82; GX = GY = (720 - N * CS) / 2; } else { CS = 62; GX = (540 - N * CS) / 2; GY = 220; } }
+  function geo(sh) { land = !!sh.land; W = sh.W; H = sh.H; if (land) { CS = 82; GX = GY = (720 - N * CS) / 2; } else { CS = 64; GX = (540 - N * CS) / 2; GY = A.ui.MID - N * CS / 2; } }
   function msgY() { return land ? H / 2 : GY - 30; }
   var COLS = ['#ff4d6d', '#ffd166', '#7dff9b', '#5ee7ff', '#b48cff', '#ff7aa8'];
   var fx = new A.FX();

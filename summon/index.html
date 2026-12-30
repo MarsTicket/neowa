@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/arcade/arcade.css?v=9">
+<link rel="stylesheet" href="../assets/arcade/arcade.css?v=10">
 <style>:root{--accent:#c6a15a;--accent-ink:#1a1206;--ar:198,161,90}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-T386KYRRLK"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-T386KYRRLK');</script>
@@ -93,9 +93,9 @@
           </div>
         </details>
         
-        <button class="btn btn-p ov-start-btn" data-act="start"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>성문 열기</button>
+        <button class="btn btn-p ov-start-btn" data-act="start"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>시작하기</button>
         <p class="ov-best">최고기록<b data-best>0</b></p>
-        <p class="ov-hint"><span class="k-only" style="display:inline">스페이스 또는 </span>화면을 탭하면 시작합니다</p>
+        <p class="ov-hint"><span class="k-only" style="display:inline">스페이스 또는 </span>화면 아무 곳이나 탭</p>
       </section>
 
       <section class="g-ov" id="ovPause" aria-label="일시정지">
@@ -128,14 +128,14 @@
       </div>
       <div class="g-card"><h3>MORE GAMES</h3>
         <a class="g-more" href="../marble/"><img src="../assets/marble-card.jpg" alt=""><span><b>네온 마블</b><span>액션 퍼즐</span></span></a>
-        <a class="g-more" href="../colorroll/"><img src="../assets/colorroll-card.svg" alt=""><span><b>색칠 롤링</b><span>색칠 퍼즐</span></span></a>
+        <a class="g-more" href="../colorroll/"><img src="../assets/colorroll-card.jpg" alt=""><span><b>색칠 롤링</b><span>색칠 퍼즐</span></span></a>
       </div>
     </aside>
   </main>
   <div></div>
 </div>
 
-<script src="../assets/arcade/arcade.js?v=7"></script>
+<script src="../assets/arcade/arcade.js?v=8"></script>
 <script>
 (function () {
   'use strict';
@@ -301,8 +301,8 @@
       aw = wrap.clientWidth - 32 - pw - 20;
       ah = wrap.clientHeight - 24;
     } else {
-      aw = wrap.clientWidth - 24;
-      ah = wrap.clientHeight - 16;
+      aw = wrap.clientWidth;
+      ah = wrap.clientHeight;
       if (wrap.classList.contains('wide')) aw -= 2 * (220 + 28);
     }
     aw = Math.floor(aw); ah = Math.floor(ah);
@@ -3944,7 +3944,7 @@
     var st = document.createElement('style');
     st.textContent = 'body.sum-intro #ovStart,body.sum-intro .g-top{opacity:0!important;visibility:hidden!important;pointer-events:none!important}' +
       '#sumBlock{position:absolute;top:0;right:0;bottom:0;left:0;z-index:28}' +
-      '#sumShop{position:absolute;top:0;right:0;bottom:0;left:0;z-index:40;display:none;background:rgba(8,6,4,.92);overflow:auto;padding:16px 14px 24px}' +
+      '#sumShop{position:absolute;top:0;right:0;bottom:0;left:0;z-index:40;display:none;background:rgba(8,6,4,.92);overflow:auto;padding:calc(16px + var(--ovt,0px)) 14px 24px}' +
       '#sumShop h2{font-family:"Black Han Sans",system-ui;font-weight:400;color:#f0e2c0;margin:0 0 6px;font-size:28px}' +
       '#sumShop p{color:rgba(240,226,192,.78);font-size:13px;margin:0 0 10px}' +
       '#sumShop .row{display:flex;justify-content:space-between;gap:8px;align-items:center;background:rgba(28,22,16,.9);border:1px solid rgba(198,161,90,.35);border-radius:12px;padding:8px 10px;margin:0 0 8px}' +

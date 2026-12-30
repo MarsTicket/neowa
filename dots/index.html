@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/arcade/arcade.css?v=9">
+<link rel="stylesheet" href="../assets/arcade/arcade.css?v=10">
 <style>:root{--accent:#5ee7ff;--accent-ink:#03161c;--ar:94,231,255}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-T386KYRRLK"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-T386KYRRLK');</script>
@@ -130,7 +130,7 @@
   <div></div>
 </div>
 
-<script src="../assets/arcade/arcade.js?v=7"></script>
+<script src="../assets/arcade/arcade.js?v=8"></script>
 <script>
 (function () {
   'use strict';
@@ -145,7 +145,7 @@
     turn = 1; me = 0; cpu = 0; thinking = 0; endT = 0; lastLine = null; curL = { t: 'h', i: 0 };
   }
   // 판 위치: 세로 540x960, 가로 화면은 720x720 정사각형(판이 훨씬 커짐)
-  function geo() { if (!B) return; SP = Math.floor((land ? 600 : 440) / B); GX = (W - B * SP) / 2; GY = land ? 84 + (612 - B * SP) / 2 : 200 + (560 - B * SP) / 2; }
+  function geo() { if (!B) return; SP = Math.floor((land ? 600 : 484) / B); GX = (W - B * SP) / 2; GY = land ? 84 + (612 - B * SP) / 2 : A.ui.MID - B * SP / 2; }
   // 선 목록: {t:'h'|'v', i}
   function allLines() { var r = []; for (var i = 0; i < hL.length; i++) if (!hL[i]) r.push({ t: 'h', i: i }); for (i = 0; i < vL.length; i++) if (!vL[i]) r.push({ t: 'v', i: i }); return r; }
   function sides(bx, by, H_, V_) { return (H_[by * B + bx] ? 1 : 0) + (H_[(by + 1) * B + bx] ? 1 : 0) + (V_[by * (B + 1) + bx] ? 1 : 0) + (V_[by * (B + 1) + bx + 1] ? 1 : 0); }
@@ -266,7 +266,7 @@
     if (kbd && S.state === 'playing' && curL) { var L = curL, used = (L.t === 'h' ? hL : vL)[L.i]; c.save(); c.globalAlpha = 0.5 + Math.sin(t * 8) * 0.3; c.strokeStyle = used ? 'rgba(255,255,255,.5)' : duo() && turn === 2 ? '#ff4d6d' : '#5ee7ff'; c.lineWidth = used ? 3 : 9; c.beginPath();
       if (L.t === 'h') { c.moveTo(GX + (L.i % B) * SP + 8, GY + Math.floor(L.i / B) * SP); c.lineTo(GX + (L.i % B + 1) * SP - 8, GY + Math.floor(L.i / B) * SP); } else { c.moveTo(GX + (L.i % (B + 1)) * SP, GY + Math.floor(L.i / (B + 1)) * SP + 8); c.lineTo(GX + (L.i % (B + 1)) * SP, GY + (Math.floor(L.i / (B + 1)) + 1) * SP - 8); }
       c.stroke(); var cc = lc(L); c.globalAlpha = 0.9; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(GX + cc[0] * SP, GY + cc[1] * SP, 13, 0, 7); c.stroke(); c.restore(); }
-    c.fillStyle = turn === 1 ? '#5ee7ff' : '#ff4d6d'; c.font = '700 ' + (land ? 30 : 20) + 'px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.fillText(S.state === 'playing' ? (duo() ? (turn === 1 ? 'P1 (파랑) 차례' : 'P2 (빨강) 차례') : turn === 1 ? '내 차례' : '컴퓨터 생각 중…') : '', W / 2, GY - 40);
+    c.fillStyle = turn === 1 ? '#5ee7ff' : '#ff4d6d'; c.font = '700 ' + (land ? 30 : 20) + 'px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.fillText(S.state === 'playing' ? (duo() ? (turn === 1 ? 'P1 (파랑) 차례' : 'P2 (빨강) 차례') : turn === 1 ? '내 차례' : '컴퓨터 생각 중…') : '', W / 2, land ? GY - 40 : A.ui.INFO);
     if (tut && S.state === 'playing' && turn === 1 && !thinking) { var tl = { t: 'h', i: Math.floor(B / 2) }, tp = lc(tl);
       tutBox(c, W / 2, GY + B * SP / 2, isTouch() ? '두 점 사이를 탭해서 선을 그어요' : '두 점 사이 클릭 · 방향키 + Space', land ? 26 : 20, hL[tl.i] ? null : GX + tp[0] * SP, GY + tp[1] * SP); }
     fx.draw(c); c.restore(); fx.drawFlash(c, W, H);

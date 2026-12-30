@@ -6,7 +6,7 @@
   function geo(sh) {
     land = !!(sh && sh.land); W = sh ? sh.W : 540; H = sh ? sh.H : 960;
     if (land) { CS = 66; GX = 36; GY = 36; SLOT_X = [712, 712, 712]; SLOT_Y = [112, 300, 488]; SBW = 92; SBH = 86; }
-    else { CS = 58; GX = (540 - 8 * 58) / 2; GY = 140; SLOT_X = [95, 270, 445]; SLOT_Y = [790, 790, 790]; SBW = 80; SBH = 90; }
+    else { CS = 62; GX = (540 - 8 * 62) / 2; GY = 116; SLOT_X = [95, 270, 445]; SLOT_Y = [806, 806, 806]; SBW = 80; SBH = 90; }
   }
   var fx = new A.FX();
   var grid, tray, score, lines, streak, drag = null, cursor = { x: 3, y: 3, sel: 0 }, kbd = false, clearing = [], pops = [], dyingT = 0, maxStreak = 0, streakLife = 0;

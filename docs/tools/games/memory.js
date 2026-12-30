@@ -15,7 +15,7 @@
     open = []; lock = 0; nextT = 0; peekT = 1.2 + pairs * 0.08; cards.forEach(function (c) { c.up = true; }); cur = Math.min(cur, cards.length - 1);
   }
 // 세로: 540×960 / 가로 화면: 720×720 (열·행 수는 그대로 두고 카드 크기만 바꿈 → 회전해도 카드 위치가 같음)
-  function layout() { if (!cols) return; if (land) { CW = Math.min(160, Math.floor(680 / cols)); CH = Math.min(Math.floor(640 / rows), Math.floor(CW * 1.3)); GX = (W - cols * CW) / 2; GY = 50 + (660 - rows * CH) / 2; } else { CW = Math.min(110, Math.floor(500 / cols)); CH = Math.min(140, Math.floor(700 / rows), Math.floor(CW * 1.3)); GX = (W - cols * CW) / 2; GY = 140 + (740 - rows * CH) / 2; } }
+  function layout() { if (!cols) return; if (land) { CW = Math.min(160, Math.floor(680 / cols)); CH = Math.min(Math.floor(640 / rows), Math.floor(CW * 1.3)); GX = (W - cols * CW) / 2; GY = 50 + (660 - rows * CH) / 2; } else { CW = Math.min(128, Math.floor(516 / cols)); CH = Math.min(166, Math.floor(730 / rows), Math.floor(CW * 1.3)); GX = (W - cols * CW) / 2; GY = A.ui.MID - rows * CH / 2; } }
   function geo(sh) { land = !!sh.land; W = sh.W; H = sh.H; layout(); }
   // 첫 플레이 안내: 처음 한 판에만 판 위에 손가락 안내를 띄우고, 첫 올바른 행동을 하면 사라짐 (neowa_memory_tut = 1)
   var tut = A.get('neowa_memory_tut', '') !== '1';

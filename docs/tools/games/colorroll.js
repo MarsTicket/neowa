@@ -219,7 +219,7 @@
     var s = shell(); if (!s || !L) return;
     var css = s.cssScale || 1, W = s.W, H = s.H;
     view.k = G3.on ? EL : 1;
-    view.top = 78 / css; view.bot = (s.land ? 14 : 78) / css;
+    view.top = (s.land ? 14 : 78) / css; view.bot = (s.land ? 14 : 78) / css;
     view.rot = !!s.land && GH > GW;
     var VW = view.rot ? GH : GW, VH = view.rot ? GW : GH, free = H - view.top - view.bot;
     var fw = W / (VW + 1.1), fh = free / (VH * view.k + 1.1);

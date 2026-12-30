@@ -162,8 +162,8 @@
       aw = wrap.clientWidth - 32 - pw - 20;
       ah = wrap.clientHeight - 24;
     } else {
-      aw = wrap.clientWidth - 24;
-      ah = wrap.clientHeight - 16;
+      aw = wrap.clientWidth;
+      ah = wrap.clientHeight;
       if (wrap.classList.contains('wide')) aw -= 2 * (220 + 28);
     }
     aw = Math.floor(aw); ah = Math.floor(ah);
@@ -3805,7 +3805,7 @@
     var st = document.createElement('style');
     st.textContent = 'body.sum-intro #ovStart,body.sum-intro .g-top{opacity:0!important;visibility:hidden!important;pointer-events:none!important}' +
       '#sumBlock{position:absolute;top:0;right:0;bottom:0;left:0;z-index:28}' +
-      '#sumShop{position:absolute;top:0;right:0;bottom:0;left:0;z-index:40;display:none;background:rgba(8,6,4,.92);overflow:auto;padding:16px 14px 24px}' +
+      '#sumShop{position:absolute;top:0;right:0;bottom:0;left:0;z-index:40;display:none;background:rgba(8,6,4,.92);overflow:auto;padding:calc(16px + var(--ovt,0px)) 14px 24px}' +
       '#sumShop h2{font-family:"Black Han Sans",system-ui;font-weight:400;color:#f0e2c0;margin:0 0 6px;font-size:28px}' +
       '#sumShop p{color:rgba(240,226,192,.78);font-size:13px;margin:0 0 10px}' +
       '#sumShop .row{display:flex;justify-content:space-between;gap:8px;align-items:center;background:rgba(28,22,16,.9);border:1px solid rgba(198,161,90,.35);border-radius:12px;padding:8px 10px;margin:0 0 8px}' +

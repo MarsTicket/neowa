@@ -52,8 +52,8 @@
       CS = Math.floor(Math.min((W - 40) / tw, (H - 40) / th));
       GX = Math.round((W - tw * CS) / 2 + maxR * CS * 0.55); GY = Math.round((H - th * CS) / 2 + maxC * CS * 0.75);
     } else {
-      CS = Math.floor(Math.min(500 / tw, 640 / th));
-      GX = Math.round((W - N * CS - maxR * CS * 0.55) / 2 + maxR * CS * 0.55); GY = Math.round(110 + maxC * CS * 0.75 + 10);
+      CS = Math.floor(Math.min(530 / tw, 700 / th));
+      GX = Math.round((W - N * CS - maxR * CS * 0.55) / 2 + maxR * CS * 0.55); GY = Math.round(108 + (740 - th * CS) / 2 + maxC * CS * 0.75);
     }
   }
   var land = false;
@@ -137,14 +137,16 @@
     }
     c.strokeStyle = 'rgba(255,214,176,.25)'; c.lineWidth = 1;
     for (i = 0; i <= N; i++) { c.lineWidth = i % 5 === 0 ? 2.5 : 1; c.beginPath(); c.moveTo(GX + i * CS, GY); c.lineTo(GX + i * CS, GY + N * CS); c.stroke(); c.beginPath(); c.moveTo(GX, GY + i * CS); c.lineTo(GX + N * CS, GY + i * CS); c.stroke(); }
+    // 누르고 있는 줄: 손가락에 가려도 어느 칸인지, 어느 단서를 보는지 알 수 있게 밝힘
+    if (paint && S.state === 'playing' && !done) { var px0 = paint.i0 % N, py0 = Math.floor(paint.i0 / N); c.fillStyle = 'rgba(255,214,176,.14)'; c.fillRect(0, GY + py0 * CS, GX + N * CS, CS); c.fillRect(GX + px0 * CS, 100, CS, GY + N * CS - 100); }
     if (kbd && S.state === 'playing') { c.strokeStyle = '#fff'; c.lineWidth = 3; c.strokeRect(GX + cur.x * CS + 1, GY + cur.y * CS + 1, CS - 2, CS - 2); }
-    var by = Math.max(GY + N * CS + 30, 800);
+    var by = 872;
     if (!land) [['칠하기', !xMode], ['✕ 빈칸', xMode], ['힌트 ' + hints, false]].forEach(function (b, k) { var bx = btnX(k), off = k === 2 && (!hints || S.state !== 'playing'); c.fillStyle = b[1] ? '#ff9e4d' : k === 2 ? 'rgba(94,231,255,' + (off ? 0.04 : 0.12) + ')' : 'rgba(255,255,255,.06)'; A.rr(c, bx, by, BW, 60, 16); c.fill(); c.fillStyle = b[1] ? '#2a1200' : k === 2 ? (off ? 'rgba(255,255,255,.3)' : '#5ee7ff') : '#ffd6b0'; c.font = '700 18px "Pretendard Variable",system-ui'; c.fillText(b[0], bx + BW / 2, by + 31); });
     btnY = by;
     if (tut && st && S.state === 'playing' && !done && dyingT <= 0) drawTut(c);
     fx.draw(c); c.restore(); fx.drawFlash(c, W, H);
   }
-  var btnY = 800, BW = 160;
+  var btnY = 872, BW = 164;
   // 첫 판 안내: 판 아래쪽 말풍선 + 단서 숫자 쪽 깜빡임
   function drawTut(c) {
     tutT += 1 / 60;
@@ -158,7 +160,7 @@
     c.strokeRect(GX - CS * 0.1 - (GX - 20), GY, GX - 20, CS); c.strokeRect(GX, GY - CS * 0.1 - (GY - (land ? 20 : 110)), CS, GY - (land ? 20 : 110));
     c.globalAlpha = 1;
   }
-  function btnX(k) { return W / 2 - 250 + k * 170; }
+  function btnX(k) { return 14 + k * 174; }
   function hud() { document.getElementById('hA').textContent = A.fmt(score()); document.getElementById('hB').textContent = mistakes + '/3'; document.getElementById('hC').textContent = fmt(time); document.getElementById('hMult').textContent = N + '×' + N; paintPanel(); }
   var pEl = {};
   function paintPanel() {
@@ -176,7 +178,7 @@
   function cellAt(p) { var x = Math.floor((p.x - GX) / CS), y = Math.floor((p.y - GY) / CS); return x >= 0 && y >= 0 && x < N && y < N ? y * N + x : -1; }
   stage.addEventListener('pointerdown', function (e) {
     if (S.state !== 'playing') return; kbd = false; var p = S.toLocal(e);
-    if (!land && p.y > btnY && p.y < btnY + 60) { var bk = Math.floor((p.x - btnX(0) + 5) / 170); if (bk === 0 || bk === 1) { xMode = bk === 1; A.sfx('select', xMode ? 0.9 : 1.2); } else if (bk === 2) useHint(); return; }
+    if (!land && p.y > btnY && p.y < btnY + 60) { var bk = Math.floor((p.x - btnX(0) + 5) / 174); if (bk === 0 || bk === 1) { xMode = bk === 1; A.sfx('select', xMode ? 0.9 : 1.2); } else if (bk === 2) useHint(); return; }
     var i = cellAt(p); if (i < 0) return; paint = { id: e.pointerId, x: e.button === 2 || xMode, i0: i, axis: 0 }; if (act(i, paint.x) === 'miss') paint.dead = true; try { stage.setPointerCapture(e.pointerId); } catch (er) {}
   });
   // 끌어서 칠하기: 처음 움직인 방향(가로/세로) 한 줄로만, 실수가 나면 그 손짓은 멈춤 (한 번에 실수 여러 개 방지)
@@ -188,7 +190,7 @@
     if (paint.axis === 1) i = y0 * N + x; else i = y * N + x0;
     if (act(i, paint.x) === 'miss') paint.dead = true;
   });
-  stage.addEventListener('pointerup', function () { paint = null; }); stage.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  stage.addEventListener('pointerup', function () { paint = null; }); stage.addEventListener('pointercancel', function () { paint = null; }); stage.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   var dbtns = document.querySelectorAll('[data-diff]');
   function pd() { dbtns.forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-diff') === diff); }); }
   dbtns.forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); diff = +b.getAttribute('data-diff'); A.set('neowa_nonogram_diff', diff); A.sfx('click'); pd(); sol = null; st = null; }); }); pd();

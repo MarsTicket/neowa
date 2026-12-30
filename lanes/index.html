@@ -141,6 +141,8 @@
   var fx = new A.FX(), ev = [];
   // 3D 그래픽(assets/arcade/3d/lanes.js). 못 쓰는 기기에서는 아래 2D 그림 그대로
   var G3 = { draw: function () { return false; }, on: false };
+  // 밝은 배경에서도 가운데 큰 글자가 잘 보이게
+  (function () { var s = document.createElement('style'); s.textContent = '.g-banner b{color:#fff;text-shadow:0 3px 0 rgba(24,28,40,.45),0 0 16px rgba(24,28,40,.6)}.g-banner span{color:#fff;letter-spacing:1px;font-size:14px;font-weight:700;text-shadow:0 1px 5px rgba(24,28,40,.95)}'; document.head.appendChild(s); })();
   function put(src, ok) { var s = document.createElement('script'); s.src = '../assets/arcade/' + src; s.onload = ok; document.head.appendChild(s); }
   function boot3D() { put('g3d.js?v=2', function () { put('3d/realkit.js?v=2', function () { G3 = A.G3D.boot('lanes', state, { ver: 2 }); }); }); }
   function state() { return { lane: lane, px: px, cars: cars, coins: coins, items: items, ramps: ramps, speed: speed, spd: spdNow, dist: dist, dying: dyingT, boost: boostT, shield: shield, inv: invT, air: airH, airT: airT, tilt: LX[lane == null ? 1 : lane] - (px == null ? 270 : px), ev: ev, state: S.state, zlen: ZLEN, tun: TUN }; }

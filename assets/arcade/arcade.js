@@ -815,7 +815,7 @@
   // 사운드 엔진 읽기 — 배경음악 라디오(radio.js)를 먼저 읽어야 sound.js 가 외부 음원을 씁니다.
   (function () {
     var r = document.createElement('script');
-    r.src = BASE + 'radio.js?v=1'; r.async = false;
+    r.src = BASE + 'radio.js?v=2'; r.async = false;
     var s = document.createElement('script');
     s.src = BASE + 'sound.js?v=3'; s.async = false;
     document.head.appendChild(r); document.head.appendChild(s);

@@ -138,7 +138,8 @@
       var tr = track();
       if (tr && S.announced !== tr.f) { // 곡이 바뀌었을 때만 곡명을 알려 줍니다
         S.announced = tr.f;
-        toast('♪ ' + tr.t + ' · ' + themeInfo(S.theme).name);
+        // 게임 화면에서는 띄우지 않습니다. 첫 안내와 점수를 가리므로, 곡명은 음악 단추와 일시정지 화면에서 봅니다
+        if (!gameState()) toast('♪ ' + tr.t + ' · ' + themeInfo(S.theme).name);
       }
       emit();
     });
@@ -345,7 +346,9 @@
   var SVG_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>';
   var SVG_STOP = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>';
 
+  function gameState() { return document.body.getAttribute('data-state'); } // 게임 화면이 아니면 null
   function toast(msg) {
+    if (gameState() === 'playing') return; // 하는 중에는 어떤 알림도 판을 가리지 않게
     css();
     var t = document.getElementById('nw-bgm-toast');
     if (!t) { t = document.createElement('div'); t.id = 'nw-bgm-toast'; t.className = 'nw-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }

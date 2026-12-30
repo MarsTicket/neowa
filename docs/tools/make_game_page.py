@@ -179,7 +179,7 @@ def build(gid):
   {pad or '<div></div>'}
 </div>
 
-<script src="../assets/arcade/arcade.js?v=8"></script>
+<script src="../assets/arcade/arcade.js?v=9"></script>
 <script>
 {code}
 </script>

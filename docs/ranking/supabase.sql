@@ -44,7 +44,7 @@ insert into public.score_limits (game, max_score) values
   ('whack', 20000),
   ('racer', 500000),
   ('survivor', 2000000),
-  ('artillery', 100000),
+  ('artillery', 300000),
   ('pinball', 50000000),
   ('slide', 100000),
   ('sequence', 100000),

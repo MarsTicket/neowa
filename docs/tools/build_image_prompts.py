@@ -21,7 +21,7 @@ SCENE = {
  'runner': ('a small glowing violet cube character mid-jump over red neon spikes, running across a synthwave city rooftop at night, giant pink striped sun, purple skyline', '보라색 큐브가 신스웨이브 도시를 달리며 점프'),
  'tower': ('a tall stack of glossy colorful 3D blocks rising into a sunset sky above the clouds, one block sliding in from the side, slight perspective', '노을 하늘로 쌓아 올린 블록 탑'),
  'orbit': ('a tiny white spaceship slingshotting between several glowing planets with rings in deep space, dotted orbit paths, sparkling stars', '행성 사이를 도는 작은 우주선'),
- 'dodge': ('a single bright cyan orb of light dodging through dense patterns of red glowing bullets and laser beams on a dark pulsing grid', '붉은 탄막 사이를 피하는 빛 구슬'),
+ 'dodge': ('a small wooden sailboat with a white and orange sail dodging black cannonballs on a bright turquoise sea, a big dark pirate galleon and splashing water columns ahead, a shark fin nearby, golden stars on the waves', '돛단배가 해적선의 포탄 사이를 빠져나가는 장면'),
  'blocks': ('an 8x8 dark puzzle board with glossy candy-colored square blocks, a row of blocks bursting into sparkles as it clears', '8x8 블록 퍼즐판, 한 줄이 터지는 순간'),
  'sudoku': ('a sleek 9x9 number puzzle grid glowing lime green, elegant digits, a highlighted row and box, calm and smart mood', '라임색으로 빛나는 스도쿠 판'),
  'cave': ('a small glowing arrow-shaped aircraft flying through a narrow winding neon-green crystal cave, glowing walls above and below, golden gems', '좁은 네온 동굴을 나는 비행체'),

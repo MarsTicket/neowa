@@ -110,6 +110,7 @@
         if (o.vc || g) f = f.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + (o.vc ? ' roughnessFactor = vRme.x;\n' : '') + (g ? ' roughnessFactor = clamp(roughnessFactor + gGr * ' + (g[2] || 0).toFixed(3) + ', .04, 1.);\n' : ''));
         if (o.rgh) f = f.replace('#include <metalnessmap_fragment>', o.rgh + '\n#include <metalnessmap_fragment>'); if (o.met) f = f.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n' + o.met);
         if (o.vc) f = f.replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = vRme.y;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vColor.rgb * vRme.z;');
+        if (o.nrm) f = f.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + o.nrm);
         if (o.emis) f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + o.emis);
         s.vertexShader = vh + v; s.fragmentShader = fh + f;
       };
@@ -126,6 +127,39 @@
       if (o.env != null) p.envMapIntensity = o.env;
       var m = new THREE.MeshStandardMaterial(p);
       return K.patch(m, o);
+    };
+
+    /* 건물 외벽: 창문은 셰이더가 그림. 1x1x1 상자를 늘여 K.pool로 그리고 물체 색이 벽 색. o.night = { value: 0~1 } 밤에 켜지는 불 */
+    K.facade = function (o) {
+      return K.std({ r: 0.9, key: 'fac2', bend: o.bend, uni: { uNi: o.night },
+        vertHead: 'varying vec3 vFP; varying vec3 vFN;\n', vert: ' vFP = (position + vec3(0., .5, 0.)) * vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)) * ' + (o.scale || 1).toFixed(3) + '; vFN = normal;',
+        fragHead: 'varying vec3 vFP; varying vec3 vFN; uniform float uNi; uniform sampler2D uNz;\n',
+        frag: 'float fW = 0., fL = 0.; { vec3 an = abs(vFN); float hs = fract(dot(vColor.rgb, vec3(13.7, 51.3, 7.9)) * 9.); if (vFN.y < .5) { vec2 q = an.x > an.z ? vFP.zy : vFP.xy; vec2 cs = hs > .66 ? vec2(46., 52.) : hs > .33 ? vec2(38., 46.) : vec2(64., 44.); vec2 g = q / cs, id = floor(g), f = fract(g), w = fwidth(g) * .9 + .001;' +
+          ' vec2 lo = hs > .66 ? vec2(.05, .10) : hs > .33 ? vec2(.24, .22) : vec2(.10, .30), hi = 1. - vec2(lo.x, hs > .66 ? .06 : .16); fW = smoothstep(lo.x - w.x, lo.x + w.x, f.x) * smoothstep(hi.x + w.x, hi.x - w.x, f.x) * smoothstep(lo.y - w.y, lo.y + w.y, f.y) * smoothstep(hi.y + w.y, hi.y - w.y, f.y);' +
+          ' float av = (hi.x - lo.x) * (hi.y - lo.y); fW = mix(fW, av, smoothstep(.35, 1.1, max(w.x, w.y))); vec4 r4 = texture2D(uNz, (id + .5 + floor(hs * 90.)) / 256.); fL = step(.70, r4.a) * (.25 + .75 * fract(r4.a * 37.)); if (hs <= .33) fL *= .75;' +
+          ' float dirt = texture2D(uNz, q * .0016 + hs).r; diffuseColor.rgb *= (.82 + .36 * dirt) * (.62 + .38 * smoothstep(0., 420., vFP.y)); vec3 gl = mix(vec3(.16, .24, .30), vec3(.30, .40, .46), r4.a) * (1. - uNi * .6); diffuseColor.rgb = mix(diffuseColor.rgb, gl, fW * .92); } else { float n = texture2D(uNz, vFP.xz * .006).r; diffuseColor.rgb = mix(vec3(.42, .40, .38), diffuseColor.rgb, .35) * (.75 + .5 * n); } }',
+        rgh: ' roughnessFactor = mix(roughnessFactor, .13, fW);', met: ' material.specularF90 = 1.; material.specularColor = mix(material.specularColor, vec3(.42), fW); material.specularColorBlended = mix(material.specularColorBlended, vec3(.42), fW);',
+        emis: ' totalEmissiveRadiance += mix(vec3(1.35, .72, .28), vec3(1.05, .84, .56), fL) * fL * fW * uNi * .8;' });
+    };
+    /* 시간·장소가 바뀌는 하늘: 목록을 주면 비치는 빛을 미리 구워 두고, set(a, b, t)로 섞음.
+       항목: top hor bot sun sk dir(빛) sd(하늘의 해) li lc he hs hg cd cc cs ex fd ev sa co ni */
+    K.zones = function (list, o) {
+      o = o || {}; var z0 = list[0], ca = new THREE.Color(), cb = new THREE.Color(), va = new THREE.Vector3(), vb = new THREE.Vector3(), envI = 0;
+      function sd(z) { return va.fromArray(z.sd || z.dir).normalize(); }
+      var sky = K.sky({ top: z0.top, hor: z0.hor, bot: z0.bot, sun: z0.sun, sunK: z0.sk, dir: sd(z0).toArray(), cloud: o.cloud == null ? 0.95 : o.cloud, cloudD: z0.cd, size: 0.9988 }), u = sky.u;
+      function c3(q, x, y, t, k) { ca.set(x).lerp(cb.set(y), t); q.value.set(ca.r * k, ca.g * k, ca.b * k); }
+      function paint(a, b, t) { c3(u.uTop, a.top, b.top, t, 1); c3(u.uHor, a.hor, b.hor, t, 1); c3(u.uBot, a.bot, b.bot, t, 1); c3(u.uSunC, a.sun, b.sun, t, A.lerp(a.sk, b.sk, t)); c3(u.uClC, a.cc, b.cc, t, 1.05); c3(u.uClS, a.cs, b.cs, t, 1); u.uClD.value = A.lerp(a.cd, b.cd, t); vb.copy(sd(b)); u.uSunD.value.copy(sd(a)).lerp(vb, t).normalize(); }
+      var envs = list.map(function (z) { paint(z, z, 0); sky.rt = null; sky.bake(); return sky.rt.texture; }); paint(z0, z0, 0); scene.environment = envs[0];
+      scene.fog = new THREE.FogExp2(0xffffff, z0.fd); var hemi = new THREE.HemisphereLight(z0.hs, z0.hg, z0.he); scene.add(hemi);
+      var Z = { night: { value: 0 }, sky: sky, hor: new THREE.Color() };
+      Z.set = function (i, j, t) {
+        var a = list[i], b = list[j], L = K.look, s = K.sunLight; paint(a, b, t); var e = t < 0.5 ? i : j; if (e !== envI) { envI = e; scene.environment = envs[e]; }
+        function n(k, d) { return A.lerp(a[k] == null ? d : a[k], b[k] == null ? d : b[k], t); }
+        scene.environmentIntensity = 0.95 * n('ev', 1); Z.hor.set(a.hor).lerp(cb.set(b.hor), t); scene.fog.color.copy(Z.hor).multiplyScalar(0.96); scene.fog.density = n('fd');
+        if (s) { s.color.set(a.lc).lerp(cb.set(b.lc), t); s.intensity = n('li'); va.fromArray(a.dir).normalize(); vb.fromArray(b.dir).normalize(); K.sunDir.copy(va).lerp(vb, t).normalize(); K.fx.light.value.copy(K.sunDir); }
+        hemi.color.set(a.hs).lerp(cb.set(b.hs), t); hemi.groundColor.set(a.hg).lerp(cb.set(b.hg), t); hemi.intensity = n('he'); Z.night.value = n('ni', 0); L.exp = n('ex', 1); L.sat = (o.sat || 1.2) * n('sa', 1); L.con = n('co', o.con || 1.1);
+      };
+      return Z;
     };
 
     /* ---------- 도형 ---------- */

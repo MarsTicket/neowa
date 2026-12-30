@@ -37,7 +37,7 @@ insert into public.score_limits (game, max_score) values
   ('cave', 200000),
   ('ring', 20000),
   ('archery', 5000),
-  ('lanes', 300000),
+  ('lanes', 1500000),
   ('rocks', 500000),
   ('hockey', 100000),
   ('keeper', 10000),

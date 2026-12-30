@@ -4,7 +4,7 @@
   var fx = new A.FX();
   // 3D 그림 (assets/arcade/3d/baseball.js). 켜지지 않으면 아래 2D 그림으로 그대로 할 수 있음
   var G3 = { draw: function () { return false; } }, ev = [];
-  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=4'; s.onload = function () { A.table3D('baseball', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=5'; s.onload = function () { A.popText(fx); A.table3D('baseball', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
   function on3() { return !!G3.on; }
   var diff = +A.get('neowa_baseball_diff', '0') || 0, LEN, secret, input, tries, log, score, streak, solved, endT, shake = 0;
   var memo = {}, memoOn = false, pitchT = 0, pitch = null, res = null, resT = 0, endMode = '', rank = '', bestTries = 0, newBest = false;
@@ -98,7 +98,7 @@
   function at3(x, y, z) { return on3() ? G3.mod.at(x, y, z) : { x: x, y: y }; }
   function render(c) {
     if (!secret) newSecret();
-    if (G3.draw(c, fx)) { ui(c); return; }
+    if (G3.draw(c, fx)) { ui(c); if (fx.pop) fx.pop(c, S); return; }
     var o = fx.offset(), g = geo(), f = g.field, i, cx = f.x + f.w / 2;
     c.save(); c.translate(o[0], o[1]);
     for (i = 0; i < 24; i++) { c.fillStyle = i % 2 ? '#6fae55' : '#79b85d'; c.fillRect(-10, i * 44 - 10, W + 20, 44); }
@@ -109,7 +109,7 @@
     c.fillStyle = '#6d4526'; A.rr(c, g.hist.x - 8, g.hist.y - 6, g.hist.w + 16, 5 * (g.hist.rowH + 3) + 9, 12); c.fill(); c.fillStyle = '#23483a'; A.rr(c, g.hist.x - 2, g.hist.y, g.hist.w + 4, 5 * (g.hist.rowH + 3) - 3, 6); c.fill();
     for (i = 0; i < LEN; i++) { var q = slotXY(g, i); c.fillStyle = 'rgba(20,40,14,.35)'; c.beginPath(); c.arc(q[0] + 2, q[1] + 5, g.slots.w / 2, 0, 7); c.fill(); c.fillStyle = input[i] != null || endMode ? '#fdfaf2' : 'rgba(253,250,242,.35)'; c.beginPath(); c.arc(q[0], q[1], g.slots.w / 2, 0, 7); c.fill(); c.strokeStyle = '#c8382a'; c.lineWidth = 2; [-1, 1].forEach(function (s) { c.beginPath(); c.arc(q[0] + s * g.slots.w * 0.68, q[1], g.slots.w * 0.42, s > 0 ? 2.2 : -0.94, s > 0 ? 4.08 : 0.94); c.stroke(); }); }
     keys().forEach(function (b) { c.fillStyle = 'rgba(20,40,14,.4)'; A.rr(c, b.x, b.y + 5, b.w, b.h, 16); c.fill(); c.fillStyle = b.k === 'ok' ? '#c8442f' : b.k === 'del' ? '#8a6a4a' : '#f6e8cb'; A.rr(c, b.x, b.y, b.w, b.h, 16); c.fill(); });
-    fx.draw(c); c.restore(); fx.drawFlash(c, W, H); ui(c);
+    fx.draw(c); c.restore(); fx.drawFlash(c, W, H); ui(c); if (fx.pop) fx.pop(c, S);
   }
   // 표시와 글자: 2D와 3D 위에 똑같이 그림
   function ui(c) {

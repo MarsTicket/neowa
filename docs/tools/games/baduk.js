@@ -9,7 +9,7 @@
   var fx = new A.FX();
   // 3D 그림 (assets/arcade/3d/baduk.js). 켜지지 않으면 아래 2D 그림으로 그대로 할 수 있음
   var G3 = { draw: function () { return false; } }, ev = [];
-  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=4'; s.onload = function () { A.table3D('baduk', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=5'; s.onload = function () { A.popText(fx); A.table3D('baduk', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
   function on3() { return !!G3.on; }
   // 급수: 맞히면 오르고 틀리면 조금 내려감. 다음에 와도 이어짐 (neowa_baduk_rank = 실력 점수)
   var xp = A.getInt('neowa_baduk_rank'), XP = 5, rankUp = 0;
@@ -20,7 +20,7 @@
   // 화면 배치: 세로 540x960 (판 아래 힌트 버튼), 가로 720x800 (힌트 버튼은 오른쪽 패널)
   function geo(sh) {
     land = !!(sh && sh.land); W = sh ? sh.W : 540; H = sh ? sh.H : 960;
-    if (land) { CS = 72; GX = (W - 8 * CS) / 2; GY = 164; BP = 44; }
+    if (land) { CS = 72; GX = (W - 8 * CS) / 2; GY = 170; BP = 44; }
     else { CS = 58; GX = (W - 8 * CS) / 2; GY = 270; BP = 34; }
   }
   var LIMIT = [0, 0, 25, 40, 55], BASE = [0, 0, 100, 200, 350];
@@ -143,7 +143,7 @@
   function at3(x, y, z) { return on3() ? G3.mod.at(x, y, z) : { x: x, y: y }; }
   function render(c) {
     if (!prob) load(BANK[0]);
-    if (G3.draw(c, fx)) { ui(c); return; }
+    if (G3.draw(c, fx)) { ui(c); if (fx.pop) fx.pop(c, S); return; }
     var o = fx.offset(), i;
     c.save(); c.translate(o[0], o[1]);
     c.fillStyle = '#b9ad94'; c.fillRect(-10, -10, W + 20, H + 20); c.strokeStyle = 'rgba(120,104,78,.35)'; c.lineWidth = 2; for (i = 0; i < H; i += 12) { c.beginPath(); c.moveTo(-10, i); c.lineTo(W + 10, i); c.stroke(); }
@@ -163,7 +163,7 @@
       if (bd[i]) { var age = born[i] != null ? t - born[i] : 9; A.draw(c, stoneSprite(bd[i], Math.round(r)), x, y, age < 0.15 ? 0.6 + age / 0.15 * 0.4 : 1); }
     }
     if (pend >= 0 && phase === 'play' && !bd[pend]) { c.globalAlpha = 0.55; A.draw(c, stoneSprite(1, Math.round(r)), GX + (pend % N) * CS, GY + ((pend / N) | 0) * CS, 1); c.globalAlpha = 1; }
-    fx.draw(c); c.restore(); fx.drawFlash(c, W, H); ui(c);
+    fx.draw(c); c.restore(); fx.drawFlash(c, W, H); ui(c); if (fx.pop) fx.pop(c, S);
   }
   // 표시와 글자, 단추: 2D와 3D 위에 똑같이 그림
   function ui(c) {
@@ -186,7 +186,7 @@
     if (kbd && play_ && phase === 'play') { c.strokeStyle = '#c4341e'; c.lineWidth = 4; c.strokeRect(GX + cur.x * CS - CS / 2 + 3, GY + cur.y * CS - CS / 2 + 3, CS - 6, CS - 6); }
     if (!S || S.state === 'ready') return;
     // 위쪽 안내판: 문제 설명 + 남은 시간 막대
-    var tn = targetStones().length || group(prob.bd, prob.t).stones.length, ay = land ? 46 : 126, bw = land ? 560 : 420, bx = W / 2 - bw / 2;
+    var tn = targetStones().length || group(prob.bd, prob.t).stones.length, ay = land ? 34 : 126, bw = land ? 560 : 420, bx = W / 2 - bw / 2;
     c.fillStyle = 'rgba(46,30,14,.86)'; A.rr(c, bx - 16, ay - 28, bw + 32, 108, 18); c.fill(); c.strokeStyle = 'rgba(240,214,160,.35)'; c.lineWidth = 2; c.stroke();
     c.fillStyle = '#ffe2a8'; c.font = '800 ' + (land ? 30 : 25) + 'px "Pretendard Variable",system-ui';
     c.fillText(phase === 'reveal' || phase === 'over' ? '정답 수순' : phase === 'solved' ? '잡았습니다!' : '흑 차례 · 백 ' + tn + '점을 잡으세요', W / 2, ay);

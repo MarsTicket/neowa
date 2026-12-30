@@ -139,7 +139,7 @@
   var fx = new A.FX();
   // 3D 그림 (assets/arcade/3d/sequence.js). 켜지지 않으면 아래 2D 그림으로 그대로 할 수 있음
   var G3 = { draw: function () { return false; } }, ev = [];
-  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=4'; s.onload = function () { A.table3D('sequence', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=5'; s.onload = function () { A.popText(fx); A.table3D('sequence', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
   function on3() { return !!G3.on; }
   var COLS = ['#35b096', '#e8533c', '#f4bd36', '#4a80d8', '#f28db6', '#9b6cd2'];
   var NOTES = [1, 1.125, 1.25, 1.5, 1.6875, 2];   // 펜타토닉 음계 (배음 비율)
@@ -244,7 +244,7 @@
   function at3(x, y, z) { return on3() ? G3.mod.at(x, y, z) : { x: x, y: y }; }
   function render(c) {
     if (!pads) { level = 1; layoutPads(); }
-    if (G3.draw(c, fx)) { ui(c); return; }
+    if (G3.draw(c, fx)) { ui(c); if (fx.pop) fx.pop(c, S); return; }
     var o = fx.offset(), t = S.time;
     c.save(); c.translate(o[0], o[1]);
     var bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#2d4a6b'); bg.addColorStop(0.6, '#24506a'); bg.addColorStop(1, '#1d3f55'); c.fillStyle = bg; c.fillRect(-10, -10, W + 20, H + 20);
@@ -258,7 +258,7 @@
       c.fillStyle = on ? '#fff6d8' : '#e9d8b0'; c.beginPath(); c.arc(q[0], q[1], r * 0.36, 0, 7); c.fill();
     });
     c.fillStyle = '#3f7d4e'; c.beginPath(); c.arc(CX, CY, 88, 0.12, 6.16); c.lineTo(CX, CY); c.fill(); c.strokeStyle = '#6fae72'; c.lineWidth = 3; c.stroke();
-    fx.draw(c); c.restore(); fx.drawFlash(c, W, H); ui(c);
+    fx.draw(c); c.restore(); fx.drawFlash(c, W, H); ui(c); if (fx.pop) fx.pop(c, S);
   }
   // 표시와 글자: 2D와 3D 위에 똑같이 그림
   function ui(c) {

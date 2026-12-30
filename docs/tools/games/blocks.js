@@ -15,7 +15,7 @@
   var starG = [], stars = 0, starSum = 0, level = 1, ev = [], hudPop = 0;
   // 3D 그림 (assets/arcade/3d/blocks.js). 켜지지 않으면 아래 2D 그림으로 그대로 할 수 있음
   var G3 = { draw: function () { return false; } };
-  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=4'; s.onload = function () { A.table3D('blocks', view, function (h) { G3 = h; }, 2); }; document.head.appendChild(s); })();
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=5'; s.onload = function () { A.popText(fx); A.table3D('blocks', view, function (h) { G3 = h; }, 2); }; document.head.appendChild(s); })();
   function on3() { return !!G3.on; }
   // 조각 모양 (x,y 칸 목록)
   var SHAPES = [
@@ -238,7 +238,7 @@
     return V;
   }
   function render(c) {
-    if (G3.draw(c, fx)) { ui(c); return; }
+    if (G3.draw(c, fx)) { ui(c); if (fx.pop) fx.pop(c, S); return; }
     var o = fx.offset(), t = S.time;
     c.save(); c.translate(o[0], o[1]);
     var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#d8b07c'); g.addColorStop(1, '#a87646'); c.fillStyle = g; c.fillRect(-10, -10, W + 20, H + 20);
@@ -277,7 +277,7 @@
       if (drag) drawPiece(c, tray[drag.k], drag.x - tray[drag.k].w * CS / 2, drag.y - tray[drag.k].h * CS / 2, 1, 0.95);
     }
     fx.draw(c);
-    c.restore(); fx.drawFlash(c, W, H); ui(c);
+    c.restore(); fx.drawFlash(c, W, H); ui(c); if (fx.pop) fx.pop(c, S);
   }
   // 글자와 버튼: 2D와 3D 위에 똑같이 그림
   function ui(c) {

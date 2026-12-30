@@ -143,7 +143,7 @@
   function geo(sh) { land = !!sh.land; W = sh.W; H = sh.H; if (land) { CS = 76; GX = 26; GY = 72; } else { CS = 62; GX = (W - N * CS) / 2; GY = A.ui.MID - N * CS / 2; } }
   // 3D 그림 (assets/arcade/3d/reversi.js). 켜지지 않으면 아래 2D 그림으로 그대로 할 수 있음
   var G3 = { draw: function () { return false; } }, ev = [];
-  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=4'; s.onload = function () { A.table3D('reversi', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=5'; s.onload = function () { A.popText(fx); A.table3D('reversi', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
   function on3() { return !!G3.on; }
   // 상대 실력: 3연승마다 한 단계씩 강해짐
   var RANK = ['초보', '고수', '챔피언'], undo = 3, hist = [], snd = [];
@@ -298,7 +298,7 @@
   function view() { V.key = land + '|' + CS; V.land = land; V.CS = CS; V.GX = GX; V.GY = GY; V.bd = bd; V.flips = flips; V.last = lastMv; V.placeT = placeT; V.legal = legalNow(); V.turn = turn; V.ev = ev; V.n1 = bd ? cnt(1) : 2; V.n2 = bd ? cnt(2) : 2; V.cur = kbd ? cur.y * N + cur.x : -1; return V; }
   function at3(x, y, z) { return on3() ? G3.mod.at(x, y, z) : { x: x, y: y }; }
   function render(c) {
-    if (G3.draw(c, fx)) { ui(c); return; }
+    if (G3.draw(c, fx)) { ui(c); if (fx.pop) fx.pop(c, S); return; }
     var o = fx.offset();
     c.save(); c.translate(o[0], o[1]);
     c.drawImage(rbgSpr(), -10, -10, W + 20, H + 20);
@@ -319,7 +319,7 @@
       }
       if (lastMv === i) { c.fillStyle = '#ff4d6d'; c.beginPath(); c.arc(x + CS / 2, y + CS / 2, CS * 0.07, 0, 7); c.fill(); }
     }
-    fx.draw(c); c.restore(); fx.drawFlash(c, W, H); ui(c);
+    fx.draw(c); c.restore(); fx.drawFlash(c, W, H); ui(c); if (fx.pop) fx.pop(c, S);
   }
   // 표시와 글자, 단추: 2D와 3D 위에 똑같이 그림
   function ui(c) {

@@ -5,7 +5,7 @@
   var fx = new A.FX();
   // 3D 그림 (assets/arcade/3d/pairs.js). 켜지지 않으면 아래 2D 그림으로 그대로 할 수 있음
   var G3 = { draw: function () { return false; } }, ev = [];
-  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=4'; s.onload = function () { A.table3D('pairs', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=5'; s.onload = function () { A.popText(fx); A.table3D('pairs', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
   function on3() { return !!G3.on; }
   // 타일마다 번호(ids)를 두어 옮겨질 때 움직임이 이어지게 함. 3단계부터는 지운 자리로 타일이 모이는 판이 섞여 나옴
   var ids = [], nid = 0, mode = 0, MODES = ['', '아래로 모여요', '왼쪽으로 모여요', '가운데로 모여요'];
@@ -98,10 +98,10 @@
     if (sel === i) { sel = null; A.sfx('tap', 0.8); return; }
     if (b[sel] !== b[i]) { sel = i; A.sfx('select', 1.2); return; }
     var p = connect(sel, i);
-    if (!p) { A.sfx('wrong'); combo = 0; ev.push({ k: 'no', a: ids[sel], b: ids[i] }); var bx = i % (COLS + 2), by = Math.floor(i / (COLS + 2)); fx.text(tx(bx), ty(by) - CH / 2, '길이 막혔어요', '#ffd9c2', 18); sel = i; hud(); return; }
+    if (!p) { A.sfx('wrong'); combo = 0; ev.push({ k: 'no', a: ids[sel], b: ids[i] }); var bx = i % (COLS + 2), by = Math.floor(i / (COLS + 2)); fx.text(tx(bx), Math.max(GY + 56, ty(by) - CH / 2), '길이 막혔어요', '#ffd9c2', 18); sel = i; hud(); return; }
     // 콤보: 3초 안에 다음 짝을 지워야 이어짐
     if (comboT <= 0) combo = 0; path = p; pathT = 0.4; combo++; maxCombo = Math.max(maxCombo, combo); cleared++; tutDone(); comboT = 3; var pts = 10 * Math.min(5, combo); score += pts;
-    if (combo >= 2) { var mx = sel % (COLS + 2), my = Math.floor(sel / (COLS + 2)); fx.text(tx(mx), ty(my) - CH / 2, combo + ' 콤보 +' + pts, '#ffe08a', 18 + Math.min(10, combo)); }
+    if (combo >= 2) { var mx = sel % (COLS + 2), my = Math.floor(sel / (COLS + 2)); fx.text(tx(mx), Math.max(GY + 56, ty(my) - CH / 2), combo + ' 콤보 +' + pts, '#ffe08a', 18 + Math.min(10, combo)); }
     ev.push({ k: 'match', v: b[i], a: [tx(sel % (COLS + 2)), ty(Math.floor(sel / (COLS + 2)))], b: [tx(i % (COLS + 2)), ty(Math.floor(i / (COLS + 2)))], path: p.map(function (q) { return [tx(q[0]), ty(q[1])]; }), n: combo });
     [sel, i].forEach(function (k) { var x = k % (COLS + 2), y = Math.floor(k / (COLS + 2)); if (!on3()) fx.burst(tx(x), ty(y), INK[b[k]], 10, 200, 0.4, 3); b[k] = -1; ids[k] = 0; });
     A.sfx('match', 1 + Math.min(combo, 12) * 0.05); if (combo > 1) A.sfx('combo', 1 + Math.min(combo, 12) * 0.05); sel = null; hintPair = null;
@@ -146,7 +146,7 @@
   }
   function render(c) {
     if (!b) { stage = 1; setup(); }
-    if (G3.draw(c, fx)) { ui(c); return; }
+    if (G3.draw(c, fx)) { ui(c); if (fx.pop) fx.pop(c, S); return; }
     var o = fx.offset(), t = S.time;
     c.save(); c.translate(o[0], o[1]);
     c.fillStyle = '#cdb88a'; c.fillRect(-10, -10, W + 20, H + 20); c.fillStyle = 'rgba(120,92,48,.16)'; for (var k = 0; k < H; k += 12) c.fillRect(-10, k, W + 20, 5);
@@ -158,7 +158,7 @@
       icon(c, v, px + CW / 2, py + CH / 2 - 3, CW * 0.32);
     }
     if (path) { c.strokeStyle = '#c4302a'; c.lineWidth = 7; c.lineJoin = 'round'; c.beginPath(); path.forEach(function (p, k) { c[k ? 'lineTo' : 'moveTo'](tx(p[0]), ty(p[1])); }); c.stroke(); }
-    fx.draw(c); c.restore(); fx.drawFlash(c, W, H); ui(c);
+    fx.draw(c); c.restore(); fx.drawFlash(c, W, H); ui(c); if (fx.pop) fx.pop(c, S);
   }
   // 표시와 글자, 단추: 2D와 3D 위에 똑같이 그림
   function ui(c) {

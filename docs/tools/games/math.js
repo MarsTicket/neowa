@@ -4,7 +4,7 @@
   var fx = new A.FX();
   // 3D 그림 (assets/arcade/3d/math.js). 켜지지 않으면 아래 2D 그림으로 그대로 할 수 있음
   var G3 = { draw: function () { return false; } }, ev = [], mark = null, qT = 0; // mark = 방금 푼 문제와 채점 표시
-  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=4'; s.onload = function () { A.table3D('math', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=5'; s.onload = function () { A.popText(fx); A.table3D('math', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
   function on3() { return !!G3.on; }
   var q, ans, input, time, score, combo, solved, endT, flash = 0, flashC = '#fff', maxCombo = 0, wrong = 0, diff = A.get('neowa_math_diff', '0') === '1' ? 1 : 0;
   // 오늘의 도전: 로컬 날짜(YYYYMMDD)로 시드를 고정해 오늘은 누구나 같은 문제. rnd()는 평소엔 Math.random
@@ -34,7 +34,7 @@
     if (ch === '-') { if (!input) input = '-'; return; }
     if (input.length >= 4) return; input += ch; A.sfx('tick', 1.2);
     ev.push({ k: 'key', c: ch }); if (+input === ans) { mark = { t: 0, ok: true, q: q, a: input }; solved++; ev.push({ k: 'ok', n: combo + 1, solved: solved }); combo++; maxCombo = Math.max(maxCombo, combo); var pts = 10 + combo * 2; score += pts; time = Math.min(99, time + (solved <= 15 ? 2 : solved <= 30 ? 1.5 : solved <= 50 ? 1 : solved <= 80 ? 0.7 : 0.5));
-      if (solved % 10 === 0 && solved <= 50) { time = Math.min(99, time + 3); S.banner(solved + '문제!', '보너스 +3초'); A.sfx('level'); }  A.sfx(combo >= 3 ? 'combo' : 'right', 1 + Math.min(combo, 15) * 0.03); fx.text(land ? 80 : 470, land ? 50 : 128, '+' + pts, '#ffe08a', 24 + Math.min(12, combo)); makeQ(); }
+      if (solved % 10 === 0 && solved <= 50) { time = Math.min(99, time + 3); S.banner(solved + '문제!', '보너스 +3초'); A.sfx('level'); }  A.sfx(combo >= 3 ? 'combo' : 'right', 1 + Math.min(combo, 15) * 0.03); fx.text(land ? 406 : 470, land ? 112 : 128, '+' + pts, '#ffe08a', 24 + Math.min(12, combo)); makeQ(); }
     else if (input !== '-' && (input.replace('-', '').length >= String(Math.abs(ans)).length || (ans >= 0) !== (input.charAt(0) !== '-'))) { time -= 3; combo = 0; wrong++; mark = { t: 0, ok: false, q: '', a: input }; ev.push({ k: 'no' }); A.sfx('wrong'); if (!on3()) fx.shake(5, 0.15); input = ''; }
     hud();
   }
@@ -54,7 +54,7 @@
   var KC = ['#f3b7a0', '#f6d48c', '#a9d6b8', '#a8cbea'];
   V.KC = KC;
   function render(c) {
-    if (G3.draw(c, fx)) { ui(c); return; }
+    if (G3.draw(c, fx)) { ui(c); if (fx.pop) fx.pop(c, S); return; }
     var o = fx.offset(), b = boardR(), t = trackR(), i;
     c.save(); c.translate(o[0], o[1]);
     c.fillStyle = '#e4c79c'; c.fillRect(-10, -10, W + 20, H + 20); c.fillStyle = 'rgba(140,96,50,.14)'; for (i = 0; i < H; i += 60) c.fillRect(-10, i, W + 20, 3);
@@ -62,7 +62,7 @@
     var ty = t[1] + t[3] - 16; c.fillStyle = '#8a5c34'; for (i = 0; i < t[2]; i += 22) c.fillRect(t[0] + i, ty - 6, 10, 18); c.fillStyle = '#8d949c'; c.fillRect(t[0], ty - 4, t[2], 4); c.fillRect(t[0], ty + 6, t[2], 4);
     var x = t[0] + 60 + (t[2] - 150) * ((solved || 0) % 10) / 10; c.fillStyle = '#d3492f'; A.rr(c, x - 22, ty - 40, 50, 32, 8); c.fill(); c.fillStyle = '#2f5f9e'; c.fillRect(x + 10, ty - 52, 10, 14); for (i = 0; i < Math.min(6, combo || 0); i++) { c.fillStyle = KC[i % 4]; A.rr(c, x - 62 - i * 38, ty - 34, 34, 26, 6); c.fill(); }
     KEYS.forEach(function (k, i) { var r = keyRect(i); c.fillStyle = 'rgba(80,46,16,.35)'; A.rr(c, r[0], r[1] + 5, r[2], r[3], 18); c.fill(); c.fillStyle = k === 'del' ? '#c9b196' : KC[Math.floor(i / 3)]; A.rr(c, r[0], r[1], r[2], r[3], 18); c.fill(); });
-    fx.draw(c); c.restore(); ui(c);
+    fx.draw(c); c.restore(); ui(c); if (fx.pop) fx.pop(c, S);
   }
   // 표시와 글자, 단추: 2D와 3D 위에 똑같이 그림
   function ui(c) {

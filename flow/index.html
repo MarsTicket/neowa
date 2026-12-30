@@ -139,7 +139,7 @@
   var fx = new A.FX();
   // 3D 그림 (assets/arcade/3d/flow.js). 켜지지 않으면 아래 2D 그림으로 그대로 할 수 있음
   var G3 = { draw: function () { return false; } }, ev = [];
-  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=4'; s.onload = function () { A.table3D('flow', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=5'; s.onload = function () { A.popText(fx); A.table3D('flow', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
   function on3() { return !!G3.on; }
   // 색 8개: 끝점 원과 길에 씀. 서로 잘 구분되는 색만 골랐다.
   var COLS = ['#d8402f', '#f08a24', '#f4cd38', '#4fa544', '#48b6dc', '#3552ad', '#9457c0', '#f28fb4'];
@@ -340,7 +340,7 @@
   function at3(x, y, z) { return on3() ? G3.mod.at(x, y, z) : { x: x, y: y }; }
   function render(c) {
     if (!paths) { loadLevel(0); }
-    if (G3.draw(c, fx)) { ui(c); return; }
+    if (G3.draw(c, fx)) { ui(c); if (fx.pop) fx.pop(c, S); return; }
     var o = fx.offset();
     c.save(); c.translate(o[0], o[1]);
     c.fillStyle = '#b98a5c'; c.fillRect(-10, -10, W + 20, H + 20); c.fillStyle = 'rgba(90,54,24,.14)'; for (var w = 0; w < H; w += 80) c.fillRect(-10, w, W + 20, 3);
@@ -353,7 +353,7 @@
       c.strokeStyle = COLS[ci]; c.beginPath(); p.forEach(function (q, k) { c[k ? 'lineTo' : 'moveTo'](X(q), Y(q)); }); c.stroke(); c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = CS * 0.1; c.stroke();
     }
     for (var di = 0; di < nCol; di++) dots[di].forEach(function (q) { var r = CS * 0.33; c.fillStyle = 'rgba(60,30,10,.3)'; c.beginPath(); c.arc(X(q) + 2, Y(q) + 4, r, 0, 7); c.fill(); c.fillStyle = COLS[di]; c.beginPath(); c.arc(X(q), Y(q), r, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 2; for (var k = -1; k < 2; k++) { c.beginPath(); c.arc(X(q) + k * r * 0.9 - r * 0.2, Y(q) + r * 0.5, r, 4.2, 5.6); c.stroke(); } });
-    fx.draw(c); c.restore(); fx.drawFlash(c, W, H); ui(c);
+    fx.draw(c); c.restore(); fx.drawFlash(c, W, H); ui(c); if (fx.pop) fx.pop(c, S);
   }
   // 표시와 글자, 단추: 2D와 3D 위에 똑같이 그림
   function ui(c) {

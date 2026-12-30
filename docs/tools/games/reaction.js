@@ -6,7 +6,7 @@
   var fx = new A.FX();
   // 3D 그림 (assets/arcade/3d/reaction.js). 켜지지 않으면 아래 2D 그림으로 그대로 할 수 있음
   var G3 = { draw: function () { return false; } }, ev = [];
-  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=4'; s.onload = function () { A.table3D('reaction', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=5'; s.onload = function () { A.popText(fx); A.table3D('reaction', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
   function on3() { return !!G3.on; }
   var C1 = '#2f74c9', C2 = '#e07a2c'; // P1 파랑(아래, 가로에서는 왼쪽) / P2 주황(위, 오른쪽)
   var S = null;
@@ -140,14 +140,14 @@
   function at3(x, y, z) { return on3() ? G3.mod.at(x, y, z) : { x: x, y: y }; }
   function render(c) {
     if (phase === 'go' && !goAt) goAt = performance.now(); // 초록불이 실제로 그려지는 순간부터 잼
-    if (G3.draw(c, fx)) { ui(c); return; }
+    if (G3.draw(c, fx)) { ui(c); if (fx.pop) fx.pop(c, S); return; }
     var o = fx.offset(), n = duo() ? 2 : 1, sc = sigC(), p, i;
     c.save(); c.translate(o[0], o[1]); c.fillStyle = '#e3c493'; c.fillRect(-10, -10, W + 20, H + 20); if (sc !== SIG.off) { c.fillStyle = A.hexA(sc, phase === 'go' ? 0.8 : 0.42); c.fillRect(-10, -10, W + 20, H + 20); }
     for (p = 0; p < n; p++) { var q = parts(p), dx = Math.cos(q.ang), dy = -Math.sin(q.ang), L = Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]);
       c.save(); c.translate(q.a[0], q.a[1]); c.rotate(-q.ang); c.fillStyle = '#5b5a5f'; c.fillRect(-110, -q.w / 2, L + 220, q.w); c.fillStyle = '#fff'; c.fillRect(-110, -q.w / 2, L + 220, 4); c.fillRect(-110, q.w / 2 - 4, L + 220, 4); for (i = 0; i < q.w / 12; i++) { c.fillStyle = i % 2 ? '#fff' : '#222'; c.fillRect(48, -q.w / 2 + i * 12, 10, 12); }
       var ms = duo() ? (dT ? dT[p] : null) : phase === 'show' && times ? times[times.length - 1] : null, f = phase === 'show' && ms != null || duo() && ms != null ? dist(ms) * L : 0; c.translate(f, 0); c.fillStyle = '#26262b'; [[-26, -24], [24, -24], [-26, 14], [24, 14]].forEach(function (w) { c.fillRect(w[0] - 9, w[1], 18, 10); }); c.fillStyle = q.col; A.rr(c, -44, -16, 88, 32, 13); c.fill(); c.fillStyle = '#fff'; c.fillRect(-44, -4, 88, 8); c.fillStyle = '#2b3a48'; A.rr(c, -14, -11, 24, 22, 8); c.fill(); c.restore();
       c.fillStyle = 'rgba(60,34,10,.3)'; c.beginPath(); c.arc(q.s[0], q.s[1] + 6, q.r + 16, 0, 7); c.fill(); c.fillStyle = '#33302e'; c.beginPath(); c.arc(q.s[0], q.s[1], q.r + 14, 0, 7); c.fill(); c.fillStyle = sc; c.beginPath(); c.arc(q.s[0], q.s[1], q.r, 0, 7); c.fill(); }
-    fx.draw(c); c.restore(); ui(c);
+    fx.draw(c); c.restore(); ui(c); if (fx.pop) fx.pop(c, S);
   }
   function pillText(c, x, y, txt, size, col, bg) { c.font = '700 ' + size + 'px ' + FT; var w = c.measureText(txt).width + size * 1.5; c.fillStyle = bg || 'rgba(58,34,14,.86)'; A.rr(c, x - w / 2, y - size * 0.95, w, size * 1.9, size * 0.95); c.fill(); c.fillStyle = col || '#fff6e4'; c.fillText(txt, x, y + 1); }
   function big(c, x, y, r, txt, col) { var z = Math.min(r * 0.62, r * 1.7 / Math.max(1, txt.length) * 1.12); c.font = '800 ' + z + 'px ' + FT; c.lineJoin = 'round'; c.lineWidth = z * 0.16; c.strokeStyle = 'rgba(30,14,6,.45)'; c.strokeText(txt, x, y); c.fillStyle = col || '#fff'; c.fillText(txt, x, y); }

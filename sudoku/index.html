@@ -162,7 +162,7 @@
   var fx = new A.FX();
   // 3D 그림 (assets/arcade/3d/sudoku.js). 켜지지 않으면 아래 2D 그림으로 그대로 할 수 있음
   var G3 = { draw: function () { return false; } }, ev = [];
-  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=4'; s.onload = function () { A.table3D('sudoku', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=5'; s.onload = function () { A.popText(fx); A.table3D('sudoku', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
   function on3() { return !!G3.on; }
   var sol, given, val, notes, wrong, sel = { x: 4, y: 4 }, noteMode = false, mistakes = 0, hints = 0, time = 0, D, winT = 0, dyingT = 0, flash = [];
 
@@ -297,7 +297,7 @@
   function tint(i) { if (!val) return 0; var si = idx(), sv = val[si]; if (i === si) return 3; if (sv && val[i] === sv && !wrong[i]) return 2; return i % 9 === sel.x || Math.floor(i / 9) === sel.y || box(i) === box(si) ? 1 : 0; }
   V.tint = tint;
   function render(c) {
-    if (G3.draw(c, fx)) { ui(c); return; }
+    if (G3.draw(c, fx)) { ui(c); if (fx.pop) fx.pop(c, S); return; }
     var o = fx.offset(), vv = val || DEMO, i, d, L = CS * 9;
     c.save(); c.translate(o[0], o[1]);
     c.fillStyle = '#56708c'; c.fillRect(-10, -10, W + 20, H + 20);
@@ -310,7 +310,7 @@
     }
     for (i = 0; i <= 9; i++) { c.strokeStyle = i % 3 === 0 ? '#5a3a1e' : 'rgba(90,58,30,.3)'; c.lineWidth = i % 3 === 0 ? 3 : 1; c.beginPath(); c.moveTo(GX + i * CS, GY); c.lineTo(GX + i * CS, GY + L); c.moveTo(GX, GY + i * CS); c.lineTo(GX + L, GY + i * CS); c.stroke(); }
     var n = counts(); for (d = 1; d <= 9; d++) { var pr = padRect(d); c.fillStyle = 'rgba(10,20,34,.35)'; A.rr(c, pr[0], pr[1] + 5, pr[2], pr[3], 12); c.fill(); c.fillStyle = n[d] >= 9 ? '#a8b2ba' : '#f0d7a8'; A.rr(c, pr[0], pr[1], pr[2], pr[3], 12); c.fill(); }
-    fx.draw(c); c.restore(); fx.drawFlash(c, W, H); ui(c);
+    fx.draw(c); c.restore(); fx.drawFlash(c, W, H); ui(c); if (fx.pop) fx.pop(c, S);
   }
   // 표시와 글자, 단추: 2D와 3D 위에 똑같이 그림
   function ui(c) {

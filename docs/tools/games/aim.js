@@ -8,7 +8,7 @@
   var fx = new A.FX();
   // 3D 그림 (assets/arcade/3d/aim.js). 켜지지 않으면 아래 2D 그림으로 그대로 할 수 있음
   var G3 = { draw: function () { return false; } }, ev = [], prizes = 0; // prizes = 10연속마다 받는 인형
-  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=4'; s.onload = function () { A.table3D('aim', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=5'; s.onload = function () { A.popText(fx); A.table3D('aim', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
   function on3() { return !!G3.on; }
   var holdT = 0, tg, time, score, hits, shots, combo, spawnT, endT, cx = 270, cy = 520, keys = {}, kbd = false, best = 0;
   function reset() { tg = []; keys = {}; best = 0; time = 30; score = 0; hits = 0; shots = 0; combo = 0; spawnT = 0; endT = 0; prizes = 0; ev.length = 0; ev.push({ k: 'new' }); fx.clear(); hud(); }
@@ -51,14 +51,14 @@
   function rad(t) { return t.r * (0.4 + 0.6 * t.life / t.max); }
   var STR = ['#d8432f', '#fff3dc'];
   function render(c) {
-    if (G3.draw(c, fx)) { ui(c); return; }
+    if (G3.draw(c, fx)) { ui(c); if (fx.pop) fx.pop(c, S); return; }
     var o = fx.offset(), i;
     c.save(); c.translate(o[0], o[1]);
     c.fillStyle = '#9fc9d6'; c.fillRect(-10, -10, W + 20, H + 20); c.fillStyle = 'rgba(40,80,96,.14)'; for (i = 0; i < W; i += 60) c.fillRect(i, 0, 3, H);
     var ay = TOP - 14; for (i = 0; i < W / 45; i++) { c.fillStyle = STR[i % 2]; c.fillRect(i * 45, 0, 45, ay); c.beginPath(); c.arc(i * 45 + 22.5, ay, 22.5, 0, Math.PI); c.fill(); }
     c.fillStyle = '#9a6236'; c.fillRect(-10, H - 48, W + 20, 58); c.fillStyle = '#c98a50'; c.fillRect(-10, H - 48, W + 20, 8);
     (tg || view().tg).forEach(function (t) { var r = rad(t), C = t.gold ? ['#e0a020', '#fff0b8', '#e0a020', '#fff0b8', '#d8432f'] : ['#d8432f', '#fff3dc', '#d8432f', '#fff3dc', '#f4b93a']; c.fillStyle = 'rgba(40,40,40,.25)'; c.beginPath(); c.arc(t.x + 5, t.y + 8, r + 4, 0, 7); c.fill(); c.fillStyle = '#8a5429'; c.beginPath(); c.arc(t.x, t.y, r + 4, 0, 7); c.fill(); C.forEach(function (col, i) { c.fillStyle = col; c.beginPath(); c.arc(t.x, t.y, r * (1 - i * 0.2), 0, 7); c.fill(); }); });
-    fx.draw(c); c.restore(); ui(c);
+    fx.draw(c); c.restore(); ui(c); if (fx.pop) fx.pop(c, S);
   }
   // 표시와 글자: 2D와 3D 위에 똑같이 그림
   function ui(c) {

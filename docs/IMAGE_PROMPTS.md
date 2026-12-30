@@ -39,7 +39,7 @@ Style: premium mobile arcade game key art, glossy neon on a very dark navy-black
 | # | 게임 | 파일 | 현재 그림 | 장면(한국어) |
 |---|---|---|---|---|
 | 1 | 별빛 수호대 | `assets/shooting-card.jpg` | ✅ 일러스트 | 파란 전투기가 붉은 적기 3대를 향해 위로 쏘아 올리는 장면 |
-| 2 | 스네이크 | `assets/snake-card.jpg` | ✅ 일러스트 | 네온 뱀이 사과를 향해 가는 장면 |
+| 2 | 스네이크 | `assets/snake-card.jpg` | ✅ 일러스트 | 모래사막에서 뱀이 선인장 열매를 향해 가는 장면 |
 | 3 | 벽돌 깨기 | `assets/breakout-card.jpg` | ✅ 일러스트 | 빛나는 공이 무지개 벽돌을 부수고 아래 패들이 받는 장면 |
 | 4 | 도시 달리기 | `assets/runner-card.jpg` | ✅ 일러스트 | 보라색 큐브가 신스웨이브 도시를 달리며 점프 |
 | 5 | 하늘 탑 쌓기 | `assets/tower-card.jpg` | ✅ 일러스트 | 노을 하늘로 쌓아 올린 블록 탑 |

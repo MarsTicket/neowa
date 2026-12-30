@@ -237,7 +237,7 @@
       else if (/^[1-9]$/.test(k)) put(+k);
       else if (k === 'Backspace' || k === 'Delete' || k === '0') { e.preventDefault(); erase(); }
       else if (k === 'n' || k === 'N') { noteMode = !noteMode; A.sfx('select', noteMode ? 1.2 : 0.9); }
-      else if (k === 'm' || k === 'M') autoNote();
+      else if (k === 'c' || k === 'C') autoNote();
       else if (k === 'h' || k === 'H') hint();
       else if (k === 'u' || k === 'U' || ((k === 'z' || k === 'Z') && (e.ctrlKey || e.metaKey))) { e.preventDefault(); undo(); }
     }

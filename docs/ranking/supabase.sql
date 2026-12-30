@@ -40,7 +40,7 @@ insert into public.score_limits (game, max_score) values
   ('lanes', 300000),
   ('rocks', 500000),
   ('hockey', 100000),
-  ('keeper', 10000),
+  ('keeper', 60000),
   ('whack', 20000),
   ('racer', 500000),
   ('survivor', 2000000),

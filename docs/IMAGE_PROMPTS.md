@@ -50,7 +50,7 @@ Style: premium mobile arcade game key art, glossy neon on a very dark navy-black
 | 10 | 동굴 비행 | `assets/cave-card.jpg` | ✅ 일러스트 | 좁은 네온 동굴을 나는 비행체 |
 | 11 | 타이밍 링 | `assets/ring-card.jpg` | ✅ 일러스트 | 돌아가는 바늘과 분홍 목표 구간의 링 |
 | 12 | 바람 궁수 | `assets/archery-card.jpg` | ✅ 일러스트 | 석양 언덕에서 과녁을 겨눈 궁수 |
-| 13 | 하이웨이 질주 | `assets/lanes-card.jpg` | ✅ 일러스트 | 네온 고속도로를 달리는 주황 스포츠카 |
+| 13 | 하이웨이 질주 | `assets/lanes-card.jpg` | ⬜ 임시 캡처 | 네온 고속도로를 달리는 주황 스포츠카 |
 | 14 | 우주 광부 | `assets/rocks-card.jpg` | ✅ 일러스트 | 운석을 쏘아 부수는 우주선 |
 | 15 | 에어 하키 | `assets/hockey-card.jpg` | ✅ 일러스트 | 네온 에어하키 테이블과 퍽 |
 | 16 | 골키퍼 | `assets/keeper-card.jpg` | ✅ 일러스트 | 공을 막는 골키퍼 장갑 |
@@ -64,11 +64,11 @@ Style: premium mobile arcade game key art, glossy neon on a very dark navy-black
 | 24 | 파이프 연결 | `assets/pipes-card.jpg` | ✅ 일러스트 | 물이 흐르는 파이프 연결 퍼즐 |
 | 25 | 버블 팡 | `assets/bubbles-card.jpg` | ✅ 일러스트 | 버블 슈터 조준과 터지는 버블 |
 | 26 | 색 채우기 | `assets/flood-card.jpg` | ✅ 일러스트 | 왼쪽 위부터 퍼지는 색 채우기 |
-| 27 | 타일 짝 잇기 | `assets/pairs-card.jpg` | ✅ 일러스트 | 두 번 꺾인 선으로 이어진 타일 짝 |
+| 27 | 타일 짝 잇기 | `assets/pairs-card.jpg` | ⬜ 임시 캡처 | 두 번 꺾인 선으로 이어진 타일 짝 |
 | 28 | 점과 상자 | `assets/dots-card.jpg` | ✅ 일러스트 | 점과 선, 완성된 상자들 |
-| 29 | 오목 | `assets/gomoku-card.jpg` | ✅ 일러스트 | 오목 판 위 승리한 다섯 돌 |
-| 30 | 리버시 | `assets/reversi-card.jpg` | ✅ 일러스트 | 뒤집히는 리버시 돌 |
-| 31 | 솔리테어 | `assets/solitaire-card.jpg` | ✅ 일러스트 | 초록 테이블 위 솔리테어 카드 |
+| 29 | 오목 | `assets/gomoku-card.jpg` | ⬜ 임시 캡처 | 오목 판 위 승리한 다섯 돌 |
+| 30 | 리버시 | `assets/reversi-card.jpg` | ⬜ 임시 캡처 | 뒤집히는 리버시 돌 |
+| 31 | 솔리테어 | `assets/solitaire-card.jpg` | ⬜ 임시 캡처 | 초록 테이블 위 솔리테어 카드 |
 | 32 | 숫자 야구 | `assets/baseball-card.jpg` | ✅ 일러스트 | 숨은 숫자 추리 (숫자 야구) |
 | 33 | 반응 속도 | `assets/reaction-card.jpg` | ✅ 일러스트 | 빨강에서 초록으로 바뀌는 순간 탭 |
 | 34 | 암산 레이스 | `assets/math-card.jpg` | ✅ 일러스트 | 빛나는 수학 기호와 두뇌 |
@@ -76,7 +76,7 @@ Style: premium mobile arcade game key art, glossy neon on a very dark navy-black
 | 36 | 에임 트레이너 | `assets/aim-card.jpg` | ✅ 일러스트 | 과녁 중앙을 맞히는 조준선 |
 | 37 | 다른 색 찾기 | `assets/oddcolor-card.jpg` | ✅ 일러스트 | 하나만 색이 다른 타일 격자 |
 | 38 | 숫자 순서 찾기 | `assets/schulte-card.jpg` | ✅ 일러스트 | 흩어진 숫자를 순서대로 찾는 격자 |
-| 39 | 바둑 묘수풀이 | `assets/baduk-card.jpg` | ✅ 일러스트 | 표시된 백 돌을 잡는 바둑 수읽기 |
+| 39 | 바둑 묘수풀이 | `assets/baduk-card.jpg` | ⬜ 임시 캡처 | 표시된 백 돌을 잡는 바둑 수읽기 |
 | 40 | 떨어지는 블록 | `assets/fall-card.jpg` | ⬜ 임시 캡처 | 떨어지는 블록을 돌려 줄을 지우는 퍼즐 |
 | 41 | 구슬 사슬 | `assets/marble-card.jpg` | ✅ 일러스트 | 구슬 대포가 빛나는 구슬을 쏘아 고대 사원 궤도를 따라 이어진 구슬 줄을 맞추는 장면 |
 | 42 | 컬러 플로우 | `assets/flow-card.jpg` | ✅ 일러스트 | 같은 색 점들을 네온 길로 이어 빈칸 없이 판을 채우는 장면 |
@@ -102,6 +102,66 @@ a small glowing violet cube character mid-jump over red neon spikes, running acr
 
 ```
 an 8x8 dark puzzle board with glossy candy-colored square blocks, a row of blocks bursting into sparkles as it clears, dominant glow color #f0b45a. Style: premium mobile arcade game key art, glossy neon on a very dark navy-black background, soft bloom and glow, subtle film grain, cinematic lighting, high detail, clean composition, vibrant but not oversaturated. No text, no letters, no numbers, no logos, no UI, no watermark. Aspect ratio 16:10 (1200x750). Keep the main subject in the upper two-thirds and slightly right of center; the bottom 30% should be darker and calm because a title is overlaid there.
+```
+
+### 13. 하이웨이 질주 (`lanes`)
+
+- 파일: `assets/lanes-card.jpg`
+- 대표색: `#ffa63d` (이 색이 그림의 주된 빛이 되도록)
+- 장면: 네온 고속도로를 달리는 주황 스포츠카
+
+```
+a glowing orange sports car speeding down a three-lane neon highway at night, other cars with taillights, golden coins, motion blur, dominant glow color #ffa63d. Style: premium mobile arcade game key art, glossy neon on a very dark navy-black background, soft bloom and glow, subtle film grain, cinematic lighting, high detail, clean composition, vibrant but not oversaturated. No text, no letters, no numbers, no logos, no UI, no watermark. Aspect ratio 16:10 (1200x750). Keep the main subject in the upper two-thirds and slightly right of center; the bottom 30% should be darker and calm because a title is overlaid there.
+```
+
+### 27. 타일 짝 잇기 (`pairs`)
+
+- 파일: `assets/pairs-card.jpg`
+- 대표색: `#e6b7a0` (이 색이 그림의 주된 빛이 되도록)
+- 장면: 두 번 꺾인 선으로 이어진 타일 짝
+
+```
+cream-colored mahjong-like tiles with colorful symbols, a glowing green line with two bends connecting two matching tiles, dominant glow color #e6b7a0. Style: premium mobile arcade game key art, glossy neon on a very dark navy-black background, soft bloom and glow, subtle film grain, cinematic lighting, high detail, clean composition, vibrant but not oversaturated. No text, no letters, no numbers, no logos, no UI, no watermark. Aspect ratio 16:10 (1200x750). Keep the main subject in the upper two-thirds and slightly right of center; the bottom 30% should be darker and calm because a title is overlaid there.
+```
+
+### 29. 오목 (`gomoku`)
+
+- 파일: `assets/gomoku-card.jpg`
+- 대표색: `#ffd166` (이 색이 그림의 주된 빛이 되도록)
+- 장면: 오목 판 위 승리한 다섯 돌
+
+```
+a wooden go board with black and white stones, five black stones in a diagonal row glowing golden as a winning line, dominant glow color #ffd166. Style: premium mobile arcade game key art, glossy neon on a very dark navy-black background, soft bloom and glow, subtle film grain, cinematic lighting, high detail, clean composition, vibrant but not oversaturated. No text, no letters, no numbers, no logos, no UI, no watermark. Aspect ratio 16:10 (1200x750). Keep the main subject in the upper two-thirds and slightly right of center; the bottom 30% should be darker and calm because a title is overlaid there.
+```
+
+### 30. 리버시 (`reversi`)
+
+- 파일: `assets/reversi-card.jpg`
+- 대표색: `#e8c274` (이 색이 그림의 주된 빛이 되도록)
+- 장면: 뒤집히는 리버시 돌
+
+```
+a green felt reversi board with black and white discs, several discs mid-flip in the air, soft glow, dominant glow color #e8c274. Style: premium mobile arcade game key art, glossy neon on a very dark navy-black background, soft bloom and glow, subtle film grain, cinematic lighting, high detail, clean composition, vibrant but not oversaturated. No text, no letters, no numbers, no logos, no UI, no watermark. Aspect ratio 16:10 (1200x750). Keep the main subject in the upper two-thirds and slightly right of center; the bottom 30% should be darker and calm because a title is overlaid there.
+```
+
+### 31. 솔리테어 (`solitaire`)
+
+- 파일: `assets/solitaire-card.jpg`
+- 대표색: `#9ad3a5` (이 색이 그림의 주된 빛이 되도록)
+- 장면: 초록 테이블 위 솔리테어 카드
+
+```
+a fan of classic playing cards on a deep green felt table, a king and queen card cascade, foundation piles with aces, dominant glow color #9ad3a5. Style: premium mobile arcade game key art, glossy neon on a very dark navy-black background, soft bloom and glow, subtle film grain, cinematic lighting, high detail, clean composition, vibrant but not oversaturated. No text, no letters, no numbers, no logos, no UI, no watermark. Aspect ratio 16:10 (1200x750). Keep the main subject in the upper two-thirds and slightly right of center; the bottom 30% should be darker and calm because a title is overlaid there.
+```
+
+### 39. 바둑 묘수풀이 (`baduk`)
+
+- 파일: `assets/baduk-card.jpg`
+- 대표색: `#f2c879` (이 색이 그림의 주된 빛이 되도록)
+- 장면: 표시된 백 돌을 잡는 바둑 수읽기
+
+```
+a glowing wooden go board seen from above with black and white stones, a small group of white stones encircled by a pulsing red target ring and a black stone landing to capture them, dominant glow color #f2c879. Style: premium mobile arcade game key art, glossy neon on a very dark navy-black background, soft bloom and glow, subtle film grain, cinematic lighting, high detail, clean composition, vibrant but not oversaturated. No text, no letters, no numbers, no logos, no UI, no watermark. Aspect ratio 16:10 (1200x750). Keep the main subject in the upper two-thirds and slightly right of center; the bottom 30% should be darker and calm because a title is overlaid there.
 ```
 
 ### 40. 떨어지는 블록 (`fall`)

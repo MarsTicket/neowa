@@ -300,6 +300,15 @@
     };
     var anim = []; K.anim = function (f) { anim.push(f); };
 
+    /* ---------- 먼 배경: 화면 전체를 덮는 그림 한 장 ---------- */
+    // frag 안에서 p(0~1, 위가 1), uT(시간), q의 값(uniform)으로 색 c(선형)를 정함
+    K.back = function (uni, head, body) {
+      var u = Object.assign({ uT: { value: 0 }, uA: { value: 1 } }, uni);
+      var m = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.9999, 1.0); }',
+        fragmentShader: 'uniform float uT; uniform float uA; varying vec2 vUv; float h1(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); } float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h1(i), h1(i + vec2(1., 0.)), f.x), mix(h1(i + vec2(0., 1.)), h1(i + vec2(1., 1.)), f.x), f.y); } float fb(vec2 p){ return ns(p) * .5 + ns(p * 2.1 + 7.) * .28 + ns(p * 4.3 + 3.) * .15 + ns(p * 8.7) * .07; }\n' + head + '\nvoid main(){ vec2 p = vUv; vec3 c = vec3(0.);' + body + ' gl_FragColor = vec4(c, 1.);\n#include <colorspace_fragment>\n }' }));
+      m.frustumCulled = false; m.renderOrder = -100; scene.add(m); anim.push(function () { u.uT.value = K.time; u.uA.value = S.W / S.H; }); m.u = u; return m;
+    };
+
     /* ---------- 배치가 바뀔 때 ---------- */
     K.layout = function (f) { layouts.push(f); };
     var lk = '';
@@ -313,7 +322,7 @@
         if (shadowOn && R.shadowMap.enabled) { R.shadowMap.needsUpdate = shadowDirty || Math.abs(sum - lastSum) > 1e-4; shadowDirty = false; lastSum = sum; }
       }
       return {
-        camera: cam, update: run, overlay: over || null,
+        camera: cam, update: run, overlay: over || null, at: K.at, // at: 물체 윗면의 화면 자리 (2D 글자를 얹을 때)
         warm: function (r, done) { K.warming = true; try { run(A.G3D.warmState ? A.G3D.warmState() : {}, 0.001, null); r.setSize(8, 8, false); r.render(scene, cam); r.render(scene, cam); } finally { K.warming = false; } shadowDirty = true; done(); },
         lighter: function () { chMax = Math.min(chMax, 90); pfMax = Math.min(pfMax, 45); }
       };
@@ -321,6 +330,11 @@
     return K;
   };
 
+  /* 밝은 장면에서 점수판의 흰 글자가 또렷하도록 위쪽을 어둡게 (세로 화면). 2D와 3D 위에 똑같이 그림 */
+  A.topShade = function (c, W, rgb, h) {
+    h = h || 108; var g = c.createLinearGradient(0, 0, 0, h); rgb = rgb || '30,14,4';
+    g.addColorStop(0, 'rgba(' + rgb + ',.72)'); g.addColorStop(0.6, 'rgba(' + rgb + ',.50)'); g.addColorStop(1, 'rgba(' + rgb + ',0)'); c.fillStyle = g; c.fillRect(0, 0, W, h);
+  };
   /* 게임 코드에서 켜기 (이 파일을 부른 뒤): A.table3D('blocks', 상태 함수, function (h) { G3 = h; }, 장면 파일 버전) */
   A.table3D = function (id, get, done, ver) {
     var go = function () { A.G3D.warmState = get; done(A.G3D.boot(id, get, { ver: ver || 1, pr: 2, soft: true })); };

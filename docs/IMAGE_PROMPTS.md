@@ -46,59 +46,45 @@ Style: premium mobile arcade game key art, glossy neon on a very dark navy-black
 | 6 | 오빗 점프 | `assets/orbit-card.jpg` | ✅ 일러스트 | 행성 사이를 도는 작은 우주선 |
 | 7 | 네온 회피 | `assets/dodge-card.jpg` | ✅ 일러스트 | 붉은 탄막 사이를 피하는 빛 구슬 |
 | 8 | 네온 블록 | `assets/blocks-card.jpg` | ✅ 일러스트 | 8x8 블록 퍼즐판, 한 줄이 터지는 순간 |
-| 9 | 지뢰 탐색 | `assets/mines-card.jpg` | ✅ 일러스트 | 숫자가 보이는 민트색 지뢰판과 깃발 |
-| 10 | 스도쿠 | `assets/sudoku-card.jpg` | ✅ 일러스트 | 라임색으로 빛나는 스도쿠 판 |
-| 11 | 네온 동굴 | `assets/cave-card.jpg` | ✅ 일러스트 | 좁은 네온 동굴을 나는 비행체 |
-| 12 | 타이밍 링 | `assets/ring-card.jpg` | ✅ 일러스트 | 돌아가는 바늘과 분홍 목표 구간의 링 |
-| 13 | 바람 궁수 | `assets/archery-card.jpg` | ✅ 일러스트 | 석양 언덕에서 과녁을 겨눈 궁수 |
-| 14 | 네온 하이웨이 | `assets/lanes-card.jpg` | ✅ 일러스트 | 네온 고속도로를 달리는 주황 스포츠카 |
-| 15 | 중력 반전 | `assets/gravity-card.jpg` | ✅ 일러스트 | 바닥과 천장을 오가는 큐브 |
-| 16 | 우주 광부 | `assets/rocks-card.jpg` | ✅ 일러스트 | 운석을 쏘아 부수는 우주선 |
-| 17 | 네온 슬래시 | `assets/slash-card.jpg` | ✅ 일러스트 | 네온 도형을 베는 칼날 궤적 |
-| 18 | 에어 하키 | `assets/hockey-card.jpg` | ✅ 일러스트 | 네온 에어하키 테이블과 퍽 |
-| 19 | 골키퍼 | `assets/keeper-card.jpg` | ✅ 일러스트 | 공을 막는 골키퍼 장갑 |
-| 20 | 두더지 탭 | `assets/whack-card.jpg` | ✅ 일러스트 | 구멍에서 튀어나온 두더지들 |
-| 21 | 탑뷰 레이서 | `assets/racer-card.jpg` | ✅ 일러스트 | 구불구불한 도로를 달리는 노란 레이싱카 |
-| 22 | 큰 물고기 | `assets/fishy-card.jpg` | ✅ 일러스트 | 작은 물고기 사이를 헤엄치는 파란 물고기 |
-| 23 | 도시 방어 | `assets/defense-card.jpg` | ✅ 일러스트 | 도시 위 미사일을 요격하는 폭발 |
-| 24 | 네온 서바이버 | `assets/survivor-card.jpg` | ✅ 일러스트 | 적 무리에 둘러싸여 자동 사격하는 주인공 |
-| 25 | 네온 미로 | `assets/maze-card.jpg` | ✅ 일러스트 | 황금빛 미로와 빛나는 공 |
-| 26 | 구름 점프 | `assets/jumper-card.jpg` | ✅ 일러스트 | 하늘의 발판을 밟고 튀어 오르는 캐릭터 |
-| 27 | 포격전 | `assets/artillery-card.jpg` | ✅ 일러스트 | 언덕 너머로 포탄을 쏘는 두 탱크 |
-| 28 | 네온 핀볼 | `assets/pinball-card.jpg` | ✅ 일러스트 | 네온 핀볼 테이블과 은빛 공 |
-| 29 | 숫자 밀기 | `assets/slide-card.jpg` | ✅ 일러스트 | 숫자 슬라이드 퍼즐 타일 |
-| 30 | 불 끄기 | `assets/lights-card.jpg` | ✅ 일러스트 | 켜지고 꺼지는 노란 불빛 격자 |
-| 31 | 보석 매치 | `assets/gems-card.jpg` | ✅ 일러스트 | 반짝이는 보석과 터지는 3매치 |
-| 32 | 카드 짝 맞추기 | `assets/memory-card.jpg` | ✅ 일러스트 | 같은 그림 카드 두 장이 뒤집힌 순간 |
-| 33 | 빛 순서 기억 | `assets/sequence-card.jpg` | ✅ 일러스트 | 빛나는 4색 원형 패드 |
-| 34 | 파이프 연결 | `assets/pipes-card.jpg` | ✅ 일러스트 | 물이 흐르는 파이프 연결 퍼즐 |
-| 35 | 네모 로직 | `assets/nonogram-card.jpg` | ✅ 일러스트 | 칸을 칠해 그림이 드러나는 네모 로직 |
-| 36 | 버블 팡 | `assets/bubbles-card.jpg` | ✅ 일러스트 | 버블 슈터 조준과 터지는 버블 |
-| 37 | 색 채우기 | `assets/flood-card.jpg` | ✅ 일러스트 | 왼쪽 위부터 퍼지는 색 채우기 |
-| 38 | 타일 짝 잇기 | `assets/pairs-card.jpg` | ✅ 일러스트 | 두 번 꺾인 선으로 이어진 타일 짝 |
-| 39 | 점과 상자 | `assets/dots-card.jpg` | ✅ 일러스트 | 점과 선, 완성된 상자들 |
-| 40 | 오목 | `assets/gomoku-card.jpg` | ✅ 일러스트 | 오목 판 위 승리한 다섯 돌 |
-| 41 | 리버시 | `assets/reversi-card.jpg` | ✅ 일러스트 | 뒤집히는 리버시 돌 |
-| 42 | 솔리테어 | `assets/solitaire-card.jpg` | ✅ 일러스트 | 초록 테이블 위 솔리테어 카드 |
-| 43 | 블랙잭 | `assets/blackjack-card.jpg` | ✅ 일러스트 | 에이스와 킹, 칩이 놓인 카드 테이블 |
-| 44 | 숫자 야구 | `assets/baseball-card.jpg` | ✅ 일러스트 | 숨은 숫자 추리 (숫자 야구) |
-| 45 | 반응 속도 | `assets/reaction-card.jpg` | ✅ 일러스트 | 빨강에서 초록으로 바뀌는 순간 탭 |
-| 46 | 암산 레이스 | `assets/math-card.jpg` | ✅ 일러스트 | 빛나는 수학 기호와 두뇌 |
-| 47 | 색깔 함정 | `assets/stroop-card.jpg` | ✅ 일러스트 | 색과 뜻이 엇갈리는 글자 블록 |
-| 48 | 에임 트레이너 | `assets/aim-card.jpg` | ✅ 일러스트 | 과녁 중앙을 맞히는 조준선 |
-| 49 | 다른 색 찾기 | `assets/oddcolor-card.jpg` | ✅ 일러스트 | 하나만 색이 다른 타일 격자 |
-| 50 | 숫자 순서 찾기 | `assets/schulte-card.jpg` | ✅ 일러스트 | 흩어진 숫자를 순서대로 찾는 격자 |
-| 51 | 바둑 묘수풀이 | `assets/baduk-card.jpg` | ✅ 일러스트 | 표시된 백 돌을 잡는 바둑 수읽기 |
-| 52 | 떨어지는 블록 | `assets/fall-card.jpg` | ✅ 일러스트 | 떨어지는 블록을 돌려 줄을 지우는 퍼즐 |
-| 53 | 운명의 소환진 | `assets/summon-card.jpg` | ✅ 일러스트 | 횃불 아래 소환진과 성문으로 몰려오는 마물 |
-| 54 | 네온 마블 | `assets/marble-card.jpg` | ✅ 일러스트 | 구슬 대포가 빛나는 구슬을 쏘아 고대 사원 궤도를 따라 이어진 구슬 줄을 맞추는 장면 |
-| 55 | 컬러 플로우 | `assets/flow-card.jpg` | ✅ 일러스트 | 같은 색 점들을 네온 길로 이어 빈칸 없이 판을 채우는 장면 |
-| 56 | LAST CITY | `assets/last-city-card.jpg` | ✅ 일러스트 | - |
-| 57 | 색칠 롤링 | `assets/colorroll-card.jpg` | ⬜ 임시 캡처 | 공을 굴려 보라색 판을 분홍색으로 칠하는 장면 |
+| 9 | 스도쿠 | `assets/sudoku-card.jpg` | ✅ 일러스트 | 라임색으로 빛나는 스도쿠 판 |
+| 10 | 네온 동굴 | `assets/cave-card.jpg` | ✅ 일러스트 | 좁은 네온 동굴을 나는 비행체 |
+| 11 | 타이밍 링 | `assets/ring-card.jpg` | ✅ 일러스트 | 돌아가는 바늘과 분홍 목표 구간의 링 |
+| 12 | 바람 궁수 | `assets/archery-card.jpg` | ✅ 일러스트 | 석양 언덕에서 과녁을 겨눈 궁수 |
+| 13 | 네온 하이웨이 | `assets/lanes-card.jpg` | ✅ 일러스트 | 네온 고속도로를 달리는 주황 스포츠카 |
+| 14 | 우주 광부 | `assets/rocks-card.jpg` | ✅ 일러스트 | 운석을 쏘아 부수는 우주선 |
+| 15 | 에어 하키 | `assets/hockey-card.jpg` | ✅ 일러스트 | 네온 에어하키 테이블과 퍽 |
+| 16 | 골키퍼 | `assets/keeper-card.jpg` | ✅ 일러스트 | 공을 막는 골키퍼 장갑 |
+| 17 | 두더지 탭 | `assets/whack-card.jpg` | ✅ 일러스트 | 구멍에서 튀어나온 두더지들 |
+| 18 | 탑뷰 레이서 | `assets/racer-card.jpg` | ✅ 일러스트 | 구불구불한 도로를 달리는 노란 레이싱카 |
+| 19 | 네온 서바이버 | `assets/survivor-card.jpg` | ✅ 일러스트 | 적 무리에 둘러싸여 자동 사격하는 주인공 |
+| 20 | 포격전 | `assets/artillery-card.jpg` | ✅ 일러스트 | 언덕 너머로 포탄을 쏘는 두 탱크 |
+| 21 | 네온 핀볼 | `assets/pinball-card.jpg` | ✅ 일러스트 | 네온 핀볼 테이블과 은빛 공 |
+| 22 | 숫자 밀기 | `assets/slide-card.jpg` | ✅ 일러스트 | 숫자 슬라이드 퍼즐 타일 |
+| 23 | 빛 순서 기억 | `assets/sequence-card.jpg` | ✅ 일러스트 | 빛나는 4색 원형 패드 |
+| 24 | 파이프 연결 | `assets/pipes-card.jpg` | ✅ 일러스트 | 물이 흐르는 파이프 연결 퍼즐 |
+| 25 | 버블 팡 | `assets/bubbles-card.jpg` | ✅ 일러스트 | 버블 슈터 조준과 터지는 버블 |
+| 26 | 색 채우기 | `assets/flood-card.jpg` | ✅ 일러스트 | 왼쪽 위부터 퍼지는 색 채우기 |
+| 27 | 타일 짝 잇기 | `assets/pairs-card.jpg` | ✅ 일러스트 | 두 번 꺾인 선으로 이어진 타일 짝 |
+| 28 | 점과 상자 | `assets/dots-card.jpg` | ✅ 일러스트 | 점과 선, 완성된 상자들 |
+| 29 | 오목 | `assets/gomoku-card.jpg` | ✅ 일러스트 | 오목 판 위 승리한 다섯 돌 |
+| 30 | 리버시 | `assets/reversi-card.jpg` | ✅ 일러스트 | 뒤집히는 리버시 돌 |
+| 31 | 솔리테어 | `assets/solitaire-card.jpg` | ✅ 일러스트 | 초록 테이블 위 솔리테어 카드 |
+| 32 | 숫자 야구 | `assets/baseball-card.jpg` | ✅ 일러스트 | 숨은 숫자 추리 (숫자 야구) |
+| 33 | 반응 속도 | `assets/reaction-card.jpg` | ✅ 일러스트 | 빨강에서 초록으로 바뀌는 순간 탭 |
+| 34 | 암산 레이스 | `assets/math-card.jpg` | ✅ 일러스트 | 빛나는 수학 기호와 두뇌 |
+| 35 | 색깔 함정 | `assets/stroop-card.jpg` | ✅ 일러스트 | 색과 뜻이 엇갈리는 글자 블록 |
+| 36 | 에임 트레이너 | `assets/aim-card.jpg` | ✅ 일러스트 | 과녁 중앙을 맞히는 조준선 |
+| 37 | 다른 색 찾기 | `assets/oddcolor-card.jpg` | ✅ 일러스트 | 하나만 색이 다른 타일 격자 |
+| 38 | 숫자 순서 찾기 | `assets/schulte-card.jpg` | ✅ 일러스트 | 흩어진 숫자를 순서대로 찾는 격자 |
+| 39 | 바둑 묘수풀이 | `assets/baduk-card.jpg` | ✅ 일러스트 | 표시된 백 돌을 잡는 바둑 수읽기 |
+| 40 | 떨어지는 블록 | `assets/fall-card.jpg` | ✅ 일러스트 | 떨어지는 블록을 돌려 줄을 지우는 퍼즐 |
+| 41 | 네온 마블 | `assets/marble-card.jpg` | ✅ 일러스트 | 구슬 대포가 빛나는 구슬을 쏘아 고대 사원 궤도를 따라 이어진 구슬 줄을 맞추는 장면 |
+| 42 | 컬러 플로우 | `assets/flow-card.jpg` | ✅ 일러스트 | 같은 색 점들을 네온 길로 이어 빈칸 없이 판을 채우는 장면 |
+| 43 | 색칠 롤링 | `assets/colorroll-card.jpg` | ⬜ 임시 캡처 | 공을 굴려 보라색 판을 분홍색으로 칠하는 장면 |
 
 ## 프롬프트 (만들어야 할 것만)
 
-### 57. 색칠 롤링 (`colorroll`)
+### 43. 색칠 롤링 (`colorroll`)
 
 - 파일: `assets/colorroll-card.jpg`
 - 대표색: `#ff8fc7` (이 색이 그림의 주된 빛이 되도록)

@@ -217,7 +217,7 @@
       c.lineCap = c.lineJoin = 'round'; c.strokeStyle = 'rgba(60,30,10,.3)'; c.lineWidth = CS * 0.4; c.beginPath(); p.forEach(function (q, k) { c[k ? 'lineTo' : 'moveTo'](X(q) + 2, Y(q) + 4); }); c.stroke();
       c.strokeStyle = COLS[ci]; c.beginPath(); p.forEach(function (q, k) { c[k ? 'lineTo' : 'moveTo'](X(q), Y(q)); }); c.stroke(); c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = CS * 0.1; c.stroke();
     }
-    for (var di = 0; di < nCol; di++) dots[di].forEach(function (q) { var r = CS * 0.33; c.fillStyle = 'rgba(60,30,10,.3)'; c.beginPath(); c.arc(X(q) + 2, Y(q) + 4, r, 0, 7); c.fill(); c.fillStyle = COLS[di]; c.beginPath(); c.arc(X(q), Y(q), r, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 2; for (var k = -1; k < 2; k++) { c.beginPath(); c.arc(X(q) + k * r * 0.9 - r * 0.2, Y(q) + r * 0.5, r, 4.2, 5.6); c.stroke(); } });
+    for (var di = 0; di < nCol; di++) dots[di].forEach(function (q) { var r = CS * 0.33; c.fillStyle = 'rgba(60,30,10,.3)'; c.beginPath(); c.arc(X(q) + 2, Y(q) + 4, r, 0, 7); c.fill(); c.fillStyle = COLS[di]; c.beginPath(); c.arc(X(q), Y(q), r, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 2; c.save(); c.beginPath(); c.arc(X(q), Y(q), r, 0, 7); c.clip(); for (var k = -1; k < 2; k++) { c.beginPath(); c.arc(X(q) + k * r * 0.9 - r * 0.2, Y(q) + r * 0.5, r, 4.2, 5.6); c.stroke(); } c.restore(); });
     fx.draw(c); c.restore(); fx.drawFlash(c, W, H); ui(c); if (fx.pop) fx.pop(c, S);
   }
   // 표시와 글자, 단추: 2D와 3D 위에 똑같이 그림

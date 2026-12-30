@@ -1,195 +1,135 @@
-/* 하늘 탑 쌓기 3D 장면 (게임 규칙은 docs/tools/games/tower.js 그대로, 그림만 3D)
-   블록 앞면이 게임 평면(z=0)에 오도록 놓아서 2D 좌표·파티클 위치가 그대로 맞습니다. */
+/* 하늘 탑 쌓기 3D 장면: 바닷가 도시 한가운데서 우주까지 올라가는 탑 (게임 규칙은 docs/tools/games/tower.js, 그림은 여기)
+   - 좌표: 게임 x, z 그대로, y가 위. 한 층은 BH(44) 높이. 카메라는 (+x, +z) 쪽에서 비스듬히 내려다봄
+   - 층은 벽(상자) + 띠 + 창문 틀을 따로 묶어 그려 어떤 너비로 잘려도 창문이 고르게 놓임 */
 Arcade.G3D.define('tower', function (X) {
   'use strict';
-  var THREE = X.THREE, A = Arcade, scene = X.scene;
-  var W = 540, H = 960, BH = 44, DZ = 120;  // 블록 높이, 안쪽 깊이
-  function topY(i) { return 760 - i * BH; }
-  function hue(n) { return (n * 9 + 40) % 360; }
-  var tmpC = new THREE.Color();
-  function colFor(n, l) { return tmpC.setHSL(hue(n) / 360, 0.85, l / 100).clone(); }
+  var THREE = X.THREE, A = Arcade, scene = X.scene, BH = 44;
+  var K = A.G3D.kit(X, { seed: 19, gravity: -700, look: { sat: 1.12, con: 1.06, vig: 0.24, bloom: 0.45, th: 1.15 } }), HI = K.hi, F = K.fx, B = K.build;
+  var cam = K.cam = new THREE.PerspectiveCamera(38, 1, 60, 30000), SD = [-0.35, 0.72, 0.62];
+  var Z = K.zones([
+    { top: '#3f8fdc', hor: '#cfe6f2', bot: '#a8cbe0', sun: '#fff0cf', sk: 1.5, dir: [-0.42, 0.75, 0.62], sd: [-0.5, 0.4, -0.7], li: 3.3, lc: '#ffecca', he: 0.95, ev: 0.8, hs: '#d2e4f6', hg: '#a8a088', cd: 0.52, cc: '#ffffff', cs: '#a8bfd6', ex: 1, fd: 0.00011 },
+    { top: '#4a90d8', hor: '#f4e2c8', bot: '#d8c8b8', sun: '#ffe8b8', sk: 1.7, dir: [-0.5, 0.62, 0.65], sd: [-0.6, 0.25, -0.6], li: 3.4, lc: '#ffdca8', he: 0.95, ev: 0.8, hs: '#dce4f0', hg: '#c0a888', cd: 0.55, cc: '#fffaf0', cs: '#c8b8c0', ex: 1, fd: 0.00010 },
+    { top: '#5a5aa8', hor: '#ffc8a0', bot: '#c88a98', sun: '#ffb070', sk: 2, dir: [-0.62, 0.5, 0.6], sd: [-0.55, 0.1, -0.7], li: 3.4, lc: '#ffcaa0', he: 1.0, ev: 0.85, sa: 0.84, hs: '#e2c4d0', hg: '#b07878', cd: 0.52, cc: '#ffd2b8', cs: '#a87a98', ex: 1, fd: 0.00009, ni: 0.4 },
+    { top: '#16244e', hor: '#5a6ca8', bot: '#3a4678', sun: '#d6e2ff', sk: 0.6, dir: [-0.45, 0.72, 0.6], li: 2.0, lc: '#ccd8ff', he: 1.7, hs: '#a0acd8', hg: '#7a7498', cd: 0.5, cc: '#8c9cc8', cs: '#303c64', ex: 1.25, fd: 0.00008, ev: 1.4, ni: 1 },
+    { top: '#080c22', hor: '#28407c', bot: '#5a9cd0', sun: '#fff4e0', sk: 1.2, dir: [-0.5, 0.66, 0.62], li: 3.4, lc: '#fff2e0', he: 1.4, hs: '#8fa4d8', hg: '#5a7ab0', cd: 0.3, cc: '#8c9cc8', cs: '#303c64', ex: 1.1, fd: 0.00005, ev: 1.3, ni: 1 }], { sat: 1.26, con: 1.12 });
+  var sun = K.sun({ c: '#fff', i: 3.5, dir: [-0.42, 0.75, 0.62], area: [620, 760], far: 2800, soft: 2.2, nb: 1, bias: -0.0006 }); void SD;
+  function h1(i, k) { var x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); }
 
-  // 카메라: 오른쪽 위에서 내려다보는 느낌 (윗면·오른쪽 옆면이 보임)
-  var cam = X.planeCam(W / 2 + 150, 150, 1250);
+  /* ---------- 땅: 바닷가 도시 ---------- */
+  var solid = K.std({ vc: 1, grain: [60, 0.1, 0.08] }), glossy = K.std({ vc: 1, key: 'gl' }), leaf = K.std({ vc: 1, wind: 0.02, grain: [40, 0.2, 0.05], key: 'lf' }), fac = K.facade({ night: Z.night, scale: 1.25 }), ground = new THREE.Group(); scene.add(ground);
+  var CELL = 620, tile = K.tex(512, 512, function (x, w) { var s = w / CELL; x.fillStyle = '#6a7078'; x.fillRect(0, 0, w, w); K.grain(x, w, w, 5000, 0.14); x.fillStyle = '#c4beb2'; x.fillRect(45 * s, 45 * s, 530 * s, 530 * s); x.fillStyle = '#86a868'; x.fillRect(66 * s, 66 * s, 488 * s, 488 * s); K.grain(x, w, w, 5000, 0.12, 2); x.fillStyle = '#b8b2a6'; x.fillRect(120 * s, 120 * s, 380 * s, 380 * s); x.strokeStyle = 'rgba(255,255,255,.8)'; x.lineWidth = 2; x.setLineDash([12, 12]); x.beginPath(); x.moveTo(0, 1); x.lineTo(w, 1); x.moveTo(1, 0); x.lineTo(1, w); x.stroke(); }, { rep: true });
+  var LR = 15000, SHORE = 760, ls = new THREE.Shape(), pts = [], i, j; // 땅: x - z 가 SHORE 를 넘으면 바다
+  (function () { var L = [[-LR, LR], [LR * 0.2, LR]]; for (i = 0; i <= 40; i++) { var t = 1 - i / 40 * 2, u = t * LR; L.push([(u + SHORE) / 2 + SHORE / 2 * 0 + Math.sin(i * 1.3) * 60 + Math.sin(i * 0.5) * 130 + SHORE * 0.35, (u - SHORE) / 2 - Math.sin(i * 1.3) * 60 - Math.sin(i * 0.5) * 130 - SHORE * 0.35]); } L.push([-LR, -LR]); L.forEach(function (p, k) { ls[k ? 'lineTo' : 'moveTo'](p[0], -p[1]); }); pts = L; })();
+  var lg = new THREE.ShapeGeometry(ls), uv = lg.attributes.uv, lp = lg.attributes.position; for (i = 0; i < uv.count; i++) uv.setXY(i, lp.getX(i) / CELL + 0.5, lp.getY(i) / CELL + 0.5);
+  var land = new THREE.Mesh(lg, K.std({ map: tile, r: 0.95, key: 'lnd', fragHead: 'uniform sampler2D uNz;\n', frag: '{ float dl = length(vMapUv - .5) * 620.; float gn = texture2D(uNz, vMapUv * .11).r; diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.16, .27, .12), vec3(.34, .42, .20), gn), smoothstep(3600., 5200., dl + gn * 900.)); }' })); land.rotation.x = -Math.PI / 2; land.position.y = -2; land.receiveShadow = true; ground.add(land);
+  var bch = new THREE.Mesh(lg.clone(), K.std({ c: '#ecd9ac', r: 1 })); bch.rotation.x = -Math.PI / 2; bch.position.set(46, -7, -46); ground.add(bch);
+  var sea = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000), K.std({ c: '#2a86ac', r: 0.16, m: 0.1, grain: [900, 0.3, 0.12], key: 'sea' })); sea.rotation.x = -Math.PI / 2; sea.position.y = -14; ground.add(sea);
+  function mesh(g, m, x, y, z, o) { var q = new THREE.Mesh(g, m); q.position.set(x || 0, y || 0, z || 0); o = o || {}; q.castShadow = !!o.cast; q.receiveShadow = o.recv !== false; (o.to || ground).add(q); return q; }
+  // 광장
+  var plazaT = K.tex(1024, 1024, function (x, w) { var c = w / 2, k, r; x.fillStyle = '#d9cfbc'; x.fillRect(0, 0, w, w); for (r = 11; r > 0; r--) { x.fillStyle = r % 2 ? '#cfc2aa' : '#e4dbc8'; x.beginPath(); x.arc(c, c, r / 11 * c, 0, 7); x.fill(); } x.strokeStyle = 'rgba(120,100,80,.35)'; x.lineWidth = 2; for (r = 1; r < 22; r++) { x.beginPath(); x.arc(c, c, r / 22 * c, 0, 7); x.stroke(); } for (k = 0; k < 48; k++) { x.beginPath(); x.moveTo(c, c); x.lineTo(c + Math.cos(k / 48 * 6.283) * c, c + Math.sin(k / 48 * 6.283) * c); x.stroke(); } x.fillStyle = '#b8674a'; for (k = 0; k < 8; k++) { x.save(); x.translate(c, c); x.rotate(k / 8 * 6.283); x.beginPath(); x.moveTo(0, -w * 0.47); x.lineTo(20, -w * 0.33); x.lineTo(0, -w * 0.29); x.lineTo(-20, -w * 0.33); x.fill(); x.restore(); } K.grain(x, w, w, 9000, 0.1); }, {});
+  var pz = mesh(new THREE.CircleGeometry(300, 64), K.std({ map: plazaT, r: 0.85 }), 0, 0.5, 0); pz.rotation.x = -Math.PI / 2;
+  mesh(B().add(new THREE.TorusGeometry(302, 5, 6, 80), { c: '#e8e2d4', q: [Math.PI / 2, 0, 0] }).done(), solid, 0, 0, 0);
+  var tree = B().add(K.cyl(4, 6, 34, 7), { c: '#6a4a34', p: [0, 16, 0] }).add(K.rough(K.ball(24, 12, 9), 0.12, 0.09, 2), { c: '#4c8a3c', c2: '#8cc05a', r: 0.95, p: [0, 50, 0] }).add(K.rough(K.ball(16, 10, 8), 0.12, 0.09, 5), { c: '#4c8a3c', c2: '#8cc05a', r: 0.95, p: [15, 40, 6] }).add(K.rough(K.ball(15, 10, 8), 0.12, 0.09, 7), { c: '#4c8a3c', c2: '#8cc05a', r: 0.95, p: [-14, 42, -4] }).done();
+  var carG = B().add(K.box(46, 11, 21, 4, 2), { c: '#fff', paint: 1, r: 0.25, p: [0, 9, 0] }).add(K.box(26, 9, 18, 4, 2), { c: '#34424e', r: 0.12, p: [-2, 17, 0] }).add(K.cyl(4.6, 4.6, 22, 12), { c: '#20242a', p: [14, 4.6, 0], q: [Math.PI / 2, 0, 0] }).add(K.cyl(4.6, 4.6, 22, 12), { c: '#20242a', p: [-14, 4.6, 0], q: [Math.PI / 2, 0, 0] }).done();
+  var boatG = B().add(K.plate([[-46, 0], [-52, 16], [48, 18], [66, 20], [44, 0]], 26, 4), { c: '#fff', r: 0.3 }).add(K.box(34, 14, 18, 3, 2), { c: '#d8e4ec', p: [-12, 26, 0] }).add(K.cyl(1.4, 1.8, 96, 8), { c: '#e8e2d8', p: [10, 66, 0] }).add(K.plate([[12, 26], [12, 112], [54, 28]], 1), { c: '#ffffff', r: 0.8 }).add(K.plate([[8, 30], [8, 104], [-34, 32]], 1), { c: '#e8593c', r: 0.8 }).done();
+  var town = K.pool(new THREE.BoxGeometry(1, 1, 1), fac, 220, { color: 1, cast: 1, recv: 1 }), trees = K.pool(tree, leaf, 150, { cast: 1, recv: 1 }), cars = K.pool(carG, glossy, 26, { color: 1, cast: 1 }), boats = K.pool(boatG, glossy, 9, {});
+  var WC = ['#e8d8c0', '#d89a78', '#c8d4dc', '#b8c8a8', '#f0e4c8', '#a8b8cc', '#e0b890', '#d8c8d0'].map(function (c) { return new THREE.Color(c); }), CC = ['#e2503a', '#f4f4f0', '#3f7fc4', '#f2b83a', '#5a6470', '#4fae7a'].map(function (c) { return new THREE.Color(c); }), BL = [], TR = [];
+  for (i = -8; i <= 3; i++) for (j = -8; j <= 8; j++) { if (!i && !j) continue; var cx = i * CELL, cz = j * CELL; if (cx + cz > 700 || cx - cz > SHORE * 1.1 || cx + cz < -6800) continue; var dd = Math.hypot(cx, cz), sd = i * 17 + j * 5, n = dd < 900 ? 4 : HI ? 2 : 1; if (h1(sd, 9) < 0.12) { for (var q = 0; q < 6; q++) TR.push([cx + (h1(sd + q, 1) - 0.5) * 380, cz + (h1(sd + q, 2) - 0.5) * 380, 1 + h1(q, 3) * 0.6]); continue; }
+    for (q = 0; q < n; q++) { var ox = n > 2 ? (q % 2 - 0.5) * 210 : n > 1 ? (q - 0.5) * 220 : 0, oz = n > 2 ? ((q >> 1) - 0.5) * 210 : (h1(sd, 5) - 0.5) * 120, bh = dd < 900 ? 110 + h1(sd + q, 6) * 170 : 190 + h1(sd + q, 6) * h1(sd + q, 7) * 900 * Math.min(1, dd / 2600); BL.push([cx + ox, cz + oz, 150 + h1(sd + q, 8) * 40 + (n < 3 ? 60 : 0), bh, 150 + h1(sd + q, 4) * 40 + (n < 3 ? 80 : 0), WC[(sd * 3 + q * 5 + 800) % 8]]); }
+    TR.push([cx + 235, cz + 235, 1], [cx - 235, cz + 235, 0.9]); }
+  for (i = 0; i < 14; i++) { var ta = i / 14 * 6.283; TR.push([Math.cos(ta) * 262, Math.sin(ta) * 262, 0.8]); }
+  town.begin(); BL.slice(0, 220).forEach(function (b) { town.put(b[0], b[3] / 2, b[1], 0, 0, 0, b[2], b[3], b[4], b[5]); }); town.end(); trees.begin(); TR.slice(0, 150).forEach(function (t, k) { trees.put(t[0], 0, t[1], 0, k, 0, t[2] * 1.25); }); trees.end();
+  var hill = K.rough(new THREE.SphereGeometry(1, 40, 20), 0.14, 2.2, 3), hm = [['#7fa088', -9000, -4200, 2600, 900], ['#8aa8a0', -6400, -8600, 3000, 1250], ['#8fb0b0', 1500, -11500, 3200, 1000], ['#7f9f90', 6500, -9000, 2200, 700], ['#86a498', -11500, 1500, 2800, 1000]]; hm.forEach(function (m) { var q = mesh(hill, K.std({ c: m[0], r: 1, grain: [0.5, 0.3, 0] }), m[1], -60, m[2]); q.scale.set(m[3], m[4], m[3]); });
+  // 다리와 등대
+  (function () { var b = B(), k; b.add(K.box(3600, 16, 70), { c: '#c8ccd0', p: [0, 92, 0] }); for (k = -1; k < 2; k += 2) { b.add(K.box(34, 420, 26), { c: '#d8533a', p: [k * 620, 200, 40] }).add(K.box(34, 420, 26), { c: '#d8533a', p: [k * 620, 200, -40] }).add(K.box(34, 22, 100), { c: '#d8533a', p: [k * 620, 330, 0] }); var c = [], t; for (t = 0; t <= 12; t++) c.push(new THREE.Vector3(-620 + t / 12 * 1240, 110 + Math.pow(t / 6 - 1, 2) * 290, k * 36)); b.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(c), 30, 6, 6), { c: '#d8533a' }); for (t = 1; t < 12; t++) b.add(K.box(3, Math.pow(t / 6 - 1, 2) * 290 + 14, 3), { c: '#d8533a', p: [-620 + t / 12 * 1240, 98 + (Math.pow(t / 6 - 1, 2) * 290) / 2, k * 36] }); } var m = mesh(b.done(), solid, 2700, 0, -2900); m.rotation.y = 0.62; })();
 
-  /* 하늘: 높이 올라갈수록 노을 → 밤하늘 → 우주 */
-  var skyCv = document.createElement('canvas'); skyCv.width = 4; skyCv.height = 256;
-  var skyX = skyCv.getContext('2d'), skyTex = new THREE.CanvasTexture(skyCv);
-  if (THREE.SRGBColorSpace) skyTex.colorSpace = THREE.SRGBColorSpace;
-  scene.background = skyTex;
-  var SKY = [
-    [[0, '#0a0f2c'], [0.55, '#3b2a6b'], [0.85, '#ff7e6b'], [1, '#ffc38a']],
-    [[0, '#04061a'], [0.6, '#1c1a52'], [0.9, '#5b3a8a'], [1, '#a2558f']],
-    [[0, '#010208'], [0.7, '#070a24'], [1, '#1d1450']]
-  ];
-  function mixHex(a, b, t) { var ca = new THREE.Color(a), cb = new THREE.Color(b); return '#' + ca.lerp(cb, t).getHexString(); }
-  var skyK = -1;
-  function paintSky(alt) {
-    var k = Math.round(A.clamp(alt, 0, 1.999) * 40) / 40; if (k === skyK) return; skyK = k;
-    var i = Math.floor(k), t = k - i, a = SKY[i], b = SKY[Math.min(2, i + 1)];
-    var g = skyX.createLinearGradient(0, 0, 0, 256);
-    for (var j = 0; j < 4; j++) {
-      var sa = a[Math.min(j, a.length - 1)], sb = b[Math.min(j, b.length - 1)];
-      g.addColorStop(A.lerp(sa[0], sb[0], t), mixHex(sa[1], sb[1], t));
+  /* ---------- 탑의 층 ---------- */
+  // 창문 모양 여섯 가지: 가운데가 원점, 바깥이 +z
+  function bars(b, w, y, n, c, z) { for (var k = 0; k < n; k++) b.add(K.box(0.9, 9, 0.9), { c: c, m: 0.4, r: 0.4, p: [-w / 2 + (k + 0.5) / n * w, y + 4.5, z] }); return b.add(K.box(w, 1.6, 1.8), { c: c, m: 0.4, r: 0.4, p: [0, y + 9.4, z] }); }
+  var GL = { c: '#ffffff', paint: 1, r: 0.08, e: 0.3 }, WG = [
+    B().add(K.box(19, 25, 2.6), { c: '#f4eee0', p: [0, 0, 0.6] }).add(K.box(14.6, 20.6, 1.2), GL).add(K.box(14.6, 20.6, 0.8), Object.assign({ p: [0, 0, 1.8] }, GL)).add(K.box(1.4, 20.6, 1), { c: '#f4eee0', p: [0, 0, 2.6] }).add(K.box(14.6, 1.4, 1), { c: '#f4eee0', p: [0, 2, 2.6] }).add(K.box(22, 2.4, 5), { c: '#e8dcc4', p: [0, -13, 2] }).add(K.box(21, 3, 4), { c: '#e8dcc4', p: [0, 13.4, 1.4] }),
+    bars(B().add(K.box(20, 29, 2), { c: '#ffffff', p: [0, -1.6, 0.6] }).add(K.box(17, 26, 1), Object.assign({ p: [0, -1.6, 1.4] }, GL)).add(K.box(1.2, 26, 0.8), { c: '#ffffff', p: [0, -1.6, 2.2] }).add(K.box(25, 2.2, 13), { c: '#f4f4f0', p: [0, -17, 6] }), 24, -16, 8, '#ffffff', 11.6),
+    B().add(K.box(29, 33, 1.2), Object.assign({ p: [0, 0, 0.6] }, GL)).add(K.box(1.8, 34, 3), { c: '#e8eef2', m: 0.7, r: 0.3, p: [-14.4, 0, 1] }).add(K.box(29, 1.4, 2.2), { c: '#e8eef2', m: 0.7, r: 0.3, p: [0, -6, 1] }),
+    bars(B().add(K.plate([[-9, -15], [-9, 6], [-7, 11.4], [-3.6, 14.4], [0, 15.4], [3.6, 14.4], [7, 11.4], [9, 6], [9, -15]], 2.4, 0.5), { c: '#ffffff', p: [0, 0, 0.8] }).add(K.plate([[-6.6, -14], [-6.6, 5.4], [-5, 9.4], [-2.6, 11.8], [0, 12.6], [2.6, 11.8], [5, 9.4], [6.6, 5.4], [6.6, -14]], 1, 0), Object.assign({ p: [0, 0, 2.6] }, GL)).add(K.box(24, 2, 9), { c: '#fff6e4', p: [0, -16.6, 4] }), 23, -15.8, 6, '#d8a840', 7.6),
+    B().add(K.box(11, 31, 1.2), Object.assign({ p: [0, 0, 0.6] }, GL)).add(K.box(3.4, 36, 5), { c: '#e8c060', m: 0.75, r: 0.3, p: [-9.4, 0, 1.6] }).add(K.box(3.4, 36, 5), { c: '#e8c060', m: 0.75, r: 0.3, p: [9.4, 0, 1.6] }).add(K.plate([[-7, 0], [0, 8], [7, 0], [0, -3]], 3, 0.4), { c: '#e8c060', m: 0.75, r: 0.3, p: [0, -15, 2] }),
+    B().add(K.torus(9.6, 2.4, 10, 26), { c: '#f08a3a', r: 0.35, p: [0, 1, 1.2] }).add(K.ball(9, 18, 12), Object.assign({ p: [0, 1, 0], s: [1, 1, 0.34] }, GL)).add(K.box(3, 30, 2.4), { c: '#aab4c0', m: 0.6, r: 0.35, p: [-14.4, 0, 0.6] }).add(K.cyl(1.6, 1.6, 2, 8), { c: '#5a6470', p: [-14.4, 9, 2.4], q: [Math.PI / 2, 0, 0] })].map(function (b) { return b.done(); });
+  var PITCH = [36, 34, 30, 32, 27, 33], WALL = [['#b4543a', '#e2d2b4'], ['#f2c078', '#ece8e0'], ['#a8c0ce', '#dfe8ee'], ['#eed9b4', '#d09c34'], ['#2f8f84', '#e8c060'], ['#e6eaf0', '#f08a3a']], ALT = ['#e8785a', '#f2b48c', '#9fd0b4', '#f4d06a', '#8cbce0'], brick = K.std({ vc: 1, key: 'brk', vertHead: 'varying vec3 vBP; varying vec3 vBN; varying float vBK;\n', vert: ' vBP = position * vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); vBN = normal; vBK = instanceColor.r / max(.01, instanceColor.b);', fragHead: 'varying vec3 vBP; varying vec3 vBN; varying float vBK; uniform sampler2D uNz;\n',
+    frag: '{ vec2 q = abs(vBN.x) > .5 ? vBP.zy : abs(vBN.z) > .5 ? vBP.xy : vBP.xz; float n = texture2D(uNz, q * .012).r; diffuseColor.rgb *= .86 + .28 * n; if (abs(vBN.y) < .5) { float br = smoothstep(3.2, 3.8, vBK) * (1. - smoothstep(6.4, 6.6, vBK)); vec2 b = q / vec2(9., 4.4); b.x += .5 * mod(floor(b.y), 2.); vec2 f = fract(b), w = fwidth(b) + .001; float m = max(1. - smoothstep(.06, .06 + w.x, min(f.x, 1. - f.x)), 1. - smoothstep(.10, .10 + w.y, min(f.y, 1. - f.y))); float id = texture2D(uNz, (floor(b) + .5) / 256.).a; diffuseColor.rgb *= mix(1., .84 + .32 * id, br); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .52, .44), m * br * .6 * smoothstep(1.2, .3, max(w.x, w.y))); } }' });
+  var cube = B().add(new THREE.BoxGeometry(1, 1, 1), { c: '#ffffff', paint: 1, r: 0.82 }).done(), metal = B().add(new THREE.BoxGeometry(1, 1, 1), { c: '#ffffff', paint: 1, r: 0.3, m: 0.7, e: 0.22 }).done(), SH = { cast: 1, recv: 1, color: 1 }, walls = K.pool(cube, brick, 60, SH), gold = K.pool(metal, glossy, 30, SH), trims = K.pool(cube.clone(), K.std({ vc: 1, key: 'trm', grain: [0.7, 0.05, 0.05] }), 220, SH), win = WG.map(function (g) { return K.pool(g, glossy, HI ? 340 : 240, { color: 1, recv: 1 }); });
+  var lump = K.pool(new THREE.BoxGeometry(1, 1, 1), fac, 70, SH);
+  var C = new THREE.Color(), C2 = new THREE.Color(), GD = new THREE.Color('#ffc020'), GT = new THREE.Color('#fff2c0'), TP = new THREE.Color(), nightK = 0;
+  function theme(n) { return Math.floor(Math.max(0, n - 1) / 10) % 6; }
+  function rail(b, y) { // 테라스 난간과 화분
+    var hw = b.w / 2 + 6, hd = b.d / 2 + 6; C2.set('#f4f0e6'); trims.put(b.x, y + 14, b.z + hd, 0, 0, 0, hw * 2, 2, 2, C2); trims.put(b.x + hw, y + 14, b.z, 0, 0, 0, 2, 2, hd * 2, C2); for (var k = 0; k <= 8; k++) { trims.put(b.x - hw + k / 8 * hw * 2, y + 7, b.z + hd, 0, 0, 0, 1.6, 14, 1.6, C2); trims.put(b.x + hw, y + 7, b.z - hd + k / 8 * hd * 2, 0, 0, 0, 1.6, 14, 1.6, C2); } }
+  function floorAt(b, y, full, rx, rz) { // 한 층: full이면 창문까지
+    var t = theme(b.n), k, n, u; if (b.gold) { C.copy(GD); TP.copy(GT); } else { C.set(b.n ? (t === 1 ? ALT[b.n % 5] : WALL[t][0]) : '#a8a094'); TP.set(b.n ? WALL[t][1] : '#ddd6c8'); if (t === 0 && b.n) C.offsetHSL((h1(b.n, 1) - 0.5) * 0.015, 0, (h1(b.n, 2) - 0.5) * 0.05); }
+    (b.gold ? gold : full || rx || rz || !b.n ? walls : lump).put(b.x, y + 19, b.z, rx || 0, 0, rz || 0, b.w, 38, b.d, C); if (rx || rz) return; trims.put(b.x, y + 41, b.z, 0, 0, 0, b.w + (b.ter ? 14 : 7), 6, b.d + (b.ter ? 14 : 7), TP); if (full && deck) trims.put(b.x, y + 44, b.z, 0, 0, 0, Math.max(4, b.w - 5), 1.2, Math.max(4, b.d - 5), b.gold ? GD : DK[t]); if (!b.n) { trims.put(b.x, y + 4, b.z, 0, 0, 0, b.w + 26, 8, b.d + 26, TP); } if (!full) return;
+    if (t === 3 || t === 0) trims.put(b.x, y + 1.6, b.z, 0, 0, 0, b.w + 3.4, 3.2, b.d + 3.4, TP);
+    var W = win[b.n ? t : 0], pi = PITCH[t]; n = Math.max(b.w > 24 ? 1 : 0, Math.floor((b.w - 6) / pi)); for (k = 0; k < n; k++) { u = b.x - b.w / 2 + (k + 0.5) / n * b.w; W.put(u, y + 20.5, b.z + b.d / 2, 0, 0, 0, 1, null, null, glass(b.n, k, 0)); }
+    n = Math.max(b.d > 24 ? 1 : 0, Math.floor((b.d - 6) / pi)); for (k = 0; k < n; k++) { u = b.z - b.d / 2 + (k + 0.5) / n * b.d; W.put(b.x + b.w / 2, y + 20.5, u, 0, Math.PI / 2, 0, 1, null, null, glass(b.n, k, 50)); }
+  }
+  var deck = false, DK = ['#b98d62', '#c9a27a', '#8fa3ae', '#c8b088', '#7aa89c', '#9aa6b8'].map(function (c) { return new THREE.Color(c); }), gls = new THREE.Color(), DAY = new THREE.Color('#3f6f8e'), DAY2 = new THREE.Color('#6fa0b8'), LIT = new THREE.Color('#ffc870').multiplyScalar(2.6), DRK = new THREE.Color('#26385a');
+  function glass(n, k, s) { var r = h1(n * 13 + k, 3 + s); gls.copy(DAY).lerp(DAY2, r).lerp(DRK, nightK * 0.8); if (h1(n * 7 + k, 9 + s) < 0.16 + nightK * 0.42) gls.lerp(LIT, 0.25 + nightK * 0.75); return gls; }
+  // 크레인
+  var hook = B().add(K.box(34, 26, 24, 5, 2), { c: '#f4b21c', r: 0.35 }).add(K.box(35, 5, 25), { c: '#2f3640', p: [0, -5, 0] }).add(K.torus(9, 2.6, 8, 20, 4.4), { c: '#59636f', m: 0.8, r: 0.3, p: [0, -20, 0], q: [0, 0, 2.4] }).add(K.cyl(8, 8, 26, 16), { c: '#59636f', m: 0.7, r: 0.3, p: [0, 12, 0], q: [Math.PI / 2, 0, 0] }).done(), hk = new THREE.Mesh(hook, glossy); hk.castShadow = true; scene.add(hk);
+  var rope = K.pool(new THREE.CylinderGeometry(1, 1, 1, 6), K.std({ c: '#3a424c', r: 0.6 }), 10, {}), V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), E = new THREE.Euler();
+  function line(a, b, r) { V1.copy(b).sub(a); var l = V1.length(); Q.setFromUnitVectors(UP, V1.multiplyScalar(1 / l)); E.setFromQuaternion(Q); rope.put((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2, E.x, E.y, E.z, r, l, r); }
+  var frame = K.pool(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffd23a').multiplyScalar(1.5), transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false }), 12, {});
+
+  /* ---------- 하늘의 것들 ---------- */
+  var cloudG = (function () { var b = B(); [[0, 4, 0, 40], [38, -4, 8, 29], [-37, -3, 6, 31], [66, -14, 0, 19], [-66, -13, 2, 21], [17, 22, -8, 28], [-16, 20, -6, 27], [20, -12, 20, 24], [-20, -13, 19, 25], [48, 10, -8, 21], [-46, 11, -8, 22]].forEach(function (q) { b.add(K.ball(q[3], 13, 9), { c: '#ffffff', paint: 1, r: 1, p: [q[0], q[1], q[2]] }); }); return b.done(); })();
+  var clouds = K.pool(cloudG, K.std({ vc: 1, r: 1, key: 'cd' }), 44, { color: 1 }), balG = B(); (function () { var R = [], k; for (k = 0; k <= 16; k++) { var a = k / 16 * Math.PI; R.push([Math.sin(a) * 46 * (1 - Math.max(0, k - 9) * 0.02) + 0.01, 52 + Math.cos(a) * -56]); } balG.add(K.lathe(R, 24), { c: '#ffffff', paint: 1, r: 0.7 }); for (k = 0; k < 6; k++) balG.add(K.ball(47.4, 5, 14).scale(0.16, 1.13, 1), { c: '#fff6e4', r: 0.7, p: [0, 52, 0], q: [0, k * 0.5236, 0] }); balG.add(K.box(18, 14, 18, 3, 1), { c: '#a8703a', p: [0, -26, 0] }); for (k = 0; k < 4; k++) balG.add(K.cyl(0.7, 0.7, 26, 5), { c: '#5a4634', p: [(k % 2 - 0.5) * 16, -8, ((k >> 1) - 0.5) * 16] }); })();
+  var bal = K.pool(balG.done(), solid, 8, { color: 1 }), plane = mesh(B().add(new THREE.CapsuleGeometry(13, 110, 6, 16), { c: '#ffffff', r: 0.3, q: [0, 0, Math.PI / 2] }).add(K.plate([[14, 8], [-14, 82], [-28, 82], [-14, 8]], 3, 1), { c: '#e8eef4', q: [Math.PI / 2, 0, 0], p: [6, -3, 0] }).add(K.plate([[14, -8], [-14, -82], [-28, -82], [-14, -8]], 3, 1), { c: '#e8eef4', q: [Math.PI / 2, 0, 0], p: [6, -3, 0] }).add(K.plate([[-44, 8], [-66, 40], [-76, 40], [-70, 6]], 3, 1), { c: '#e2503a' }).add(K.box(18, 2, 52), { c: '#e2503a', p: [-62, 8, 0] }).done(), glossy, 0, 0, 0, { to: scene });
+  var sat = B().add(K.box(34, 34, 40, 3, 2), { c: '#e8c060', m: 0.7, r: 0.35 }).add(K.box(90, 2, 34), { c: '#2f4f9a', m: 0.4, r: 0.2, p: [68, 0, 0] }).add(K.box(90, 2, 34), { c: '#2f4f9a', m: 0.4, r: 0.2, p: [-68, 0, 0] }).add(new THREE.SphereGeometry(20, 16, 8, 0, 6.3, 0, 1.1), { c: '#f0f4f8', r: 0.4, p: [0, -30, 0] }).done(), sats = [0, 1, 2].map(function () { return mesh(sat, glossy, 0, 0, 0, { to: scene }); });
+  var stG = new THREE.BufferGeometry(), sp = []; for (i = 0; i < 700; i++) { var a1 = h1(i, 1) * 6.283, y1 = h1(i, 2) * 1.5 - 0.35, r1 = 20000; sp.push(Math.cos(a1) * r1, y1 * r1 * 0.8, Math.sin(a1) * r1); } stG.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); var stM = new THREE.PointsMaterial({ color: '#fff6e8', size: 2.4, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, fog: false, toneMapped: false }), stars = new THREE.Points(stG, stM); stars.frustumCulled = false; scene.add(stars);
+  var moon = new THREE.Mesh(K.rough(new THREE.SphereGeometry(900, 40, 28), 0.02, 0.006, 4), K.std({ c: '#e8e4d8', r: 1, grain: [500, 0.5, 0] })); moon.material.fog = false; scene.add(moon); // 지구: 아주 높이 올라가면 도시 대신 둥근 지구가 보임
+  var earthG = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, fog: false, uniforms: { uO: { value: 0 }, uNz: { value: K.noise }, uTm: K.time, uD: { value: new THREE.Vector3(-0.42, 0.75, 0.62).normalize() } }, vertexShader: 'varying vec3 vN; varying vec3 vP; varying vec3 vV; void main(){ vP = normalize(position); vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: 'uniform float uO, uTm; uniform vec3 uD; uniform sampler2D uNz; varying vec3 vN; varying vec3 vP; varying vec3 vV; float fb(vec2 p){ return texture2D(uNz, p).r * .55 + texture2D(uNz, p * 2.7 + .3).g * .3 + texture2D(uNz, p * 7.1 + .6).b * .15; } void main(){ vec2 q = vP.xz * .85; float l = fb(q + .13), d = fb(q * 1.3 + uTm * .0012 + .5); vec3 c = mix(vec3(.05, .22, .48), vec3(.10, .40, .62), smoothstep(.40, .5, l)); c = mix(c, vec3(.30, .46, .22), smoothstep(.52, .56, l)); c = mix(c, vec3(.62, .54, .36), smoothstep(.60, .70, l)); c = mix(c, vec3(1.), smoothstep(.50, .68, d) * .85); float nl = max(0., dot(normalize(vN), uD)); float f = pow(1. - max(0., dot(normalize(vN), vV)), 3.); c = c * (.18 + nl * 1.05) + vec3(.35, .65, 1.) * f * .9; gl_FragColor = vec4(c, uO); }' }), earth = new THREE.Mesh(new THREE.SphereGeometry(14000, 96, 64), earthG); scene.add(earth);
+
+  /* ---------- 게임이 알려 준 일 ---------- */
+  var kick = 0, squash = 0, flashT = 0, fb = null, topY = 0, COL = ['#ffd23f', '#e8432f', '#2f8fd0', '#3fae6a', '#ffffff'];
+  function events(L) {
+    while (L && L.length) {
+      var e = L.shift(), y = (e.n || 0) * BH, k, u, n; if (e.t === 'reset') { F.clear(); topY = BH; } else if (e.t === 'place') {
+        squash = 1; kick = e.perfect ? 0.5 : 0.25; n = HI ? 9 : 6; for (k = 0; k < n; k++) { u = (k / (n - 1) - 0.5); F.puff(e.x + u * e.w, y + 2, e.z + e.d / 2 + 4, { c: '#efe6d8', s: 10, s2: 32, l: 0.5, vx: u * 70, vy: 8, vz: 90, a: 0.5 }); F.puff(e.x + e.w / 2 + 4, y + 2, e.z + u * e.d, { c: '#efe6d8', s: 10, s2: 32, l: 0.5, vx: 90, vy: 8, vz: u * 70, a: 0.5 }); }
+        if (e.perfect) { fb = { x: e.x, z: e.z, w: e.w, d: e.d, y: y + 2 }; flashT = 1; F.ring(e.x, y + 4, e.z, Math.max(e.w, e.d) * (1.05 + Math.min(e.combo, 8) * 0.06), e.gold ? '#ffd23f' : '#fff0b8', 0.5, 1, 1.4); for (k = 0; k < 8 + Math.min(12, e.combo * 2); k++) { u = Math.random() - 0.5; if (k % 2) F.spark(e.x + u * e.w, y + 6, e.z + e.d / 2, u * 160, 160 + Math.random() * 220, 90, '#ffe08a', 0.6, 3, 0.8); else F.spark(e.x + e.w / 2, y + 6, e.z + u * e.d, 90, 160 + Math.random() * 220, u * 160, '#ffe08a', 0.6, 3, 0.8); } if (e.gold) F.shards(1, e.x, y + 50, e.z, 16, 320, 6, ['#ffd23f', '#fff2c0'], 1.3, 160); }
+        else { var X = e.ax === 'x', s = e.off > 0 ? 1 : -1; for (k = 0; k < 10; k++) { u = Math.random() - 0.5; F.shard(1, X ? e.x + s * e.w / 2 : e.x + u * e.w, y + Math.random() * 36, X ? e.z + u * e.d : e.z + s * e.d / 2, X ? s * (60 + Math.random() * 120) : u * 90, 60 + Math.random() * 120, X ? u * 90 : s * (60 + Math.random() * 120), 5 + Math.random() * 5, WALL[theme(e.n)][k % 2], 1.2); } } }
+      else if (e.t === 'mile' || e.t === 'best') { F.shards(2, e.x, y + 90, e.z, 60, 420, 11, COL, 2.4, 260); F.ring(e.x, y + 40, e.z, 360, '#ffe08a', 0.8, 1, 1.5); kick = 1; K.look.flash = [1, 0.97, 0.88, 0.28]; }
+      else if (e.t === 'lucky') F.ring(0, topY + 60, 0, 200, '#ffd23f', 0.6, 1, 1.3); else if (e.t === 'saved') { F.ring(0, topY + 40, 0, 300, '#ffc070', 0.5, 1, 1.3); kick = 0.8; } else if (e.t === 'miss') kick = 1; else if (e.t === 'crash') { for (k = 0; k < 8; k++) F.puff(e.x + (Math.random() - 0.5) * 60, 10, e.z + (Math.random() - 0.5) * 60, { c: '#d8ccb8', s: 26, s2: 100, l: 0.9, vx: (Math.random() - 0.5) * 160, vy: 40, vz: (Math.random() - 0.5) * 160, a: 0.6 }); F.shards(1, e.x, 20, e.z, 12, 260, 9, ['#c8694a', '#e8dcc4'], 1.3, 160); }
     }
-    skyX.fillStyle = g; skyX.fillRect(0, 0, 4, 256); skyTex.needsUpdate = true;
   }
 
-  /* 빛 */
-  var hemi = new THREE.HemisphereLight(0xbfd4ff, 0x40205a, 0.9); scene.add(hemi);
-  var sun = new THREE.DirectionalLight(0xffe2c0, 2.0);
-  sun.position.set(-500, 700, 700); scene.add(sun); scene.add(sun.target);
-  if (X.shadows) {
-    sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
-    var sc = sun.shadow.camera; sc.left = -520; sc.right = 520; sc.top = 700; sc.bottom = -700; sc.near = 10; sc.far = 3000;
-    sun.shadow.bias = -0.0015; sun.shadow.normalBias = 1.5;
+  /* ---------- 매 프레임 ---------- */
+  var DEMO = [], cy = 0, az = 0, zoom = 0, sway = 0, PA = new THREE.Vector3(), PB = new THREE.Vector3(), lastEnd = 0; for (i = 0; i < 9; i++) DEMO.push({ x: i % 2 ? h1(i, 1) * 10 - 5 : 0, z: i % 2 ? 0 : h1(i, 2) * 10 - 5, w: 200 - i * 4, d: 200 - i * 4, n: i, gold: i === 7, f: 0 });
+  function update(s, dt, o, tm) {
+    if (s.state === 'paused') dt = 0; var ready = s.state === 'ready' || !s.stack, L = ready ? DEMO : s.stack, top = L[L.length - 1], n = L.length, i, k, b, y, a, landW = X.S.W > X.S.H; events(s.ev); topY = n * BH;
+    var end = !ready && s.end > 0, full = end && s.end < 2.7 || s.state === 'over'; if (s.state === 'over' && !ready) end = true; zoom = K.damp(zoom, full ? 1 : 0, full ? 2.2 : 6, dt); if (!end && lastEnd) { zoom = 0; cy = 0; } lastEnd = end;
+    // 높이에 따라 하늘이 바뀜
+    var fl = ready ? 2 : s.floors, zf = A.clamp(fl < 12 ? fl / 24 : fl < 28 ? 0.5 + (fl - 12) / 32 : fl < 60 ? 1 + (fl - 28) / 16 : 3 + (fl - 60) / 25, 0, 4), z0 = Math.min(3, Math.floor(zf)); sway = K.damp(sway, zf, 1.5, dt); z0 = Math.min(3, Math.floor(sway)); Z.set(z0, z0 + 1, sway - z0); nightK = Z.night.value;
+    cy = K.damp(cy, topY, 5, dt); if (Math.abs(cy - topY) > 600) cy = topY; var spc = A.clamp((cy - 3000) / 1400, 0, 1);
+    walls.begin(); lump.begin(); gold.begin(); trims.begin(); win.forEach(function (w) { w.begin(); }); rope.begin(); frame.begin(); clouds.begin(); bal.begin();
+    var vis = Math.round(A.lerp(17, 40, zoom)), from = Math.max(0, n - vis), det = Math.round(A.lerp(15, HI ? 30 : 20, zoom)), step = 1; for (i = from; i < n; i++) { b = L[i]; y = b.n * BH + (b.f || 0) * 14 - (i === n - 1 && squash > 0 ? Math.sin(squash * 3.14) * 2.4 : 0); deck = i > n - 3 || !!b.ter; floorAt(b, y, i > n - 1 - det); if (b.ter && i > n - 9) rail(b, y + BH); }
+    // 전체 탑을 보여 줄 때 아래쪽 층은 큰 덩어리로 그림
+    if (zoom > 0.02 || n > vis) for (i = 0; i < from; i += 5) { b = L[Math.min(from - 1, i + 2)]; var hN = Math.min(5, from - i); C.set(b.n ? (theme(b.n) === 1 ? ALT[b.n % 5] : WALL[theme(b.n)][0]) : '#a8a094'); if (i > from - 25 || zoom > 0.02) { lump.put(b.x, (L[i].n + hN / 2) * BH, b.z, 0, 0, 0, b.w, hN * BH, b.d, C); TP.set(WALL[theme(b.n)][1]); trims.put(b.x, (L[i].n + hN) * BH - 3, b.z, 0, 0, 0, b.w + 7, 6, b.d + 7, TP); } }
+    void step;
+    var c = ready ? null : s.cur; hk.visible = !!c || ready; var hx, hz, hy; if (c) { y = c.n * BH + 16; deck = true; floorAt(c, y, true); hx = c.x - c.dir * (c.ax === 'x' ? 10 : 0); hz = c.z - c.dir * (c.ax === 'z' ? 10 : 0); hy = y + 178; hk.position.set(hx, hy, hz); hk.rotation.y = Math.PI / 4; for (i = 0; i < 4; i++) { PA.set(c.x + (i % 2 ? 0.42 : -0.42) * c.w, y + BH, c.z + (i > 1 ? 0.42 : -0.42) * c.d); PB.set(hx, hy - 22, hz); line(PA, PB, 1.3); } PA.set(hx, hy + 12, hz); PB.set(hx + (hx - 0) * 0.1, hy + 1500, hz); line(PA, PB, 2); if (s.lucky > 0) { frm(c, y - 1, 1); } }
+    else if (ready) { hk.position.set(Math.sin(tm * 0.8) * 60, topY + 150, 0); PA.copy(hk.position); PB.copy(PA); PB.y += 1500; line(PA, PB, 2); }
+    if (flashT > 0) { flashT -= dt * 2.4; if (fb && flashT > 0) frm({ x: fb.x, z: fb.z, w: fb.w + (1 - flashT) * 26, d: fb.d + (1 - flashT) * 26 }, fb.y, flashT); } squash = Math.max(0, squash - dt * 6);
+    if (!ready) s.chips.forEach(function (q) { floorAt(q, q.y, false, q.ax === 'z' ? q.a * q.s : 0.001, q.ax === 'x' ? -q.a * q.s : 0); });
+    if (!ready && s.bestF > 4 && s.floors <= s.bestF && s.bestF - s.floors < 9) { y = (s.bestF + 1) * BH; for (k = 0; k < 2; k++) { C2.set(k ? '#ffffff' : '#e8432f'); trims.put(top.x + 170, y + 16 - k * 9, top.z - 60, 0, 0, 0, 40, 9, 2, C2); } C2.set('#8a94a0'); trims.put(top.x + 150, y - 40, top.z - 60, 0, 0, 0, 3, 130, 3, C2); }
+    // 구름, 풍선, 비행기, 위성
+    C.set('#ffffff').lerp(Z.hor, 0.35 + nightK * 0.4); for (i = 0; i < (HI ? 40 : 26); i++) { y = 420 + i * 105 + h1(i, 1) * 60; if (y > 4600) continue; a = h1(i, 2) * 3.4 + 2.2 + tm * 0.004 * (i % 3 + 1); var rr = 420 + h1(i, 3) * 1500, near = i % 5 === 0; if (near) { rr = 330; a = i % 2 ? 3.9 + 1.15 : 3.9 - 1.15; } clouds.put(Math.cos(a) * rr, y, Math.sin(a) * rr, 0, a, 0, 1 + h1(i, 4) * 2.2 * (near ? 0.4 : 1), 0.8 + h1(i, 5) * 1.2 * (near ? 0.5 : 1), null, C); }
+    for (i = 0; i < 7; i++) { a = 3.93 + (h1(i, 6) - 0.5) * 1.9 + Math.sin(tm * 0.05 + i) * 0.1; rr = 520 + h1(i, 7) * 900; bal.put(Math.cos(a) * rr, 380 + i * 210 + Math.sin(tm * 0.5 + i * 2) * 18, Math.sin(a) * rr, 0, tm * 0.1 + i, Math.sin(tm * 0.7 + i) * 0.04, 0.9 + h1(i, 8) * 0.5, null, null, C2.set(COL[i % 4])); }
+    var pt = (tm * 0.05) % 1; plane.visible = cy < 3400; plane.position.set(-1400 + (pt - 0.5) * 4200, 1500, -1400 - (pt - 0.5) * 4200); plane.rotation.set(0, Math.PI / 4, 0.04); plane.scale.setScalar(1.5);
+    sats.forEach(function (q, k) { q.visible = cy > 2400; a = 3.93 + Math.sin(tm * 0.03 + k * 2.1) * 0.6; q.position.set(Math.cos(a) * (620 + k * 260), 3300 + k * 620 + Math.sin(tm * 0.3 + k) * 20, Math.sin(a) * (620 + k * 260)); q.rotation.set(0.4, tm * 0.2 + k, 0.3); });
+    stM.opacity = A.clamp((sway - 2.2) * 0.8, 0, 1); stars.visible = stM.opacity > 0.01; stars.position.set(0, cy, 0); moon.visible = sway > 1.8; moon.position.set(-9500, cy + 2300, -14500); earthG.uniforms.uO.value = spc; earth.visible = spc > 0.01; earth.position.set(-3500, cy - 15600 - 400, -3500); ground.visible = spc < 0.99 || zoom > 0.3;
+    if (!ready && s.wind > 0 && dt && Math.random() < dt * (10 + s.wind * 30)) { a = (Math.random() - 0.5) * 700; F.spark(-420, topY + Math.random() * 300 - 80, a, 900, 0, 60, '#e8f2ff', 0.7, 2.2, 0); }
+    K.tick(dt); walls.end(); lump.end(); gold.end(); trims.end(); win.forEach(function (w) { w.end(); }); rope.end(); frame.end(); clouds.end(); bal.end();
+    // 카메라
+    kick = Math.max(0, kick - dt * 5); az = Math.PI / 4 + Math.sin(tm * 0.13) * 0.05 + zoom * tm * 0 + zoom * 0.35; var asp = X.S.W / X.S.H, need = 640, fv = 38 * Math.PI / 180, dist = need / 2 / Math.tan(fv / 2) / Math.min(asp, 1.02) * (1 - kick * 0.012); if (landW) dist = 1000; var H = n * BH, d2 = Math.max(dist, Math.min(6200, H * 0.62 / Math.tan(fv / 2) + 500)), dz = A.lerp(dist, d2, zoom), pit = A.lerp(0.40, 0.12, zoom), ly = A.lerp(cy + (landW ? 70 : 110), Math.max(cy - d2 * 0.3, H * 0.5), zoom);
+    cam.aspect = asp; cam.position.set(Math.cos(az) * Math.cos(pit) * dz + o[0], ly + Math.sin(pit) * dz + o[1], Math.sin(az) * Math.cos(pit) * dz); cam.lookAt(o[0] * 0.5, ly + o[1] * 0.5, 0); cam.updateProjectionMatrix(); cam.projectionMatrix.elements[9] = A.lerp(0.10, 0, zoom); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); cam.updateMatrixWorld(); sun.follow(0, A.lerp(cy - 60, Math.max(200, cy - 200), zoom), 0);
   }
-  var rim = new THREE.DirectionalLight(0x9be7ff, 0.7); rim.position.set(600, 200, -400); scene.add(rim);
-  var amb = new THREE.AmbientLight(0x30244a, 0.6); scene.add(amb);
-
-  /* 별 (높이 올라갈수록 보임) */
-  var stars = X.stars(X.level >= 2 ? 500 : 250, [3200, 5200], [-1600, -900], 6);
-  stars.material.opacity = 0; scene.add(stars);
-
-  /* 먼 도시 실루엣 + 창문 불빛 */
-  var cityTex = X.canvasTex(1024, 256, function (x, w, h) {
-    x.clearRect(0, 0, w, h);
-    for (var layer = 0; layer < 2; layer++) {
-      var bx = 0;
-      while (bx < w) {
-        var bw = 30 + Math.random() * 60, bh = (layer ? 60 : 110) + Math.random() * (layer ? 90 : 130);
-        x.fillStyle = layer ? '#1c1236' : '#120a24'; x.fillRect(bx, h - bh, bw, bh);
-        for (var wy = h - bh + 8; wy < h - 6; wy += 11) for (var wx = bx + 5; wx < bx + bw - 6; wx += 9) {
-          if (Math.random() < (layer ? 0.18 : 0.3)) { x.fillStyle = Math.random() < 0.8 ? 'rgba(255,214,140,.9)' : 'rgba(150,220,255,.9)'; x.fillRect(wx, wy, 4, 5); }
-        }
-        bx += bw + 2;
-      }
-    }
-  });
-  // 멀리(z=-1500) 있어서 원근 때문에 천천히 움직임: 올라갈수록 도시가 발아래로 멀어짐
-  var city = new THREE.Mesh(new THREE.PlaneGeometry(2600, 700), new THREE.MeshBasicMaterial({ map: cityTex, transparent: true, depthWrite: false }));
-  city.position.set(420, -(1250 + 350), -1500); scene.add(city);
-  var haze = new THREE.Mesh(new THREE.PlaneGeometry(2600, 500), new THREE.MeshBasicMaterial({ map: X.gradTex([[0, 'rgba(255,150,120,0)'], [0.6, 'rgba(255,140,110,.35)'], [1, 'rgba(120,60,140,.0)']]), transparent: true, depthWrite: false }));
-  haze.position.set(420, -(1250 + 60), -1450); scene.add(haze);
-
-  /* 받침대 */
-  var base = new THREE.Mesh(X.roundBox(300, 420, DZ + 60, 8, 2), X.std(0x3a2a66, { r: 0.4, m: 0.4, e: 0x1a1030 }));
-  base.position.set(W / 2, -(topY(0) + BH + 210), -DZ / 2); base.receiveShadow = true; scene.add(base);
-  var baseLine = new THREE.Mesh(new THREE.BoxGeometry(304, 3, DZ + 64), X.basic(0xffe066, { add: true, o: 0.8 }));
-  baseLine.position.set(W / 2, -(topY(0) + BH) - 2, -DZ / 2); scene.add(baseLine);
-
-  /* 구름 (반투명 스프라이트, 여러 깊이) */
-  var cloudTex = X.canvasTex(256, 128, function (x, w, h) {
-    for (var i = 0; i < 14; i++) {
-      var cx = 40 + Math.random() * 176, cy = 64 + (Math.random() - 0.5) * 30, r = 26 + Math.random() * 30;
-      var g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-      x.fillStyle = g; x.fillRect(0, 0, w, h);
-    }
-  });
-  var clouds = [];
-  for (var ci = 0; ci < (X.level >= 2 ? 14 : 8); ci++) {
-    var cm = new THREE.SpriteMaterial({ map: cloudTex, transparent: true, opacity: 0.5, depthWrite: false, color: 0xffe6f0 });
-    var cs = new THREE.Sprite(cm), z = -200 - Math.random() * 1100;
-    cs.scale.set(420 + Math.random() * 300, 160 + Math.random() * 80, 1);
-    cs.position.set(Math.random() * 1600 - 500, -(Math.random() * 3000) + 600, z);
-    cs.userData.v = 8 + Math.random() * 18; clouds.push(cs); scene.add(cs);
-  }
-
-  /* 블록 */
-  var group = new THREE.Group(); scene.add(group);
-  var geoCache = {};
-  function geo(w) {
-    var k = Math.round(w); if (geoCache[k]) return geoCache[k];
-    return (geoCache[k] = X.roundBox(Math.max(4, k), BH, DZ, 3, 2));
-  }
-  function mat(n) {
-    return new THREE.MeshStandardMaterial({ color: colFor(n, 55), roughness: 0.3, metalness: 0.1, emissive: colFor(n, 40), emissiveIntensity: 0.3 });
-  }
-  function makeBlock(n, w) {
-    var m = new THREE.Mesh(geo(w), mat(n)); m.castShadow = X.shadows; m.receiveShadow = X.shadows;
-    // 윗면 앞 모서리 빛줄기
-    var edge = new THREE.Mesh(new THREE.BoxGeometry(1, 2, 2), X.basic(0xffffff, { add: true, o: 0.55 }));
-    edge.position.set(0, BH / 2 - 1, DZ / 2); edge.scale.x = Math.max(4, w) - 6; m.add(edge);
-    m.userData = { n: n, w: w, flash: 0 };
-    return m;
-  }
-  function place(m, x, y, w) { m.position.set(x + w / 2, -(y + BH / 2), -DZ / 2); }
-  var built = [];      // stack 인덱스 → 메시
-  var moving = null, ghost = null, chipMeshes = [];
-  ghost = new THREE.Mesh(new THREE.BoxGeometry(1, BH, DZ), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.08, depthWrite: false }));
-  scene.add(ghost);
-  var flashLight = new THREE.PointLight(0xffffff, 0, 420, 2); scene.add(flashLight);
-
-  function clearAll() {
-    built.forEach(function (m) { group.remove(m); m.material.dispose(); }); built.length = 0;
-    chipMeshes.forEach(function (m) { group.remove(m); m.material.dispose(); }); chipMeshes.length = 0;
-    if (moving) { group.remove(moving); moving.material.dispose(); moving = null; }
-  }
-  var lastStack = null, demo = [];
-  for (var d = 0; d < 9; d++) demo.push({ x: W / 2 - 110 + (d ? Math.sin(d * 1.3) * 8 : 0), w: 220 - (d ? d * 6 : 0), n: d });
-
-  var t0 = 0;
-  return {
-    camera: cam,
-    update: function (s, dt, o, time) {
-      t0 = time;
-      var st = s.stack || demo, camY = s.stack ? (s.cam || 0) : 0;
-      if (st !== lastStack) { clearAll(); lastStack = st; }
-      // 새로 놓인 블록 만들기
-      for (var i = built.length; i < st.length; i++) {
-        var b = st[i], m = makeBlock(b.n, b.w); place(m, b.x, topY(b.n), b.w); group.add(m); built.push(m);
-        if (s.stack && i > 0) { m.userData.flash = 1; flashLight.position.set(b.x + b.w / 2, -topY(b.n) + 40, 120); flashLight.intensity = 2.2; flashLight.color.copy(colFor(b.n, 70)); }
-      }
-      // 화면 아래로 멀리 내려간 블록은 그리지 않음
-      for (i = 0; i < built.length; i++) {
-        var bm = built[i], sy = topY(bm.userData.n) + camY;
-        bm.visible = sy < H + 260 && sy > -200;
-        if (bm.userData.flash > 0) { bm.userData.flash = Math.max(0, bm.userData.flash - dt * 2.5); bm.material.emissiveIntensity = 0.35 + bm.userData.flash * 1.2; }
-      }
-      flashLight.intensity = Math.max(0, flashLight.intensity - dt * 5);
-      // 움직이는 블록
-      var cur = s.cur;
-      if (cur) {
-        if (!moving || moving.userData.n !== cur.n || Math.abs(moving.userData.w - cur.w) > 0.5) {
-          if (moving) { group.remove(moving); moving.material.dispose(); }
-          moving = makeBlock(cur.n, cur.w); group.add(moving);
-        }
-        place(moving, cur.x, topY(cur.n), cur.w);
-        moving.material.emissiveIntensity = 0.45 + Math.sin(time * 8) * 0.12;
-        var last = st[st.length - 1];
-        ghost.visible = true; ghost.scale.x = last.w; ghost.position.set(last.x + last.w / 2, -(topY(cur.n) + BH / 2), -DZ / 2);
-      } else {
-        if (moving) { group.remove(moving); moving.material.dispose(); moving = null; }
-        ghost.visible = false;
-      }
-      // 잘려 떨어지는 조각
-      var chips = s.chips || [];
-      while (chipMeshes.length < chips.length) { var cm = makeBlock(0, 10); group.add(cm); chipMeshes.push(cm); }
-      while (chipMeshes.length > chips.length) { var rm = chipMeshes.pop(); group.remove(rm); rm.material.dispose(); }
-      for (i = 0; i < chips.length; i++) {
-        var ch = chips[i], mm = chipMeshes[i];
-        if (mm.userData.n !== ch.n || mm.userData.w !== ch.w) { group.remove(mm); mm.material.dispose(); mm = chipMeshes[i] = makeBlock(ch.n, ch.w); group.add(mm); }
-        mm.position.set(ch.x + ch.w / 2, -(ch.y + BH / 2), -DZ / 2);
-        mm.rotation.set(ch.rot * 0.6, 0, -ch.rot);
-      }
-      // 카메라와 하늘
-      var demoBob = s.stack ? 0 : Math.sin(time * 0.6) * 20;
-      cam.setEye(W / 2 + 150 + (s.stack ? 0 : Math.sin(time * 0.4) * 90), 150 + demoBob);
-      cam.fitPlane(W, H, o[0], -camY + o[1]);
-      var alt = camY / 2600;
-      paintSky(alt);
-      stars.material.opacity = A.clamp((alt - 0.3) * 1.2, 0, 1);
-      stars.position.y = cam.position.y * 0.9;
-      city.material.opacity = A.clamp(1 - alt * 1.4, 0, 1);
-      hemi.intensity = 0.9 - Math.min(0.35, alt * 0.25);
-      sun.position.set(cam.position.x - 700, cam.position.y + 600, 800); sun.target.position.set(W / 2, cam.position.y - 200, -60);
-      for (i = 0; i < clouds.length; i++) {
-        var c = clouds[i]; c.position.x += c.userData.v * dt;
-        if (c.position.x > 1300) c.position.x = -700;
-        var rel = c.position.y - cam.position.y;
-        if (rel > 1700) c.position.y -= 3400; else if (rel < -1700) c.position.y += 3400;
-        c.material.opacity = 0.45 * A.clamp(1 - alt * 0.6, 0.25, 1);
-      }
-    }
-  };
+  function frm(b, y, k) { var hw = b.w / 2 + 5, hd = b.d / 2 + 5, t = 2 + k * 3; frame.put(b.x, y, b.z + hd, 0, 0, 0, hw * 2 + t, t, t); frame.put(b.x, y, b.z - hd, 0, 0, 0, hw * 2 + t, t, t); frame.put(b.x + hw, y, b.z, 0, 0, 0, t, t, hd * 2 + t); frame.put(b.x - hw, y, b.z, 0, 0, 0, t, t, hd * 2 + t); }
+  X.camera = cam;
+  return { camera: cam, update: update, render: K.render, warm: K.warm(), lighter: K.lighter, map: function (x, y) { return [x, y]; } };
 });

@@ -5,7 +5,7 @@
   var fx = new A.FX();
   // 3D 그림 (assets/arcade/3d/solitaire.js). 켜지지 않으면 아래 2D 그림으로 그대로 할 수 있음
   var G3 = { draw: function () { return false; } }, ev = [];
-  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=5'; s.onload = function () { A.popText(fx); A.table3D('solitaire', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=6'; s.onload = function () { A.popText(fx); A.table3D('solitaire', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
   function on3() { return !!G3.on; }
   // 모으기 연속: 4초 안에 이어서 올리면 점수와 소리가 올라감. 이긴 판 수와 가장 빠른 시간은 새 키 neowa_solitaire_wins / _best
   var chain = 0, chainT = 0, wins = A.getInt('neowa_solitaire_wins'), bestT = A.getInt('neowa_solitaire_best'), dealN = 0, dealT = 0;

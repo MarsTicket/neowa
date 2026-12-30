@@ -4,7 +4,7 @@
   var fx = new A.FX();
   // 3D 그림 (assets/arcade/3d/pipes.js). 켜지지 않으면 아래 2D 그림으로 그대로 할 수 있음
   var G3 = { draw: function () { return false; } }, ev = [];
-  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=5'; s.onload = function () { A.popText(fx); A.table3D('pipes', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=6'; s.onload = function () { A.popText(fx); A.table3D('pipes', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
   function on3() { return !!G3.on; }
   // 돌린 횟수와 기준 횟수(처음 섞인 만큼 되돌리는 수). 기준 + 3번 안에 풀면 '솜씨 보너스'
   var turns = 0, par = 0;

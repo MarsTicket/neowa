@@ -139,7 +139,7 @@
   var fx = new A.FX();
   // 3D 그림 (assets/arcade/3d/math.js). 켜지지 않으면 아래 2D 그림으로 그대로 할 수 있음
   var G3 = { draw: function () { return false; } }, ev = [], mark = null, qT = 0; // mark = 방금 푼 문제와 채점 표시
-  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=5'; s.onload = function () { A.popText(fx); A.table3D('math', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=6'; s.onload = function () { A.popText(fx); A.table3D('math', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
   function on3() { return !!G3.on; }
   var q, ans, input, time, score, combo, solved, endT, flash = 0, flashC = '#fff', maxCombo = 0, wrong = 0, diff = A.get('neowa_math_diff', '0') === '1' ? 1 : 0;
   // 오늘의 도전: 로컬 날짜(YYYYMMDD)로 시드를 고정해 오늘은 누구나 같은 문제. rnd()는 평소엔 Math.random

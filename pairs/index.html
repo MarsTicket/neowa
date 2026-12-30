@@ -138,7 +138,7 @@
   var fx = new A.FX();
   // 3D 그림 (assets/arcade/3d/pairs.js). 켜지지 않으면 아래 2D 그림으로 그대로 할 수 있음
   var G3 = { draw: function () { return false; } }, ev = [];
-  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=5'; s.onload = function () { A.popText(fx); A.table3D('pairs', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=6'; s.onload = function () { A.popText(fx); A.table3D('pairs', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
   function on3() { return !!G3.on; }
   // 타일마다 번호(ids)를 두어 옮겨질 때 움직임이 이어지게 함. 3단계부터는 지운 자리로 타일이 모이는 판이 섞여 나옴
   var ids = [], nid = 0, mode = 0, MODES = ['', '아래로 모여요', '왼쪽으로 모여요', '가운데로 모여요'];

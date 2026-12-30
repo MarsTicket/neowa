@@ -4,6 +4,8 @@
   var fx = new A.FX(), ev = [];                            // ev = 3D 장면에 알려 줄 일(점프, 착지, 부서짐 …)
   // 3D 그래픽(assets/arcade/3d/runner.js). 못 쓰는 기기에서는 아래 2D 그림 그대로
   var G3 = { draw: function () { return false; }, on: false };
+  // 밝은 배경에서도 가운데 큰 글자가 잘 보이게
+  (function () { var s = document.createElement('style'); s.textContent = '.g-banner b{color:#fff;text-shadow:0 3px 0 rgba(24,28,40,.45),0 0 16px rgba(24,28,40,.6)}.g-banner span{color:#fff;letter-spacing:1px;font-size:14px;font-weight:700;text-shadow:0 1px 5px rgba(24,28,40,.95)}'; document.head.appendChild(s); })();
   function put(src, ok) { var s = document.createElement('script'); s.src = '../assets/arcade/' + src; s.onload = ok; document.head.appendChild(s); }
   function boot3D() { put('g3d.js?v=2', function () { put('3d/realkit.js?v=1', function () { G3 = A.G3D.boot('runner', state, { ver: 2 }); }); }); }
   function state() { return { P: P, obs: obs, coins: coins, items: items, dist: dist, speed: speed, dying: dyingT, rush: rushT, shield: shield, safe: safeT, zone: zone, zt: zoneT, ev: ev, state: S.state, bestM: bestM, G: G }; }

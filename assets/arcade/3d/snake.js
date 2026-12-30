@@ -83,7 +83,7 @@ Arcade.G3D.define('snake', function (X) {
       else { // 아이 방: 벽지 줄무늬, 창, 책과 블록이 놓인 선반
         x.fillStyle = 'rgba(255,255,255,.12)'; for (i = 0; i < W; i += 44) x.fillRect(i, 0, 20, H); g = x.createLinearGradient(0, 20, 0, 140); g.addColorStop(0, ['#a8dcf5', '#ff9d66', '#182658'][t]); g.addColorStop(1, ['#e9f8ff', '#ffd9a0', '#46588f'][t]); x.fillStyle = '#fff7e8'; x.fillRect(430, 6, 190, 138); x.fillStyle = g; x.fillRect(440, 16, 80, 118); x.fillRect(530, 16, 80, 118);
         var bc = ['#d95b4e', '#e8b43a', '#4a86c8', '#57a466', '#a86cb0', '#e58a4a']; for (i = 0; i < 26; i++) { var bx = i < 13 ? 30 + i * 28 : 660 + (i - 13) * 27, bh = 46 + hash(i) * 34; x.fillStyle = bc[i % 6]; x.fillRect(bx, 160 - bh, 20 + hash(i + 4) * 5, bh); x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(bx + 3, 160 - bh + 8, 14, 4); } x.fillStyle = '#8a5a30'; x.fillRect(0, 158, W, 34); x.fillStyle = '#b57c48'; x.fillRect(0, 158, W, 9); }
-      x.fillStyle = w === 2 ? 'rgba(60,28,6,.42)' : 'rgba(30,14,4,.18)'; x.fillRect(0, 0, W, H); // 점수판 글자가 읽히게
+      x.fillStyle = w === 2 ? 'rgba(60,28,6,.42)' : w === 1 ? 'rgba(16,34,20,.5)' : 'rgba(30,14,4,.18)'; x.fillRect(0, 0, W, H); // 점수판 글자가 읽히게
       g = x.createLinearGradient(0, H * 0.72, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(40,16,0,.45)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
     }));
   }

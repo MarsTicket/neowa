@@ -416,7 +416,7 @@ body.slim[data-state="playing"] .g-ic[data-act="pause"]{pointer-events:auto;colo
 body.slim .nw-toast{top:64px;top:calc(env(safe-area-inset-top) + 64px);bottom:auto}
 
 /* ---------- 가로 화면 점수판: 판 위가 아니라 오른쪽 패널 맨 위 카드 ---------- */
-.g-panel .g-hud{position:static;display:grid;grid-template-columns:minmax(max-content,1fr) minmax(min-content,1fr) minmax(min-content,1fr);gap:0 10px;padding:14px 16px;opacity:1!important;
+.g-panel .g-hud{position:static;display:grid;grid-template-columns:minmax(max-content,1fr) minmax(min-content,1fr) minmax(min-content,1fr);grid-template-rows:auto 1fr auto;gap:0 10px;padding:14px 16px;opacity:1!important;
   background:var(--panel);border:1px solid var(--line);border-radius:18px}
 .g-panel .h-box,.g-panel .h-box.c,.g-panel .h-box.r{align-items:flex-start;text-align:left}
 .g-panel .h-lb{color:var(--mute);text-shadow:none}

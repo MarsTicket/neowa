@@ -65,12 +65,12 @@ img{display:block;max-width:100%}
 /* Featured: 추천 게임 캐러셀 (가운데 1장 정면, 좌우 일부만 보임) */
 .featured{--sub:#e8f1fb;--mute:#cfe2f3;position:relative;overflow:hidden;padding:56px 0 48px;isolation:isolate}
 .featured canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:-1}
-.featured::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(rgba(11,22,38,0),var(--bg));z-index:-1}
+.featured::after{content:"";position:absolute;left:0;right:0;bottom:0;height:64px;background:linear-gradient(rgba(11,22,38,0),var(--bg));z-index:-1}
 .feat-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
-.feat-art{display:block;border-radius:24px;overflow:hidden;border:1px solid var(--line-2);box-shadow:0 26px 44px -20px rgba(4,18,38,.75)}
+.feat-art{display:block;border-radius:24px;overflow:hidden;border:1px solid var(--line-2);box-shadow:0 14px 26px -14px rgba(4,18,38,.7)}
 .feat-art img{width:100%;height:100%;aspect-ratio:16/10;object-fit:cover}
 .car{position:relative}
-.car-view{position:relative;overflow:hidden}
+.car-view{position:relative;overflow:hidden;padding-bottom:16px;margin-bottom:-16px}
 .car-track{display:flex;gap:24px;transition:transform .45s cubic-bezier(.2,.8,.2,1);will-change:transform;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .car-track.drag{transition:none}
 .car-slide{flex:0 0 72%;min-width:0;opacity:.5;transform:scale(.96);transition:opacity .45s,transform .45s}
@@ -1387,7 +1387,7 @@ footer{padding:40px 0 max(48px,env(safe-area-inset-bottom));border-top:1px solid
     }
     // 구름: 덩어리를 하나로 합친 뒤 위는 밝게, 아래는 하늘색으로 칠하고 볼록한 빛을 얹는다
     function cloud(w) {
-      var h = w * 0.56, p = [[0.18, 0.7, 0.13], [0.36, 0.5, 0.18], [0.57, 0.42, 0.21], [0.76, 0.58, 0.16], [0.86, 0.72, 0.11]];
+      var h = w * 0.56, p = [[0.18, 0.7, 0.13], [0.36, 0.5, 0.18], [0.57, 0.42, 0.21], [0.76, 0.58, 0.16], [0.86, 0.734, 0.11]];
       return layer(w, h, function (g) {
         g.beginPath();
         p.forEach(function (b) { g.moveTo(b[0] * w + b[2] * w, b[1] * h); g.arc(b[0] * w, b[1] * h, b[2] * w, 0, 6.2832); });
@@ -1447,7 +1447,7 @@ footer{padding:40px 0 max(48px,env(safe-area-inset-bottom));border-top:1px solid
       });
       wideCloud = wide ? 0.7 : 0.5;
       var cw = wide ? 230 : 150;
-      clouds = [[0.02, 0.05, 1, 5], [0.42, 0.01, 0.7, 3.5], [0.84, wide ? 0.6 : 0.12, 0.85, 4.5], [0.3, wide ? 0.64 : 0.2, 0.6, 3]].map(function (k) { return { s: cloud(cw * k[2]), x: k[0] * W, y: k[1] * H, v: k[3] }; });
+      clouds = [[wide ? -0.01 : -0.06, 0.04, 1, 0], [wide ? 0.33 : 0.4, 0.01, 0.75, 1.9], [wide ? 0.85 : 0.72, wide ? 0.56 : 0.1, 0.9, 3.4]].map(function (k) { return { s: cloud(cw * k[2]), x: k[0] * W, y: k[1] * H, p: k[3] }; });
       var m = wide ? 1 : 0.8, at = W > 860 ? [0.045, 0.7, 0.955, 0.78, 0.91, 0.1, 0.6, 0.83] : W > 560 ? [0.07, 0.66, 0.93, 0.9, 0.93, 0.05, 0.74, 0.93] : [0.88, 0.545, 0.88, 0.92, 0.1, 0.045, 0.7, 0.945];
       toys = [
         { s: ball(34 * m), x: at[0], y: at[1], a: 7, p: 0 },
@@ -1460,7 +1460,7 @@ footer{padding:40px 0 max(48px,env(safe-area-inset-bottom));border-top:1px solid
     function draw() {
       if (!back) return;
       c.setTransform(dpr, 0, 0, dpr, 0, 0); put(back, 0, 0);
-      clouds.forEach(function (k) { var span = W + k.s.w * 2; c.globalAlpha = wideCloud; put(k.s, (k.x + t * k.v + k.s.w) % span - k.s.w, k.y); });
+      c.globalAlpha = wideCloud; clouds.forEach(function (k) { put(k.s, k.x + Math.sin(t * 0.16 + k.p) * 26, k.y); }); // 글자 뒤로 지나가지 않게 제자리에서만 흐른다
       c.globalAlpha = 1;
       toys.forEach(function (o) { put(o.s, o.x * W - o.s.w / 2, o.y * H - o.s.h / 2 + Math.sin(t * 1.1 + o.p) * o.a); });
     }

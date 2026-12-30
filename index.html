@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#05060c">
+<meta name="theme-color" content="#0b1626">
 <title>너와 아케이드 · 설치 없이 바로 하는 무료 웹게임</title>
 <meta name="description" content="설치도 로그인도 없이 브라우저에서 바로 하는 무료 아케이드 게임. 슈팅·러너·퍼즐·보드게임·두뇌 게임 43종과 선택형 비주얼노벨 한 편. 모바일 터치, 키보드, 테슬라 차량 브라우저까지 지원.">
 <meta name="google-adsense-account" content="ca-pub-2895947454673475">
@@ -32,9 +32,9 @@
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-T386KYRRLK');</script>
 <style>
 :root{
-  --bg:#05060c;--bg-2:#0b0d18;--card:#0e1020;--ink:#f4f5fb;--sub:#aab0d4;--mute:#6f7699;
+  --bg:#0b1626;--bg-2:#13233a;--card:#152640;--ink:#f6f8fc;--sub:#c0cce2;--mute:#92a1bf;
   --line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.16);
-  --cyan:#5ee7ff;--lime:#7dff9b;--amber:#ffb547;--pink:#ff7aa8;--gold:#ffd166;
+  --cyan:#8ad4f7;--lime:#8fdc9c;--amber:#ffb547;--pink:#ff7aa8;--gold:#ffd166;
   --f-display:"Black Han Sans","Pretendard Variable",Pretendard,system-ui,sans-serif;
   --f-body:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
   --f-num:"Chakra Petch","Pretendard Variable",system-ui,sans-serif;
@@ -56,33 +56,33 @@ img{display:block;max-width:100%}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
 .logo{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-size:21px;letter-spacing:.5px}
 .logo i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-size:18px;color:#05060c;
-  background:conic-gradient(from 210deg,var(--cyan),var(--lime),var(--amber),var(--pink),var(--cyan));box-shadow:0 0 24px rgba(94,231,255,.4)}
+  background:linear-gradient(145deg,#ffd97a,#ff9a56);box-shadow:0 4px 0 rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.6)}
 .logo span{color:var(--cyan)}
 .nav{display:flex;gap:2px}
 .nav a{padding:10px 14px;border-radius:12px;font-size:14px;font-weight:700;color:var(--sub)}
 .nav a:hover{color:var(--ink);background:rgba(255,255,255,.06)}
 
 /* Featured: 추천 게임 캐러셀 (가운데 1장 정면, 좌우 일부만 보임) */
-.featured{position:relative;overflow:hidden;padding:56px 0 48px;isolation:isolate}
+.featured{--sub:#e8f1fb;--mute:#cfe2f3;position:relative;overflow:hidden;padding:56px 0 48px;isolation:isolate}
 .featured canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:-1}
-.featured::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,var(--bg));z-index:-1}
+.featured::after{content:"";position:absolute;left:0;right:0;bottom:0;height:64px;background:linear-gradient(rgba(11,22,38,0),var(--bg));z-index:-1}
 .feat-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
-.feat-art{display:block;border-radius:24px;overflow:hidden;border:1px solid var(--line-2);box-shadow:0 30px 60px -20px rgba(0,0,0,.8)}
+.feat-art{display:block;border-radius:24px;overflow:hidden;border:1px solid var(--line-2);box-shadow:0 14px 26px -14px rgba(4,18,38,.7)}
 .feat-art img{width:100%;height:100%;aspect-ratio:16/10;object-fit:cover}
 .car{position:relative}
-.car-view{position:relative;overflow:hidden}
+.car-view{position:relative;overflow:hidden;padding-bottom:16px;margin-bottom:-16px}
 .car-track{display:flex;gap:24px;transition:transform .45s cubic-bezier(.2,.8,.2,1);will-change:transform;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .car-track.drag{transition:none}
 .car-slide{flex:0 0 72%;min-width:0;opacity:.5;transform:scale(.96);transition:opacity .45s,transform .45s}
 .car-slide.on{opacity:1;transform:scale(1)}
-.car-arrow{position:absolute;top:50%;margin-top:-24px;z-index:3;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;color:var(--ink);background:rgba(5,6,12,.72);border:1px solid var(--line-2)}
+.car-arrow{position:absolute;top:50%;margin-top:-32px;z-index:3;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;color:var(--ink);background:rgba(5,6,12,.72);border:1px solid var(--line-2)}
 .car-arrow:hover{background:rgba(255,255,255,.12)}
 .car-arrow svg{width:24px;height:24px}
 .car-arrow.prev{left:8px}
 .car-arrow.next{right:8px}
 .car-dots{display:flex;gap:8px;justify-content:center;margin-top:20px}
 .car-dots button{width:10px;height:10px;padding:0;border-radius:999px;border:0;background:rgba(255,255,255,.25);cursor:pointer;transition:width .25s,background .25s}
-.car-dots button.on{width:26px;background:var(--cyan)}
+.car-dots button.on{width:26px;background:#ffc94f}
 @media (max-width:560px){
   .car-slide{flex-basis:100%}
   .car-track{gap:0}
@@ -99,13 +99,15 @@ img{display:block;max-width:100%}
 }
 @media (prefers-reduced-motion:reduce){.car-track,.car-slide,.car-dots button{transition:none}}
 .eyebrow{font-family:var(--f-num);font-size:12px;letter-spacing:4px;color:var(--mute);margin:0 0 10px}
+.feat-txt{text-shadow:0 1px 3px rgba(8,34,62,.55)}
+.feat-txt .btn{text-shadow:none}
 .feat-txt h1{font-family:var(--f-display);font-weight:400;font-size:clamp(40px,5vw,64px);line-height:1.05;letter-spacing:.5px;margin:0 0 16px}
 .lead{font-size:clamp(16px,1.6vw,19px);color:var(--sub);margin:0 0 28px;max-width:520px;word-break:keep-all}
 .cta{display:flex;gap:12px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap;min-height:56px;padding:0 28px;border-radius:16px;font-weight:800;font-size:16px;transition:transform .12s,filter .15s,background .15s}
 .btn:active{transform:scale(.97)}
 .btn svg{width:18px;height:18px}
-.btn-p{background:var(--ink);color:#05060c;box-shadow:0 12px 40px -10px rgba(94,231,255,.6)}
+.btn-p{background:var(--ink);color:#05060c;box-shadow:0 5px 0 rgba(9,30,54,.35),0 16px 30px -14px rgba(4,16,32,.7)}
 .btn-p:hover{filter:brightness(.92)}
 .btn-g{border:1px solid var(--line-2);background:rgba(255,255,255,.04)}
 .btn-g:hover{background:rgba(255,255,255,.1)}
@@ -147,9 +149,9 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4vw,44px);l
 
 /* 게임 카드: 얇게 (상단 행, 커버, 제목, 설명, 태그). 카드 전체가 링크 */
 .games{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.gc{--c:var(--cyan);--cr:94,231,255;position:relative;display:flex;flex-direction:column;border-radius:20px;background:var(--card);border:1px solid var(--line);overflow:hidden;
+.gc{--c:var(--cyan);--cr:138,212,247;position:relative;display:flex;flex-direction:column;border-radius:20px;background:var(--card);border:1px solid var(--line);overflow:hidden;
   transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s}
-.gc:hover{transform:translateY(-6px);border-color:rgba(var(--cr),0.55);box-shadow:0 30px 60px -24px rgba(var(--cr),0.55)}
+.gc:hover{transform:translateY(-6px);border-color:rgba(var(--cr),0.55);box-shadow:0 26px 40px -22px rgba(0,8,20,.9)}
 .gc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px 10px}
 .gc-best span{display:block;font-size:10px;color:var(--mute);font-family:var(--f-num);letter-spacing:2px}
 .gc-best b{font-family:var(--f-num);font-size:16px;font-weight:700}
@@ -191,7 +193,7 @@ h2{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4vw,44px);l
 .search{display:flex;align-items:center;gap:8px;width:100%;height:46px;padding:0 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
 .search svg{width:18px;height:18px;color:var(--mute);flex:none}
 .search input{flex:1;min-width:0;background:none;border:0;color:var(--ink);font:inherit;font-size:15px;outline:none}
-.search:focus-within{border-color:rgba(94,231,255,.6)}
+.search:focus-within{border-color:rgba(138,212,247,.6)}
 .search input::-webkit-search-cancel-button{display:none}
 .sx{display:none;flex:none;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:var(--sub);font:inherit;font-size:16px;line-height:1;cursor:pointer}
 .search.has .sx{display:grid;place-items:center}
@@ -462,15 +464,15 @@ footer{padding:40px 0 max(48px,env(safe-area-inset-bottom));border-top:1px solid
             <ul class="tags"><li>3D</li><li>드론 밟기</li><li>질주</li></ul>
           </div>
         </article>
-        <article class="gc" data-cat="원탭" data-q="하늘 탑 쌓기 타이밍 원탭 완벽 콤보 무한 층 모바일 휴대폰" style="--c:#ffe066;--cr:255,224,102">
+        <article class="gc" data-cat="원탭" data-q="하늘 탑 쌓기 타이밍 3D 한 손가락 타이밍 모바일 휴대폰 패드 태블릿 테슬라" style="--c:#ffc93a;--cr:255,201,58">
           <a class="cover" href="tower/" aria-label="하늘 탑 쌓기 플레이"></a>
           <div class="gc-top"><div class="gc-best"><span>BEST</span><b data-key="neowa_hub_tower_high">0</b></div><span class="gc-badges"></span></div>
-          <div class="gc-art"><span class="gc-no">05</span><span class="gc-dev" title="모바일에 잘 맞아요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/></svg>모바일</span><picture><source type="image/webp" srcset="assets/thumbs/tower.webp"><img src="assets/tower-card.jpg" alt="하늘 탑 쌓기 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
+          <div class="gc-art"><span class="gc-no">05</span><span class="gc-dev" title="모든 기기에 잘 맞아요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="14" height="11" rx="2"/><rect x="14.5" y="9" width="7.5" height="12" rx="1.8" fill="#0a0d18"/></svg>모든 기기</span><picture><source type="image/webp" srcset="assets/thumbs/tower.webp"><img src="assets/tower-card.jpg" alt="하늘 탑 쌓기 게임 화면" loading="lazy" decoding="async" width="1200" height="750"></picture></div>
           <div class="gc-body">
             <p class="gc-genre">TIMING</p>
             <h3>하늘 탑 쌓기</h3>
-            <p>움직이는 블록을 딱 맞는 순간에 탭. 어긋나면 잘리고, 완벽하면 다시 넓어집니다. 구름 위까지!</p>
-            <ul class="tags"><li>원탭</li><li>완벽 콤보</li><li>무한 층</li></ul>
+            <p>바닷가 도시에서 우주까지 탑을 쌓아요. 크레인이 옮겨 오는 층을 딱 맞을 때 내려놓고, 완벽을 이어 다시 넓히세요.</p>
+            <ul class="tags"><li>3D</li><li>한 손가락</li><li>타이밍</li></ul>
           </div>
         </article>
         <article class="gc" data-cat="원탭" data-q="오빗 점프 원탭 우주 3D 한 손가락 타이밍 모바일 휴대폰 패드 태블릿 테슬라" style="--c:#ff8a4a;--cr:255,138,74">
@@ -1360,47 +1362,116 @@ footer{padding:40px 0 max(48px,env(safe-area-inset-bottom));border-top:1px solid
     if (e.key === '/' && searchIn && !(e.target.closest && e.target.closest('input,textarea'))) { e.preventDefault(); searchIn.focus(); toList(); }
   });
 
-  // Featured 배경: 별 + 네온 격자 (화면 밖이거나 동작 줄이기 설정이면 멈춤)
-  var cv = document.getElementById('bg'), c = cv.getContext('2d'), W, H, dpr, stars = [], t = 0, run = true;
-  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function size() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr;
-    stars = []; for (var i = 0; i < Math.min(220, W * H / 5000); i++) stars.push({ x: Math.random() * W, y: Math.random() * H * 0.7, z: Math.random() });
-  }
-  function draw() {
-    c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#05060c'); g.addColorStop(0.62, '#0d0a22'); g.addColorStop(1, '#05060c');
-    c.fillStyle = g; c.fillRect(0, 0, W, H);
-    var hz = H * 0.66;
-    var glow = c.createRadialGradient(W * 0.72, hz, 0, W * 0.72, hz, W * 0.55);
-    glow.addColorStop(0, 'rgba(94,231,255,.20)'); glow.addColorStop(0.4, 'rgba(180,90,255,.10)'); glow.addColorStop(1, 'rgba(0,0,0,0)');
-    c.fillStyle = glow; c.fillRect(0, 0, W, H);
-    for (var i = 0; i < stars.length; i++) {
-      var s = stars[i]; c.globalAlpha = 0.25 + 0.6 * s.z * (0.6 + 0.4 * Math.sin(t * 2 + i));
-      c.fillStyle = '#fff'; c.fillRect(s.x, s.y, 1 + s.z, 1 + s.z);
+  /* 추천 게임 뒤 배경: 낮 하늘과 언덕, 떠 있는 장난감 (전부 코드로 그린다) */
+  (function () {
+    var cv = document.getElementById('bg'), c = cv.getContext('2d'), W, H, dpr, t = 0, run = true, last = 0, back = null, wideCloud = 0.7, clouds = [], toys = [];
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function layer(w, h, fn) {
+      var k = document.createElement('canvas'); k.width = Math.max(1, Math.ceil(w * dpr)); k.height = Math.max(1, Math.ceil(h * dpr));
+      var g = k.getContext('2d'); g.scale(dpr, dpr); fn(g); return { im: k, w: w, h: h };
     }
-    c.globalAlpha = 1;
-    // 원근 격자
-    c.save(); c.beginPath(); c.rect(0, hz, W, H - hz); c.clip();
-    c.strokeStyle = 'rgba(94,231,255,.28)'; c.lineWidth = 1;
-    var cx = W * 0.6;
-    for (var k = -30; k <= 30; k++) { c.beginPath(); c.moveTo(cx + k * 18, hz); c.lineTo(cx + k * 220, H); c.stroke(); }
-    var off = (t * 0.35) % 1;
-    for (var j = 0; j < 16; j++) {
-      var p = (j + off) / 16, y = hz + Math.pow(p, 2.2) * (H - hz);
-      c.globalAlpha = Math.min(1, p * 1.6); c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke();
+    function grad(g, x0, y0, x1, y1, list) { var q = g.createLinearGradient(x0, y0, x1, y1); for (var i = 0; i < list.length; i += 2) q.addColorStop(list[i], list[i + 1]); return q; }
+    function disc(g, x, y, r) { g.beginPath(); g.arc(x, y, r, 0, 6.2832); }
+    // 언덕 한 겹: 위쪽은 햇빛을 받아 밝고 아래로 갈수록 바닥색에 잠긴다
+    function hill(g, y, amp, len, ph, lit, body) {
+      g.beginPath(); g.moveTo(0, H);
+      for (var x = 0; x <= W + 8; x += 8) g.lineTo(x, y - amp * (Math.sin(x / len + ph) * 0.7 + Math.sin(x / len * 2.3 + ph * 2) * 0.3));
+      g.lineTo(W + 8, H); g.closePath(); g.fillStyle = grad(g, 0, y - amp, 0, y + H * 0.2, [0, lit, 0.5, body, 1, body]); g.fill();
     }
-    c.restore();
-    c.fillStyle = 'rgba(94,231,255,.55)'; c.fillRect(0, hz - 1, W, 1);
-  }
-  function loop() { if (run) { t += 1 / 60; draw(); } requestAnimationFrame(loop); }
-  size(); draw();
-  window.addEventListener('resize', function () { size(); draw(); });
-  if (!still) {
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { run = en[0].isIntersecting; }).observe(cv);
-    requestAnimationFrame(loop);
-  }
+    function hillY(x, y, amp, len, ph) { return y - amp * (Math.sin(x / len + ph) * 0.7 + Math.sin(x / len * 2.3 + ph * 2) * 0.3); }
+    function tree(g, x, y, s) {
+      g.fillStyle = 'rgba(6,34,38,.35)'; g.beginPath(); g.ellipse(x + s * 0.35, y + 1, s * 0.75, s * 0.16, 0, 0, 6.2832); g.fill();
+      g.fillStyle = '#6b4a34'; g.fillRect(x - s * 0.09, y - s * 0.5, s * 0.18, s * 0.55);
+      var q = g.createRadialGradient(x - s * 0.22, y - s * 1.25, s * 0.05, x, y - s, s * 0.72);
+      q.addColorStop(0, '#a5e08a'); q.addColorStop(0.45, '#4fae6b'); q.addColorStop(1, '#1f6e55'); g.fillStyle = q; disc(g, x, y - s, s * 0.6); g.fill();
+    }
+    // 구름: 덩어리를 하나로 합친 뒤 위는 밝게, 아래는 하늘색으로 칠하고 볼록한 빛을 얹는다
+    function cloud(w) {
+      var h = w * 0.56, p = [[0.18, 0.7, 0.13], [0.36, 0.5, 0.18], [0.57, 0.42, 0.21], [0.76, 0.58, 0.16], [0.86, 0.734, 0.11]];
+      return layer(w, h, function (g) {
+        g.beginPath();
+        p.forEach(function (b) { g.moveTo(b[0] * w + b[2] * w, b[1] * h); g.arc(b[0] * w, b[1] * h, b[2] * w, 0, 6.2832); });
+        g.rect(w * 0.18, h * 0.66, w * 0.68, h * 0.27);
+        g.fillStyle = grad(g, 0, h * 0.04, 0, h * 0.95, [0, '#e4f3fd', 0.5, '#a9d2ec', 1, '#6aa5cd']); g.fill();
+        g.globalCompositeOperation = 'source-atop';
+        p.forEach(function (b) {
+          var r = b[2] * w, x = b[0] * w - r * 0.25, y = b[1] * h - r * 0.35, q = g.createRadialGradient(x, y, 0, x, y, r * 0.95);
+          q.addColorStop(0, 'rgba(255,255,255,.75)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, w, h);
+        });
+      });
+    }
+    function shine(g, x, y, r) { var q = g.createRadialGradient(x - r * 0.38, y - r * 0.45, 0, x - r * 0.38, y - r * 0.45, r * 0.55); q.addColorStop(0, 'rgba(255,255,255,.85)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; disc(g, x, y, r); g.fill(); }
+    function ball(r) {
+      return layer(r * 2.2, r * 2.2, function (g) {
+        var x = r * 1.1, y = x; g.save(); disc(g, x, y, r); g.clip();
+        ['#ff6b57', '#fff4e2', '#ffc24b', '#fff4e2', '#38a9dd', '#fff4e2'].forEach(function (k, i) {
+          g.fillStyle = k; g.beginPath(); g.moveTo(x - r * 0.25, y - r * 0.35); g.arc(x - r * 0.25, y - r * 0.35, r * 2.2, i * 1.0472 + 0.3, (i + 1) * 1.0472 + 0.32); g.fill();
+        });
+        var q = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.3, x, y, r); q.addColorStop(0, 'rgba(10,30,60,0)'); q.addColorStop(0.6, 'rgba(10,30,60,.12)'); q.addColorStop(1, 'rgba(10,30,60,.55)');
+        g.fillStyle = q; g.fillRect(0, 0, r * 3, r * 3); g.restore(); shine(g, x, y, r);
+      });
+    }
+    function cube(s, top, left, right) {
+      return layer(s * 2, s * 2.2, function (g) {
+        var x = s, y = s * 0.12, a = s * 0.84, b = s * 0.46, h = s * 0.95; g.lineJoin = 'round'; g.lineWidth = s * 0.12;
+        function face(p, f) { g.beginPath(); p.forEach(function (v, i) { g[i ? 'lineTo' : 'moveTo'](v[0], v[1]); }); g.closePath(); g.fillStyle = g.strokeStyle = f; g.fill(); g.stroke(); }
+        face([[x - a, y + b], [x, y + b * 2], [x, y + b * 2 + h], [x - a, y + b + h]], grad(g, 0, y + b, 0, y + b * 2 + h, [0, left[0], 1, left[1]]));
+        face([[x + a, y + b], [x, y + b * 2], [x, y + b * 2 + h], [x + a, y + b + h]], grad(g, 0, y + b, 0, y + b * 2 + h, [0, right[0], 1, right[1]]));
+        face([[x, y], [x + a, y + b], [x, y + b * 2], [x - a, y + b]], top);
+        g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = Math.max(1, s * 0.035); g.beginPath(); g.moveTo(x - a, y + b); g.lineTo(x, y + b * 2); g.lineTo(x + a, y + b); g.moveTo(x, y + b * 2); g.lineTo(x, y + b * 2 + h); g.stroke();
+      });
+    }
+    function star(r) {
+      return layer(r * 2.4, r * 2.6, function (g) {
+        function path(dy) { g.beginPath(); for (var i = 0; i < 10; i++) { var a = -1.5708 + i * 0.62832, q = i % 2 ? r * 0.52 : r; g[i ? 'lineTo' : 'moveTo'](r * 1.2 + Math.cos(a) * q, r * 1.2 + dy + Math.sin(a) * q); } g.closePath(); }
+        g.lineJoin = 'round'; g.lineWidth = r * 0.22;
+        path(r * 0.16); g.fillStyle = g.strokeStyle = '#b8701a'; g.fill(); g.stroke();
+        path(0); g.fillStyle = g.strokeStyle = grad(g, 0, r * 0.2, 0, r * 2.2, [0, '#ffe58a', 0.55, '#ffc13d', 1, '#f39a24']); g.fill(); g.stroke();
+        g.save(); path(0); g.clip(); shine(g, r * 1.1, r * 1.1, r * 0.9); g.restore();
+      });
+    }
+    function size() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr;
+      if (!W || !H) return;
+      var wide = W > 860, hz = H * (wide ? 0.8 : 0.84), u = Math.min(W, 1400);
+      back = layer(W, H, function (g) {
+        g.fillStyle = grad(g, 0, 0, 0, hz, [0, '#184a80', 0.5, '#2468a3', 1, '#3a8bbd']); g.fillRect(0, 0, W, H);
+        var sx = W * (wide ? 0.06 : 0.9), q = g.createRadialGradient(sx, H * 0.02, 0, sx, H * 0.02, Math.max(W, H) * 0.6);
+        q.addColorStop(0, 'rgba(255,226,170,.55)'); q.addColorStop(0.3, 'rgba(120,190,225,.3)'); q.addColorStop(1, 'rgba(90,170,215,0)'); g.fillStyle = q; g.fillRect(0, 0, W, H);
+        var L = [[hz - H * 0.02, H * 0.045, u * 0.16, 0.6, '#4aa3a6', '#2f8390'], [hz + H * 0.035, H * 0.04, u * 0.12, 2.2, '#5cb981', '#2c8464'], [hz + H * 0.09, H * 0.03, u * 0.19, 4.1, '#3f9a68', '#1c5c4c']];
+        L.forEach(function (l, i) {
+          hill(g, l[0], l[1], l[2], l[3], l[4], l[5]);
+          if (i === 1) for (var k = 0; k < 9; k++) { var x = W * ((k * 0.137 + 0.04) % 1), s = 9 + (k * 7) % 10; tree(g, x, hillY(x, l[0], l[1], l[2], l[3]) + 4, s * (wide ? 1.25 : 1)); }
+        });
+      });
+      wideCloud = wide ? 0.7 : 0.5;
+      var cw = wide ? 230 : 150;
+      clouds = [[wide ? -0.01 : -0.06, 0.04, 1, 0], [wide ? 0.33 : 0.4, 0.01, 0.75, 1.9], [wide ? 0.85 : 0.72, wide ? 0.56 : 0.1, 0.9, 3.4]].map(function (k) { return { s: cloud(cw * k[2]), x: k[0] * W, y: k[1] * H, p: k[3] }; });
+      var m = wide ? 1 : 0.8, at = W > 860 ? [0.045, 0.7, 0.955, 0.78, 0.91, 0.1, 0.6, 0.83] : W > 560 ? [0.07, 0.66, 0.93, 0.9, 0.93, 0.05, 0.74, 0.93] : [0.88, 0.545, 0.88, 0.92, 0.1, 0.045, 0.7, 0.945];
+      toys = [
+        { s: ball(34 * m), x: at[0], y: at[1], a: 7, p: 0 },
+        { s: cube(30 * m, '#ff9d86', ['#ff7a62', '#e2523f'], ['#d9493a', '#b2332c']), x: at[2], y: at[3], a: 6, p: 1.7 },
+        { s: star(20 * m), x: at[4], y: at[5], a: 5, p: 3.1 },
+        { s: cube(20 * m, '#ffe08a', ['#ffc94f', '#eda02c'], ['#e39a2a', '#bf761b']), x: at[6], y: at[7], a: 4, p: 4.4 }
+      ];
+    }
+    function put(s, x, y) { c.drawImage(s.im, x, y, s.w, s.h); }
+    function draw() {
+      if (!back) return;
+      c.setTransform(dpr, 0, 0, dpr, 0, 0); put(back, 0, 0);
+      c.globalAlpha = wideCloud; clouds.forEach(function (k) { put(k.s, k.x + Math.sin(t * 0.16 + k.p) * 26, k.y); }); // 글자 뒤로 지나가지 않게 제자리에서만 흐른다
+      c.globalAlpha = 1;
+      toys.forEach(function (o) { put(o.s, o.x * W - o.s.w / 2, o.y * H - o.s.h / 2 + Math.sin(t * 1.1 + o.p) * o.a); });
+    }
+    function loop(now) { requestAnimationFrame(loop); if (!run || now - last < 32) return; t += Math.min(0.1, (now - last) / 1000); last = now; draw(); }
+    size(); draw();
+    window.addEventListener('resize', function () { if (cv.clientWidth !== W || cv.clientHeight !== H) { size(); draw(); } });
+    if (!still) {
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { run = en[0].isIntersecting; }).observe(cv);
+      requestAnimationFrame(loop);
+    }
+  })();
 })();
 </script>
 <script src="assets/arcade/hub-sound.js" defer></script>

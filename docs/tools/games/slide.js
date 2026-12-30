@@ -4,7 +4,7 @@
   var fx = new A.FX();
   // 3D 그림 (assets/arcade/3d/slide.js). 켜지지 않으면 아래 2D 그림으로 그대로 할 수 있음
   var G3 = { draw: function () { return false; } }, ev = [];
-  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=4'; s.onload = function () { A.table3D('slide', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=5'; s.onload = function () { A.popText(fx); A.table3D('slide', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
   function on3() { return !!G3.on; }
   var diff = +A.get('neowa_slide_diff', '0') || 0, land = false, N, CS, GX, GY, tiles, empty, moves, time, done, anim, cur;
   // 세로: 540×960 / 가로 화면: 720×720 정사각형 판 (점수판은 오른쪽 패널로)
@@ -93,7 +93,7 @@
   V.numberOn = numberOn;
   function render(c) {
     if (!tiles) { layout(); tiles = []; for (var i = 1; i < N * N; i++) tiles.push(i); tiles.push(0); anim = {}; }
-    if (G3.draw(c, fx)) { ui(c); return; }
+    if (G3.draw(c, fx)) { ui(c); if (fx.pop) fx.pop(c, S); return; }
     var o = fx.offset(), L = N * CS;
     c.save(); c.translate(o[0], o[1]);
     c.fillStyle = '#5f7a72'; c.fillRect(-10, -10, W + 20, H + 20); c.fillStyle = 'rgba(255,255,255,.05)'; for (var w = 0; w < H; w += 24) c.fillRect(-10, w, W + 20, 10);
@@ -104,7 +104,7 @@
       if (a) { var fx0 = a.from % N, fy0 = Math.floor(a.from / N), e = 1 - Math.pow(1 - a.t, 3); x = A.lerp(fx0, x, e); y = A.lerp(fy0, y, e); }
       c.drawImage(tileSpr(cs, v, v === i + 1), GX + x * CS, GY + y * CS, CS, CS);
     });
-    fx.draw(c); c.restore(); fx.drawFlash(c, W, H); ui(c);
+    fx.draw(c); c.restore(); fx.drawFlash(c, W, H); ui(c); if (fx.pop) fx.pop(c, S);
   }
   // 표시와 글자: 2D와 3D 위에 똑같이 그림
   function ui(c) {

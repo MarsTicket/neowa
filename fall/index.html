@@ -178,7 +178,7 @@
   var ev = [], chests = 0, chestSum = 0, sinceChest = 0, dropT = 0, dropY = 0, dropN = 0;
   // 3D 그림 (assets/arcade/3d/fall.js). 켜지지 않으면 아래 2D 그림으로 그대로 할 수 있음
   var G3 = { draw: function () { return false; } };
-  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=4'; s.onload = function () { A.table3D('fall', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=5'; s.onload = function () { A.popText(fx); A.table3D('fall', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
   function on3() { return !!G3.on; }
   function colorOf(v) { return v % 10 === 9 ? '#6f7780' : COL[v % 10 - 1]; }
   var grid, cur, bag, queue, holdT, canHold, score, lines, level, combo, maxCombo, b2b, quads;
@@ -451,7 +451,7 @@
     return V;
   }
   function render(c) {
-    if (G3.draw(c, fx)) { ui(c); return; }
+    if (G3.draw(c, fx)) { ui(c); if (fx.pop) fx.pop(c, S); return; }
     var o = fx.offset();
     c.save(); c.translate(o[0], o[1]);
     var bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#5fa8dc'); bg.addColorStop(0.68, '#f0dcc4'); bg.addColorStop(0.70, '#3f7f9c'); bg.addColorStop(1, '#28566e'); c.fillStyle = bg; c.fillRect(-12, -12, W + 24, H + 24);
@@ -501,7 +501,7 @@
     if (queue) for (var qi = 0; qi < 3; qi++) drawMini(c, queue[qi], SX + SW / 2, GY + 210 + qi * 78, qi === 0 ? 26 : 20, 1);
     for (var b = 0; b < BTN.length; b++) { c.fillStyle = b === 4 ? '#e2573f' : b === 5 ? '#4c8fae' : '#f0e4cc'; c.globalAlpha = btnDown[BTN[b].k] ? 0.7 : 1; A.rr(c, btnX(b), BY, BW, BH, 14); c.fill(); c.globalAlpha = 1; }
     fx.draw(c);
-    c.restore(); fx.drawFlash(c, W, H); ui(c);
+    c.restore(); fx.drawFlash(c, W, H); ui(c); if (fx.pop) fx.pop(c, S);
   }
   // 글자와 단추 그림: 2D와 3D 위에 똑같이 그림. 3D에서는 물체 윗면의 자리에 맞춤
   function at(x, y, z) { return on3() ? G3.mod.at(x, y, z) : { x: x, y: y }; }

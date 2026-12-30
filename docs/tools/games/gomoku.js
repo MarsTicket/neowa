@@ -6,7 +6,7 @@
   // 화면 배치: 세로 화면은 540x960 안에 판·차례·무르기 버튼, 가로 화면은 720x720 정사각형 판만 (버튼은 오른쪽 패널)
   // 3D 그림 (assets/arcade/3d/gomoku.js). 켜지지 않으면 아래 2D 그림으로 그대로 할 수 있음
   var G3 = { draw: function () { return false; } }, ev = [];
-  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=4'; s.onload = function () { A.table3D('gomoku', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=5'; s.onload = function () { A.popText(fx); A.table3D('gomoku', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
   function on3() { return !!G3.on; }
   // 상대 실력: 3연승마다 한 단계씩 강해짐
   var LV = ['쉬움', '보통', '어려움'], RANK = ['입문자', '기사', '명인'];
@@ -202,7 +202,7 @@
     var v = x.createRadialGradient(W / 2, H / 2, 200, W / 2, H / 2, 640); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.5)'); x.fillStyle = v; x.fillRect(0, 0, W, H);
   }); }
   function render(c) {
-    if (G3.draw(c, fx)) { ui(c); return; }
+    if (G3.draw(c, fx)) { ui(c); if (fx.pop) fx.pop(c, S); return; }
     var o = fx.offset(), t = S.time;
     c.save(); c.translate(o[0], o[1]);
     c.drawImage(matSpr(), -10, -10, W + 20, H + 20);
@@ -218,7 +218,7 @@
       var x = GX + (i % N) * CS, y = GY + Math.floor(i / N) * CS;
       c.drawImage(stoneSpr(bd[i], CS), x - CS / 2 - 4, y - CS / 2 - 4, CS + 8, CS + 8);
     }
-    fx.draw(c); c.restore(); fx.drawFlash(c, W, H); ui(c);
+    fx.draw(c); c.restore(); fx.drawFlash(c, W, H); ui(c); if (fx.pop) fx.pop(c, S);
   }
   // 3D 장면에 넘기는 상태
   var V = {};

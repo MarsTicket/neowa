@@ -5,7 +5,7 @@
   var fx = new A.FX();
   // 3D 그림 (assets/arcade/3d/stroop.js). 켜지지 않으면 아래 2D 그림으로 그대로 할 수 있음. 글자 색과 단추 색은 조명이 바꾸지 않음
   var G3 = { draw: function () { return false; } }, ev = [], mark = null; // mark = 틀렸을 때 잠깐 보여 주는 정답
-  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=4'; s.onload = function () { A.table3D('stroop', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=5'; s.onload = function () { A.popText(fx); A.table3D('stroop', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
   function on3() { return !!G3.on; }
   var word, ink, askMeaning, time, score, combo, n, endT, qT = 0, order = [0, 1, 2, 3], qn = 0, maxCombo = 0, miss = 0, fastN = 0, diff = A.get('neowa_stroop_diff', '0') === '1' ? 1 : 0;
   // 오늘의 도전: 로컬 날짜(YYYYMMDD)로 시드를 고정해 오늘은 누구나 같은 문제. rnd()는 평소엔 Math.random
@@ -37,14 +37,14 @@
   function view() { V.key = land ? 'l' : 'p'; V.land = land; V.sail = sail(); order.forEach(function (ci, i) { var b = btnXY(i), q = V.btn[i]; q.x = b[0]; q.y = b[1]; q.w = b[2]; q.h = b[3]; q.c = C[ci][1]; }); V.combo = combo || 0; V.n = n || 0; V.mean = !!askMeaning && S.state !== 'ready'; V.qT = qT; V.ev = ev; return V; }
   function at3(x, y, z) { return on3() ? G3.mod.at(x, y, z) : { x: x, y: y }; }
   function render(c) {
-    if (G3.draw(c, fx)) { ui(c); return; }
+    if (G3.draw(c, fx)) { ui(c); if (fx.pop) fx.pop(c, S); return; }
     var o = fx.offset(), s = sail(), i;
     c.save(); c.translate(o[0], o[1]);
     c.fillStyle = '#5aa9c4'; c.fillRect(-10, -10, W + 20, H + 20); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 3; c.lineCap = 'round'; for (i = 0; i < 26; i++) { var wx = (i * 137) % W, wy = (i * 211 + (S.time || 0) * 30) % H; c.beginPath(); c.arc(wx, wy, 14, Math.PI * 1.2, Math.PI * 1.8); c.stroke(); } c.lineCap = 'butt';
     c.fillStyle = '#c99358'; if (land) c.fillRect(446, -10, W, H + 20); else c.fillRect(-10, 536, W + 20, H); c.fillStyle = 'rgba(90,50,18,.25)'; for (i = 0; i < 12; i++) if (land) c.fillRect(446, i * 60, W, 2); else c.fillRect(i * 54, 536, 2, H); c.fillStyle = '#7a4a26'; if (land) c.fillRect(438, -10, 10, H + 20); else c.fillRect(-10, 528, W + 20, 10);
     c.fillStyle = '#7a4a26'; A.rr(c, s[0] - 14, s[1] - 10, s[2] + 28, 14, 7); c.fill(); A.rr(c, s[0] - 14, s[1] + s[3] - 4, s[2] + 28, 14, 7); c.fill(); c.fillStyle = '#fbf3e0'; c.fillRect(s[0], s[1], s[2], s[3]); if (askMeaning && S.state !== 'ready') { c.strokeStyle = '#e8a91c'; c.lineWidth = 12; c.strokeRect(s[0] + 6, s[1] + 6, s[2] - 12, s[3] - 12); }
     order.forEach(function (ci, i) { var b = btnXY(i); c.fillStyle = 'rgba(60,30,8,.45)'; A.rr(c, b[0], b[1] + 6, b[2], b[3], 22); c.fill(); c.fillStyle = '#6d4424'; A.rr(c, b[0], b[1], b[2], b[3], 22); c.fill(); c.fillStyle = C[ci][1]; A.rr(c, b[0] + 9, b[1] + 9, b[2] - 18, b[3] - 18, 15); c.fill(); });
-    fx.draw(c); c.restore(); ui(c);
+    fx.draw(c); c.restore(); ui(c); if (fx.pop) fx.pop(c, S);
   }
   // 표시와 글자, 단추 이름: 2D와 3D 위에 똑같이 그림
   function ui(c) {

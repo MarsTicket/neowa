@@ -138,7 +138,7 @@
   var fx = new A.FX();
   // 3D 그림 (assets/arcade/3d/flood.js). 켜지지 않으면 아래 2D 그림으로 그대로 할 수 있음
   var G3 = { draw: function () { return false; } }, ev = [], pct = 0;
-  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=4'; s.onload = function () { A.table3D('flood', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=5'; s.onload = function () { A.popText(fx); A.table3D('flood', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
   function on3() { return !!G3.on; }
   var land = false, N, CS, GX, GY, grid, moves, maxM, wins = 0, score, region, ripple, dyingT, nextT, cpu = 0;
   // 컴퓨터 풀이(2수 앞을 보는 욕심쟁이)로 몇 번에 풀리는지 계산 → 제한 횟수 안에 풀 수 있는 판만 냄
@@ -232,14 +232,14 @@
   function potX(k) { return 65 + k * 82; }
   function render(c) {
     if (!grid) setup();
-    if (G3.draw(c, fx)) { ui(c); return; }
+    if (G3.draw(c, fx)) { ui(c); if (fx.pop) fx.pop(c, S); return; }
     var o = fx.offset(), L = N * CS;
     c.save(); c.translate(o[0], o[1]);
     c.fillStyle = '#d9c8ac'; c.fillRect(-10, -10, W + 20, H + 20);
     c.fillStyle = 'rgba(60,30,10,.3)'; A.rr(c, GX - 10, GY - 6, L + 22, L + 22, 14); c.fill(); c.fillStyle = '#9a6a40'; A.rr(c, GX - 11, GY - 11, L + 22, L + 22, 14); c.fill(); c.fillStyle = '#f4ecdc'; A.rr(c, GX - 3, GY - 3, L + 6, L + 6, 6); c.fill();
     for (var i = 0; i < N * N; i++) { var x = i % N, y = Math.floor(i / N), r = ripple[i], s = r != null && r < 0 ? 1 + Math.sin(-r / 0.3 * Math.PI) * 0.18 : 1, sz = CS * s; if (region[i] != null) { c.fillStyle = COLS[grid[i]]; c.fillRect(GX + x * CS - 0.5, GY + y * CS - 0.5, CS + 1, CS + 1); } c.drawImage(cellSpr(grid[i], CS), GX + x * CS + (CS - sz) / 2, GY + y * CS + (CS - sz) / 2, sz, sz); }
     if (!land) for (var k = 0; k < NC; k++) { var cur = grid[0] === k; c.globalAlpha = cur ? 0.35 : 1; c.fillStyle = '#fbf6ea'; c.beginPath(); c.arc(potX(k), POTY, 37, 0, 7); c.fill(); c.fillStyle = COLS[k]; c.beginPath(); c.arc(potX(k), POTY, 30, 0, 7); c.fill(); c.globalAlpha = 1; }
-    fx.draw(c); c.restore(); fx.drawFlash(c, W, H); ui(c);
+    fx.draw(c); c.restore(); fx.drawFlash(c, W, H); ui(c); if (fx.pop) fx.pop(c, S);
   }
   // 표시와 글자: 2D와 3D 위에 똑같이 그림
   function ui(c) {

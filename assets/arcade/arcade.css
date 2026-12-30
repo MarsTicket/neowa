@@ -230,6 +230,9 @@ body.land .g-panel{display:flex;flex-direction:column;gap:12px;flex:none;width:v
 .g-panel .g-name{order:3;flex-basis:100%;text-align:left;font-size:34px;line-height:1.1}
 .g-panel .g-name small{font-size:11px;margin-bottom:4px;text-shadow:none}
 .g-panel .g-ic[data-act="pause"]{display:none}
+/* 곡이 바뀌어도 음악 단추 폭을 그대로 두어, 메뉴줄이 두 줄로 늘며 점수판이 밀리는 일을 막는다 */
+.g-panel .nw-bgm .nw-t{width:78px;max-width:78px;text-align:left}
+.g-panel .nw-bgm.on .nw-t{width:68px}
 .gp-slot{display:flex;flex-direction:column;gap:12px}
 .gp-slot>.gp-stats{order:-1} /* 점수판은 모든 게임에서 패널 맨 위 */
 .gp-slot:empty,.gp-padbox:empty{display:none}

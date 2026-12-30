@@ -8,6 +8,31 @@
   function geo(sh) { landStats(sh); W = sh.W; H = sh.H; if (sh.land) { CX = 360; CY = 372; R = 216; TY = 676; } else { CX = 270; CY = 476; R = 190; TY = 800; } }
   function ev(t, o) { if (!(G3 && G3.on)) return; o = o || {}; o.t = t; if (EV.length > 60) EV.shift(); EV.push(o); }
   var fx = new A.FX(), ang = -PI / 2, dir = 1, spd = 2, zones = [], hits = 0, score = 0, perfect = 0, chain = 0, bestChain = 0, lives = 3, gauge = 0, gold = 0, hour = 1, stun = 0, dying = 0, wob = 0, wobT = 0, pulse = 0, roundN = 0, early = 0, cuckoo = 0;
+  /* 튀어나오는 글자 정리: 처음 뜰 때 한 번 화면 자리를 정해 서로 비켜 놓고 화면 안에 가둠.
+     모두 같은 빠르기로 떠오르므로 그 뒤로도 겹치지 않음. 같은 말의 점수가 한꺼번에 뜨면 하나로 합침 */
+  (function (fx) {
+    var NONE = [], TRY = [[0, 0], [0, 1], [0, -1], [0, 2], [0, -2], [1, 0], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1], [0, 3], [0, -3]], NUM = /^(.*\S \+)(\d+)(\D*)$/;
+    function hits(q, x, y) { for (var i = 0, T = fx.texts, o; i < T.length; i++) { o = T[i]; if (o.on && o !== q && Math.abs(o.x - x) < o.hw + q.hw + 6 && Math.abs(o.y - y) < (o.z + q.z) * 0.6 + 2) return o; } return null; }
+    function place(q, c) {
+      var top = (S.land ? 14 : 100) + 36 + q.z * 0.6, low = S.H - q.z * 0.7 - 6, x = q.x, y = q.y, r, i, o, a, b, nx, ny;
+      if (fx.map && A.G3D && A.G3D.on) { r = fx.map(x, y); x = r[0]; y = r[1]; }
+      c.font = '700 ' + q.z + 'px "Chakra Petch", system-ui, sans-serif'; q.hw = c.measureText(q.s).width / 2; b = q.s.match(NUM);
+      var side = Math.min(S.W / 2, q.hw * 1.15 + 10);
+      function cx(v) { return Math.max(side, Math.min(S.W - side, v)); }
+      function cy(v) { return Math.max(top, Math.min(low, v)); }
+      o = hits(q, cx(x), cy(y)); a = o && b && o.max - o.life < 0.35 && o.s.match(NUM);
+      if (a && a[1] === b[1] && a[3] === b[3]) { o.s = a[1] + (+a[2] + +b[2]) + a[3]; o.life = o.max; o.hw = c.measureText(o.s).width / 2 * o.z / q.z; o.x = Math.max(o.hw + 10, Math.min(S.W - o.hw - 10, o.x)); return false; }
+      for (i = 0; i < TRY.length; i++) { nx = cx(x + TRY[i][0] * (q.hw * 2 + 14)); ny = cy(y + TRY[i][1] * q.z * 1.32); if (!hits(q, nx, ny)) break; }
+      if (i === TRY.length) { nx = cx(x); ny = cy(y); while ((o = hits(q, nx, ny))) { o.on = false; o.life = 0; } }
+      q.x = nx; q.y = ny; return (q.on = true);
+    }
+    fx.draw = function (c) {
+      var D = A.FX.prototype.draw, T = fx.texts, P = fx.p, R = fx.rings, m = fx.map, i;
+      if (T.length) { c.save(); for (i = 0; i < T.length; i++) if (!T[i].on && T[i].life > 0 && !place(T[i], c)) T.splice(i--, 1); c.restore(); }
+      fx.texts = NONE; D.call(fx, c); fx.texts = T; if (!T.length) return;
+      fx.p = fx.rings = NONE; fx.map = null; D.call(fx, c); fx.p = P; fx.rings = R; fx.map = m;
+    };
+  })(fx);
   var GMAX = 7, SCALE = [1, 1.122, 1.26, 1.498, 1.682, 2], HNEW = { 2: '두 번 이어 맞혀요', 3: '먹구름은 누르지 말고 지나가요', 4: '구간이 움직여요', 5: '세 번 잇기도 나와요', 6: '바늘이 출렁여요' };
   function reset() { ang = -PI / 2; dir = 1; hits = score = perfect = chain = bestChain = gauge = gold = stun = dying = pulse = roundN = early = cuckoo = 0; lives = 3; hour = 1; spd = 2; fx.clear(); ev('reset'); newRound(); hud(); }
   function newRound() {

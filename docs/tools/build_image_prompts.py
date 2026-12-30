@@ -33,7 +33,7 @@ SCENE = {
  'keeper': ('a pair of glowing green goalkeeper gloves diving to catch a spinning soccer ball in front of a bright white goal net under stadium lights', '공을 막는 골키퍼 장갑'),
  'whack': ('cute round brown moles popping up from holes in a warm wooden board, one golden mole sparkling, a playful tap burst', '구멍에서 튀어나온 두더지들'),
  'racer': ('a yellow race car seen from above drifting on a winding road through dark green fields, red-white curbs, a glowing fuel canister', '구불구불한 도로를 달리는 노란 레이싱카'),
- 'survivor': ('a small glowing hero orb in the center surrounded by swarms of red and purple creatures, white auto-fire bullets radiating outward, green experience gems', '적 무리에 둘러싸여 자동 사격하는 주인공'),
+ 'survivor': ('a small lantern keeper in a mustard hooded cape holding a crossbow and a glowing lantern in a moonlit forest clearing, surrounded by grumpy purple mushroom creatures and a huge mossy stag beast behind, warm lantern light against blue night', '달밤 숲에서 등불을 든 주인공이 버섯 무리와 숲의 주인에게 둘러싸인 장면'),
  'marble': ('a glowing marble shooter cannon firing a purple marble at a winding track of colorful glossy marbles through a dark ancient temple toward a golden spiral gate', '구슬 대포가 빛나는 구슬을 쏘아 고대 사원 궤도를 따라 이어진 구슬 줄을 맞추는 장면'),
  'artillery': ('two small tanks on opposite sides of a dark hill, a glowing cannon shell arcing through a purple dusk sky, explosion crater, wind streaks', '언덕 너머로 포탄을 쏘는 두 탱크'),
  'pinball': ('a vertical neon pinball table with glowing pink bumpers, cyan flippers and a shiny silver ball in motion, sparks on impact', '네온 핀볼 테이블과 은빛 공'),

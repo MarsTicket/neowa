@@ -35,7 +35,7 @@ insert into public.score_limits (game, max_score) values
   ('blocks', 10000000),
   ('sudoku', 10000000),
   ('cave', 200000),
-  ('ring', 20000),
+  ('ring', 200000),
   ('archery', 5000),
   ('lanes', 1500000),
   ('rocks', 500000),

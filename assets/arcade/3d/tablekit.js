@@ -207,10 +207,11 @@
     K.floor = function (mat, z, tile) { var g = new T.PlaneGeometry(3600, 3600), u = g.attributes.uv; for (var i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 3600 / tile, u.getY(i) * 3600 / tile); return K.mesh(g, mat, 480, 480, z, {}); };
 
     /* ---------- 묶어 그리기 ---------- */
-    var D = new T.Object3D(), cols = {}, colN = 0;
+    var D = new T.Object3D(), AX = new T.Vector3(), cols = {}, colN = 0;
     function color(c) { if (c && c.isColor) return c; var k = cols[c]; if (!k) { if (colN > 600) { cols = {}; colN = 0; } k = cols[c] = new T.Color(c); colN++; } return k; }
     K.color = color;
-    /* p.add(x, y, z, q): x, y는 논리 좌표. q = { s, sx, sy, sz, rx, ry, rz, c } */
+    /* p.add(x, y, z, q): x, y는 논리 좌표. q = { s, sx, sy, sz, rx, ry, rz, c }
+       th, ax: 판에 누운 축(각도 ax)을 중심으로 th만큼 뒤집기 */
     K.pool = function (geo, mat, max, q) {
       q = q || {}; var m = new T.InstancedMesh(geo, mat, max), p = { m: m, n: 0, max: max }, white = new T.Color(1, 1, 1);
       m.castShadow = q.cast !== false; m.receiveShadow = q.recv !== false; m.frustumCulled = false; if (q.order) m.renderOrder = q.order;
@@ -218,7 +219,7 @@
       if (q.atlas) { p.t = new T.InstancedBufferAttribute(new Float32Array(max), 1); p.t.setUsage(T.DynamicDrawUsage); geo.setAttribute('aT', p.t); }
       p.add = function (x, y, z, a) {
         if (p.n >= max) return; a = a || {}; if (p.t) p.t.setX(p.n, a.t || 0); var s = a.s == null ? 1 : a.s;
-        D.position.set(x, -y, z || 0); D.rotation.set(a.rx || 0, a.ry || 0, a.rz || 0); D.scale.set(a.sx == null ? s : a.sx, a.sy == null ? s : a.sy, a.sz == null ? s : a.sz); D.updateMatrix();
+        D.position.set(x, -y, z || 0); if (a.th) D.quaternion.setFromAxisAngle(AX.set(Math.cos(a.ax || 0), Math.sin(a.ax || 0), 0), a.th); else D.rotation.set(a.rx || 0, a.ry || 0, a.rz || 0); D.scale.set(a.sx == null ? s : a.sx, a.sy == null ? s : a.sy, a.sz == null ? s : a.sz); D.updateMatrix();
         m.setMatrixAt(p.n, D.matrix); m.setColorAt(p.n, a.c == null ? white : color(a.c));
         if (m.castShadow) { var e = D.matrix.elements; sum += (e[12] * 1.7 + e[13] * 2.3 + e[14] * 3.1 + e[0] * 11 + e[1] * 7 + e[5] * 5 + e[6] * 3 + e[10] * 13) * (1 + (p.n % 13) * 0.37); }
         p.n++;
@@ -288,17 +289,27 @@
     }
 
     /* ---------- 창문·나뭇잎 그늘: 화면 위에 아주 옅게 덮는 움직이는 그늘 ---------- */
-    K.gobo = function (kind, alpha, col) {
+    // z를 주면 그 높이에 깔아서, 더 높은 물체(돌, 말)에는 그늘이 덮이지 않음
+    K.gobo = function (kind, alpha, col, z) {
       var t = K.draw(256, 256, function (x) {
         x.fillStyle = '#fff'; var i;
         if (kind === 'window') { x.fillRect(0, 0, 256, 256); x.globalCompositeOperation = 'destination-out'; try { x.filter = 'blur(3px)'; } catch (e) {} for (i = 0; i < 4; i++) { x.save(); x.transform(1, 0, -0.35, 1, 62 + (i % 2) * 74, 40 + (i >> 1) * 88); x.fillRect(0, 0, 66, 80); x.restore(); } }
         else for (i = 0; i < 46; i++) { x.save(); x.translate(K.rnd(i) * 256, K.rnd(i + 90) * 256); x.rotate(K.rnd(i + 180) * 6.28); x.globalAlpha = 0.35 + K.rnd(i + 270) * 0.5; x.beginPath(); x.ellipse(0, 0, 14 + K.rnd(i + 360) * 16, 5 + K.rnd(i + 450) * 5, 0, 0, 7); x.fill(); x.restore(); }
       });
-      var m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: t, color: col || 0x1a1420, transparent: true, opacity: alpha, depthWrite: false, depthTest: false, toneMapped: false })); m.renderOrder = 60; m.frustumCulled = false; scene.add(m);
-      anim.push(function () { var L = Math.max(S.W, S.H) * 1.5; m.scale.set(L, L, 1); m.position.set(S.W * 0.5 + Math.sin(K.time * 0.17) * 14, -S.H * 0.5 + Math.cos(K.time * 0.13) * 10, 0); m.rotation.z = Math.sin(K.time * 0.21) * 0.02; });
+      var m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: t, color: col || 0x1a1420, transparent: true, opacity: alpha, depthWrite: false, depthTest: z != null, toneMapped: false })); m.renderOrder = z != null ? 1 : 60; m.frustumCulled = false; scene.add(m);
+      anim.push(function () { var L = Math.max(S.W, S.H) * 1.5; m.scale.set(L, L, 1); m.position.set(S.W * 0.5 + Math.sin(K.time * 0.17) * 14, -S.H * 0.5 + Math.cos(K.time * 0.13) * 10, z || 0); m.rotation.z = Math.sin(K.time * 0.21) * 0.02; });
       return m;
     };
     var anim = []; K.anim = function (f) { anim.push(f); };
+
+    /* ---------- 바둑돌: 가운데가 도톰한 돌. 반지름 1, 바닥 z = 0. add(색 1 흑 / 2 백, x, y, z, 옵션) ---------- */
+    K.stones = function (max) {
+      var pts = [], i, n = 9, h = 0.31; for (i = 0; i <= n * 2; i++) { var a = -Math.PI / 2 + i / (n * 2) * Math.PI, c = Math.cos(a), s = Math.sin(a); pts.push([Math.pow(Math.max(0, c), 0.62), h + h * Math.sign(s) * Math.pow(Math.abs(s), 1.15)]); }
+      var shell = K.draw(128, 128, function (x) { x.fillStyle = '#fff'; x.fillRect(0, 0, 128, 128); x.strokeStyle = 'rgba(150,130,100,.13)'; x.lineWidth = 3; for (var q = 0; q < 14; q++) { x.beginPath(); x.moveTo(0, q * 10); x.lineTo(128, q * 10); x.stroke(); } });
+      var g = K.lathe(pts, lite ? 24 : 32), u = g.attributes.uv, p = g.attributes.position; for (i = 0; i < u.count; i++) u.setXY(i, p.getX(i) / 2 + 0.5, p.getY(i) / 2 + 0.5);
+      var b = K.pool(g, K.mat({ color: 0x26282c, r: 0.34, env: 0.9 }), max), w = K.pool(g.clone(), K.mat({ color: 0xf6f1e6, map: shell, r: 0.22, env: 0.65 }), max);
+      return { h: h * 2, add: function (v, x, y, z, q) { (v === 1 ? b : w).add(x, y, z, q); } };
+    };
 
     /* ---------- 먼 배경: 화면 전체를 덮는 그림 한 장 ---------- */
     // frag 안에서 p(0~1, 위가 1), uT(시간), q의 값(uniform)으로 색 c(선형)를 정함

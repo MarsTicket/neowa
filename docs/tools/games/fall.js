@@ -147,7 +147,7 @@
     rows.forEach(function (r) {
       for (var x = 0; x < COLS; x++) fx.burst(GX + x * CS + CS / 2, GY + (r - HID) * CS + CS / 2, grid[r][x], 3, 200, 0.5, 3);
     });
-    var label = ['', '', '2줄! ', '3줄! ', 'NEON 4! '][n] + '+' + A.fmt(pts);
+    var label = ['', '', '2줄! ', '3줄! ', '4줄! '][n] + '+' + A.fmt(pts);
     fx.text(cx, midY - 10, label, n >= 2 ? '#ffd166' : '#fff', n === 4 ? 34 : n >= 2 ? 26 : 20);
     if (combo > 1) fx.text(cx, midY + 26, 'COMBO ×' + combo, '#5ee7ff', 20);
     if (isQuad) {

@@ -113,7 +113,7 @@
         <div class="ov-meta" id="ovMeta"></div>
         <div class="ov-col">
           <button class="btn btn-p" data-act="restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>다시 하기</button>
-          <a class="ov-next" href="../marble/"><img src="../assets/marble-card.jpg" alt=""><span class="grow"><b>네온 마블</b>다음 게임 해 보기</span><span>→</span></a>
+          <a class="ov-next" href="../marble/"><img src="../assets/marble-card.jpg" alt=""><span class="grow"><b>구슬 사슬</b>다음 게임 해 보기</span><span>→</span></a>
         </div>
         <p class="ov-best">최고기록<b data-best>0</b></p>
       </section>
@@ -125,7 +125,7 @@
         <div class="g-stat"><span>플레이 횟수</span><b data-plays>0</b></div>
       </div>
       <div class="g-card"><h3>MORE GAMES</h3>
-        <a class="g-more" href="../marble/"><img src="../assets/marble-card.jpg" alt=""><span><b>네온 마블</b><span>액션 퍼즐</span></span></a>
+        <a class="g-more" href="../marble/"><img src="../assets/marble-card.jpg" alt=""><span><b>구슬 사슬</b><span>액션 퍼즐</span></span></a>
         <a class="g-more" href="../shooting/"><img src="../assets/shooting-card.jpg" alt=""><span><b>별빛 수호대</b><span>슈팅</span></span></a>
       </div>
     </aside>
@@ -284,7 +284,7 @@
     rows.forEach(function (r) {
       for (var x = 0; x < COLS; x++) fx.burst(GX + x * CS + CS / 2, GY + (r - HID) * CS + CS / 2, grid[r][x], 3, 200, 0.5, 3);
     });
-    var label = ['', '', '2줄! ', '3줄! ', 'NEON 4! '][n] + '+' + A.fmt(pts);
+    var label = ['', '', '2줄! ', '3줄! ', '4줄! '][n] + '+' + A.fmt(pts);
     fx.text(cx, midY - 10, label, n >= 2 ? '#ffd166' : '#fff', n === 4 ? 34 : n >= 2 ? 26 : 20);
     if (combo > 1) fx.text(cx, midY + 26, 'COMBO ×' + combo, '#5ee7ff', 20);
     if (isQuad) {

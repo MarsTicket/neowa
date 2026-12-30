@@ -41,7 +41,7 @@ Style: premium mobile arcade game key art, glossy neon on a very dark navy-black
 | 1 | 별빛 수호대 | `assets/shooting-card.jpg` | ✅ 일러스트 | 파란 전투기가 붉은 적기 3대를 향해 위로 쏘아 올리는 장면 |
 | 2 | 스네이크 | `assets/snake-card.jpg` | ✅ 일러스트 | 모래사막에서 뱀이 선인장 열매를 향해 가는 장면 |
 | 3 | 벽돌 깨기 | `assets/breakout-card.jpg` | ✅ 일러스트 | 대포알이 벽돌 담을 뚫고 파편이 튀는 장면 |
-| 4 | 도시 달리기 | `assets/runner-card.jpg` | ✅ 일러스트 | 보라색 큐브가 신스웨이브 도시를 달리며 점프 |
+| 4 | 도시 달리기 | `assets/runner-card.jpg` | ⬜ 임시 캡처 | 보라색 큐브가 신스웨이브 도시를 달리며 점프 |
 | 5 | 하늘 탑 쌓기 | `assets/tower-card.jpg` | ✅ 일러스트 | 노을 하늘로 쌓아 올린 블록 탑 |
 | 6 | 오빗 점프 | `assets/orbit-card.jpg` | ✅ 일러스트 | 행성 사이를 도는 작은 우주선 |
 | 7 | 탄막 피하기 | `assets/dodge-card.jpg` | ✅ 일러스트 | 붉은 탄막 사이를 피하는 빛 구슬 |
@@ -77,12 +77,22 @@ Style: premium mobile arcade game key art, glossy neon on a very dark navy-black
 | 37 | 다른 색 찾기 | `assets/oddcolor-card.jpg` | ✅ 일러스트 | 하나만 색이 다른 타일 격자 |
 | 38 | 숫자 순서 찾기 | `assets/schulte-card.jpg` | ✅ 일러스트 | 흩어진 숫자를 순서대로 찾는 격자 |
 | 39 | 바둑 묘수풀이 | `assets/baduk-card.jpg` | ✅ 일러스트 | 표시된 백 돌을 잡는 바둑 수읽기 |
-| 40 | 떨어지는 블록 | `assets/fall-card.jpg` | ✅ 일러스트 | 떨어지는 블록을 돌려 줄을 지우는 퍼즐 |
+| 40 | 떨어지는 블록 | `assets/fall-card.jpg` | ⬜ 임시 캡처 | 떨어지는 블록을 돌려 줄을 지우는 퍼즐 |
 | 41 | 구슬 사슬 | `assets/marble-card.jpg` | ✅ 일러스트 | 구슬 대포가 빛나는 구슬을 쏘아 고대 사원 궤도를 따라 이어진 구슬 줄을 맞추는 장면 |
 | 42 | 컬러 플로우 | `assets/flow-card.jpg` | ✅ 일러스트 | 같은 색 점들을 네온 길로 이어 빈칸 없이 판을 채우는 장면 |
 | 43 | 색칠 롤링 | `assets/colorroll-card.jpg` | ⬜ 임시 캡처 | 공을 굴려 보라색 판을 분홍색으로 칠하는 장면 |
 
 ## 프롬프트 (만들어야 할 것만)
+
+### 4. 도시 달리기 (`runner`)
+
+- 파일: `assets/runner-card.jpg`
+- 대표색: `#ff8a4c` (이 색이 그림의 주된 빛이 되도록)
+- 장면: 보라색 큐브가 신스웨이브 도시를 달리며 점프
+
+```
+a small glowing violet cube character mid-jump over red neon spikes, running across a synthwave city rooftop at night, giant pink striped sun, purple skyline, dominant glow color #ff8a4c. Style: premium mobile arcade game key art, glossy neon on a very dark navy-black background, soft bloom and glow, subtle film grain, cinematic lighting, high detail, clean composition, vibrant but not oversaturated. No text, no letters, no numbers, no logos, no UI, no watermark. Aspect ratio 16:10 (1200x750). Keep the main subject in the upper two-thirds and slightly right of center; the bottom 30% should be darker and calm because a title is overlaid there.
+```
 
 ### 8. 블록 채우기 (`blocks`)
 
@@ -92,6 +102,16 @@ Style: premium mobile arcade game key art, glossy neon on a very dark navy-black
 
 ```
 an 8x8 dark puzzle board with glossy candy-colored square blocks, a row of blocks bursting into sparkles as it clears, dominant glow color #f0b45a. Style: premium mobile arcade game key art, glossy neon on a very dark navy-black background, soft bloom and glow, subtle film grain, cinematic lighting, high detail, clean composition, vibrant but not oversaturated. No text, no letters, no numbers, no logos, no UI, no watermark. Aspect ratio 16:10 (1200x750). Keep the main subject in the upper two-thirds and slightly right of center; the bottom 30% should be darker and calm because a title is overlaid there.
+```
+
+### 40. 떨어지는 블록 (`fall`)
+
+- 파일: `assets/fall-card.jpg`
+- 대표색: `#ffb84a` (이 색이 그림의 주된 빛이 되도록)
+- 장면: 떨어지는 블록을 돌려 줄을 지우는 퍼즐
+
+```
+a tall glowing neon well filled with stacked four-square blocks in pink, cyan, yellow and mint, a bright horizontal row bursting into light as a long bar drops into a gap, dominant glow color #ffb84a. Style: premium mobile arcade game key art, glossy neon on a very dark navy-black background, soft bloom and glow, subtle film grain, cinematic lighting, high detail, clean composition, vibrant but not oversaturated. No text, no letters, no numbers, no logos, no UI, no watermark. Aspect ratio 16:10 (1200x750). Keep the main subject in the upper two-thirds and slightly right of center; the bottom 30% should be darker and calm because a title is overlaid there.
 ```
 
 ### 43. 색칠 롤링 (`colorroll`)

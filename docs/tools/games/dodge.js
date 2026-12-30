@@ -113,7 +113,8 @@
 
   /* ---------- 고래 부르기 ---------- */
   function callWhale() {
-    if (S.state !== 'playing' || stock <= 0 || dyingT > 0 || finT > 0 || (whale && whale.t < 1.1)) return; stock--; whale = { x: P.x, y: P.y, t: 0, r: 0 }; P.inv = Math.max(P.inv, 2.6); slo = 0.35; A.sfx('dgWhale'); A.vibrate([30, 40, 120]); hud();
+    if (S.state !== 'playing' || stock <= 0 || dyingT > 0 || finT > 0 || (whale && whale.t < 1.1)) return; stock--; whale = { x: A.clamp(P.x, 110, W - 110), y: A.clamp(P.y, TOP + 230, H - 70), t: 0, r: 0 }; // 고래 몸이 화면 안에 다 보이게
+    P.inv = Math.max(P.inv, 2.6); slo = 0.35; A.sfx('dgWhale'); A.vibrate([30, 40, 120]); hud();
   }
   function updWhale(dt) {
     if (!whale) return; var w = whale; w.t += dt; if (w.t > 0.42 && !w.hit) { w.hit = 1; fx.shake(14, 0.6); flash3 = 1; rings.push({ x: w.x, y: w.y, t: 0 }); for (var j = 0; j < 14; j++) { var a = j / 14 * TAU; splash.push({ x: w.x + Math.cos(a) * 60, y: w.y + Math.sin(a) * 44, t: 0, r: 26 }); } if (boss && boss.life > 0) { boss.life = Math.max(0.01, boss.life - 6); boss.hit = 0.5; fx.text(boss.x, boss.y + 60, '-6초', '#ffe08a', 24); } }

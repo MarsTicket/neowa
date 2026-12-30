@@ -38,7 +38,7 @@
     else if (input !== '-' && (input.replace('-', '').length >= String(Math.abs(ans)).length || (ans >= 0) !== (input.charAt(0) !== '-'))) { time -= 3; combo = 0; wrong++; mark = { t: 0, ok: false, q: '', a: input }; ev.push({ k: 'no' }); A.sfx('wrong'); if (!on3()) fx.shake(5, 0.15); input = ''; }
     hud();
   }
-  function update(dt) { fx.update(dt); if (!on3()) ev.length = 0; qT += dt; if (mark) { mark.t += dt; if (mark.t > 0.6) mark = null; } if (flash > 0) flash -= dt; if (endT > 0) { endT -= dt; if (endT <= 0) S.gameOver(score, [['맞힌 문제', String(solved)], ['최대 콤보', String(maxCombo)], diff === 1 ? ['오늘 최고', A.fmt(dailyBest(score))] : ['정확도', (solved + wrong ? Math.round(solved / (solved + wrong) * 100) : 0) + '%']], { kick: 'TIME UP', win: true }); return; } time -= dt; if (time > 0 && time <= 5 && Math.ceil(time) < Math.ceil(time + dt)) A.sfx('warn'); if (time <= 0) { time = 0; endT = 0.6; } hud(); }
+  function update(dt) { fx.update(dt); if (!on3()) ev.length = 0; qT += dt; if (mark) { mark.t += dt; if (mark.t > 0.6) mark = null; } if (flash > 0) flash -= dt; if (endT > 0) { endT -= dt; if (endT <= 0) S.gameOver(score, [['맞힌 문제', String(solved)], ['최대 콤보', String(maxCombo)], diff === 1 ? ['오늘 최고', A.fmt(dailyBest(score))] : ['정확도', (solved + wrong ? Math.round(solved / (solved + wrong) * 100) : 0) + '%']], { kick: '시간 끝', win: true }); return; } time -= dt; if (time > 0 && time <= 5 && Math.ceil(time) < Math.ceil(time + dt)) A.sfx('warn'); if (time <= 0) { time = 0; endT = 0.6; } hud(); }
   var KEYS = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '-', '0', 'del'];
   // 화면 배치: 세로 540x960 / 가로 900x600(왼쪽 문제·입력·건너뛰기, 오른쪽 큰 숫자판)
   function keyRect(i) { return land ? [478 + (i % 3) * 138, 24 + Math.floor(i / 3) * 118, 124, 104] : [60 + (i % 3) * 145, 410 + Math.floor(i / 3) * 110, 130, 98]; }
@@ -70,6 +70,7 @@
     if (!land && A.topShade && S.state !== 'ready') A.topShade(c, W, '60,36,14');
     c.save(); c.translate(z.x - qx, z.y - qy); c.textAlign = 'center'; c.textBaseline = 'middle';
     // 문제: 분필 글씨. 새 문제는 아래에서 올라옴
+    if (S.state === 'ready') { c.restore(); return; } // 시작 화면에서는 안내 글과 겹치지 않게 글자를 숨김
     var e = Math.min(1, qT / 0.16), txt = (q || '7 + 5') + ' ='; c.globalAlpha = e; c.fillStyle = '#fbf8ea'; c.font = '800 ' + (land ? 66 : 70) + 'px ' + FT; c.fillText(txt, qx, qy + (1 - e) * 26); c.globalAlpha = 1;
     c.strokeStyle = 'rgba(251,248,234,.7)'; c.lineWidth = 3; if (c.setLineDash) c.setLineDash([9, 7]); A.rr(c, qx - 84, ay - 38, 168, 76, 14); c.stroke(); if (c.setLineDash) c.setLineDash([]);
     if (input) { c.fillStyle = '#ffe07a'; c.font = '800 58px ' + FT; c.fillText(input.replace('-', '−'), qx, ay + 2); } else if (S.state === 'playing' && Math.sin(S.time * 7) > 0) { c.fillStyle = '#ffe07a'; c.fillRect(qx - 2, ay - 24, 4, 48); }

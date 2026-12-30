@@ -207,10 +207,11 @@
     K.floor = function (mat, z, tile) { var g = new T.PlaneGeometry(3600, 3600), u = g.attributes.uv; for (var i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 3600 / tile, u.getY(i) * 3600 / tile); return K.mesh(g, mat, 480, 480, z, {}); };
 
     /* ---------- 묶어 그리기 ---------- */
-    var D = new T.Object3D(), cols = {}, colN = 0;
+    var D = new T.Object3D(), AX = new T.Vector3(), cols = {}, colN = 0;
     function color(c) { if (c && c.isColor) return c; var k = cols[c]; if (!k) { if (colN > 600) { cols = {}; colN = 0; } k = cols[c] = new T.Color(c); colN++; } return k; }
     K.color = color;
-    /* p.add(x, y, z, q): x, y는 논리 좌표. q = { s, sx, sy, sz, rx, ry, rz, c } */
+    /* p.add(x, y, z, q): x, y는 논리 좌표. q = { s, sx, sy, sz, rx, ry, rz, c }
+       th, ax: 판에 누운 축(각도 ax)을 중심으로 th만큼 뒤집기 */
     K.pool = function (geo, mat, max, q) {
       q = q || {}; var m = new T.InstancedMesh(geo, mat, max), p = { m: m, n: 0, max: max }, white = new T.Color(1, 1, 1);
       m.castShadow = q.cast !== false; m.receiveShadow = q.recv !== false; m.frustumCulled = false; if (q.order) m.renderOrder = q.order;
@@ -218,7 +219,7 @@
       if (q.atlas) { p.t = new T.InstancedBufferAttribute(new Float32Array(max), 1); p.t.setUsage(T.DynamicDrawUsage); geo.setAttribute('aT', p.t); }
       p.add = function (x, y, z, a) {
         if (p.n >= max) return; a = a || {}; if (p.t) p.t.setX(p.n, a.t || 0); var s = a.s == null ? 1 : a.s;
-        D.position.set(x, -y, z || 0); D.rotation.set(a.rx || 0, a.ry || 0, a.rz || 0); D.scale.set(a.sx == null ? s : a.sx, a.sy == null ? s : a.sy, a.sz == null ? s : a.sz); D.updateMatrix();
+        D.position.set(x, -y, z || 0); if (a.th) D.quaternion.setFromAxisAngle(AX.set(Math.cos(a.ax || 0), Math.sin(a.ax || 0), 0), a.th); else D.rotation.set(a.rx || 0, a.ry || 0, a.rz || 0); D.scale.set(a.sx == null ? s : a.sx, a.sy == null ? s : a.sy, a.sz == null ? s : a.sz); D.updateMatrix();
         m.setMatrixAt(p.n, D.matrix); m.setColorAt(p.n, a.c == null ? white : color(a.c));
         if (m.castShadow) { var e = D.matrix.elements; sum += (e[12] * 1.7 + e[13] * 2.3 + e[14] * 3.1 + e[0] * 11 + e[1] * 7 + e[5] * 5 + e[6] * 3 + e[10] * 13) * (1 + (p.n % 13) * 0.37); }
         p.n++;

@@ -11,11 +11,11 @@ Arcade.G3D.define('runner', function (X) {
 
   /* ---------- 하늘과 시간 ---------- */
   var ZONE = [
-    { top: '#1f74d2', hor: '#a9d8f5', bot: '#8fa9b8', sun: '#fff1d2', sk: 1.5, dir: [0.35, 0.75, 0.55], li: 3.4, lc: '#fff0d8', he: 0.55, hs: '#bcdcff', hg: '#8a7a68', cd: 0.50, cc: '#ffffff', cs: '#9fb6cf', ni: 0, ex: 1.0, fd: 0.00012 },
-    { top: '#2a86b8', hor: '#cbe6f0', bot: '#a3a898', sun: '#ffe7b0', sk: 1.8, dir: [0.62, 0.55, 0.5], li: 3.5, lc: '#ffe9c8', he: 0.5, hs: '#c6e2f2', hg: '#94806a', cd: 0.44, cc: '#fffaf0', cs: '#a5b2b8', ni: 0, ex: 1.0, fd: 0.00013 },
-    { top: '#4a5f9e', hor: '#ffb070', bot: '#9a6a58', sun: '#ff9a50', sk: 2.4, dir: [0.85, 0.26, 0.42], li: 3.6, lc: '#ffb27c', he: 0.8, hs: '#b9a8e0', hg: '#8a5a48', cd: 0.42, cc: '#ffc9a0', cs: '#8a6a90', ni: 0.35, ex: 1.05, fd: 0.00016 },
-    { top: '#101c3a', hor: '#4a618c', bot: '#343c50', sun: '#cfe0ff', sk: 0.6, dir: [0.35, 0.62, 0.6], li: 2.6, lc: '#cdd8f4', he: 2.0, ev: 1.6, co: 1.02, hs: '#8fa2cc', hg: '#6d6270', cd: 0.50, cc: '#8495ba', cs: '#2b3550', ni: 1, ex: 1.3, sa: 0.82, fd: 0.00015 },
-    { top: '#5c78c4', hor: '#ffd0b4', bot: '#a08c98', sun: '#ffd6b0', sk: 1.6, dir: [0.7, 0.36, 0.55], li: 3.0, lc: '#ffd0a8', he: 0.7, hs: '#c4c8f4', hg: '#8f7478', cd: 0.46, cc: '#ffe9e0', cs: '#a898c0', ni: 0.12, ex: 1.05, fd: 0.00015 }];
+    { top: '#1f74d2', hor: '#a9d8f5', bot: '#8fa9b8', sun: '#fff1d2', sk: 1.5, dir: [0.35, 0.75, 0.55], li: 3.4, lc: '#fff0d8', he: 1.26, hs: '#bcdcff', hg: '#8a7a68', cd: 0.50, cc: '#ffffff', cs: '#9fb6cf', ni: 0, ex: 1.0, fd: 0.00012 },
+    { top: '#2a86b8', hor: '#cbe6f0', bot: '#a3a898', sun: '#ffe7b0', sk: 1.8, dir: [0.62, 0.55, 0.5], li: 3.5, lc: '#ffe9c8', he: 1.15, hs: '#c6e2f2', hg: '#94806a', cd: 0.44, cc: '#fffaf0', cs: '#a5b2b8', ni: 0, ex: 1.0, fd: 0.00013 },
+    { top: '#4a5f9e', hor: '#ffb070', bot: '#9a6a58', sun: '#ff9a50', sk: 2.4, dir: [0.85, 0.26, 0.42], li: 3.6, lc: '#ffb27c', he: 1.84, hs: '#b9a8e0', hg: '#8a5a48', cd: 0.42, cc: '#ffc9a0', cs: '#8a6a90', ni: 0.35, ex: 1.05, fd: 0.00016 },
+    { top: '#101c3a', hor: '#4a618c', bot: '#343c50', sun: '#cfe0ff', sk: 0.6, dir: [0.35, 0.62, 0.6], li: 2.6, lc: '#cdd8f4', he: 2.30, ev: 1.6, co: 1.02, hs: '#8fa2cc', hg: '#6d6270', cd: 0.50, cc: '#8495ba', cs: '#2b3550', ni: 1, ex: 1.3, sa: 0.82, fd: 0.00015 },
+    { top: '#5c78c4', hor: '#ffd0b4', bot: '#a08c98', sun: '#ffd6b0', sk: 1.6, dir: [0.7, 0.36, 0.55], li: 3.0, lc: '#ffd0a8', he: 1.61, hs: '#c4c8f4', hg: '#8f7478', cd: 0.46, cc: '#ffe9e0', cs: '#a898c0', ni: 0.12, ex: 1.05, fd: 0.00015 }];
   function sun3(z) { return new THREE.Vector3().fromArray(z.dir).normalize(); }
   // 화면 앞쪽 하늘에 해가 보이도록 하늘의 해는 앞쪽(-z, +x)에, 빛은 카메라 쪽에서 비춤
   function skyDir(z) { return new THREE.Vector3(1, z.dir[1] * 0.55 + 0.02, -0.62).normalize(); }

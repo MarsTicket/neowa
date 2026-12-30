@@ -6,9 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#05060c">
 <title>도시 달리기 · 너와 아케이드</title>
-<meta name="description" content="설치 없이 바로 하는 원탭 러너. 탭 한 번으로 점프, 두 번이면 이단 점프. 끝없이 이어지는 밤의 도시를 얼마나 멀리 달릴 수 있을까요?">
+<meta name="description" content="설치 없이 바로 하는 3D 옥상 달리기. 탭 한 번으로 점프, 두 번이면 이단 점프. 드론을 밟아 이어 뛰고, 질주로 장애물을 부수며 낮부터 새벽까지 달려 보세요.">
 <meta property="og:title" content="도시 달리기 · 너와 아케이드">
-<meta property="og:description" content="탭 한 번으로 하는 달리기 게임. 가시와 낭떠러지를 넘어 끝까지 달려 보세요.">
+<meta property="og:description" content="탭 한 번으로 하는 3D 옥상 달리기. 드론을 밟고, 질주로 부수며 끝까지 달려 보세요.">
 <meta property="og:image" content="https://neowa.kr/assets/runner-card.jpg">
 <link rel="icon" href="../assets/favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="../assets/arcade/arcade.css?v=10">
-<style>:root{--accent:#b48cff;--accent-ink:#16062e;--ar:180,140,255}</style>
+<style>:root{--accent:#ff8a4c;--accent-ink:#2a0e00;--ar:255,138,76}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-T386KYRRLK"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-T386KYRRLK');</script>
 </head>
@@ -44,10 +44,10 @@
       </div>
       <div class="g-card"><h3>RULES</h3>
         <div class="g-keys">
-          <div><kbd style="color:#ff4d6d">▲</kbd> 가시·톱날에 닿으면 끝</div>
-          <div><kbd>⬛</kbd> 블록 위는 밟을 수 있음</div>
-          <div><kbd style="color:#ffd166">●</kbd> 코인 10점, 연달아 주우면 최대 ×5</div>
-          <div><kbd style="color:#7dffd0">!</kbd> 가시를 아슬아슬하게 넘으면 +20</div>
+          <div><kbd style="color:#ff4d6d">▲</kbd> 가시·톱날·상자 옆면에 부딪히면 끝</div>
+          <div><kbd>✦</kbd> 드론은 위에서 밟으면 다시 뜀. 이어 밟을수록 점수가 큼</div>
+          <div><kbd style="color:#ffd166">●</kbd> 코인 30개면 질주: 4초 동안 다 부수고 코인을 끌어당김</div>
+          <div><kbd style="color:#7dffd0">!</kbd> 가시를 아슬아슬하게 넘으면 +20, 방패는 한 번 막아 줌</div>
         </div>
       </div>
     </aside>
@@ -64,10 +64,10 @@
       <section class="g-ov" id="ovStart" aria-label="시작 화면">
         <p class="ov-kick">NEOWA ARCADE · 04</p>
         <h1 class="ov-title">도시 달리기</h1>
-        <p class="ov-desc">탭하면 점프, 공중에서 한 번 더 탭하면 이단 점프. 길게 누를수록 높이 뜁니다.</p>
+        <p class="ov-desc">탭하면 점프, 공중에서 한 번 더 탭하면 이단 점프. 코인으로 막대를 채우면 다 부수는 질주!</p>
         <div class="ov-ctrl">
           <span><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/></svg>탭 점프 · 이단 점프</span>
-          <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 9 9H2l6 4.5L5.5 21 12 16.5 18.5 21 16 13.5 22 9h-7z"/></svg>코인 연속 = 배율</span>
+          <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 9 9H2l6 4.5L5.5 21 12 16.5 18.5 21 16 13.5 22 9h-7z"/></svg>드론은 밟고, 질주는 부수고</span>
         </div>
         <details class="ov-keys" data-nostart>
           <summary>조작법 · 규칙 보기</summary>
@@ -81,10 +81,10 @@
             </div>
             <h4>RULES</h4>
             <div class="g-keys">
-              <div><kbd style="color:#ff4d6d">▲</kbd> 가시·톱날에 닿으면 끝</div>
-          <div><kbd>⬛</kbd> 블록 위는 밟을 수 있음</div>
-          <div><kbd style="color:#ffd166">●</kbd> 코인 10점, 연달아 주우면 최대 ×5</div>
-          <div><kbd style="color:#7dffd0">!</kbd> 가시를 아슬아슬하게 넘으면 +20</div>
+              <div><kbd style="color:#ff4d6d">▲</kbd> 가시·톱날·상자 옆면에 부딪히면 끝</div>
+          <div><kbd>✦</kbd> 드론은 위에서 밟으면 다시 뜀. 이어 밟을수록 점수가 큼</div>
+          <div><kbd style="color:#ffd166">●</kbd> 코인 30개면 질주: 4초 동안 다 부수고 코인을 끌어당김</div>
+          <div><kbd style="color:#7dffd0">!</kbd> 가시를 아슬아슬하게 넘으면 +20, 방패는 한 번 막아 줌</div>
             </div>
           </div>
         </details>

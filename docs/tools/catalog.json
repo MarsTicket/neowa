@@ -68,20 +68,20 @@
     "genre": "ONE-TAP RUNNER",
     "kgenre": "원탭 러너",
     "cat": "원탭",
-    "accent": "#b48cff",
-    "rgb": "180,140,255",
-    "ink": "#16062e",
-    "desc": "탭 한 번에 점프, 두 번에 이단 점프. 끝없이 새로 만들어지는 밤의 도시를 점점 빠르게 달립니다.",
+    "accent": "#ff8a4c",
+    "rgb": "255,138,76",
+    "ink": "#2a0e00",
+    "desc": "햇빛 드는 옥상을 달리는 3D 원탭 러너. 드론을 밟아 이어 뛰고, 질주로 장애물을 부수며 낮에서 새벽까지 달립니다.",
     "tags": [
-      "원탭",
-      "끝없는 맵",
-      "코인"
+      "3D",
+      "드론 밟기",
+      "질주"
     ],
     "made": "gen",
     "new": false,
-    "art": "illust",
+    "art": "capture",
     "maxScore": 10000000,
-    "dev": "mobile"
+    "dev": "all"
   },
   {
     "id": "tower",

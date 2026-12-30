@@ -363,7 +363,7 @@
       if (p.w !== SZ.x || p.h !== SZ.y) { p.w = SZ.x; p.h = SZ.y; p.main.setSize(p.w, p.h); var aw = Math.max(8, p.w >> 2), ah = Math.max(8, p.h >> 2), bw = Math.max(4, Math.round(p.w / 14)), bh = Math.max(4, Math.round(p.h / 14)); p.a.setSize(aw, ah); p.a2.setSize(aw, ah); p.b.setSize(bw, bh); p.b2.setSize(bw, bh); }
       function pass(m, dst) { p.q.material = m; r.setRenderTarget(dst); r.render(p.qs, p.qc); }
       function blur(x, y) { var u = p.blur.uniforms; u.t.value = x.texture; u.d.value.set(1 / x.width, 0); pass(p.blur, y); u.t.value = y.texture; u.d.value.set(0, 1 / x.height); pass(p.blur, x); }
-      r.setRenderTarget(p.main); r.render(scene, X.camera || K.cam);
+      r.setRenderTarget(p.main); r.render(scene, X.camera || K.cam); K.stat = [r.info.render.calls, r.info.render.triangles];
       var am = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false;
       var bl = K.q.bloom && L.bloom > 0, d = p.down.uniforms;
       if (bl) { d.t.value = p.main.texture; d.px.value.set(1 / p.w, 1 / p.h); d.th.value = L.th; pass(p.down, p.a); blur(p.a, p.a2); d.t.value = p.a.texture; d.px.value.set(1 / p.a.width, 1 / p.a.height); d.th.value = 0; pass(p.down, p.b); blur(p.b, p.b2); blur(p.b, p.b2); }
@@ -391,7 +391,7 @@
     K.back = function (t) { t = A.clamp(t, 0, 1) - 1; return 1 + 2.70158 * t * t * t + 1.70158 * t * t; };
     K.tick = function (dt) { T.value += dt; K.fx.step(dt); L.flash[3] = Math.max(0, L.flash[3] - dt * 3); };
     if (THREE.ColorManagement) THREE.ColorManagement.enabled = true;
-    void slowBefore;
+    void slowBefore; X.kit = K;
     return K;
   };
 })();

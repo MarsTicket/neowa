@@ -113,6 +113,7 @@ body[data-state="playing"] .ult-btn{display:flex}
               <div><kbd style="color:#5ee7ff">P</kbd> 화력 강화 (최대 5단)</div>
               <div><kbd style="color:#7aa2ff">S</kbd> 보호막 1회</div>
               <div><kbd style="color:#ff4d6d">♥</kbd> 목숨 +1 (최대 5)</div>
+              <div><kbd style="color:#ffd166">◎</kbd> 노란 고리의 보급선을 격추하면 아이템 확정</div>
               <div><kbd style="color:#ffd166">★</kbd> 격추·콤보로 궁극 게이지 충전</div>
               <div><kbd style="color:#7dff9b">✓</kbd> 안 맞고 웨이브 통과 = 보너스</div>
             </div>
@@ -226,6 +227,7 @@ body[data-state="playing"] .ult-btn{display:flex}
     snake: { r: 14, hp: 2, sc: 120, c: '#5fdcff', d: '#0d3a4a' },
     inter: { r: 17, hp: 3, sc: 250, c: '#7dff9b', d: '#0d4a22' },
     boss1: { r: 70, hp: BOSS1_HP, sc: 5000, c: '#c05eff', d: '#2a0d4a' },
+    supply: { r: 25, hp: 5, sc: 500, c: '#ffd166', d: '#4a3200' },
     crab: { r: 20, hp: 8, sc: 450, c: '#ff9a4a', d: '#4a2206' },
     drill: { r: 16, hp: 4, sc: 300, c: '#ffd04a', d: '#4a3200' },
     twin: { r: 16, hp: 5, sc: 350, c: '#ff5a5a', d: '#4a0a0a' },
@@ -282,8 +284,8 @@ body[data-state="playing"] .ult-btn{display:flex}
   /* ---------- 웨이브 구성: 페이즈마다 조합이 다릅니다 ---------- */
   function buildWave(n) {
     var q = [], t = 0.6, i, k;
-    if (n % 4 === 0) { q.push({ t: 1.2, type: 'boss' + (n / 4), x: W / 2 }); return q; }
-    var ph = phaseOf(n), budget = 6 + n * 2.2;
+    if (n % 4 === 0) { addSupply(q, 0.8, 2); q.push({ t: 6.5, type: 'boss' + (n / 4), x: W / 2 }); return q; } // 보스 직전 보급
+    var ph = phaseOf(n), budget = 9 + n * 2.3, half = budget / 2, evDone = false;
     var patterns = ['line', 'vee', 'column', 'rain', 'inter'], lastP = '';
     if (n >= 2) patterns.push('snake', 'mines', 'inter');
     if (n >= 3) patterns.push('snake', 'mix');
@@ -293,6 +295,7 @@ body[data-state="playing"] .ult-btn{display:flex}
     if (ph === 3) patterns.push('ghosts', 'knights', 'walls', 'ghosts', 'knights', 'walls', 'drills', 'twins');
     if (ph >= 3) patterns.push('snipers', 'shielded', 'splitters');
     while (budget > 0) {
+      if (!evDone && budget <= half) { evDone = true; t = addEvent(q, t + 0.6, n, ph); }
       var p = A.pick(patterns); if (p === lastP) continue; lastP = p;
       if (p === 'line') { var c = A.irand(4, 6); for (i = 0; i < c; i++) q.push({ t: t, type: 'drone', x: (W / (c + 1)) * (i + 1), m: 'straight' }); t += 1.6; budget -= c; }
       else if (p === 'inter') { addInter(q, t, 4); t += 2.2; budget -= 6; }
@@ -325,6 +328,24 @@ body[data-state="playing"] .ult-btn{display:flex}
   function addDrills(q, t, n) { for (var i = 0; i < n; i++) q.push({ t: t + i * 0.45, type: 'drill', x: A.rand(50, W - 50), m: 'drill' }); }
   function addTwins(q, t) { var id = ++snakeId, c = A.rand(210, W - 210); q.push({ t: t, type: 'twin', x: c - 150, m: 'twin', gid: id, no: 0 }, { t: t, type: 'twin', x: c + 150, m: 'twin', gid: id, no: 1 }); }
   function addGhosts(q, t, n) { for (var i = 0; i < n; i++) q.push({ t: t + i * 0.5, type: 'ghost', x: i % 2 ? W - 60 : 60, m: 'ghost' }); }
+  /* 보급선: 옆으로 지나가고 쏘지 않음. 격추하면 아이템이 꼭 나옴 */
+  function addSupply(q, t, n) { var sd = Math.random() < 0.5 ? -1 : 1; q.push({ t: t, type: 'supply', x: sd < 0 ? -40 : W + 40, y: A.rand(150, 210), side: sd, m: 'cargo', gifts: n || 1 }); }
+  /* 웨이브 가운데 이벤트. 끝나는 시각을 돌려줌: 첫 웨이브 보급선 / 둘째 돌파 구간 / 셋째 정예 */
+  var EVENTS = { 1: ['잔해 지대', '정예 호위함'], 2: ['용암 분출', '정예 돌격대'], 3: ['무너지는 통로', '정예 근위대'] };
+  function addEvent(q, t, n, ph) {
+    var i, k = n % 4;
+    if (k === 1) { q.push({ t: t, ev: '보급선 발견', sub: '격추하면 아이템' }); addSupply(q, t + 0.6, 1); addInter(q, t + 2.6, 2); return t + 5; }
+    if (k === 2) { // 떨어지는 바위 사이를 돌파. 빈 길이 좌우로 옮겨 다님
+      q.push({ t: t, ev: EVENTS[ph][0], sub: '빈 길로 돌파하세요' });
+      for (i = 0; i < 22 + ph * 3; i++) { var gap = W / 2 + Math.sin(i * 0.42) * 170, x = A.rand(30, W - 30); if (Math.abs(x - gap) < 75) x = x < gap ? gap - 75 - A.rand(0, 60) : gap + 75 + A.rand(0, 60); if (x > 10 && x < W - 10) q.push({ t: t + 1.2 + i * 0.26, type: 'meteor', x: x, m: 'fall' }); }
+      addSupply(q, t + 5, 1); return t + 9.5;
+    }
+    q.push({ t: t, ev: EVENTS[ph][1], sub: '격추하면 화력 아이템' });
+    if (ph === 1) { q.push({ t: t + 1, type: 'tank', x: W / 2, m: 'slow' }); addInter(q, t + 2.4, 4); }
+    else if (ph === 2) { q.push({ t: t + 1, type: 'tank', x: 150, m: 'slow' }, { t: t + 1, type: 'tank', x: W - 150, m: 'slow' }); addDrills(q, t + 3, 3); }
+    else { q.push({ t: t + 1, type: 'tank', x: W / 2, m: 'slow' }, { t: t + 1.6, type: 'knight', x: 130, m: 'knight' }, { t: t + 1.6, type: 'knight', x: W - 130, m: 'knight' }); addGhosts(q, t + 3.4, 2); }
+    addSupply(q, t + 5.5, 1); return t + 8;
+  }
   /* 보스전 지원 편대 */
   function bossMinions(e) {
     var q = [], i, k = (e.sumN = (e.sumN || 0) + 1) % 4;
@@ -337,6 +358,7 @@ body[data-state="playing"] .ult-btn{display:flex}
     A.sfx('warn', 0.8);
   }
   function spawn(s) {
+    if (s.ev) { S.banner(s.ev, s.sub); A.sfx('warn', 1.2); return; }
     var d = TYPES[s.type], hpMul = 1 + (wave - 1) * 0.12 + loopN * 0.5;
     var isBoss = s.type.indexOf('boss') === 0;
     var e = { type: s.type, x: s.x, y: -d.r - 10, r: d.r, hp: Math.ceil(d.hp * (isBoss ? 1 + loopN * 0.5 : hpMul)), sc: d.sc, m: s.m, t: 0, fire: A.rand(0.8, 1.8), hit: 0, x0: s.x };
@@ -344,6 +366,8 @@ body[data-state="playing"] .ult-btn{display:flex}
     var sp = 1 + Math.min(wave, 20) * 0.04;
     if (e.m === 'straight') e.vy = 170 * sp;
     if (e.m === 'sine') e.vy = 140 * sp;
+    if (e.m === 'cargo') { e.y = e.y0 = s.y; e.vx = -s.side * 88; e.gifts = s.gifts; e.fire = 1e9; }
+    if (e.m === 'fall') { e.r = A.rand(14, 22); e.hp = e.max = 2; e.vy = A.rand(215, 275); e.vx = A.rand(-14, 14); e.vr = A.rand(-2, 2); e.rot = 0; e.fire = 1e9; }
     if (e.m === 'dive') { e.vy = 260 * sp; e.vx = (P.x - e.x) * 0.25; }
     if (e.m === 'hover') { e.vy = 160; e.ty = A.rand(150, 300); }
     if (e.m === 'slow') e.vy = 60 * sp;
@@ -463,7 +487,7 @@ body[data-state="playing"] .ult-btn{display:flex}
     if (dmg < 0.2) { fx.spark(b.x, b.y, '#ffe0a0', A.rand(-170, 170), A.rand(60, 220), 0.22, 2); if (S.time - clangT > 0.12) { clangT = S.time; A.sfx('steel', 0.35); } }
     else {
       e.hit = 0.05; weak.hit = 0.07; fx.spark(b.x, b.y, '#ffffff', A.rand(-150, 150), A.rand(-90, 150), 0.2, 3); A.sfx('hit', 0.8);
-      if (weak.k === 'joint') { weak.hp -= dmg; if (weak.hp <= 0) { weak.dead = true; weak.want = 0; e.mT = Math.min(e.mT, 0.6); addScore(500, e.x + weak.ox, e.y + weak.oy, '#ffb547'); boom(e.x + weak.ox, e.y + weak.oy, 1.8, '#ff9a3c'); fx.shake(7, 0.3); A.sfx('bigboom', 1.2); chargeUlt(5); } }
+      if (weak.k === 'joint') { weak.hp -= dmg; if (weak.hp <= 0) { weak.dead = true; weak.want = 0; if (e.parts.filter(function (q) { return q.dead; }).length === 1) giveItem(e.x + weak.ox, e.y + weak.oy); e.mT = Math.min(e.mT, 0.6); addScore(500, e.x + weak.ox, e.y + weak.oy, '#ffb547'); boom(e.x + weak.ox, e.y + weak.oy, 1.8, '#ff9a3c'); fx.shake(7, 0.3); A.sfx('bigboom', 1.2); chargeUlt(5); } }
     }
     if (e.hp <= 0) killEnemy(e, j);
     return true;
@@ -574,7 +598,7 @@ body[data-state="playing"] .ult-btn{display:flex}
     var sh = SHIPS[shipId];
     P = { x: W / 2, y: H - 150, inv: 2, pow: 1, shield: 0, fireT: 0, tilt: 0, laserT: 0, warpT: 0 };
     bullets = []; enemies = []; ebullets = []; items = [];
-    score = 0; chain = 0; chainT = 0; lives = sh.lives; kills = 0; dyingT = 0; boss = null; bossIdx = 0; ultG = 0; clearT = 0;
+    score = 0; chain = 0; chainT = 0; lives = sh.lives; kills = 0; dyingT = 0; boss = null; bossIdx = 0; ultG = 0; clearT = 0; dryN = 0;
     A.music.mood(null); nextWaveT = 0; perfectN = 0; introT = 0; bossIntroT = 0;
     var bp0 = document.getElementById('bossPortrait'); if (bp0) bp0.hidden = true;
     document.getElementById('hBossBar').hidden = true;
@@ -688,11 +712,22 @@ body[data-state="playing"] .ult-btn{display:flex}
     } else {
       A.sfx(big ? 'bigboom' : 'boom', big ? 1 : A.rand(0.9, 1.2), A.clamp(e.x / W * 2 - 1, -1, 1));
       if (big) fx.shake(7, 0.35); else fx.shake(2, 0.1);
-      if (e.type === 'tank') dropItem(e.x, e.y, P.pow < 5 ? 'P' : A.pick(['S', 'L']));
-      else if (Math.random() < 0.05 + (e.type === 'gunner' ? 0.08 : 0) + (P.pow <= 2 && wave >= 3 ? 0.03 : 0)) dropItem(e.x, e.y, Math.random() < 0.7 ? 'P' : (Math.random() < 0.6 ? 'S' : 'L'));
+      // 아이템: 보급선과 탱크는 확정. 나머지는 확률이고, 오래 안 나오면 꼭 나옴
+      dryN += e.type === 'meteor' || e.type === 'mini' ? 0.4 : 1;
+      if (e.type === 'supply') { for (var gi = 0; gi < e.gifts; gi++) giveItem(e.x + (gi - (e.gifts - 1) / 2) * 60, e.y); fx.text(A.clamp(e.x, 90, W - 90), e.y - 40, '보급 획득!', '#ffd166', 24); A.sfx('gold'); }
+      else if (e.type === 'tank') dropItem(e.x, e.y, P.pow < 5 ? 'P' : A.pick(['S', 'L']));
+      else if (dryN >= (phaseOf(wave) === 1 ? 14 : 18)) giveItem(e.x, e.y);
+      else if (Math.random() < 0.05 + (e.type === 'gunner' ? 0.08 : 0) + (P.pow <= 2 && wave >= 3 ? 0.03 : 0)) giveItem(e.x, e.y);
     }
   }
-  function dropItem(x, y, k) { items.push({ x: x, y: y, k: k, vy: 110, t: 0 }); }
+  function dropItem(x, y, k) { dryN = 0; items.push({ x: A.clamp(x, 36, W - 36), y: y, k: k, vy: 110, t: 0 }); }
+  /* 지금 필요한 아이템 위주로 고름 (화면에 이미 있는 것도 셈) */
+  var dryN = 0;
+  function giveItem(x, y) {
+    var pw = P.pow, sh = P.shield, lf = lives; items.forEach(function (q) { if (q.k === 'P') pw++; else if (q.k === 'S') sh = 1; else lf++; });
+    var a = pw >= 5 ? 0 : pw <= 2 ? 7 : 4, b = sh ? 0 : 2.5, c = lf >= 5 ? 0 : lf <= 1 ? 4 : lf <= 2 ? 2 : 0.7, r = Math.random() * (a + b + c);
+    dropItem(x, y, a + b + c === 0 ? 'P' : r < a ? 'P' : r < a + b ? 'S' : 'L');
+  }
   function hurt() {
     if (P.inv > 0 || P.warpT > 0 || dyingT > 0 || clearT > 0) return;
     if (P.shield) {
@@ -840,6 +875,7 @@ body[data-state="playing"] .ult-btn{display:flex}
       else if (e.m === 'split') { e.y += e.vy * edt; e.x = e.x0 + Math.sin(e.t * 1.4) * 60; }
       else if (e.m === 'mini') { e.y += e.vy * edt; e.x += e.vx * edt; }
       else if (e.m === 'fall') { e.y += e.vy * edt; e.x += e.vx * edt; e.rot = (e.rot || 0) + (e.vr || 0) * edt; }
+      else if (e.m === 'cargo') { e.x += e.vx * edt; e.y = e.y0 + Math.sin(e.t * 1.6) * 16; if (e.t > 1 && (e.x < -60 || e.x > W + 60)) { enemies.splice(i, 1); continue; } }
       else if (e.m === 'swoop') { e.x += e.vx * edt; e.y = e.y0 + Math.sin(e.t * 2.4) * 70 + e.t * 26; if (e.t > 1 && (e.x < -60 || e.x > W + 60)) { enemies.splice(i, 1); continue; } }
       else if (e.m === 'mine') {
         e.y += e.vy * edt; e.x = e.x0 + Math.sin(e.t * 1.1 + e.x0) * 22;
@@ -911,7 +947,7 @@ body[data-state="playing"] .ult-btn{display:flex}
           else { enemyShoot(e, aimAt(e), spd * 0.9); e.fire = A.rand(2.2, 3.2); }
         }
       }
-      if (e.y > H + e.r + 10) { enemies.splice(i, 1); chain = 0; }
+      if (e.y > H + e.r + 10) { enemies.splice(i, 1); if (e.type !== 'meteor') chain = 0; }
     }
     for (i = items.length - 1; i >= 0 && dying; i--) items[i].y += items[i].vy * dt;
   }
@@ -966,6 +1002,7 @@ body[data-state="playing"] .ult-btn{display:flex}
     for (var i = 0; i < enemies.length; i++) {
       var e = enemies[i];
       if (e.type === 'sniper' && e.aiming > 0) aimLine(c, e.x, e.y + e.r, P.x, P.y, '#ff5a5a', 0.45 + Math.sin(S.time * 20) * 0.2, [8, 6]);
+      if (e.type === 'supply') { c.save(); c.translate(e.x, e.y); c.strokeStyle = '#ffd166'; c.lineWidth = 2; c.globalAlpha = 0.6 + Math.sin(S.time * 8) * 0.3; c.rotate(S.time * 1.2); for (var sq = 0; sq < 4; sq++) { c.beginPath(); c.arc(0, 0, 40, sq * 1.571, sq * 1.571 + 0.9); c.stroke(); } c.restore(); }
       if (e.type === 'drill' && e.st === 1) { c.save(); c.globalAlpha = (e.stT > 0.4 ? 0.12 : 0.3) + Math.sin(S.time * 30) * 0.05; c.fillStyle = '#ffd04a'; c.fillRect(e.x - 15, e.y + 20, 30, H); c.restore(); aimLine(c, e.x, e.y + 20, e.x, H, '#ffd04a', 0.7, e.stT > 0.4 ? [8, 8] : []); }
       if (e.type === 'twin' && e.no === 0 && e.beam && e.mate) {
         if (e.beam < 1) aimLine(c, e.x, e.y, e.mate.x, e.mate.y, '#ff5a5a', 0.6, [6, 6]);

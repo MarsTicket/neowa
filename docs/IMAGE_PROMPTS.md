@@ -40,12 +40,12 @@ Style: premium mobile arcade game key art, glossy neon on a very dark navy-black
 |---|---|---|---|---|
 | 1 | 별빛 수호대 | `assets/shooting-card.jpg` | ✅ 일러스트 | 파란 전투기가 붉은 적기 3대를 향해 위로 쏘아 올리는 장면 |
 | 2 | 스네이크 | `assets/snake-card.jpg` | ✅ 일러스트 | 모래사막에서 뱀이 선인장 열매를 향해 가는 장면 |
-| 3 | 벽돌 깨기 | `assets/breakout-card.jpg` | ✅ 일러스트 | 빛나는 공이 무지개 벽돌을 부수고 아래 패들이 받는 장면 |
+| 3 | 벽돌 깨기 | `assets/breakout-card.jpg` | ✅ 일러스트 | 대포알이 벽돌 담을 뚫고 파편이 튀는 장면 |
 | 4 | 도시 달리기 | `assets/runner-card.jpg` | ✅ 일러스트 | 보라색 큐브가 신스웨이브 도시를 달리며 점프 |
 | 5 | 하늘 탑 쌓기 | `assets/tower-card.jpg` | ✅ 일러스트 | 노을 하늘로 쌓아 올린 블록 탑 |
 | 6 | 오빗 점프 | `assets/orbit-card.jpg` | ✅ 일러스트 | 행성 사이를 도는 작은 우주선 |
 | 7 | 탄막 피하기 | `assets/dodge-card.jpg` | ✅ 일러스트 | 붉은 탄막 사이를 피하는 빛 구슬 |
-| 8 | 블록 채우기 | `assets/blocks-card.jpg` | ✅ 일러스트 | 8x8 블록 퍼즐판, 한 줄이 터지는 순간 |
+| 8 | 블록 채우기 | `assets/blocks-card.jpg` | ⬜ 임시 캡처 | 8x8 블록 퍼즐판, 한 줄이 터지는 순간 |
 | 9 | 스도쿠 | `assets/sudoku-card.jpg` | ✅ 일러스트 | 라임색으로 빛나는 스도쿠 판 |
 | 10 | 동굴 비행 | `assets/cave-card.jpg` | ✅ 일러스트 | 좁은 네온 동굴을 나는 비행체 |
 | 11 | 타이밍 링 | `assets/ring-card.jpg` | ✅ 일러스트 | 돌아가는 바늘과 분홍 목표 구간의 링 |
@@ -83,6 +83,16 @@ Style: premium mobile arcade game key art, glossy neon on a very dark navy-black
 | 43 | 색칠 롤링 | `assets/colorroll-card.jpg` | ⬜ 임시 캡처 | 공을 굴려 보라색 판을 분홍색으로 칠하는 장면 |
 
 ## 프롬프트 (만들어야 할 것만)
+
+### 8. 블록 채우기 (`blocks`)
+
+- 파일: `assets/blocks-card.jpg`
+- 대표색: `#f0b45a` (이 색이 그림의 주된 빛이 되도록)
+- 장면: 8x8 블록 퍼즐판, 한 줄이 터지는 순간
+
+```
+an 8x8 dark puzzle board with glossy candy-colored square blocks, a row of blocks bursting into sparkles as it clears, dominant glow color #f0b45a. Style: premium mobile arcade game key art, glossy neon on a very dark navy-black background, soft bloom and glow, subtle film grain, cinematic lighting, high detail, clean composition, vibrant but not oversaturated. No text, no letters, no numbers, no logos, no UI, no watermark. Aspect ratio 16:10 (1200x750). Keep the main subject in the upper two-thirds and slightly right of center; the bottom 30% should be darker and calm because a title is overlaid there.
+```
 
 ### 43. 색칠 롤링 (`colorroll`)
 

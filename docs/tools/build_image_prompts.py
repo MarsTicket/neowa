@@ -17,7 +17,7 @@ STYLE = ("Style: premium mobile arcade game key art, glossy neon on a very dark 
 SCENE = {
  'shooting': ('a sleek blue fighter jet firing bright cyan bolts upward at three large red faceted enemy warships in a starry nebula, dark space', '파란 전투기가 붉은 적기 3대를 향해 위로 쏘아 올리는 장면'),
  'snake': ('a teal desert snake with cream and coral diamond scales crossing warm sand dunes toward a pink cactus fruit, cacti and sandstone rocks, long soft shadows', '모래사막에서 뱀이 선인장 열매를 향해 가는 장면'),
- 'breakout': ('a glowing white ball smashing through a wall of glossy rainbow bricks, a neon paddle waiting below', '빛나는 공이 무지개 벽돌을 부수고 아래 패들이 받는 장면'),
+ 'breakout': ('a dark iron cannonball smashing through a wall of clay bricks and carved stones inside a wooden shadow box, brick chunks flying toward the viewer, warm side light', '대포알이 벽돌 담을 뚫고 파편이 튀는 장면'),
  'runner': ('a small glowing violet cube character mid-jump over red neon spikes, running across a synthwave city rooftop at night, giant pink striped sun, purple skyline', '보라색 큐브가 신스웨이브 도시를 달리며 점프'),
  'tower': ('a tall stack of glossy colorful 3D blocks rising into a sunset sky above the clouds, one block sliding in from the side, slight perspective', '노을 하늘로 쌓아 올린 블록 탑'),
  'orbit': ('a tiny white spaceship slingshotting between several glowing planets with rings in deep space, dotted orbit paths, sparkling stars', '행성 사이를 도는 작은 우주선'),

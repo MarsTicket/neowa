@@ -157,7 +157,7 @@
     if (tx != null) { var k = (S.time * 1.6) % 1; c.strokeStyle = 'rgba(255,255,255,' + (1 - k) + ')'; c.lineWidth = 3; c.beginPath(); c.arc(tx, ty, 10 + k * 26, 0, 7); c.stroke(); c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.arc(tx, ty, 8, 0, 7); c.fill(); }
     c.restore(); }
   function spawn() { var lv = Math.min(1, (30 - time) / 30), x, y, ok, tries = 0, gold = Math.random() < 0.12, life = (1.6 - lv * 0.6) * (gold ? 0.75 : 1), r = (52 - lv * 14) * (gold ? 0.7 : 1);
-    do { x = A.rand(60, W - 60); y = A.rand(TOP + 60, H - 112); ok = tg.every(function (t) { return Math.hypot(t.x - x, t.y - y) > t.r + r + 20; }); } while (!ok && ++tries < 12);
+    do { x = A.rand(60, W - 60); y = A.rand(TOP + 60, H - (tut ? 190 : 112)); ok = tg.every(function (t) { return Math.hypot(t.x - x, t.y - y) > t.r + r + 20; }); } while (!ok && ++tries < 12);
     var mv = lv > 0.4 && Math.random() < 0.35 ? A.rand(60, 140) * (Math.random() < 0.5 ? -1 : 1) : 0;
     tg.push({ x: x, y: y, r: r, life: life, max: life, gold: gold, vx: mv }); spawnT = Math.max(0.35, 0.8 - lv * 0.4); }
   function shoot(p) {

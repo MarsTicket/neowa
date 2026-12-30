@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/arcade/arcade.css?v=9">
+<link rel="stylesheet" href="../assets/arcade/arcade.css?v=10">
 <style>:root{--accent:#4dffd2;--accent-ink:#00241b;--ar:77,255,210}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-T386KYRRLK"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-T386KYRRLK');</script>
@@ -63,7 +63,7 @@
       <section class="g-ov" id="ovStart" aria-label="시작 화면">
         <p class="ov-kick">NEOWA ARCADE · 23</p>
         <h1 class="ov-title">빛 순서 기억</h1>
-        <p class="ov-desc">패드가 빛나는 순서를 잘 보고, 끝나면 같은 순서로 누르세요. 단계마다 한 개씩 늘고 점점 빨라집니다. 기본 모드는 실수를 한 번 봐주고 5단계마다 하트를 하나 더 줍니다. 스피드 모드는 제한 시간이 있고 점수가 1.5배예요.</p>
+        <p class="ov-desc">패드가 빛나는 순서를 잘 보고 같은 순서로 누르세요. 단계마다 하나씩 늘고 점점 빨라집니다.</p>
         <div class="ov-ctrl">
           <span><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/></svg>순서대로 탭</span>
           <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 9 9H2l6 4.5L5.5 21 12 16.5 18.5 21 16 13.5 22 9h-7z"/></svg>스피드 모드</span>
@@ -129,13 +129,13 @@
   <div></div>
 </div>
 
-<script src="../assets/arcade/arcade.js?v=7"></script>
+<script src="../assets/arcade/arcade.js?v=8"></script>
 <script>
 (function () {
   'use strict';
   var A = Arcade, W = 540, H = 960, CX = W / 2, CY = 500, K = 1, land = false, S;
   // 세로: 540×960 / 가로 화면: 720×720 정사각형에 패드를 키워 (점수판·남은 기회는 오른쪽 패널)
-  function geo(sh) { land = !!sh.land; W = sh.W; H = sh.H; CX = W / 2; CY = land ? H / 2 : 500; K = land ? 1.35 : 1; if (S && score != null) hud(); }
+  function geo(sh) { land = !!sh.land; W = sh.W; H = sh.H; CX = W / 2; CY = land ? H / 2 : A.ui.MID; K = land ? 1.35 : 1.06; if (S && score != null) hud(); }
   var fx = new A.FX();
   var COLS = ['#4dffd2', '#ff4d6d', '#ffd166', '#7aa2ff', '#ff9ecf', '#c3ff5e'];
   var NOTES = [1, 1.125, 1.25, 1.5, 1.6875, 2];   // 펜타토닉 음계 (배음 비율)

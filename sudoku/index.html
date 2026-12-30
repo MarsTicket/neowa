@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/arcade/arcade.css?v=9">
+<link rel="stylesheet" href="../assets/arcade/arcade.css?v=10">
 <style>:root{--accent:#c3ff5e;--accent-ink:#172400;--ar:195,255,94}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-T386KYRRLK"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-T386KYRRLK');</script>
@@ -89,7 +89,7 @@
           </div>
         </details>
         <div class="ov-diff" data-nostart role="group" aria-label="난이도"><button type="button" data-diff="0">쉬움</button><button type="button" data-diff="1">보통</button><button type="button" data-diff="2">어려움</button><button type="button" data-diff="3">오늘의 퍼즐</button></div>
-        <button class="btn btn-p ov-start-btn" data-act="start"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>새 퍼즐</button>
+        <button class="btn btn-p ov-start-btn" data-act="start"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>시작하기</button>
         <p class="ov-best">최고기록<b data-best>0</b></p>
         <p class="ov-hint"><span class="k-only" style="display:inline">스페이스 또는 </span>화면 아무 곳이나 탭</p>
       </section>
@@ -131,16 +131,16 @@
   <div></div>
 </div>
 
-<script src="../assets/arcade/arcade.js?v=7"></script>
+<script src="../assets/arcade/arcade.js?v=8"></script>
 <script>
 (function () {
   'use strict';
   var A = Arcade, W = 540, H = 960, CS = 56, GX = 18, GY = 132;
-  var PAD_Y = 666, PAD_H = 80, TOOL_Y = 768, TOOL_H = 70, land = false;
+  var PAD_Y = 708, PAD_H = 90, TOOL_Y = 872, TOOL_H = 60, land = false;
   // 화면 배치: 세로 540x960 (판 아래 숫자·도구), 가로 920x600 (판 왼쪽, 오른쪽에 3x3 숫자 버튼과 도구)
   function geo(sh) {
     land = !!sh.land; W = sh.W; H = sh.H;
-    if (land) { CS = 60; GX = 30; GY = 30; } else { CS = 56; GX = 18; GY = 132; }
+    if (land) { CS = 60; GX = 30; GY = 30; } else { CS = 56; GX = 18; GY = 140; }
   }
   function padRect(d) {
     if (!land) return [GX + (d - 1) * CS + 3, PAD_Y, CS - 6, PAD_H];

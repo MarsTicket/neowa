@@ -6,6 +6,5 @@
   "chips": [["tap", "탭 점프 · 이단 점프"], ["star", "코인 연속 = 배율"]],
   "keys": [["k-only", "<kbd>Space</kbd><kbd>↑</kbd> 점프"], ["t-only", "<kbd>탭</kbd> 화면 어디든 탭하면 점프"], ["", "<kbd>길게</kbd> 누르면 더 높이"]],
   "rules": ["<kbd style=\"color:#ff4d6d\">▲</kbd> 가시·톱날에 닿으면 끝", "<kbd>⬛</kbd> 블록 위는 밟을 수 있음", "<kbd style=\"color:#ffd166\">●</kbd> 코인 10점, 연달아 주우면 최대 ×5", "<kbd style=\"color:#7dffd0\">!</kbd> 가시를 아슬아슬하게 넘으면 +20"],
-  "hud": [["SCORE"], ["DISTANCE", "0m"], ["COIN", "0"]],
-  "startLabel": "달리기"
+  "hud": [["SCORE"], ["DISTANCE", "0m"], ["COIN", "0"]]
 }

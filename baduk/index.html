@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/arcade/arcade.css?v=9">
+<link rel="stylesheet" href="../assets/arcade/arcade.css?v=10">
 <style>:root{--accent:#f2c879;--accent-ink:#2a1c04;--ar:242,200,121}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-T386KYRRLK"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-T386KYRRLK');</script>
@@ -89,7 +89,7 @@
           </div>
         </details>
         
-        <button class="btn btn-p ov-start-btn" data-act="start"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>문제 풀기</button>
+        <button class="btn btn-p ov-start-btn" data-act="start"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>시작하기</button>
         <p class="ov-best">최고기록<b data-best>0</b></p>
         <p class="ov-hint"><span class="k-only" style="display:inline">스페이스 또는 </span>화면 아무 곳이나 탭</p>
       </section>
@@ -131,7 +131,7 @@
   <div></div>
 </div>
 
-<script src="../assets/arcade/arcade.js?v=7"></script>
+<script src="../assets/arcade/arcade.js?v=8"></script>
 <script>
 (function () {
   'use strict';
@@ -147,7 +147,7 @@
   function geo(sh) {
     land = !!(sh && sh.land); W = sh ? sh.W : 540; H = sh ? sh.H : 960;
     if (land) { CS = 72; GX = (W - 8 * CS) / 2; GY = 164; BP = 44; }
-    else { CS = 56; GX = (W - 8 * CS) / 2; GY = 262; BP = 30; }
+    else { CS = 58; GX = (W - 8 * CS) / 2; GY = 270; BP = 34; }
   }
   var LIMIT = [0, 0, 25, 40, 55], BASE = [0, 0, 100, 200, 350];
   var NB = [];
@@ -321,11 +321,11 @@
       c.strokeStyle = hints > 0 && phase === 'play' ? 'rgba(94,231,255,.5)' : 'rgba(255,255,255,.1)'; c.lineWidth = 1.5; A.rr(c, hb.x, hb.y, hb.w, hb.h, 16); c.stroke();
       c.fillStyle = hints > 0 && phase === 'play' ? '#5ee7ff' : 'rgba(255,255,255,.3)'; c.font = '700 19px "Pretendard Variable",system-ui'; c.fillText('힌트 ' + (hints == null ? 3 : hints), W / 2, hb.y + hb.h / 2);
       c.fillStyle = 'rgba(255,255,255,.5)'; c.font = '600 16px "Pretendard Variable",system-ui';
-      c.fillText('연속 정답 ' + (streak || 0) + '  ·  푼 문제 ' + (solved || 0), W / 2, hb.y + hb.h + 40);
+      c.fillText('연속 정답 ' + (streak || 0) + '  ·  푼 문제 ' + (solved || 0), W / 2, 838);
     }
     fx.draw(c); c.restore(); fx.drawFlash(c, W, H);
   }
-  function hintBtn() { return { x: W / 2 - 100, y: GY + 8 * CS + BP + 34, w: 200, h: 58 }; }
+  function hintBtn() { return { x: 150, y: 872, w: 240, h: 60 }; }
   function hud() {
     if (score == null) return;
     document.getElementById('hA').textContent = A.fmt(score); document.getElementById('hB').textContent = count;

@@ -2,7 +2,7 @@
   'use strict';
   var A = Arcade, W = 540, H = 960, N = 8, CS = 60, GX = (540 - 480) / 2, GY = 230, land = false;
   // 판 위치: 세로 540x960, 가로 화면은 720x720 정사각형(판이 훨씬 커짐)
-  function geo(sh) { land = !!sh.land; W = sh.W; H = sh.H; if (land) { CS = 78; GX = (W - N * CS) / 2; GY = 76; } else { CS = 60; GX = (W - N * CS) / 2; GY = 230; } }
+  function geo(sh) { land = !!sh.land; W = sh.W; H = sh.H; if (land) { CS = 78; GX = (W - N * CS) / 2; GY = 76; } else { CS = 62; GX = (W - N * CS) / 2; GY = A.ui.MID - N * CS / 2; } }
   var fx = new A.FX();
   var diff = +A.get('neowa_reversi_diff', '1') || 0;
   var WT = [100, -20, 10, 5, 5, 10, -20, 100, -20, -50, -2, -2, -2, -2, -50, -20, 10, -2, 1, 1, 1, 1, -2, 10, 5, -2, 1, 0, 0, 1, -2, 5, 5, -2, 1, 0, 0, 1, -2, 5, 10, -2, 1, 1, 1, 1, -2, 10, -20, -50, -2, -2, -2, -2, -50, -20, 100, -20, 10, 5, 5, 10, -20, 100];
@@ -154,8 +154,8 @@
     }
     if (kbd && S.state === 'playing') { c.strokeStyle = '#7dff9b'; c.lineWidth = 3; c.strokeRect(GX + cur.x * CS + 2, GY + cur.y * CS + 2, CS - 4, CS - 4); }
     c.fillStyle = '#7dff9b'; c.font = '700 ' + (land ? 26 : 20) + 'px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText(passMsg > 0 ? (duo() ? (passWho === 1 ? '흑' : '백') : passWho === 1 ? '나' : '컴퓨터') + ' 둘 곳 없음 → 차례가 넘어갑니다' : S.state === 'playing' ? (duo() ? (turn === 1 ? '흑 차례' : turn === 2 ? '백 차례' : '') : turn === 1 ? '나(흑) 차례' : turn === 2 ? '컴퓨터 생각 중…' : '') : '', W / 2, land ? 36 : GY - 60);
-    if (!land) { c.font = '700 24px "Pretendard Variable",system-ui'; c.fillStyle = '#fff'; c.fillText((duo() ? '흑 ' : '나(흑) ') + cnt(1) + '  :  ' + cnt(2) + (duo() ? ' 백' : ' 컴퓨터(백)'), W / 2, GY + 540); } // 가로에선 패널 점수판(돌 수)에 표시
+    c.fillText(passMsg > 0 ? (duo() ? (passWho === 1 ? '흑' : '백') : passWho === 1 ? '나' : '컴퓨터') + ' 둘 곳 없음 → 차례가 넘어갑니다' : S.state === 'playing' ? (duo() ? (turn === 1 ? '흑 차례' : turn === 2 ? '백 차례' : '') : turn === 1 ? '나(흑) 차례' : turn === 2 ? '컴퓨터 생각 중…' : '') : '', W / 2, land ? 36 : A.ui.INFO);
+    if (!land) { c.font = '700 24px "Pretendard Variable",system-ui'; c.fillStyle = '#fff'; c.fillText((duo() ? '흑 ' : '나(흑) ') + cnt(1) + '  :  ' + cnt(2) + (duo() ? ' 백' : ' 컴퓨터(백)'), W / 2, 902); } // 가로에선 패널 점수판(돌 수)에 표시
     if (tut && legal.length) { var ti = legal[0]; tutBox(c, GX + N * CS / 2, GY + N * CS - CS * 0.9, isTouch() ? '초록 점 자리를 탭하면 돌을 놓아요' : '초록 점 자리 클릭 · 방향키 + Space', land ? 26 : 20, GX + (ti % N + 0.5) * CS, GY + (Math.floor(ti / N) + 0.5) * CS); }
     fx.draw(c); c.restore(); fx.drawFlash(c, W, H);
   }

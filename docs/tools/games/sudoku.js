@@ -1,11 +1,11 @@
 (function () {
   'use strict';
   var A = Arcade, W = 540, H = 960, CS = 56, GX = 18, GY = 132;
-  var PAD_Y = 666, PAD_H = 80, TOOL_Y = 768, TOOL_H = 70, land = false;
+  var PAD_Y = 708, PAD_H = 90, TOOL_Y = 872, TOOL_H = 60, land = false;
   // 화면 배치: 세로 540x960 (판 아래 숫자·도구), 가로 920x600 (판 왼쪽, 오른쪽에 3x3 숫자 버튼과 도구)
   function geo(sh) {
     land = !!sh.land; W = sh.W; H = sh.H;
-    if (land) { CS = 60; GX = 30; GY = 30; } else { CS = 56; GX = 18; GY = 132; }
+    if (land) { CS = 60; GX = 30; GY = 30; } else { CS = 56; GX = 18; GY = 140; }
   }
   function padRect(d) {
     if (!land) return [GX + (d - 1) * CS + 3, PAD_Y, CS - 6, PAD_H];

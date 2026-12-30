@@ -120,7 +120,7 @@ Arcade.G3D.define('shooting', function (X) {
   };
   var ENEMY_TYPES = ['drone', 'weaver', 'gunner', 'tank', 'dasher', 'splitter', 'mini', 'sniper', 'shielded', 'meteor'];
   var ATLAS_COLS = 4, ATLAS_ROWS = 3, ATLAS_CELL = 512;
-  var ATLAS_CELL_OF = { drone: 0, weaver: 1, gunner: 2, tank: 3, dasher: 4, splitter: 5, mini: 6, sniper: 7, shielded: 8, meteor: 9, boss: 10 };
+  var ATLAS_CELL_OF = { drone: 0, weaver: 1, gunner: 2, tank: 3, dasher: 4, splitter: 5, mini: 6, sniper: 7, shielded: 8, meteor: 9 };
   var atlasCanvas = document.createElement('canvas');
   atlasCanvas.width = ATLAS_COLS * ATLAS_CELL; atlasCanvas.height = ATLAS_ROWS * ATLAS_CELL;
   var atlasCtx = atlasCanvas.getContext('2d');
@@ -140,7 +140,6 @@ Arcade.G3D.define('shooting', function (X) {
     return t;
   }
   ENEMY_TYPES.forEach(function (k) { loadAtlasCell(k, 'art/' + k + '.webp'); });
-  loadAtlasCell('boss', 'art/boss.webp');
 
   /* 그림자·탄환 캡슐·실드 링은 캔버스로 한 번만 만들어 둡니다 (매 프레임 만들지 않음) */
   var shadowTex = X.canvasTex(128, 128, function (x, w, h) {
@@ -305,7 +304,7 @@ Arcade.G3D.define('shooting', function (X) {
     { key: 'pink', geo: new THREE.SphereGeometry(7, 8, 6), color: '#ff5d8f', count: 50 },
     { key: 'orange', geo: new THREE.SphereGeometry(7, 8, 6), color: '#ffb547', count: 40 },
     { key: 'purple', geo: new THREE.SphereGeometry(7, 8, 6), color: '#b48cff', count: 40 },
-    { key: 'red', geo: new THREE.SphereGeometry(7, 8, 6), color: '#ff5a3c', count: 40 },
+    { key: 'red', geo: new THREE.SphereGeometry(7, 8, 6), color: '#ff5a3c', count: 60 },
     { key: 'crimson', geo: new THREE.SphereGeometry(7, 8, 6), color: '#ff2a5e', count: 30 }
   ], new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
   var DEBRIS_KEYS = ['debris', 'debris2', 'debris3', 'debris4', 'debris5'];
@@ -344,49 +343,39 @@ Arcade.G3D.define('shooting', function (X) {
   me.position.z = 30; scene.add(me);
   var lastShipColor = '', lastShipId = '';
 
-  /* 보스 3종: 같은 boss.webp 그림에 보스별 색조·부품을 다르게 붙입니다 */
+  /* 보스 3종: 게임 쪽에서 그린 보스별 그림(e.spr)을 그대로 입힙니다. 2D·보스 소개 그림과 같은 모습입니다 */
   var BOSS_DEF = {
-    1: { size: 172, tint: 0xe8c8ff, glow: '#c05eff' },
-    2: { size: 188, tint: 0xffd9a0, glow: '#ff9a3c' },
-    3: { size: 204, tint: 0xffffff, glow: '#ff2a5e' }
+    1: { size: 172, glow: '#c05eff' },
+    2: { size: 188, glow: '#ff9a3c' },
+    3: { size: 204, glow: '#ff2a5e' }
   };
-  var bossGroups = {};
+  var bossGroups = {}, bossArt = {};
   [1, 2, 3].forEach(function (n) {
     var d = BOSS_DEF[n], g = new THREE.Group();
-    var art = new THREE.Mesh(atlasPlane(ATLAS_CELL_OF.boss), new THREE.MeshBasicMaterial({ map: atlasTex, alphaTest: 0.4, toneMapped: false, color: d.tint }));
-    art.scale.set(d.size, d.size, 1);
-    g.add(art);
-    var back = new THREE.Mesh(atlasPlane(ATLAS_CELL_OF.boss), new THREE.MeshBasicMaterial({ map: atlasTex, alphaTest: 0.4, toneMapped: false, color: 0x181828 }));
-    back.scale.set(d.size * 1.05, d.size * 1.05, 1);
-    back.position.z = -6;
-    g.add(back);
+    var art = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.05, toneMapped: false }));
+    art.visible = false; g.add(art);
+    var back = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ alphaTest: 0.4, toneMapped: false, color: 0x181828 }));
+    back.position.z = -6; back.visible = false; g.add(back);
     var sh = new THREE.Mesh(new THREE.PlaneGeometry(d.size * 1.1, d.size * 1.1), shadowMat);
     sh.position.set(0, -10, -8); g.add(sh);
     var gl = X.glow(d.glow, 300, 0.35); gl.position.z = -24; g.add(gl);
-    g.visible = false; scene.add(g); bossGroups[n] = g;
+    g.visible = false; scene.add(g); bossGroups[n] = g; bossArt[n] = { art: art, back: back, ready: false };
   });
-  /* 보스1 성운 거미: 다리 8개 (몸통 뒤에서 바깥으로 뻗어 흔들림) */
-  var legs1 = [];
-  var legMat = new THREE.MeshStandardMaterial({ color: 0x7a2ad0, roughness: 0.5, metalness: 0.2, emissive: 0x2a0a4a, emissiveIntensity: 0.8, flatShading: true });
-  for (var li = 0; li < 8; li++) {
-    var leg = new THREE.Mesh(new THREE.ConeGeometry(5, 44, 4), legMat);
-    var la = li / 8 * Math.PI * 2;
-    leg.position.set(Math.sin(la) * 78, Math.cos(la) * 78, -6);
-    leg.rotation.z = -la;
-    leg.userData.a = la;
-    bossGroups[1].add(leg); legs1.push(leg);
+  /* 보스가 처음 나올 때 그림(캔버스)을 한 번만 텍스처로 만듭니다 */
+  function dressBoss(n, spr) {
+    var ba = bossArt[n];
+    if (ba.ready || !spr) return;
+    var t = new THREE.CanvasTexture(spr); t.colorSpace = THREE.SRGBColorSpace;
+    [ba.art, ba.back].forEach(function (m, i) {
+      m.material.map = t; m.material.needsUpdate = true; m.visible = true;
+      m.scale.set(spr.w * (i ? 1.04 : 1), spr.h * (i ? 1.04 : 1), 1);
+    });
+    ba.ready = true;
   }
-  /* 보스2 소행성 모함: 금빛 고리 + 포탑 3개 (아래를 향함) */
+  /* 보스2 소행성 모함: 금빛 고리 (다리·포탑·왕관은 보스 그림에 이미 있어 따로 붙이지 않음) */
   var ring2 = new THREE.Mesh(new THREE.TorusGeometry(102, 5, 8, 48), new THREE.MeshStandardMaterial({ color: 0xd8a03c, roughness: 0.3, metalness: 0.8, emissive: 0x4a2a00, emissiveIntensity: 0.6 }));
   ring2.position.z = -3; bossGroups[2].add(ring2);
-  var turrets2 = [];
-  [Math.PI / 2, Math.PI / 2 + Math.PI * 2 / 3, Math.PI / 2 + Math.PI * 4 / 3].forEach(function (a) {
-    var tu = new THREE.Mesh(new THREE.ConeGeometry(9, 26, 5), new THREE.MeshStandardMaterial({ color: 0x3a3f58, roughness: 0.4, metalness: 0.6, flatShading: true }));
-    tu.geometry.rotateZ(Math.PI);
-    tu.position.set(Math.cos(a) * 52, Math.sin(a) * 52, 10);
-    bossGroups[2].add(tu); turrets2.push(tu);
-  });
-  /* 보스3 심연의 여제: 후광 링 (촉수·왕관은 아래 분절 그룹 그대로) */
+  /* 보스3 심연의 여제: 후광 링 (촉수는 아래 분절 그룹 그대로) */
   var halo3 = new THREE.Mesh(new THREE.RingGeometry(88, 112, 48), new THREE.MeshBasicMaterial({ color: 0xff2a5e, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
   halo3.position.z = -10; bossGroups[3].add(halo3);
 
@@ -399,8 +388,6 @@ Arcade.G3D.define('shooting', function (X) {
     sm.scale.z = 0.6; segGroup.add(sm); segs.push(sm);
   }
   segGroup.visible = false;
-  var bossCrown = new THREE.Mesh(new THREE.ConeGeometry(16, 26, 5), new THREE.MeshStandardMaterial({ color: 0xffd166, roughness: 0.25, metalness: 0.8, emissive: 0x6a4a00, emissiveIntensity: 0.8 }));
-  bossCrown.position.set(0, 62, 0); segGroup.add(bossCrown);
 
   /* 폭발 글로우 풀 + 궁극 연출 */
   var glowPool = [];
@@ -457,8 +444,8 @@ Arcade.G3D.define('shooting', function (X) {
         var nb = nebs[i]; nb.position.y -= nb.userData.sp * spd * dt;
         if (nb.position.y < -H - 200) { nb.position.y = 200; nb.position.x = Math.random() * W; }
       }
-      planet.position.y += 7 * spd * dt;
-      if (planet.position.y > H + 220) { planet.position.y = -220; planet.position.x = 60 + Math.random() * (W - 120); planetS = 0.55 + Math.random() * 0.45; planet.scale.set(planetS, planetS, 1); }
+      planet.position.y -= 7 * spd * dt; // 3D는 위가 +라 빼야 배경과 같이 내려감
+      if (planet.position.y < -H - 220) { planet.position.y = 220; planet.position.x = 60 + Math.random() * (W - 120); planetS = 0.55 + Math.random() * 0.45; planet.scale.set(planetS, planetS, 1); }
       if (curPhase === 2) {
         for (i = 0; i < rocks.length; i++) {
           var rk = rocks[i]; rk.position.y -= rk.userData.sp * spd * dt; rk.rotation.z += rk.userData.vr * dt;
@@ -559,12 +546,11 @@ Arcade.G3D.define('shooting', function (X) {
       [1, 2, 3].forEach(function (bn) { bossGroups[bn].visible = useTex && hasBoss && bi === bn; });
       if (useTex && hasBoss) {
         var bg = bossGroups[bi], b = s.boss;
+        dressBoss(bi, s.bossSpr);
         bg.position.set(b.x, -b.y, 20);
         bg.scale.set(bossS, bossS, 1);
         bg.rotation.z = Math.sin(time * 0.8) * 0.06;
-        if (bi === 1) {
-          for (var li2 = 0; li2 < legs1.length; li2++) legs1[li2].rotation.z = -legs1[li2].userData.a + Math.sin(time * 3 + li2 * 0.9) * 0.18;
-        } else if (bi === 2) {
+        if (bi === 2) {
           ring2.rotation.z = time * 0.25;
         } else if (bi === 3) {
           halo3.material.opacity = 0.22 + Math.sin(time * 2.4) * 0.1;
@@ -631,9 +617,6 @@ Arcade.G3D.define('shooting', function (X) {
           segs[i].scale.set(bossS, bossS, bossS);
           segs[i].rotation.z = Math.sin(time * 3 + i) * 0.4;
         }
-        bossCrown.position.set(b3.x, -(b3.y - (b3.r * 0.75 + 8) * bossS), 22);
-        bossCrown.scale.set(bossS, bossS, bossS);
-        bossCrown.rotation.z = Math.sin(time * 2) * 0.08;
       }
       /* 궁극 연출 */
       var uf = s.ultFx;

@@ -404,7 +404,7 @@
       p = at(BX + 6, BY + 26); c.fillStyle = 'rgba(20,34,46,.6)'; A.rr(c, p.x - 46, p.y - 13, 124, 26, 13); c.fill(); c.fillStyle = am.p > 0.85 ? '#ff9a5c' : '#ffd166'; A.rr(c, p.x - 42, p.y - 9, 10 + 106 * am.p, 18, 9); c.fill();
       c.fillStyle = '#fff'; c.font = '700 14px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.strokeStyle = 'rgba(40,30,20,.7)'; c.lineWidth = 3; c.strokeText('힘 ' + Math.round(am.p * 100), p.x + 16, p.y + 1); c.fillText('힘 ' + Math.round(am.p * 100), p.x + 16, p.y + 1);
     }
-    if (tut && S.state === 'playing' && results && !results.length && !arrow && !pulling && !keyMode.any) tutText(c, isTouch() ? '왼쪽 아래로 끌었다가 놓기' : '왼쪽 아래로 끌었다 놓기', isTouch() ? '많이 끌수록 세게 날아가요' : '또는 ↑↓ 각도 · ←→ 힘 · Space 발사', H - (H - GY) * 0.42);
+    if (tut && S.state === 'playing' && results && !results.length && !arrow && !pulling && !keyMode.any) tutText(c, isTouch() ? '왼쪽 아래로 끌었다가 놓기' : '왼쪽 아래로 끌었다 놓기', isTouch() ? '많이 끌수록 세게 날아가요' : '또는 ↑↓ 각도 · ←→ 힘 · Space 발사', Math.min(H - 66, H - (H - GY) * 0.42));
   }
   function render(c) { if (!target) return; if (!(G3 && G3.draw(c, fx))) render2D(c); drawOver(c, S.time); }
   function hud() { document.getElementById('hA').textContent = A.fmt(score); document.getElementById('hB').textContent = arrows; document.getElementById('hC').textContent = (wind > 0 ? '→' : wind < 0 ? '←' : '') + Math.abs(wind || 0).toFixed(1); document.getElementById('hMult').textContent = streak >= 3 ? '불화살 ×2' : streak === 2 ? '2연속 명중' : ''; }

@@ -141,8 +141,8 @@
    - 3D는 assets/arcade/3d/ring.js, 못 쓰면 아래 render2D */
 (function () {
   'use strict';
-  var A = Arcade, W = 540, H = 960, CX = 270, CY = 476, R = 190, TY = 800, PI = Math.PI, G3 = null, EV = [];
-  function geo(sh) { landStats(sh); W = sh.W; H = sh.H; if (sh.land) { CX = 360; CY = 372; R = 216; TY = 676; } else { CX = 270; CY = 476; R = 190; TY = 800; } }
+  var A = Arcade, W = 540, H = 960, CX = 270, CY = 476, R = 190, TY = 931, PI = Math.PI, G3 = null, EV = [];
+  function geo(sh) { landStats(sh); W = sh.W; H = sh.H; if (sh.land) { CX = 360; CY = 372; R = 216; TY = 690; } else { CX = 270; CY = 476; R = 190; TY = 931; } }
   function ev(t, o) { if (!(G3 && G3.on)) return; o = o || {}; o.t = t; if (EV.length > 60) EV.shift(); EV.push(o); }
   var fx = new A.FX(), ang = -PI / 2, dir = 1, spd = 2, zones = [], hits = 0, score = 0, perfect = 0, chain = 0, bestChain = 0, lives = 3, gauge = 0, gold = 0, hour = 1, stun = 0, dying = 0, wob = 0, wobT = 0, pulse = 0, roundN = 0, early = 0, cuckoo = 0;
   /* 튀어나오는 글자 정리: 처음 뜰 때 한 번 화면 자리를 정해 서로 비켜 놓고 화면 안에 가둠.
@@ -261,11 +261,11 @@
     if (!d3 && S.state !== 'ready') { c.fillStyle = '#5a3418'; c.font = '700 ' + (46 + Math.max(0, pulse) * 10) + 'px "Chakra Petch",system-ui'; c.fillText(String(hits), CX, py); }
     if (S.state !== 'ready') {
       // 남은 추와 황금 태엽 게이지
-      if (!d3) for (i = 0; i < 3; i++) { c.fillStyle = i < lives ? '#8a5228' : 'rgba(60,40,24,.3)'; c.beginPath(); c.ellipse(CX + (i - 1) * 44, CY + R + 76, 11, 19, 0, 0, 7); c.fill(); }
-      if (d3 && W > 600) { c.fillStyle = 'rgba(60,34,14,.5)'; A.rr(c, 14, H - 62, 128, 48, 24); c.fill(); for (i = 0; i < 3; i++) { c.fillStyle = i < lives ? '#e0a060' : 'rgba(255,240,220,.18)'; c.beginPath(); c.ellipse(44 + i * 34, H - 37, 9, 15, 0, 0, 7); c.fill(); } }
+      if (!d3 && W < 600) for (i = 0; i < 3; i++) { c.fillStyle = i < lives ? '#8a5228' : 'rgba(60,40,24,.3)'; c.beginPath(); c.ellipse(CX + (i - 1) * 44, CY + R + 76, 11, 19, 0, 0, 7); c.fill(); }
+      if (W > 600) { c.fillStyle = 'rgba(60,34,14,.5)'; A.rr(c, 14, H - 62, 128, 48, 24); c.fill(); for (i = 0; i < 3; i++) { c.fillStyle = i < lives ? '#e0a060' : 'rgba(255,240,220,.18)'; c.beginPath(); c.ellipse(44 + i * 34, H - 37, 9, 15, 0, 0, 7); c.fill(); } }
       var gw = 150, gx = CX - gw / 2, gy = CY + R * 1.345; if (gold > 0 || gauge > 0) { c.fillStyle = 'rgba(60,34,14,.42)'; A.rr(c, gx - 3, gy - 3, gw + 6, 14, 7); c.fill(); var f = gold > 0 ? gold / 7 : gauge / GMAX; c.fillStyle = gold > 0 ? '#ffb21e' : '#ffd860'; A.rr(c, gx, gy, Math.max(8, gw * f), 8, 4); c.fill(); }
     }
-    if (tut && hits === 0 && S.state === 'playing' && dying <= 0) tutText(c, isTouch() ? '바늘이 초록 구간에 오면 탭!' : '바늘이 초록 구간에 오면 Space!', '가운데 금빛이면 완벽', TY);
+    if (tut && hits === 0 && S.state === 'playing' && dying <= 0) tutText(c, t % 5 > 3 ? '가운데 금빛이면 완벽!' : isTouch() ? '바늘이 초록 구간에 오면 탭!' : '바늘이 초록 구간에 오면 Space!', TY);
     if (!d3) fx.draw(c); c.restore(); if (!d3) fx.drawFlash(c, W, H);
   }
   function render(c) { var d3 = !!(G3 && G3.draw(c, fx)); if (!d3) render2D(c); drawOver(c, S.time, d3); }
@@ -288,17 +288,15 @@
   function tutDone() { if (tut) { tut = false; A.set('neowa_ring_tut', '1'); } }
   function isTouch() { return document.body.classList.contains('touch'); }
   function vsBest(sc) { var b = S.best || 0; return ['최고 대비', !b ? '첫 기록' : sc > b ? '+' + A.fmt(sc - b) + ' 신기록' : '-' + A.fmt(b - sc)]; }
-  function tutText(c, a, b, y) {
-    c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; var w = Math.max(a.length * 23, b ? b.length * 15 : 0) + 40;
-    c.fillStyle = 'rgba(0,0,0,.55)'; A.rr(c, W / 2 - w / 2, y - 30, w, b ? 82 : 60, 16); c.fill();
-    c.fillStyle = 'rgba(255,255,255,' + (0.8 + Math.sin(S.time * 5) * 0.2) + ')'; c.font = '800 24px "Pretendard Variable",system-ui'; c.fillText(a, W / 2, y);
-    if (b) { c.font = '600 16px "Pretendard Variable",system-ui'; c.fillStyle = 'rgba(255,255,255,.7)'; c.fillText(b, W / 2, y + 30); }
-    c.restore();
+  // 안내는 한 줄로, 시계와 추를 가리지 않는 맨 아래에. 폭은 가장 긴 문장에 맞춰 둠
+  function tutText(c, a, y) {
+    c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(30,18,8,.72)'; A.rr(c, W / 2 - 180, y - 21, 360, 42, 21); c.fill();
+    c.fillStyle = 'rgba(255,255,255,' + (0.88 + Math.sin(S.time * 5) * 0.12) + ')'; c.font = '800 21px "Pretendard Variable",system-ui'; c.fillText(a, W / 2, y + 1); c.restore();
   }
   var S = new A.Shell({ id: 'ring', W: W, H: H, land: [720, 720], onResize: geo, reset: reset, update: update, idle: function (dt) { fx.update(dt); }, render: render,
     keydown: function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) tap(); } });
   function js(u, f) { var s = document.createElement('script'); s.src = u; s.async = true; if (f) s.onload = f; document.head.appendChild(s); }
-  js('../assets/arcade/g3d.js?v=1', function () { js('../assets/arcade/3d/kit.js?v=1', function () { G3 = A.G3D.boot('ring', state3, { ver: 1, pr: 1.75, soft: true }); }); });
+  js('../assets/arcade/g3d.js?v=1', function () { js('../assets/arcade/3d/kit.js?v=1', function () { G3 = A.G3D.boot('ring', state3, { ver: 2, pr: 1.75, soft: true }); }); });
 })();
 
 </script>

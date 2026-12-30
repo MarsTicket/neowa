@@ -70,6 +70,7 @@ SCENE = {
  'baduk': ('a glowing wooden go board seen from above with black and white stones, a small group of white stones encircled by a pulsing red target ring and a black stone landing to capture them', '표시된 백 돌을 잡는 바둑 수읽기'),
  'fall': ('a tall glowing neon well filled with stacked four-square blocks in pink, cyan, yellow and mint, a bright horizontal row bursting into light as a long bar drops into a gap', '떨어지는 블록을 돌려 줄을 지우는 퍼즐'),
  'summon': ('a dark fantasy stone courtyard at night, a rusted-gold summoning circle burning with torchlight, tall cloaked knights and a grim archer standing on pedestals, a horde of armored monsters marching toward a heavy castle gate, parchment and dried blood colors, no neon, no cute chibi', '횃불 아래 소환진과 성문으로 몰려오는 마물'),
+ 'colorroll': ('a cute striped ball rolling across a pastel purple board painting it bright pink, mint background, rounded dome and block obstacles, casual mobile puzzle game scene', '공을 굴려 보라색 판을 분홍색으로 칠하는 장면'),
 }
 
 def build():

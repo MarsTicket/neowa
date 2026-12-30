@@ -1123,5 +1123,25 @@
     "new": true,
     "art": "illust",
     "maxScore": 120000
+  },
+  {
+    "id": "colorroll",
+    "name": "색칠 롤링",
+    "genre": "COLOR ROLL",
+    "kgenre": "색칠 퍼즐",
+    "cat": "퍼즐",
+    "accent": "#ff8fc7",
+    "rgb": "255,143,199",
+    "ink": "#2a0a1c",
+    "desc": "공을 굴려 보라색 판을 분홍색으로 칠하세요. 장애물에 멈추는 위치를 이용해 빈 곳을 메우는 캐주얼 퍼즐입니다.",
+    "tags": [
+      "스와이프",
+      "레벨 5개",
+      "색칠"
+    ],
+    "made": "gen",
+    "new": true,
+    "art": "capture",
+    "maxScore": 30000
   }
 ]

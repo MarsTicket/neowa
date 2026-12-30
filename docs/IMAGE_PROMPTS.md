@@ -93,7 +93,17 @@ Style: premium mobile arcade game key art, glossy neon on a very dark navy-black
 | 53 | 운명의 소환진 | `assets/summon-card.jpg` | ✅ 일러스트 | 횃불 아래 소환진과 성문으로 몰려오는 마물 |
 | 54 | 네온 마블 | `assets/marble-card.jpg` | ✅ 일러스트 | 구슬 대포가 빛나는 구슬을 쏘아 고대 사원 궤도를 따라 이어진 구슬 줄을 맞추는 장면 |
 | 55 | 컬러 플로우 | `assets/flow-card.jpg` | ✅ 일러스트 | 같은 색 점들을 네온 길로 이어 빈칸 없이 판을 채우는 장면 |
+| 56 | LAST CITY | `assets/last-city-card.jpg` | ✅ 일러스트 | - |
+| 57 | 색칠 롤링 | `assets/colorroll-card.jpg` | ⬜ 임시 캡처 | 공을 굴려 보라색 판을 분홍색으로 칠하는 장면 |
 
 ## 프롬프트 (만들어야 할 것만)
 
-만들어야 할 카드가 없습니다. 55개 게임 전부 일러스트입니다.
+### 57. 색칠 롤링 (`colorroll`)
+
+- 파일: `assets/colorroll-card.jpg`
+- 대표색: `#ff8fc7` (이 색이 그림의 주된 빛이 되도록)
+- 장면: 공을 굴려 보라색 판을 분홍색으로 칠하는 장면
+
+```
+a cute striped ball rolling across a pastel purple board painting it bright pink, mint background, rounded dome and block obstacles, casual mobile puzzle game scene, dominant glow color #ff8fc7. Style: premium mobile arcade game key art, glossy neon on a very dark navy-black background, soft bloom and glow, subtle film grain, cinematic lighting, high detail, clean composition, vibrant but not oversaturated. No text, no letters, no numbers, no logos, no UI, no watermark. Aspect ratio 16:10 (1200x750). Keep the main subject in the upper two-thirds and slightly right of center; the bottom 30% should be darker and calm because a title is overlaid there.
+```

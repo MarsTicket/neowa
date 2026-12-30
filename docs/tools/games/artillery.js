@@ -118,7 +118,7 @@
   function btn(i) { var w = land ? 96 : 104, h = land ? 44 : 58, g = 10, x = W / 2 - (w * 3 + g * 2) / 2 + i * (w + g); return { x: x, y: H - h - (land ? 12 : 30), w: w, h: h }; }
   function mp(x, y) { return G3 && G3.on && G3.mod && G3.mod.at ? G3.mod.at(x, y) : { x: x, y: y }; }
   function font(n, w) { return (w || 700) + ' ' + n + 'px "Pretendard Variable",system-ui'; }
-  function drawOver(c, t) {
+  function drawOver(c, t, d3) {
     var o = fx.offset(), i, p; c.save(); c.translate(o[0], o[1]); if (S.state === 'playing' && ground && dyingT <= 0) {
       // 바람
       var k = Math.abs(wind) / 3; c.fillStyle = 'rgba(14,20,32,.5)'; A.rr(c, W / 2 - 78, TY - 18, 156, 36, 18); c.fill(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.font = font(15); c.fillText('바람 ' + Math.abs(wind).toFixed(1), W / 2 - 36, TY + 1); var L = 10 + k * 34, d = wind >= 0 ? 1 : -1, ax = W / 2 + 34; c.strokeStyle = c.fillStyle = k > 0.6 ? '#ff9a7a' : k > 0.3 ? '#ffe08a' : '#a8e6ff'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(ax - d * L / 2, TY); c.lineTo(ax + d * (L / 2 - 4), TY); c.stroke(); c.beginPath(); c.moveTo(ax + d * (L / 2 + 6), TY); c.lineTo(ax + d * (L / 2 - 6), TY - 8); c.lineTo(ax + d * (L / 2 - 6), TY + 8); c.fill();
@@ -133,11 +133,11 @@
         for (i = 0; i < 3; i++) { var b = btn(i), on = sel === i, no = ammo[i] <= 0; c.globalAlpha = no ? 0.45 : 1; c.fillStyle = on ? 'rgba(255,244,214,.95)' : 'rgba(14,20,32,.62)'; A.rr(c, b.x, b.y, b.w, b.h, 14); c.fill(); if (on) { c.strokeStyle = '#ffb04a'; c.lineWidth = 3; c.stroke(); } var ix = b.x + 24, iy = b.y + b.h / 2; c.fillStyle = on ? '#2c3444' : '#dfe6f0'; if (i === 1) [-7, 1, 9].forEach(function (e, n) { c.beginPath(); c.arc(ix + (n - 1) * 8, iy + (n === 1 ? -5 : 4), 5, 0, 7); c.fill(); }); else { c.beginPath(); c.arc(ix, iy, i ? 12 : 7, 0, 7); c.fill(); if (i) { c.fillStyle = '#ffb04a'; c.beginPath(); c.arc(ix + 8, iy - 11, 3.5, 0, 7); c.fill(); } } c.textAlign = 'left'; c.fillStyle = on ? '#2a2016' : '#fff'; c.font = font(15, 800); c.fillText(AMMO[i].n, b.x + 42, iy - (i ? 7 : 0)); if (i) { c.font = font(13); c.fillStyle = on ? '#8a5a20' : 'rgba(255,255,255,.75)'; c.fillText(ammo[i] + '발', b.x + 42, iy + 11); } c.textAlign = 'center'; c.globalAlpha = 1; } }
       if (turn === 'foe') note(c, FT[foe.k].n + '가 조준 중…'.replace('가', foe.k === 'blimp' ? '이' : '가'), TY + 62, t);
     }
-    fx.draw(c); c.restore(); fx.drawFlash(c, W, H);
+    if (!d3) fx.draw(c); c.restore(); if (!d3) fx.drawFlash(c, W, H);
   }
   function note(c, s, y, t) { c.font = font(land ? 21 : 19, 800); var w = c.measureText(s).width + 44; c.fillStyle = 'rgba(14,20,32,.58)'; A.rr(c, W / 2 - w / 2, y - 20, w, 40, 20); c.fill(); c.fillStyle = 'rgba(255,255,255,' + (0.86 + Math.sin(t * 5) * 0.14) + ')'; c.fillText(s, W / 2, y + 1); }
   function touch() { return document.body.classList.contains('touch'); }
-  function render(c) { if (!(G3 && G3.draw(c, fx))) render2D(c); drawOver(c, S.time); }
+  function render(c) { var d3 = !!(G3 && G3.draw(c, fx)); if (!d3) render2D(c); drawOver(c, S.time, d3); }  // 3D일 때 fx는 G3.draw가 그림
   function state3() { var am = curAim(); return { ev: EV, state: S.state, W: W, H: H, STEP: STEP, base: base, craters: craters || [], ground: ground, gv: gv, me: me, foe: foe, meA: am.a, meP: am.p, foeA: foeAim ? foeAim.a : -2.2, shells: shells || [], props: props || [], wind: wind || 0, battle: battle || 1, theme: ((battle || 1) - 1) % 6, turn: turn, hp: hp, foeHp: foeHp, dying: dyingT || 0, pulling: !!pulling, gy: gy }; }
   function hud() { document.getElementById('hA').textContent = A.fmt(score); document.getElementById('hB').textContent = battle; document.getElementById('hC').textContent = Math.max(0, hp); document.getElementById('hMult').textContent = streak > 1 ? streak + '연속 명중' : ''; }
   var stage = document.getElementById('stage');

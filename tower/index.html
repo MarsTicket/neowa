@@ -6,9 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#05060c">
 <title>하늘 탑 쌓기 · 너와 아케이드</title>
-<meta name="description" content="설치 없이 바로 하는 탑 쌓기. 좌우로 움직이는 블록을 정확한 순간에 탭해 쌓으세요. 삐져나간 부분은 잘려 나갑니다. 구름 위까지 올라가 보세요.">
+<meta name="description" content="설치 없이 바로 하는 3D 탑 쌓기. 크레인이 옮겨 오는 층을 딱 맞을 때 내려놓아 바닷가 도시에서 우주까지 탑을 올리세요. 어긋난 만큼 잘려 나갑니다.">
 <meta property="og:title" content="하늘 탑 쌓기 · 너와 아케이드">
-<meta property="og:description" content="탭 한 번 타이밍 게임. 블록을 딱 맞게 쌓아 하늘까지 올라가 보세요.">
+<meta property="og:description" content="딱 맞을 때 눌러 한 층 더! 도시에서 우주까지 쌓는 3D 탑.">
 <meta property="og:image" content="https://neowa.kr/assets/tower-card.jpg">
 <link rel="icon" href="../assets/favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="../assets/arcade/arcade.css?v=14">
-<style>:root{--accent:#ffe066;--accent-ink:#221a00;--ar:255,224,102}</style>
+<style>:root{--accent:#ffc93a;--accent-ink:#2a1c00;--ar:255,201,58}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-T386KYRRLK"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-T386KYRRLK');</script>
 </head>
@@ -37,16 +37,18 @@
       <div class="g-card"><h3>CONTROLS</h3>
         <div class="g-keys">
           <div class="k-only"><kbd>Space</kbd><kbd>↓</kbd> 내려놓기</div>
-          <div class="t-only"><kbd>탭</kbd> 화면 어디든 탭</div>
+          <div class="t-only"><kbd>누르기</kbd> 화면 어디든 누르면 내려놓기</div>
           <div class="k-only"><kbd>P</kbd> 일시정지 <kbd>M</kbd> 소리 <kbd>F</kbd> 전체</div>
         </div>
       </div>
       <div class="g-card"><h3>RULES</h3>
         <div class="g-keys">
-          <div>한 층 10점, 어긋난 부분은 잘려 나감</div>
-          <div><kbd style="color:#ffe066">★</kbd> 완벽하게 맞추면 콤보 보너스(최대 +50)</div>
-          <div>블록을 놓치면 끝</div>
-          <div>20층부터 바람: 블록 속도가 출렁임</div>
+          <div>한 층 10점, 완벽하면 이어질수록 보너스(최대 +50)</div>
+          <div>세 번 넘게 완벽하면 층이 조금씩 넓어져요</div>
+          <div>완벽 다섯 번이면 행운의 크레인: 다음 세 층은 잘 붙어요</div>
+          <div>황금 층은 점수 세 배. 열 층마다 테라스로 넓어져요</div>
+          <div>20층부터 바람이 불고, 20층마다 구조 밧줄이 한 번 살려 줘요</div>
+          <div>열 층마다 건물 모습이, 높이마다 하늘이 바뀌어요. 끝에는 우주!</div>
         </div>
       </div>
     </aside>
@@ -63,10 +65,10 @@
       <section class="g-ov" id="ovStart" aria-label="시작 화면">
         <p class="ov-kick">NEOWA ARCADE · 05</p>
         <h1 class="ov-title">하늘 탑 쌓기</h1>
-        <p class="ov-desc">움직이는 블록을 아래층과 딱 맞을 때 탭하세요. 어긋난 만큼 잘려 나가고, 완벽하게 맞추면 다시 넓어집니다.</p>
+        <p class="ov-desc">크레인이 옮겨 오는 층이 아래층과 딱 겹칠 때 누르세요. 어긋난 만큼 잘려 나가고, 완벽하게 이어 맞추면 다시 넓어져요.</p>
         <div class="ov-ctrl">
-          <span><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/></svg>탭으로 내려놓기</span>
-          <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 9 9H2l6 4.5L5.5 21 12 16.5 18.5 21 16 13.5 22 9h-7z"/></svg>완벽 3연속 = 블록 확장</span>
+          <span><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/></svg>누르면 내려놓기</span>
+          <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 9 9H2l6 4.5L5.5 21 12 16.5 18.5 21 16 13.5 22 9h-7z"/></svg>완벽 5연속 = 행운의 크레인</span>
         </div>
         <details class="ov-keys" data-nostart>
           <summary>조작법 · 규칙 보기</summary>
@@ -74,15 +76,17 @@
             <h4>CONTROLS</h4>
             <div class="g-keys">
               <div class="k-only"><kbd>Space</kbd><kbd>↓</kbd> 내려놓기</div>
-          <div class="t-only"><kbd>탭</kbd> 화면 어디든 탭</div>
+          <div class="t-only"><kbd>누르기</kbd> 화면 어디든 누르면 내려놓기</div>
               <div class="k-only"><kbd>P</kbd> 일시정지 <kbd>M</kbd> 소리 <kbd>F</kbd> 전체</div>
             </div>
             <h4>RULES</h4>
             <div class="g-keys">
-              <div>한 층 10점, 어긋난 부분은 잘려 나감</div>
-          <div><kbd style="color:#ffe066">★</kbd> 완벽하게 맞추면 콤보 보너스(최대 +50)</div>
-          <div>블록을 놓치면 끝</div>
-          <div>20층부터 바람: 블록 속도가 출렁임</div>
+              <div>한 층 10점, 완벽하면 이어질수록 보너스(최대 +50)</div>
+          <div>세 번 넘게 완벽하면 층이 조금씩 넓어져요</div>
+          <div>완벽 다섯 번이면 행운의 크레인: 다음 세 층은 잘 붙어요</div>
+          <div>황금 층은 점수 세 배. 열 층마다 테라스로 넓어져요</div>
+          <div>20층부터 바람이 불고, 20층마다 구조 밧줄이 한 번 살려 줘요</div>
+          <div>열 층마다 건물 모습이, 높이마다 하늘이 바뀌어요. 끝에는 우주!</div>
             </div>
           </div>
         </details>
@@ -133,231 +137,102 @@
 <script>
 (function () {
   'use strict';
-  var A = Arcade, W = 540, H = 960, BH = 44, DEPTH = 22;   // 블록 높이, 윗면 깊이(입체감)
-  var fx = new A.FX();
-  // 고정 시드 난수 (스프라이트 질감이 매번 달라지지 않게)
-  function rng(seed) { var s = seed; return function () { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }; }
+  var A = Arcade, W = 540, H = 960, BH = 44, RANGE = 245, MAXW = 210;
+  var fx = new A.FX(), ev = [];
   // 3D 그래픽(assets/arcade/3d/tower.js). 못 쓰는 기기에서는 아래 2D 그림 그대로
-  var G3 = { draw: function () { return false; } };
-  A.load3D = A.load3D || function (id, get, done) { var s = document.createElement('script'); s.src = '../assets/arcade/g3d.js?v=1'; s.onload = function () { done(A.G3D.boot(id, get)); }; document.head.appendChild(s); };
-  A.load3D('tower', function () { return { stack: stack, cur: cur, cam: cam, chips: chips }; }, function (h) { G3 = h; });
-  var stack, cur, cam = 0, camT = 0, chips = [], perfects = 0, combo = 0, floors = 0, dyingT = 0, dir = 1, spd = 0, score = 0;
+  var G3 = { draw: function () { return false; }, on: false };
+  (function () { var s = document.createElement('style'); s.textContent = '.g-banner b{color:#fff;text-shadow:0 3px 0 rgba(24,28,40,.45),0 0 16px rgba(24,28,40,.6)}.g-banner span{color:#fff;letter-spacing:1px;font-size:14px;font-weight:700;text-shadow:0 1px 5px rgba(24,28,40,.95)}' +
+    '.tw-g{position:absolute;left:14px;right:14px;bottom:16px;pointer-events:none;z-index:3;max-width:420px;margin:0 auto;opacity:0;transition:opacity .2s;display:flex;align-items:center;gap:9px;padding:7px 13px;border-radius:999px;background:rgba(30,38,58,.62)}body[data-state="playing"] .tw-g,body[data-state="paused"] .tw-g{opacity:1}.tw-g span{font-size:12px;font-weight:800;color:#fff;white-space:nowrap}.tw-g i{flex:1;height:9px;display:flex;gap:4px}.tw-g b{flex:1;border-radius:9px;background:rgba(255,255,255,.22)}.tw-g b.on{background:#ffc93a}.tw-g.hot{background:rgba(200,120,20,.9)}.tw-g em{font-style:normal;font-size:12px;font-weight:800;color:#ffd9a8;opacity:.3}.tw-g em.on{opacity:1}'; document.head.appendChild(s); })();
+  function put(src, ok) { var s = document.createElement('script'); s.src = '../assets/arcade/' + src; s.onload = ok; document.head.appendChild(s); }
+  function boot3D() { put('g3d.js?v=2', function () { put('3d/realkit.js?v=3', function () { G3 = A.G3D.boot('tower', state, { ver: 2 }); }); }); }
+  function state() { return { stack: stack, cur: cur, chips: chips, floors: floors, wind: windAmp(), lucky: lucky, end: endT, bestF: bestF, ev: ev, BH: BH, top: TOPY, state: S.state }; }
 
-  var BG = A.sprite('tbg', W, H, function (x) {
-    var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0a0f2c'); g.addColorStop(0.55, '#3b2a6b'); g.addColorStop(1, '#ff9e6b');
-    x.fillStyle = g; x.fillRect(0, 0, W, H);
-    for (var i = 0; i < 90; i++) { x.globalAlpha = Math.random() * 0.7; x.fillStyle = '#fff'; x.fillRect(Math.random() * W, Math.random() * H * 0.5, 1.6, 1.6); }
-    x.globalAlpha = 1;
-    // 먼 도시 스카이라인 (옅고 어둡게, 블록 가독성 유지). 밑변이 화면 땅선 근처에 오게 배치
-    skyline(x, rng(31), 856, 60, 170, 'rgba(18,14,44,0.55)', 34, 70);
-    skyline(x, rng(77), 860, 90, 230, 'rgba(10,8,26,0.72)', 44, 84);
-  });
-  // 건물 윤곽 한 줄 + 작은 창문 불빛. base는 건물 밑변 y
-  function skyline(x, R, base, hMin, hMax, color, wMin, wMax) {
-    var bx = -10;
-    while (bx < W + 10) {
-      var bw = wMin + R() * (wMax - wMin), bh = hMin + R() * (hMax - hMin);
-      x.fillStyle = color; x.fillRect(bx, base - bh, bw, bh);
-      if (R() < 0.5) { x.fillRect(bx + bw * 0.2, base - bh - 12, bw * 0.25, 12); } // 옥상 돌출부
-      var rows = Math.floor(bh / 26), cols = Math.floor(bw / 14);
-      for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
-        if (R() < 0.28) { x.globalAlpha = 0.2 + R() * 0.4; x.fillStyle = '#ffcd6e'; x.fillRect(bx + 5 + c * 14, base - bh + 8 + r * 26, 3, 4); }
-      }
-      x.globalAlpha = 1;
-      bx += bw + 4 + R() * 14;
-    }
-  }
-  // 땅 질감 (잔디 풀잎 + 흙 speck). 땅 윗부분 170px만 덮는다
-  var GROUND = A.sprite('tgr', W, 170, function (x) {
-    var R = rng(13);
-    x.fillStyle = '#1a1030'; x.fillRect(0, 0, W, 170);
-    x.fillStyle = 'rgba(0,0,0,0.25)';
-    for (var i = 0; i < 26; i++) x.fillRect(R() * W, 20 + R() * 140, 2 + R() * 5, 1.5);
-    x.fillStyle = 'rgba(255,255,255,0.05)';
-    for (i = 0; i < 18; i++) x.fillRect(R() * W, 30 + R() * 130, 2 + R() * 4, 1.5);
-    // 땅 윗가장자리 잔디 풀잎
-    for (i = 0; i < 90; i++) {
-      var gx = R() * W, gh = 3 + R() * 5;
-      x.fillStyle = R() < 0.5 ? 'rgba(64,110,74,0.55)' : 'rgba(46,74,51,0.7)';
-      x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx + 2.5, 0); x.lineTo(gx + 1.2, gh); x.closePath(); x.fill();
-    }
-    x.fillStyle = 'rgba(140,200,150,0.18)'; x.fillRect(0, 0, W, 1.5);
-  });
-  // 첫 판 안내 (neowa_tower_tut = 1 이면 안 보임)
-  var tut = A.get('neowa_tower_tut', '') !== '1', windT = 0;
-  function tutDone() { if (tut) { tut = false; A.set('neowa_tower_tut', '1'); } }
-  function drawTut(c, x, y, msg) {
-    c.save(); c.font = '700 19px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    var w = c.measureText(msg).width + 40, a = 0.6 + Math.sin(S.time * 5) * 0.4;
-    c.fillStyle = 'rgba(14,10,30,.88)'; A.rr(c, x - w / 2, y - 23, w, 46, 23); c.fill();
-    c.strokeStyle = '#ffe066'; c.lineWidth = 2; c.globalAlpha = 0.5 + a * 0.5; c.stroke(); c.globalAlpha = 1;
-    c.fillStyle = '#fff'; c.fillText(msg, x, y + 1);
-    var by = y + 38 + Math.sin(S.time * 6) * 6; c.fillStyle = '#ffe066'; c.beginPath(); c.moveTo(x - 11, by); c.lineTo(x + 11, by); c.lineTo(x, by + 13); c.closePath(); c.fill();
-    c.restore();
-  }
-  // 바람: 20층부터 블록 속도가 출렁임(빨라졌다 느려졌다). 층이 높을수록 세짐
-  function windAmp() { return floors < 20 ? 0 : Math.min(0.55, 0.25 + (floors - 20) * 0.012); }
-  function hueFor(n) { return (n * 9 + 40) % 360; }
-  function col(n, l) { return 'hsl(' + hueFor(n) + ',85%,' + l + '%)'; }
-
+  var stack = null, cur = null, chips = [], cam = 0, perfects = 0, combo = 0, maxCombo = 0, floors = 0, score = 0, windT = 0, lucky = 0, rope = 0, endT = 0, clock = 0, over1 = false, bestF = +A.get('neowa_tower_bestf', '0') || 0, passed = false, says = 0, sayT = -9, TOPY = 0.60;
+  var TH = ['벽돌집', '알록달록 아파트', '유리 빌딩', '바닷가 호텔', '황금 장식 탑', '우주 기지'];
+  var tut = A.get('neowa_tower_tut', '') !== '1';
+  function theme(n) { return Math.floor(Math.max(0, n - 1) / 10) % 6; }
+  function windAmp() { return floors < 20 ? 0 : Math.min(0.55, 0.22 + (floors - 20) * 0.01); }
+  function cx() { return S.W / 2; }
+  function ty() { return S.H * TOPY; } // 맨 위층이 화면에서 놓이는 높이
+  function say(m, c, z, up) { if (clock - sayT < 0.5) says++; else says = 0; sayT = clock; fx.text(cx(), ty() - 232 - (up || 0) - says * 30, m, c || '#fff', z || 22); }
   function reset() {
-    stack = [{ x: W / 2 - 110, w: 220, n: 0 }]; // 맨 아래 받침
-    chips = []; perfects = 0; combo = 0; floors = 0; dyingT = 0; cam = 0; camT = 0; score = 0; windT = 0;
-    spawn(); fx.clear(); hud();
+    stack = [{ x: 0, z: 0, w: 200, d: 200, n: 0, f: 0 }]; chips = []; perfects = 0; combo = 0; maxCombo = 0; floors = 0; score = 0; windT = 0; lucky = 0; rope = 0; endT = 0; clock = 0; over1 = false; passed = false; cam = 0; sayT = -9; ev.length = 0; ev.push({ t: 'reset' }); fx.clear(); spawn(); hud();
+    setTimeout(function () { if (S.state === 'playing' && clock < 3) S.banner('하늘까지 쌓아요', '아래층과 딱 겹칠 때 누르세요'); }, 350);
   }
-  function topY(i) { return 760 - i * BH; } // i층 블록의 윗면 y (월드 좌표)
   function spawn() {
-    var last = stack[stack.length - 1];
-    spd = Math.min(560, 230 + floors * 9);
-    dir = floors % 2 ? -1 : 1;
-    cur = { x: dir > 0 ? -last.w : W, w: last.w, n: stack.length };
+    var l = stack[stack.length - 1], n = stack.length, ax = n % 2 ? 'x' : 'z'; cur = { w: l.w, d: l.d, n: n, ax: ax, p: -RANGE, dir: 1, gold: n > 6 && n % 7 === 0, x: l.x, z: l.z, f: 1 }; if (Math.floor(n / 2) % 2) { cur.p = RANGE; cur.dir = -1; } sync();
   }
+  function sync() { var l = stack[stack.length - 1]; cur.x = l.x + (cur.ax === 'x' ? cur.p : 0); cur.z = l.z + (cur.ax === 'z' ? cur.p : 0); }
+  function spd() { return Math.min(860, 205 + floors * 5.2); }
+  function chip(x, z, w, d, n, vx, vz) { chips.push({ x: x, y: cur.n * BH, z: z, w: w, d: d, n: n, gold: cur.gold, vx: vx, vy: 30, vz: vz, a: 0, va: A.rand(1.2, 2.4), ax: cur.ax, s: Math.sign(vx + vz) || 1 }); if (chips.length > 14) chips.shift(); }
   function drop() {
-    if (S.state !== 'playing' || dyingT > 0 || !cur) return;
-    // 첫 블록이 아직 화면 밖에서 받침 쪽으로 들어오는 중이면 탭을 판정하지 않음 (시작하자마자 누르면 0층 즉사하던 문제)
-    if (floors === 0 && cur.x + cur.w <= stack[0].x) return;
-    tutDone();
-    var last = stack[stack.length - 1], off = cur.x - last.x;
-    // 완벽 판정 폭: 빨라질수록 조금 넓게 (한 프레임에 움직이는 거리가 커지므로)
-    var tol = 7 + spd / 140;
-    if (Math.abs(off) < tol) { // 완벽
-      cur.x = last.x; combo++; perfects++;
-      var pb = 5 * Math.min(combo, 10); score += pb;
-      var grow = combo >= 3 ? Math.min(14, 260 - cur.w) : 0;
-      if (grow > 0) { cur.x -= grow / 2; cur.w += grow; fx.text(W / 2, sy(topY(cur.n)) - 50, '넓어짐!', '#ffe066', 20); }
-      fx.ring(cur.x + cur.w / 2, sy(topY(cur.n)) + BH / 2, '#ffe066', cur.w * 0.7, 0.45);
-      A.sfx('combo', 1 + Math.min(combo, 12) * 0.05, A.clamp((cur.x + cur.w / 2) / W * 2 - 1, -1, 1)); if (grow > 0) A.sfx('power'); A.vibrate(15);
-      fx.text(cur.x + cur.w / 2, sy(topY(cur.n)) - 20, (combo > 1 ? 'PERFECT ×' + combo : 'PERFECT') + ' +' + (10 + pb), '#fff', 20);
-    } else {
-      combo = 0;
-      var nx = Math.max(cur.x, last.x), nr = Math.min(cur.x + cur.w, last.x + last.w), nw = nr - nx;
-      if (nw <= 0) { // 완전히 빗나감
-        chips.push({ x: cur.x, w: cur.w, y: topY(cur.n), vy: 0, vx: dir * 60, n: cur.n, rot: 0 });
-        cur = null; dyingT = 1.2; A.sfx('drop'); A.sfx('hurt'); fx.shake(8, 0.4); A.vibrate(150); return;
-      }
-      var cx = off > 0 ? nr : cur.x, cw = cur.w - nw; // 잘려 나가는 조각
-      chips.push({ x: cx, w: cw, y: topY(cur.n), vy: 0, vx: off > 0 ? 80 : -80, n: cur.n, rot: 0 });
-      cur.x = nx; cur.w = nw; A.sfx('place', 0.8, A.clamp((nx + nw / 2) / W * 2 - 1, -1, 1)); A.sfx('whoosh', 1.4);
-      if (Math.abs(off) < tol * 2.2) { score += 3; fx.text(cur.x + cur.w / 2, sy(topY(cur.n)) - 20, 'GOOD +13', '#9fe8ff', 17); }
-      if (cur.w < 40) fx.text(W / 2, sy(topY(cur.n)) - 56, '조심! 블록이 좁아요', '#ff9e6b', 16);
-      fx.burst(off > 0 ? nr : nx, sy(topY(cur.n)) + BH / 2, col(cur.n, 70), 10, 200, 0.4, 2.5);
+    if (S.state !== 'playing' || !stack) return; if (endT > 0) { if (endT < 2.4) endT = 0.01; return; } if (!cur || clock < 0.25) return;
+    var l = stack[stack.length - 1], X = cur.ax === 'x', size = X ? cur.w : cur.d, off = cur.p, tol = (8 + Math.min(5, spd() / 110)) * (lucky > 0 ? 2.4 : 1) * (cur.gold && !lucky ? 0.85 : 1), ab = Math.abs(off), m = cur.gold ? 3 : 1;
+    if (ab >= size - 3) { // 완전히 빗나감
+      if (rope > 0) { rope--; cur.p = off > 0 ? RANGE : -RANGE; cur.dir = off > 0 ? -1 : 1; sync(); combo = 0; ev.push({ t: 'saved' }); say('밧줄이 붙잡았어요!', '#ffe0b0', 24); A.sfx('steel'); A.sfx('whoosh', 0.8); A.vibrate(60); hud(); return; }
+      chip(cur.x, cur.z, cur.w, cur.d, cur.n, X ? cur.dir * 70 : 0, X ? 0 : cur.dir * 70); ev.push({ t: 'miss', x: cur.x, z: cur.z }); cur = null; combo = 0; endT = 3.6; A.sfx('drop'); A.sfx('hurt'); fx.shake(9, 0.4); A.vibrate(150); if (A.music) A.music.intensity(null); if (floors > bestF) { bestF = floors; A.set('neowa_tower_bestf', String(bestF)); } hud(); return;
     }
-    stack.push({ x: cur.x, w: cur.w, n: cur.n }); floors++; score += 10;
-    fx.shake(2, 0.08);
-    if (floors === 20) { S.banner('20층 · 바람 구간', '블록 속도가 출렁여요'); A.sfx('level'); }
-    else if (floors % 10 === 0) { S.banner(floors + '층', floors > 20 ? '바람이 더 세져요' : '계속 올라가요'); A.sfx('level'); }
+    var perfect = ab < tol, g; if (tut && floors > 1) { tut = false; A.set('neowa_tower_tut', '1'); }
+    if (perfect) {
+      cur.p = 0; sync(); combo++; perfects++; maxCombo = Math.max(maxCombo, combo); g = (10 + 5 * Math.min(combo, 10)) * m; score += g; if (combo >= 3) { cur.w = Math.min(MAXW, cur.w + 8); cur.d = Math.min(MAXW, cur.d + 8); }
+      say((combo > 1 ? '완벽! 연속 ' + combo : '완벽!') + '  +' + g, cur.gold ? '#ffd23f' : '#ffffff', cur.gold ? 28 : 24); A.sfx('combo', 1 + Math.min(combo, 16) * 0.045); if (cur.gold) A.sfx('gold'); A.vibrate(18);
+      if (combo % 5 === 0) { lucky = 4; say('행운의 크레인! 세 층은 잘 붙어요', '#ffe08a', 22); A.sfx('power'); ev.push({ t: 'lucky' }); }
+    } else {
+      combo = 0; var ns = size - ab, c = off / 2, cut = (off > 0 ? 1 : -1) * (size / 2 + 0) + off / 2; g = (10 + (ab < tol * 2 ? 5 : 0)) * m; score += g;
+      if (X) { chip(l.x + cut, cur.z, ab, cur.d, cur.n, off > 0 ? 90 : -90, 0); cur.w = ns; cur.x = l.x + c; } else { chip(cur.x, l.z + cut, cur.w, ab, cur.n, 0, off > 0 ? 90 : -90); cur.d = ns; cur.z = l.z + c; }
+      say(ab < tol * 2 ? '좋아요 +' + g : '+' + g, ab < tol * 2 ? '#cfeaff' : '#e8e8f0', 20); A.sfx('place', 0.85); A.sfx('whoosh', 1.4); if (Math.min(cur.w, cur.d) < 44) say('조심! 좁아졌어요', '#ffc0a0', 18);
+    }
+    var it = { x: cur.x, z: cur.z, w: cur.w, d: cur.d, n: cur.n, gold: cur.gold, f: 1 }; stack.push(it); floors++; if (lucky > 0) lucky--; fx.shake(perfect ? 3 : 2, 0.09); ev.push({ t: 'place', x: it.x, z: it.z, w: it.w, d: it.d, n: it.n, perfect: perfect, combo: combo, gold: it.gold, ax: cur.ax, off: off }); A.sfx('land', 0.9);
+    if (floors % 10 === 0) { // 열 층마다 넓은 테라스: 다시 넓어질 기회
+      var tw = Math.max(14, 40 - floors * 0.22); it.w = Math.min(MAXW, it.w + tw); it.d = Math.min(MAXW, it.d + tw); it.ter = true; score += 100; if (floors % 20 === 0 && !rope) { rope = 1; say('구조 밧줄을 얻었어요', '#ffe0b0', 20); } S.banner(floors + '층!', floors === 20 ? '이제 바람이 불어요 · 테라스로 넓어짐' : '테라스로 넓어짐 · 다음은 ' + TH[theme(floors + 1)]); A.sfx('level'); ev.push({ t: 'mile', x: it.x, z: it.z, n: it.n }); if (A.music) A.music.intensity(floors >= 40 ? 2 : floors >= 20 ? 1 : null);
+    }
+    if (!passed && bestF >= 5 && floors > bestF) { passed = true; say('최고 층을 넘었어요!', '#ffe08a', 26); A.sfx('win'); ev.push({ t: 'best', x: it.x, z: it.z, n: it.n }); }
     spawn(); hud();
   }
-  function sy(wy) { return wy + cam; } // 월드 → 화면
-
   function update(dt) {
-    fx.update(dt);
-    // 카메라: 탑 꼭대기가 화면 40% 지점에 오도록
-    camT = Math.max(0, (stack.length - 8) * BH);
-    cam = A.lerp(cam, camT, Math.min(1, dt * 5));
-    for (var i = chips.length - 1; i >= 0; i--) { var c = chips[i]; c.vy += 1800 * dt; c.y += c.vy * dt; c.x += c.vx * dt; c.rot += c.vx * 0.002 * dt * 10; if (sy(c.y) > H + 200) chips.splice(i, 1); }
-    if (dyingT > 0) { dyingT -= dt; if (dyingT <= 0) S.gameOver(score, [['층수', String(floors)], ['완벽', String(perfects)], ['최대 콤보', String(maxCombo)]]); return; }
-    if (cur) {
-      windT += dt;
-      cur.x += dir * spd * (1 + Math.sin(windT * 2.3) * windAmp()) * dt;
-      var last = stack[stack.length - 1];
-      if (dir > 0 && cur.x > W - cur.w * 0.15) dir = -1;
-      if (dir < 0 && cur.x < -cur.w * 0.85) dir = 1;
-      void last;
-    }
-    maxCombo = Math.max(maxCombo, combo);
+    fx.update(dt); clock += dt; var i, c; cam = A.lerp(cam, (stack.length - 1) * BH, Math.min(1, dt * 5)); for (i = Math.max(0, stack.length - 3); i < stack.length; i++) stack[i].f = Math.max(0, stack[i].f - dt * 5);
+    for (i = chips.length - 1; i >= 0; i--) { c = chips[i]; c.vy -= 1500 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt; c.a += c.va * dt; if (c.y < cam - 1500 || c.y < -60) { if (c.y < 0 && cam < 900) ev.push({ t: 'crash', x: c.x, z: c.z }); chips.splice(i, 1); } }
+    if (endT > 0) { endT -= dt; if (endT <= 0 && !over1) { over1 = true; S.gameOver(score, [['층수', String(floors)], ['완벽', String(perfects)], ['최고 연속', String(maxCombo)]]); } return; }
+    if (cur) { windT += dt; cur.p += cur.dir * spd() * (1 + Math.sin(windT * 2.3) * windAmp()) * dt; if (cur.p > RANGE) { cur.p = RANGE; cur.dir = -1; } if (cur.p < -RANGE) { cur.p = -RANGE; cur.dir = 1; } sync(); }
   }
-  var maxCombo = 0;
 
-  // 블록 앞면 질감 타일 (112x44, 창문 2개 + 벽돌 줄눈). 색은 층 색상 그대로, 타일만 미리 그려 둠
-  function blockTile(n) {
-    var key = 'tbt' + hueFor(n) + (n % 2 ? 'a' : 'b');
-    return A.sprite(key, 112, BH, function (x) {
-      var g = x.createLinearGradient(0, 0, 0, BH); g.addColorStop(0, col(n, 58)); g.addColorStop(1, col(n, 40));
-      x.fillStyle = g; x.fillRect(0, 0, 112, BH);
-      // 벽돌 줄눈 (가로 2줄 + 어긋난 세로줄)
-      x.fillStyle = 'rgba(0,0,0,0.16)';
-      x.fillRect(0, 14, 112, 1.5); x.fillRect(0, 29, 112, 1.5);
-      x.fillRect(28, 0, 1.5, 14); x.fillRect(84, 0, 1.5, 14);
-      x.fillRect(56, 14, 1.5, 15);
-      x.fillRect(28, 29, 1.5, 15); x.fillRect(84, 29, 1.5, 15);
-      // 창문 2개 (층마다 밝은 쪽이 바뀜)
-      win(x, 12, 8, n % 2 === 0); win(x, 76, 8, n % 2 === 1);
-    });
+  /* ---------- 2D 그림(3D를 못 쓰는 기기) ---------- */
+  var SKY = [['#4f9fe0', '#cfe8f4'], ['#5a9ad8', '#f6e2c0'], ['#6a5aa8', '#ffb07a'], ['#1c2a5a', '#6a6ab0'], ['#0e1430', '#2c3a78']], WALL = [['#c8694a', '#f0e4cc'], ['#f2c078', '#ffffff'], ['#a8c8d8', '#f4f8fa'], ['#f4e6cc', '#d8a850'], ['#3a9a8e', '#e8c060'], ['#e8ecf2', '#f08a3a']], ALT = ['#c8694a', '#f0a890', '#a8d0b0', '#f2d078', '#98c0e0'];
+  function rng(i) { var s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+  function shade(hex, k) { var n = parseInt(hex.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255; return 'rgb(' + [r, g, b].map(function (v) { return Math.min(255, v * k) | 0; }).join() + ')'; }
+  function block(c, b, y, a) {
+    var t = theme(b.n), w0 = b.gold ? '#f4c030' : t === 1 ? ALT[b.n % 5] : WALL[t][0], tr = b.gold ? '#fff0b0' : WALL[t][1], hw = b.w / 2, hd = b.d / 2, h = BH; if (!b.n) { w0 = '#b8b0a4'; tr = '#e0dacc'; }
+    function P(x, yy, z) { return [cx() + (x - z) * 0.62, (x + z) * 0.31 - yy * 0.84]; } function poly(L, col) { c.fillStyle = col; c.beginPath(); L.forEach(function (q, i) { c[i ? 'lineTo' : 'moveTo'](q[0], q[1]); }); c.closePath(); c.fill(); }
+    var x0 = b.x - hw, x1 = b.x + hw, z0 = b.z - hd, z1 = b.z + hd, i, n, u, p; c.globalAlpha = a == null ? 1 : a;
+    poly([P(x0, y, z1), P(x1, y, z1), P(x1, y + h, z1), P(x0, y + h, z1)], shade(w0, 0.96)); poly([P(x1, y, z1), P(x1, y, z0), P(x1, y + h, z0), P(x1, y + h, z1)], shade(w0, 0.72));
+    if (b.n) { n = Math.floor((b.w - 8) / 32); for (i = 0; i < n; i++) { u = x0 + (i + 0.5) / n * b.w; poly([P(u - 9, y + 9, z1), P(u + 9, y + 9, z1), P(u + 9, y + 31, z1), P(u - 9, y + 31, z1)], rng(b.n * 9 + i) < 0.3 ? '#ffe6a8' : '#5f8fae'); } n = Math.floor((b.d - 8) / 32); for (i = 0; i < n; i++) { u = z0 + (i + 0.5) / n * b.d; poly([P(x1, y + 9, u + 9), P(x1, y + 9, u - 9), P(x1, y + 31, u - 9), P(x1, y + 31, u + 9)], rng(b.n * 7 + i + 40) < 0.3 ? '#f0d090' : '#4a7490'); } }
+    poly([P(x0, y + h - 6, z1), P(x1, y + h - 6, z1), P(x1, y + h, z1), P(x0, y + h, z1)], tr); poly([P(x1, y + h - 6, z1), P(x1, y + h - 6, z0), P(x1, y + h, z0), P(x1, y + h, z1)], shade(tr, 0.8)); poly([P(x0, y + h, z1), P(x1, y + h, z1), P(x1, y + h, z0), P(x0, y + h, z0)], shade(tr, 1.02)); c.globalAlpha = 1; return P(b.x, y + h, b.z);
   }
-  function win(x, wx, wy, lit) {
-    x.fillStyle = 'rgba(12,8,30,0.7)'; x.fillRect(wx - 2, wy - 2, 28, 24);
-    if (lit) {
-      x.fillStyle = '#ffe9a0'; x.fillRect(wx, wy, 24, 20);
-      x.fillStyle = 'rgba(255,180,80,0.5)'; x.fillRect(wx, wy + 14, 24, 6);
-    } else {
-      x.fillStyle = 'rgba(38,42,88,0.9)'; x.fillRect(wx, wy, 24, 20);
-      x.fillStyle = 'rgba(255,255,255,0.16)'; x.fillRect(wx + 3, wy + 2, 5, 16);
-    }
-    x.fillStyle = 'rgba(12,8,30,0.7)'; x.fillRect(wx + 11, wy, 2, 20); x.fillRect(wx, wy + 9, 24, 2);
+  function draw2D(c) {
+    var o = fx.offset(), t = S.time, i, y, z = Math.min(4, floors / 15), z0 = Math.min(3, Math.floor(z)), g = c.createLinearGradient(0, 0, 0, S.H), A1 = SKY[Math.round(z)]; g.addColorStop(0, A1[0]); g.addColorStop(0.8, A1[1]); c.save(); c.translate(o[0], o[1]); c.fillStyle = g; c.fillRect(-20, -20, S.W + 40, S.H + 40);
+    if (z > 2.4) for (i = 0; i < 60; i++) { c.fillStyle = 'rgba(255,255,255,' + (0.3 + rng(i) * 0.6) + ')'; c.fillRect(rng(i + 60) * S.W, rng(i + 90) * S.H * 0.8, 2, 2); }
+    var zoom = endT > 0 && endT < 2.6 ? A.lerp(1, Math.min(1, 560 / (stack.length * BH * 0.9 + 200)), Math.min(1, (2.6 - endT) * 1.2)) : 1; c.translate(cx(), ty()); c.scale(zoom, zoom); c.translate(-cx(), 0); var base = (zoom < 1 ? cam * (1 - (1 - zoom) * 0.8) : cam) * 0.84;
+    c.translate(0, base); // 여기부터 y = -(높이)
+    for (i = 0; i < 16; i++) { var bw = 50 + rng(i) * 60, bh = 90 + rng(i + 9) * 230, bx = cx() - 420 + i * 54; c.fillStyle = ['#8fb0c8', '#a8c0d0', '#7f9fb8'][i % 3]; c.fillRect(bx, -bh - 40, bw, bh + 120); c.fillStyle = 'rgba(255,255,255,.35)'; for (y = 0; y < bh / 26 - 1; y++) for (var q = 0; q < 3; q++) c.fillRect(bx + 8 + q * (bw - 14) / 3, -bh - 28 + y * 26, 8, 11); }
+    c.fillStyle = '#7fae6a'; c.fillRect(cx() - 1500, 40, 3000, 1400); c.fillStyle = '#d8ceb8'; c.beginPath(); c.ellipse(cx(), 44, 260, 126, 0, 0, 7); c.fill();
+    for (i = 0; i < 26; i++) { var h = 420 + i * 170, X = cx() + (rng(i + 30) - 0.5) * 760 + Math.sin(t * 0.2 + i) * 20; if (Math.abs(-h + base) > 900 / zoom) continue; c.fillStyle = 'rgba(255,255,255,.6)'; [[-34, 6, 22], [0, 0, 32], [34, 7, 20]].forEach(function (r) { c.beginPath(); c.arc(X + r[0], -h + r[1], r[2], 0, 7); c.fill(); }); }
+    var L = stack || [0, 1, 2, 3, 4, 5].map(function (n) { return { x: Math.sin(n) * 5 * (n % 2), z: Math.cos(n) * 5, w: 200 - n * 6, d: 200 - n * 6, n: n, f: 0 }; }), from = zoom < 1 ? 0 : Math.max(0, L.length - 16); for (i = from; i < L.length; i++) block(c, L[i], L[i].n * BH + L[i].f * 8);
+    if (cur) { var p = block(c, cur, cur.n * BH + 14); c.strokeStyle = 'rgba(40,48,64,.8)'; c.lineWidth = 2; [-1, 1].forEach(function (s) { c.beginPath(); c.moveTo(p[0] + s * 40, p[1]); c.lineTo(p[0], p[1] - 90); c.stroke(); }); c.beginPath(); c.moveTo(p[0], p[1] - 90); c.lineTo(p[0], p[1] - 900); c.stroke(); c.fillStyle = lucky ? '#ffd23f' : '#f0a828'; A.rr(c, p[0] - 13, p[1] - 106, 26, 20, 5); c.fill(); }
+    chips.forEach(function (q) { block(c, q, q.y, 0.9); }); c.restore(); c.save();
+    if (windAmp() > 0 && cur) { c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; for (i = 0; i < 7; i++) { var wy = (i * 137) % S.H, wx = ((i * 211 + t * 420) % (S.W + 300)) - 150; c.beginPath(); c.moveTo(wx, wy); c.lineTo(wx + 60 + windAmp() * 120, wy); c.stroke(); } }
+    fx.draw(c); c.restore(); fx.drawFlash(c, S.W, S.H);
   }
-  function block(c, x, y, w, n, alpha) {
-    c.globalAlpha = alpha == null ? 1 : alpha;
-    // 윗면
-    c.fillStyle = col(n, 72); c.beginPath(); c.moveTo(x, y); c.lineTo(x + DEPTH, y - DEPTH); c.lineTo(x + w + DEPTH, y - DEPTH); c.lineTo(x + w, y); c.closePath(); c.fill();
-    // 앞면 (질감 타일을 이어 붙임. 잘린 조각도 같은 타일이라 파편감 유지)
-    var tile = blockTile(n);
-    c.save(); c.beginPath(); c.rect(x, y, w, BH); c.clip();
-    for (var tx = x; tx < x + w; tx += 112) c.drawImage(tile, tx, y, 112, BH);
-    c.restore();
-    // 옆면
-    c.fillStyle = col(n, 30); c.beginPath(); c.moveTo(x + w, y); c.lineTo(x + w + DEPTH, y - DEPTH); c.lineTo(x + w + DEPTH, y + BH - DEPTH); c.lineTo(x + w, y + BH); c.closePath(); c.fill();
-    c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(x, y, w, 2);
-    c.globalAlpha = 1;
+  var sh = null;
+  function over(c) {
+    if (S.state !== 'playing' && S.state !== 'paused') return; if (!S.land) { if (!sh) { sh = c.createLinearGradient(0, 0, 0, 110); sh.addColorStop(0, 'rgba(18,28,58,.55)'); sh.addColorStop(1, 'rgba(18,28,58,0)'); } c.fillStyle = sh; c.fillRect(0, 0, S.W, 110); }
+    if (tut && cur && S.state === 'playing' && clock > 2.2) { var m = document.body.classList.contains('touch') ? '아래층과 딱 겹칠 때 화면을 눌러요!' : '아래층과 딱 겹칠 때 Space를 눌러요!'; c.save(); c.font = '700 19px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; var w = c.measureText(m).width + 40, y = S.H * 0.88; c.fillStyle = 'rgba(28,34,58,.86)'; A.rr(c, cx() - w / 2, y - 23, w, 46, 23); c.fill(); c.fillStyle = Math.abs(cur.p) < 30 ? '#ffd23f' : '#fff'; c.fillText(m, cx(), y + 1); c.restore(); }
   }
-  function tutLayer(c) {
-    if (tut && cur && S.state === 'playing') { var ly = sy(topY(stack.length - 1)); drawTut(c, W / 2, ly - 150, document.body.classList.contains('touch') ? '아래층과 딱 겹칠 때 탭!' : '아래층과 딱 겹칠 때 Space!'); }
-  }
-  function render(c) {
-    if (G3.draw(c, fx)) { tutLayer(c); return; } // 3D 화면에서도 첫 판 안내는 위에 겹쳐 그림
-    var o = fx.offset(), t = S.time;
-    c.save(); c.translate(o[0], o[1]);
-    // 배경은 높이에 따라 천천히 올라감(하늘 → 우주)
-    var par = Math.min(H, (cam || 0) * 0.25);
-    c.drawImage(BG, -10, -10 - (H * 0.4) + par * 0.4, W + 20, H * 1.4);
-    // 구름
-    c.fillStyle = 'rgba(255,255,255,.08)';
-    for (var k = 0; k < 6; k++) { var cy = ((k * 230 + (cam || 0) * 0.6) % (H + 200)) - 100, cx = ((k * 157 + t * 12) % (W + 200)) - 100; c.beginPath(); c.ellipse(cx, cy, 120, 26, 0, 0, Math.PI * 2); c.fill(); }
-    var st = stack || [{ x: W / 2 - 110, w: 220, n: 0 }];
-    // 땅 (윗부분에 잔디 질감 스프라이트)
-    var gy = sy(topY(0)) + BH;
-    c.fillStyle = '#1a1030'; c.fillRect(0, gy, W, H);
-    c.drawImage(GROUND, 0, gy, W, 170);
-    for (var i = 0; i < st.length; i++) { var b = st[i], y = sy(topY(b.n)); if (y > H + 50 || y < -80) continue; block(c, b.x, y, b.w, b.n); }
-    if (cur && windAmp() > 0) { // 바람 줄기
-      c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 2;
-      for (var wi = 0; wi < 7; wi++) { var wy = (wi * 137) % H, wx = ((wi * 211 + t * 420) % (W + 300)) - 150; c.beginPath(); c.moveTo(wx, wy); c.lineTo(wx + 60 + windAmp() * 120, wy); c.stroke(); }
-    }
-    if (cur) {
-      var yy = sy(topY(cur.n));
-      // 그림자 가이드
-      var last = st[st.length - 1];
-      c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(last.x, yy, last.w, BH);
-      block(c, cur.x, yy, cur.w, cur.n);
-    }
-    for (i = 0; i < chips.length; i++) { var ch = chips[i]; c.save(); c.translate(ch.x + ch.w / 2, sy(ch.y) + BH / 2); c.rotate(ch.rot); block(c, -ch.w / 2, -BH / 2, ch.w, ch.n, 0.9); c.restore(); }
-    if (!stack) { for (var d = 1; d < 9; d++) block(c, W / 2 - 110 + Math.sin(d * 1.3) * 8, topY(d), 220 - d * 6, d); }
-    tutLayer(c);
-    fx.draw(c);
-    c.restore(); fx.drawFlash(c, W, H);
-  }
-  function hud() {
-    document.getElementById('hA').textContent = A.fmt(score);
-    document.getElementById('hB').textContent = floors;
-    document.getElementById('hC').textContent = combo;
-    document.getElementById('hMult').textContent = combo >= 2 ? 'PERFECT ×' + combo : '';
-  }
-  document.getElementById('stage').addEventListener('pointerdown', function (e) { if (S.state === 'playing') { e.preventDefault(); drop(); } });
-  var S = new A.Shell({
-    id: 'tower', W: W, H: H,
-    reset: function () { maxCombo = 0; reset(); }, update: update, idle: function (dt) { fx.update(dt); }, render: render,
-    keydown: function (e) { if ((e.key === ' ' || e.key === 'ArrowDown' || e.key === 'Enter') && !e.repeat) drop(); }
-  });
+  function render(c) { if (A.G3D && A.G3D.wide) A.G3D.wide(S, G3.on, 760); if (!G3.draw(c, fx)) { draw2D(c); ev.length = 0; } over(c); }
+  var last = '', $ = function (i) { return document.getElementById(i); }, gBox = document.createElement('div'); gBox.className = 'tw-g'; gBox.innerHTML = '<em>밧줄</em><span></span><i><b></b><b></b><b></b><b></b><b></b></i>'; $('stage').appendChild(gBox); var gs = gBox.querySelectorAll('b'), gt = gBox.querySelector('span');
+  function hud() { var k = [score, floors, combo, lucky, rope].join(); if (k === last) return; last = k; $('hA').textContent = A.fmt(score); $('hB').textContent = floors; $('hC').textContent = combo; if ($('hMult')) $('hMult').textContent = ''; var n = lucky > 0 ? 5 : combo % 5; for (var i = 0; i < 5; i++) gs[i].className = i < n ? 'on' : ''; gt.textContent = lucky > 0 ? '행운의 크레인 ' + lucky + '층' : '완벽 다섯 번'; gBox.className = 'tw-g' + (lucky > 0 ? ' hot' : ''); gBox.firstChild.className = rope ? 'on' : ''; }
+  $('stage').addEventListener('pointerdown', function (e) { if (S.state === 'playing') { e.preventDefault(); drop(); } });
+  var S = new A.Shell({ id: 'tower', W: W, H: H, bloom: 0, reset: reset, update: update, idle: function (dt) { fx.update(dt); }, render: render, keydown: function (e) { if ((e.key === ' ' || e.key === 'ArrowDown' || e.key === 'Enter') && !e.repeat) drop(); } });
+  boot3D();
 })();
 
 </script>

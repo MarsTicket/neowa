@@ -502,7 +502,7 @@
     var padEl = document.querySelector('.g-pad'), padHome = padEl ? [padEl.parentNode, padEl.nextSibling] : null;
     // 점수판: 가로 화면에서는 오른쪽 패널로 옮김. 보스 체력·생명 막대를 판 위에서 바로 봐야 하는 게임은 그대로 둠
     var hudEl = document.querySelector('.g-hud'), hudHome = hudEl ? [hudEl.parentNode, hudEl.nextSibling] : null;
-    if ({ shooting: 1, summon: 1, 'last-city': 1 }[cfg.id]) hudEl = null;
+    if (cfg.id === 'shooting') hudEl = null;
     var panel = document.createElement('aside');
     panel.className = 'g-panel'; panel.id = 'panel';
     panel.innerHTML = '<div class="gp-slot" id="panelSlot"></div><div class="gp-padbox"></div>' +

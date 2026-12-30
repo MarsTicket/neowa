@@ -168,27 +168,6 @@
     "dev": "all"
   },
   {
-    "id": "mines",
-    "name": "지뢰 탐색",
-    "genre": "CLASSIC PUZZLE",
-    "kgenre": "클래식 퍼즐",
-    "cat": "퍼즐",
-    "accent": "#4dffd2",
-    "rgb": "77,255,210",
-    "ink": "#00241b",
-    "desc": "숫자를 단서로 지뢰를 피해 모든 칸을 여세요. 첫 칸은 항상 안전, 길게 누르면 깃발. 3단계 난이도.",
-    "tags": [
-      "탭·길게 누르기",
-      "3단계",
-      "최단 기록"
-    ],
-    "made": "gen",
-    "new": false,
-    "art": "illust",
-    "maxScore": 10000000,
-    "dev": "all"
-  },
-  {
     "id": "sudoku",
     "name": "스도쿠",
     "genre": "NUMBER PUZZLE",
@@ -294,27 +273,6 @@
     "dev": "mobile"
   },
   {
-    "id": "gravity",
-    "name": "중력 반전",
-    "genre": "GRAVITY FLIP",
-    "kgenre": "원탭 러너",
-    "cat": "원탭",
-    "accent": "#7aa2ff",
-    "rgb": "122,162,255",
-    "ink": "#060f2a",
-    "desc": "탭하면 중력이 뒤집혀 바닥과 천장을 오갑니다. 위아래 가시와 낭떠러지를 피해 끝없이 달려 보세요.",
-    "tags": [
-      "원탭",
-      "위아래 뒤집기",
-      "끝없는 맵"
-    ],
-    "made": "gen",
-    "new": false,
-    "art": "illust",
-    "maxScore": 200000,
-    "dev": "mobile"
-  },
-  {
     "id": "rocks",
     "name": "우주 광부",
     "genre": "SPACE MINER",
@@ -333,27 +291,6 @@
     "new": false,
     "art": "illust",
     "maxScore": 500000,
-    "dev": "all"
-  },
-  {
-    "id": "slash",
-    "name": "네온 슬래시",
-    "genre": "SLICE",
-    "kgenre": "베기",
-    "cat": "액션",
-    "accent": "#ff5ec4",
-    "rgb": "255,94,196",
-    "ink": "#2a0420",
-    "desc": "튀어 오르는 도형을 손가락으로 그어 베세요. 한 번에 여러 개를 베면 콤보, 폭탄은 절대 건드리지 말 것!",
-    "tags": [
-      "스와이프",
-      "콤보 베기",
-      "폭탄 주의"
-    ],
-    "made": "gen",
-    "new": false,
-    "art": "illust",
-    "maxScore": 300000,
     "dev": "all"
   },
   {
@@ -442,48 +379,6 @@
     "dev": "mobile"
   },
   {
-    "id": "fishy",
-    "name": "큰 물고기",
-    "genre": "GROW FISH",
-    "kgenre": "성장",
-    "cat": "액션",
-    "accent": "#4dd8ff",
-    "rgb": "77,216,255",
-    "ink": "#002030",
-    "desc": "나보다 작은 물고기를 먹고 점점 커지세요. 나보다 큰 물고기에게 먹히면 끝. 바다의 왕이 되어 보세요!",
-    "tags": [
-      "드래그",
-      "성장",
-      "먹이 사슬"
-    ],
-    "made": "gen",
-    "new": false,
-    "art": "illust",
-    "maxScore": 300000,
-    "dev": "all"
-  },
-  {
-    "id": "defense",
-    "name": "도시 방어",
-    "genre": "MISSILE DEFENSE",
-    "kgenre": "방어",
-    "cat": "액션",
-    "accent": "#ff7a45",
-    "rgb": "255,122,69",
-    "ink": "#2a0d00",
-    "desc": "떨어지는 미사일을 탭해서 공중 폭발로 막으세요. 폭발에 휘말린 미사일도 함께 터집니다. 도시를 지켜라!",
-    "tags": [
-      "탭 요격",
-      "연쇄 폭발",
-      "웨이브"
-    ],
-    "made": "gen",
-    "new": false,
-    "art": "illust",
-    "maxScore": 1000000,
-    "dev": "all"
-  },
-  {
     "id": "survivor",
     "name": "네온 서바이버",
     "genre": "SURVIVOR",
@@ -503,48 +398,6 @@
     "art": "illust",
     "maxScore": 2000000,
     "dev": "all"
-  },
-  {
-    "id": "maze",
-    "name": "네온 미로",
-    "genre": "MAZE",
-    "kgenre": "미로",
-    "cat": "퍼즐",
-    "accent": "#ffd166",
-    "rgb": "255,209,102",
-    "ink": "#2a1d00",
-    "desc": "매번 새로 만들어지는 미로를 빠져나가세요. 별을 모으면 보너스, 단계가 올라갈수록 미로가 커지고 시간은 빠듯해집니다.",
-    "tags": [
-      "스와이프",
-      "무한 미로",
-      "시간 제한"
-    ],
-    "made": "gen",
-    "new": false,
-    "art": "illust",
-    "maxScore": 200000,
-    "dev": "all"
-  },
-  {
-    "id": "jumper",
-    "name": "구름 점프",
-    "genre": "SKY JUMPER",
-    "kgenre": "점프",
-    "cat": "액션",
-    "accent": "#9be7ff",
-    "rgb": "155,231,255",
-    "ink": "#03141c",
-    "desc": "발판을 밟고 통통 튀어 하늘 높이 올라가세요. 좌우로 끌어 방향을 잡고, 스프링과 로켓으로 한 번에 쭉!",
-    "tags": [
-      "좌우 드래그",
-      "무한 상승",
-      "스프링·로켓"
-    ],
-    "made": "gen",
-    "new": false,
-    "art": "illust",
-    "maxScore": 1000000,
-    "dev": "mobile"
   },
   {
     "id": "artillery",
@@ -610,69 +463,6 @@
     "dev": "all"
   },
   {
-    "id": "lights",
-    "name": "불 끄기",
-    "genre": "LIGHTS OUT",
-    "kgenre": "논리 퍼즐",
-    "cat": "퍼즐",
-    "accent": "#ffe066",
-    "rgb": "255,224,102",
-    "ink": "#221a00",
-    "desc": "칸을 누르면 그 칸과 상하좌우가 함께 켜지고 꺼집니다. 모든 불을 끄세요! 단계가 오를수록 판이 커집니다.",
-    "tags": [
-      "탭",
-      "논리",
-      "무한 단계"
-    ],
-    "made": "gen",
-    "new": false,
-    "art": "illust",
-    "maxScore": 1000000,
-    "dev": "all"
-  },
-  {
-    "id": "gems",
-    "name": "보석 매치",
-    "genre": "MATCH 3",
-    "kgenre": "매치 퍼즐",
-    "cat": "퍼즐",
-    "accent": "#ff7aa8",
-    "rgb": "255,122,168",
-    "ink": "#2a0515",
-    "desc": "옆 보석과 자리를 바꿔 같은 색 3개를 이으세요. 4개는 줄 폭탄, 5개는 색 폭탄! 30번 안에 최고 점수.",
-    "tags": [
-      "스와이프",
-      "연쇄",
-      "특수 보석"
-    ],
-    "made": "gen",
-    "new": false,
-    "art": "illust",
-    "maxScore": 10000000,
-    "dev": "all"
-  },
-  {
-    "id": "memory",
-    "name": "카드 짝 맞추기",
-    "genre": "MEMORY",
-    "kgenre": "기억력",
-    "cat": "두뇌",
-    "accent": "#b48cff",
-    "rgb": "180,140,255",
-    "ink": "#16062e",
-    "desc": "카드를 두 장씩 뒤집어 같은 그림을 찾으세요. 단계가 오를수록 카드가 많아집니다. 기억력 테스트!",
-    "tags": [
-      "탭",
-      "기억력",
-      "단계 상승"
-    ],
-    "made": "gen",
-    "new": false,
-    "art": "illust",
-    "maxScore": 1000000,
-    "dev": "all"
-  },
-  {
     "id": "sequence",
     "name": "빛 순서 기억",
     "genre": "SEQUENCE",
@@ -712,27 +502,6 @@
     "new": false,
     "art": "illust",
     "maxScore": 1000000,
-    "dev": "all"
-  },
-  {
-    "id": "nonogram",
-    "name": "네모 로직",
-    "genre": "NONOGRAM",
-    "kgenre": "그림 퍼즐",
-    "cat": "퍼즐",
-    "accent": "#ff9e4d",
-    "rgb": "255,158,77",
-    "ink": "#2a1200",
-    "desc": "줄마다 적힌 숫자를 단서로 칸을 칠해 숨은 그림을 완성하세요. 5×5부터 10×10까지 매번 새 퍼즐.",
-    "tags": [
-      "논리",
-      "칠하기",
-      "3단계"
-    ],
-    "made": "gen",
-    "new": false,
-    "art": "illust",
-    "maxScore": 100000,
     "dev": "all"
   },
   {
@@ -883,27 +652,6 @@
     "new": false,
     "art": "illust",
     "maxScore": 100000,
-    "dev": "all"
-  },
-  {
-    "id": "blackjack",
-    "name": "블랙잭",
-    "genre": "BLACKJACK",
-    "kgenre": "카드",
-    "cat": "보드·카드",
-    "accent": "#4dffd2",
-    "rgb": "77,255,210",
-    "ink": "#00241b",
-    "desc": "딜러보다 21에 가깝게! 칩 1000개로 시작해 베팅하고, 히트·스탠드·더블로 승부하세요. 칩이 바닥나면 끝.",
-    "tags": [
-      "베팅",
-      "히트·스탠드",
-      "칩 모으기"
-    ],
-    "made": "gen",
-    "new": false,
-    "art": "illust",
-    "maxScore": 1000000,
     "dev": "all"
   },
   {
@@ -1097,27 +845,6 @@
     "dev": "mobile"
   },
   {
-    "id": "summon",
-    "name": "운명의 소환진",
-    "genre": "SUMMON DEFENSE",
-    "kgenre": "소환 디펜스",
-    "cat": "액션",
-    "accent": "#c6a15a",
-    "rgb": "198,161,90",
-    "ink": "#1a1206",
-    "desc": "영웅을 무작위로 소환하고 같은 영웅을 합쳐 성문을 지키세요. 10웨이브마다 보스와 운명의 카드가 나옵니다.",
-    "tags": [
-      "소환",
-      "합성",
-      "보스"
-    ],
-    "made": "gen",
-    "new": false,
-    "art": "illust",
-    "maxScore": 900000,
-    "dev": "pad"
-  },
-  {
     "id": "marble",
     "name": "네온 마블",
     "genre": "MARBLE CHAIN",
@@ -1157,27 +884,6 @@
     "new": true,
     "art": "illust",
     "maxScore": 20000,
-    "dev": "all"
-  },
-  {
-    "id": "last-city",
-    "name": "LAST CITY",
-    "genre": "3D SURVIVAL",
-    "kgenre": "3D 생존",
-    "cat": "액션",
-    "accent": "#a8ff60",
-    "rgb": "168,255,96",
-    "ink": "#0d1a00",
-    "desc": "불 꺼진 폐허 도시에 남은 생존자는 5명. 손전등과 권총 하나로 감염자 무리를 뚫고 경찰차 탈출 지점까지 살아 나오세요.",
-    "tags": [
-      "3D WebGL",
-      "자동 조준",
-      "생존자 구조"
-    ],
-    "made": "hand",
-    "new": true,
-    "art": "illust",
-    "maxScore": 120000,
     "dev": "all"
   },
   {

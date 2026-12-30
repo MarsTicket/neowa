@@ -287,12 +287,12 @@
   // 게임별 곡 스타일 (새 게임은 아래에 한 줄 추가. 없으면 id로 자동 선택)
   var GAME = {
     shooting: 'synth', snake: 'chip', breakout: 'synth', runner: 'drive', tower: 'chip', orbit: 'space', dodge: 'synth', blocks: 'puzzle',
-    mines: 'zen', sudoku: 'zen', cave: 'space', ring: 'brain', archery: 'sport', lanes: 'drive', gravity: 'synth', rocks: 'space',
-    slash: 'drive', hockey: 'sport', keeper: 'sport', whack: 'chip', racer: 'drive', fishy: 'puzzle', defense: 'drive', survivor: 'synth', 'last-city': 'synth',
-    maze: 'space', jumper: 'chip', artillery: 'sport', pinball: 'synth', slide: 'puzzle', lights: 'puzzle', gems: 'puzzle', memory: 'puzzle',
-    sequence: 'zen', pipes: 'puzzle', nonogram: 'zen', bubbles: 'chip', flood: 'puzzle', pairs: 'puzzle', dots: 'zen', gomoku: 'zen',
-    reversi: 'zen', solitaire: 'casino', blackjack: 'casino', baseball: 'casino', reaction: 'brain', math: 'brain', stroop: 'brain',
-    aim: 'brain', oddcolor: 'brain', schulte: 'brain', baduk: 'zen', fall: 'chip', summon: 'space', marble: 'chip', flow: 'puzzle', _template: 'chip',
+    sudoku: 'zen', cave: 'space', ring: 'brain', archery: 'sport', lanes: 'drive', rocks: 'space',
+    hockey: 'sport', keeper: 'sport', whack: 'chip', racer: 'drive', survivor: 'synth',
+    artillery: 'sport', pinball: 'synth', slide: 'puzzle',
+    sequence: 'zen', pipes: 'puzzle', bubbles: 'chip', flood: 'puzzle', pairs: 'puzzle', dots: 'zen', gomoku: 'zen',
+    reversi: 'zen', solitaire: 'casino', baseball: 'casino', reaction: 'brain', math: 'brain', stroop: 'brain',
+    aim: 'brain', oddcolor: 'brain', schulte: 'brain', baduk: 'zen', fall: 'chip', marble: 'chip', flow: 'puzzle', _template: 'chip',
     bridge: 'puzzle', knight: 'zen', four: 'brain', merge: 'chip', paint: 'puzzle',
     sort: 'puzzle', sum: 'zen', hexa: 'puzzle', cannon: 'sport', golf: 'sport', bowling: 'sport', tank: 'drive', yacht: 'casino', td: 'synth',
     hangul: 'puzzle', typing: 'brain', idle: 'space'

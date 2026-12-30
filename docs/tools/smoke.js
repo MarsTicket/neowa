@@ -15,7 +15,7 @@ const fs = require('fs');
 const path = require('path');
 
 const BASE = process.env.BASE || 'http://localhost:8765/';
-const GAMES = process.argv.slice(2).length ? process.argv.slice(2) : ['shooting', 'snake', 'breakout', 'runner', 'tower', 'orbit', 'dodge', 'blocks', 'mines', 'sudoku', 'story'];
+const GAMES = process.argv.slice(2).length ? process.argv.slice(2) : ['shooting', 'snake', 'breakout', 'runner', 'tower', 'orbit', 'dodge', 'blocks', 'sudoku', 'story'];
 const OUT = path.join(__dirname, 'shots');
 const TESLA_UA = 'Mozilla/5.0 (X11; GNU/Linux) AppleWebKit/537.36 (KHTML, like Gecko) Chromium/109.0 Chrome/109.0 Safari/537.36 Tesla/2024.20';
 const DEVICES = [

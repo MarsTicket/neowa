@@ -21,9 +21,9 @@
 
   // 게임별 빛 번짐 세기 (밝은 배경 게임은 약하게, 글자·숫자 위주 퍼즐은 끔)
   var BLOOM = {
-    tower: 0.25, jumper: 0.3, fishy: 0.35, keeper: 0.35, baseball: 0, sudoku: 0, nonogram: 0, math: 0,
-    stroop: 0, schulte: 0, solitaire: 0.15, blackjack: 0.2, baduk: 0, gomoku: 0.15, reversi: 0.2, mines: 0.2,
-    slide: 0.2, lights: 0.4, memory: 0.3, oddcolor: 0, pairs: 0.2, dots: 0.3, reaction: 0.3
+    tower: 0.25, keeper: 0.35, baseball: 0, sudoku: 0, math: 0,
+    stroop: 0, schulte: 0, solitaire: 0.15, baduk: 0, gomoku: 0.15, reversi: 0.2,
+    slide: 0.2, oddcolor: 0, pairs: 0.2, dots: 0.3, reaction: 0.3
   };
 
   A.gfx = {

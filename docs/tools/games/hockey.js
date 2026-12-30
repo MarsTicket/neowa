@@ -9,12 +9,18 @@
   // 둘이서 모드: 아래 파랑 = P1, 위 빨강 = P2 (화면 절반씩 손가락으로, 키보드는 P1 방향키 / P2 WASD)
   var duo = A.duo('hockey', { solo: ['SCORE', 'ME : CPU', 'ROUND'], duo: ['P1 : P2 승', 'P1 : P2', '판'] }, function () { if (S) hud(); }), tally = [0, 0], duoWin = 0, tTop = null;
   var me, cpu, puck, sMe, sCpu, round, score, pauseT, dyingT, target = null, keys = {}, lvl, stuckT = 0;
-  function resetPuck(toMe) { puck = { x: W / 2, y: (TOP + BOT) / 2 + (toMe ? 120 : -120), vx: 0, vy: 0 }; pauseT = 0.8; stuckT = 0; }
+  // pauseT: 새 퍽이 나온 뒤 컴퓨터가 치지 않고 기다려 주는 시간. 사람은 기다리지 않고 바로 칠 수 있고, 치는 순간 끝난다
+  function resetPuck(toMe) {
+    var m = toMe ? me : cpu, x = W / 2, y = (TOP + BOT) / 2 + (toMe ? 120 : -120);
+    if (Math.hypot(m.x - x, m.y - y) < MR + PR + 12) x += m.x < x ? 120 : -120; // 말렛이 있는 자리면 옆에 놓아 겹치지 않게
+    puck = { x: x, y: y, vx: 0, vy: 0 }; pauseT = 0.8; stuckT = 0;
+  }
   function newRound() { me = { x: W / 2, y: BOT - 120, vx: 0, vy: 0 }; cpu = { x: W / 2, y: TOP + 120, vx: 0, vy: 0 }; sMe = 0; sCpu = 0; lvl = Math.min(1, (round - 1) / 6); resetPuck(true); }
   function reset() { round = 1; score = 0; dyingT = 0; target = null; tTop = null; duoWin = 0; keys = {}; newRound(); fx.clear(); if (duo()) S.banner('P1 vs P2', '먼저 7점'); hud(); }
   function collide(m, pr) {
     var dx = puck.x - m.x, dy = puck.y - m.y, d = Math.hypot(dx, dy);
     if (d < MR + PR && d > 0) {
+      pauseT = 0;
       var nx = dx / d, ny = dy / d; puck.x = m.x + nx * (MR + PR); puck.y = m.y + ny * (MR + PR);
       var rv = (puck.vx - m.vx) * nx + (puck.vy - m.vy) * ny;
       if (rv < 0) { puck.vx -= 1.9 * rv * nx; puck.vy -= 1.9 * rv * ny; A.sfx('puck', (pr ? 1.1 : 0.9) + Math.min(Math.hypot(puck.vx, puck.vy), 1500) / 1500 * 0.5, A.clamp(puck.x / W * 2 - 1, -1, 1)); fx.burst(puck.x - nx * PR, puck.y - ny * PR, pr ? '#5ee7ff' : '#ff4d6d', 6, 160, 0.25, 2.2); }
@@ -75,11 +81,13 @@
       moveMallet(cpu, tx2, ty2, 2600, dt, TOP + MR, mid - MR);
     } else {
     var cspd = 520 + lvl * 700, cx, cy;
-    if (puck.y < mid + 40) { cx = puck.x + (puck.x - W / 2) * 0.1; cy = puck.y - 30; if (puck.y < cpu.y) { cy = TOP + MR; cx = puck.x + (puck.x < W / 2 ? 1 : -1) * (MR + PR + 12); } }
+    if (pauseT > 0 && puck.y < mid && puck.y >= cpu.y) { cx = puck.x; cy = puck.y - (MR + PR + 14); } // 기다리는 동안은 퍽 바로 뒤에 섬
+    else if (puck.y < mid + 40) { cx = puck.x + (puck.x - W / 2) * 0.1; cy = puck.y - 30; if (puck.y < cpu.y) { cy = TOP + MR; cx = puck.x + (puck.x < W / 2 ? 1 : -1) * (MR + PR + 12); } }
     else { cx = W / 2 + (puck.x - W / 2) * (0.35 + lvl * 0.3); cy = TOP + 110; }
     moveMallet(cpu, cx + Math.sin(S.time * 3) * (1 - lvl) * 20, cy, cspd, dt, TOP + MR, mid - MR);
+    if (pauseT > 0) { unpin(cpu); c0.x = cpu.x; c0.y = cpu.y; } // 아직 칠 차례가 아니면 퍽을 뚫지 않고 비켜 감
     }
-    if (pauseT > 0) { pauseT -= dt; hud(); return; }
+    if (pauseT > 0) pauseT -= dt;
     // 퍽: 말렛도 잘게 나눠 같이 움직여야 빠르게 휘두를 때 퍽을 뚫고 지나가지 않음
     var m1 = { x: me.x, y: me.y }, c1 = { x: cpu.x, y: cpu.y };
     var steps = Math.max(3, Math.ceil(Math.max(Math.hypot(m1.x - m0.x, m1.y - m0.y), Math.hypot(c1.x - c0.x, c1.y - c0.y), Math.hypot(puck.vx, puck.vy) * dt) / 20));
@@ -90,7 +98,7 @@
       if (inGoal && puck.y < TOP - PR) { goal(true); return; }
       if (inGoal && puck.y > BOT + PR) { goal(false); return; }
       walls(true);
-      collide(me, true); collide(cpu, false);
+      collide(me, true); if (two || pauseT <= 0) collide(cpu, false);
       // 말렛에 밀려 벽을 뚫고 나가지 않도록 벽을 한 번 더 적용하고, 겹친 말렛은 비켜 준다
       if (walls(false)) { unpin(me); unpin(cpu); m1.x = me.x; m1.y = me.y; c1.x = cpu.x; c1.y = cpu.y; m0.x = me.x; m0.y = me.y; c0.x = cpu.x; c0.y = cpu.y; }
     }

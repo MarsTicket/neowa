@@ -387,7 +387,8 @@
     }
     var h = hit(p); if (!h) return;
     if (h.from === 'stock') { drawStock(); return; } if (h.from === 'empty') return;
-    var cards = cardsOf(h), y0 = h.from === 'tab' ? tabY(st.tab[h.i], h.k) : h.from === 'waste' ? wasteXY()[1] : foundXY(h.i)[1], x0 = h.from === 'tab' ? px(h.i) : h.from === 'waste' ? wasteTopX() : foundXY(h.i)[0];
+    var cards = cardsOf(h); if (!cards[0]) { A.sfx('tap'); return; } // 비어 있는 기초 더미: 집을 카드가 없음 (없는 카드를 그리려다 게임이 멈추던 곳)
+    var y0 = h.from === 'tab' ? tabY(st.tab[h.i], h.k) : h.from === 'waste' ? wasteXY()[1] : foundXY(h.i)[1], x0 = h.from === 'tab' ? px(h.i) : h.from === 'waste' ? wasteTopX() : foundXY(h.i)[0];
     drag = { src: h, cards: cards, x: p.x, y: p.y, ox: p.x - x0, oy: p.y - y0, sx: p.x, sy: p.y, t: performance.now(), id: e.pointerId, moved: false };
     try { stage.setPointerCapture(e.pointerId); } catch (er) {}
   });

@@ -15,6 +15,8 @@
    3D 전용 게임(2D 그림이 없는 게임, 별빛 수호대 참고): boot(id, get, { only: true, ver: 2, onReady: f, onFail: f })
    - 저사양·느림이면 끄지 않고 해상도만 낮춥니다. 'neowa_3d' = '0' 설정도 따르지 않습니다.
    - 켤 수 없으면 onFail(이유)을 부릅니다. 게임이 안내 화면을 보여 줘야 합니다. ver는 3d/<id>.js 주소의 v 값입니다.
+   장면이 돌려주는 값에 더할 수 있는 것: render(renderer) 직접 그리기 / warm(renderer, done) 셰이더 미리 만들기 / lighter() 느릴 때 가볍게.
+   X.lite: 휴대폰·낮은 품질·느렸던 기기면 true.
    X: THREE, scene, renderer, S(게임 틀), W/H(논리 크기), 도우미들(planeCam, glowTex, gradTex, project 등) */
 (function () {
   'use strict';
@@ -205,7 +207,7 @@
     if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
     if (lvl >= 2 && !lowStart && !isMobile) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; } // r186에서 PCFSoftShadowMap이 제거됨
-    var X = { THREE: THREE, renderer: renderer, canvas: canvas, scene: new THREE.Scene(), S: S, level: lvl, shadows: lvl >= 2, get W() { return S.W; }, get H() { return S.H; } };
+    var X = { THREE: THREE, renderer: renderer, canvas: canvas, scene: new THREE.Scene(), S: S, level: lvl, shadows: lvl >= 2, lite: isMobile || lowStart || lvl < 2, get W() { return S.W; }, get H() { return S.H; } };
     helpers(X);
     var mod;
     try { mod = defs[id](X); if (mod.tone === 'none') renderer.toneMapping = THREE.NoToneMapping; else if (mod.exposure) renderer.toneMappingExposure = mod.exposure; } catch (e) { cleanup(); if (window.console) console.warn('3D 장면 준비 실패:', e); opts.fail('error'); return; }
@@ -231,6 +233,8 @@
         if (S.state === 'playing' && ftAvg > slowLim && !A.gfx.forced) slowT += ft; else slowT = Math.max(0, slowT - ft * 0.5);
         if (slowT > slowNeed) {
           slowT = 0; ftAvg = 16.7;
+          if (mod.lighter) mod.lighter();
+          if (only) try { sessionStorage.setItem('neowa_3d_slow_' + id, '1'); } catch (e) {} // 다음에는 가볍게 시작
           var prFloor = only ? 0.5 : isMobile ? 0.6 : 0.75, prStep = isMobile ? 0.25 : 0.5;
           if (pr > prFloor) { pr = Math.max(prFloor, pr - prStep); renderer.setPixelRatio(pr); cw = 0; if (renderer.shadowMap.enabled && pr <= 1) renderer.shadowMap.enabled = false; }
           else if (!only) { off('느림'); return false; }
@@ -240,7 +244,7 @@
       var w = holder.clientWidth, hh = holder.clientHeight;
       if (w !== cw || hh !== chh) { cw = w; chh = hh; renderer.setSize(w, hh, false); if (mod.resize) mod.resize(w, hh); }
       var o = fx ? fx.offset() : [0, 0];
-      try { mod.update(getState(), dt, o, S.time); renderer.render(X.scene, mod.camera); errN = 0; }
+      try { mod.update(getState(), dt, o, S.time); if (mod.render) mod.render(renderer); else renderer.render(X.scene, mod.camera); errN = 0; }
       catch (e) {
         if (only && ++errN < 30) return true; // 3D 전용은 한두 번의 오류로 끝내지 않음
         off('오류 ' + e.message); return false;
@@ -254,11 +258,20 @@
       if (mod.overlay) mod.overlay(c, getState());
       return true;
     };
-    S.canvas.style.background = 'transparent';
-    h.on = true; G.on = true; G.canvas = canvas;
-    document.body.classList.add('is-3d');
-    // 3D 시작에 성공했으면 지난 느림 기록을 지운다. 다음에는 보통 해상도로 다시 시도한다.
-    try { sessionStorage.removeItem('neowa_3d_slow_' + id); } catch (e) {}
-    if (opts.ready) opts.ready();
+    function begin() {
+      lastT = startT = performance.now(); last = 0;
+      canvas.style.visibility = '';
+      S.canvas.style.background = 'transparent';
+      h.on = true; G.on = true; G.canvas = canvas;
+      document.body.classList.add('is-3d');
+      // 3D 시작에 성공했으면 지난 느림 기록을 지운다. 다음에는 보통 해상도로 다시 시도한다. (3D 전용 게임은 접속해 있는 동안 기억)
+      if (!only) try { sessionStorage.removeItem('neowa_3d_slow_' + id); } catch (e) {}
+      if (opts.ready) opts.ready();
+    }
+    // 장면이 warm(renderer, done)을 주면 셰이더를 미리 만든 뒤 시작한다 (플레이 중 멈춤 방지)
+    if (mod.warm) {
+      canvas.style.visibility = 'hidden';
+      try { mod.warm(renderer, begin); } catch (e) { cleanup(); if (window.console) console.warn('3D 장면 준비 실패:', e); opts.fail('error'); }
+    } else begin();
   }
 })();

@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/arcade/arcade.css?v=9">
+<link rel="stylesheet" href="../assets/arcade/arcade.css?v=10">
 <style>:root{--accent:#ffd166;--accent-ink:#2a1d00;--ar:255,209,102}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-T386KYRRLK"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-T386KYRRLK');</script>
@@ -24,7 +24,7 @@
 <div class="g-shell">
   <header class="g-top">
     <a class="g-back" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>아케이드</span></a>
-    <div class="g-name"><small>STAGE 46</small>암산 레이스</div>
+    <div class="g-name"><small>STAGE 34</small>암산 레이스</div>
     <div class="g-icons">
       <button class="g-ic" data-act="mute" aria-label="소리 켜기/끄기"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg></button>
       <button class="g-ic" data-act="fs" aria-label="전체 화면"><svg class="enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
@@ -62,7 +62,7 @@
       <div class="g-banner" id="banner"></div>
 
       <section class="g-ov" id="ovStart" aria-label="시작 화면">
-        <p class="ov-kick">NEOWA ARCADE · 46</p>
+        <p class="ov-kick">NEOWA ARCADE · 34</p>
         <h1 class="ov-title">암산 레이스</h1>
         <p class="ov-desc">문제의 답을 숫자 버튼으로 입력하세요. 답이 맞으면 자동으로 넘어갑니다. 정답 +2초, 오답·건너뛰기 -3초.</p>
         <div class="ov-ctrl">
@@ -131,7 +131,7 @@
   <div></div>
 </div>
 
-<script src="../assets/arcade/arcade.js?v=7"></script>
+<script src="../assets/arcade/arcade.js?v=8"></script>
 <script>
 (function () {
   'use strict';
@@ -172,8 +172,8 @@
   function update(dt) { fx.update(dt); if (flash > 0) flash -= dt; if (endT > 0) { endT -= dt; if (endT <= 0) S.gameOver(score, [['맞힌 문제', String(solved)], ['최대 콤보', String(maxCombo)], diff === 1 ? ['오늘 최고', A.fmt(dailyBest(score))] : ['정확도', (solved + wrong ? Math.round(solved / (solved + wrong) * 100) : 0) + '%']], { kick: 'TIME UP', win: true }); return; } time -= dt; if (time > 0 && time <= 5 && Math.ceil(time) < Math.ceil(time + dt)) A.sfx('warn'); if (time <= 0) { time = 0; endT = 0.6; } hud(); }
   var KEYS = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '-', '0', 'del'];
   // 화면 배치: 세로 540x960 / 가로 900x600(왼쪽 문제·입력·건너뛰기, 오른쪽 큰 숫자판)
-  function keyRect(i) { return land ? [478 + (i % 3) * 138, 24 + Math.floor(i / 3) * 118, 124, 104] : [60 + (i % 3) * 145, 400 + Math.floor(i / 3) * 105, 130, 92]; }
-  function skipRect() { return land ? [40, 500, 380, 72] : [60, 830, 420, 64]; }
+  function keyRect(i) { return land ? [478 + (i % 3) * 138, 24 + Math.floor(i / 3) * 118, 124, 104] : [60 + (i % 3) * 145, 410 + Math.floor(i / 3) * 110, 130, 98]; }
+  function skipRect() { return land ? [40, 500, 380, 72] : [60, 872, 420, 60]; }
   function QX() { return land ? 230 : W / 2; }
   function render(c) {
     var o = fx.offset(), qx = QX();

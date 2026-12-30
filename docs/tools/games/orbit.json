@@ -6,6 +6,5 @@
   "chips": [["tap", "탭으로 발사"], ["star", "별 50점"]],
   "keys": [["k-only", "<kbd>Space</kbd><kbd>↑</kbd> 발사"], ["t-only", "<kbd>탭</kbd> 화면 어디든 탭하면 발사"]],
   "rules": ["다음 행성의 중력권에 들어가면 붙잡힘", "<kbd style=\"color:#ff4d6d\">●</kbd> 소행성에 닿으면 끝", "<kbd style=\"color:#ffd166\">★</kbd> 별 50점, 빨리 갈수록 보너스", "행성을 건너뛰어 더 먼 곳에 붙으면 +150"],
-  "hud": [["SCORE"], ["PLANET", "0"], ["STAR", "0"]],
-  "startLabel": "발사 준비"
+  "hud": [["SCORE"], ["PLANET", "0"], ["STAR", "0"]]
 }

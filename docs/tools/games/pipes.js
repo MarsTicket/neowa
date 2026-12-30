@@ -44,7 +44,7 @@
     done = 0; cur = c0; flow();
   }
 // 세로: 540×960 / 가로 화면: 720×720 정사각형 판 (점수판은 오른쪽 패널)
-  function layout() { if (!N) return; if (land) { CS = Math.floor(660 / N); GX = (W - N * CS) / 2; GY = (H - N * CS) / 2; } else { CS = Math.floor(480 / N); GX = (W - N * CS) / 2; GY = 170 + (600 - N * CS) / 2; } }
+  function layout() { if (!N) return; if (land) { CS = Math.floor(660 / N); GX = (W - N * CS) / 2; GY = (H - N * CS) / 2; } else { CS = Math.floor(510 / N); GX = (W - N * CS) / 2; GY = A.ui.MID - N * CS / 2; } }
   function geo(sh) { land = !!sh.land; W = sh.W; H = sh.H; layout(); }
   function flow() {
     wet = {}; var c0 = Math.floor(N / 2) * N + Math.floor(N / 2), q = [c0]; wet[c0] = 1;

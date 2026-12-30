@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/arcade/arcade.css?v=9">
+<link rel="stylesheet" href="../assets/arcade/arcade.css?v=10">
 <style>:root{--accent:#5ee7ff;--accent-ink:#03161c;--ar:94,231,255}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-T386KYRRLK"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-T386KYRRLK');</script>
@@ -24,7 +24,7 @@
 <div class="g-shell">
   <header class="g-top">
     <a class="g-back" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>아케이드</span></a>
-    <div class="g-name"><small>STAGE 52</small>떨어지는 블록</div>
+    <div class="g-name"><small>STAGE 40</small>떨어지는 블록</div>
     <div class="g-icons">
       <button class="g-ic" data-act="mute" aria-label="소리 켜기/끄기"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg></button>
       <button class="g-ic" data-act="fs" aria-label="전체 화면"><svg class="enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
@@ -63,7 +63,7 @@
       <div class="g-banner" id="banner"></div>
 
       <section class="g-ov" id="ovStart" aria-label="시작 화면">
-        <p class="ov-kick">NEOWA ARCADE · 52</p>
+        <p class="ov-kick">NEOWA ARCADE · 40</p>
         <h1 class="ov-title">떨어지는 블록</h1>
         <p class="ov-desc">떨어지는 블록을 돌리고 옮겨 가로 줄을 채우세요. 여러 줄을 한 번에 지울수록 점수가 크게 오릅니다.</p>
         <div class="ov-ctrl">
@@ -91,7 +91,7 @@
           </div>
         </details>
         <div class="ov-diff" data-nostart role="group" aria-label="난이도"><button type="button" data-diff="0">레벨 1부터</button><button type="button" data-diff="1">레벨 5부터</button><button type="button" data-diff="2">레벨 10부터</button></div>
-        <button class="btn btn-p ov-start-btn" data-act="start"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>게임 시작</button>
+        <button class="btn btn-p ov-start-btn" data-act="start"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>시작하기</button>
         <p class="ov-best">최고기록<b data-best>0</b></p>
         <p class="ov-hint"><span class="k-only" style="display:inline">스페이스 또는 </span>화면 아무 곳이나 탭</p>
       </section>
@@ -113,7 +113,7 @@
         <div class="ov-meta" id="ovMeta"></div>
         <div class="ov-col">
           <button class="btn btn-p" data-act="restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>다시 하기</button>
-          <a class="ov-next" href="../summon/"><img src="../assets/summon-card.jpg" alt=""><span class="grow"><b>운명의 소환진</b>다음 게임 해 보기</span><span>→</span></a>
+          <a class="ov-next" href="../marble/"><img src="../assets/marble-card.jpg" alt=""><span class="grow"><b>네온 마블</b>다음 게임 해 보기</span><span>→</span></a>
         </div>
         <p class="ov-best">최고기록<b data-best>0</b></p>
       </section>
@@ -125,15 +125,15 @@
         <div class="g-stat"><span>플레이 횟수</span><b data-plays>0</b></div>
       </div>
       <div class="g-card"><h3>MORE GAMES</h3>
-        <a class="g-more" href="../summon/"><img src="../assets/summon-card.jpg" alt=""><span><b>운명의 소환진</b><span>소환 디펜스</span></span></a>
-        <a class="g-more" href="../last-city/"><img src="../assets/last-city-card.jpg" alt=""><span><b>LAST CITY</b><span>3D 생존</span></span></a>
+        <a class="g-more" href="../marble/"><img src="../assets/marble-card.jpg" alt=""><span><b>네온 마블</b><span>액션 퍼즐</span></span></a>
+        <a class="g-more" href="../shooting/"><img src="../assets/shooting-card.jpg" alt=""><span><b>별빛 수호대</b><span>슈팅</span></span></a>
       </div>
     </aside>
   </main>
   <div></div>
 </div>
 
-<script src="../assets/arcade/arcade.js?v=7"></script>
+<script src="../assets/arcade/arcade.js?v=8"></script>
 <script>
 (function () {
   'use strict';

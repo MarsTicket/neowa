@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/arcade/arcade.css?v=9">
+<link rel="stylesheet" href="../assets/arcade/arcade.css?v=10">
 <style>:root{--accent:#f2c879;--accent-ink:#2a1c04;--ar:242,200,121}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-T386KYRRLK"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-T386KYRRLK');</script>
@@ -24,7 +24,7 @@
 <div class="g-shell">
   <header class="g-top">
     <a class="g-back" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>아케이드</span></a>
-    <div class="g-name"><small>STAGE 51</small>바둑 묘수풀이</div>
+    <div class="g-name"><small>STAGE 39</small>바둑 묘수풀이</div>
     <div class="g-icons">
       <button class="g-ic" data-act="mute" aria-label="소리 켜기/끄기"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg></button>
       <button class="g-ic" data-act="fs" aria-label="전체 화면"><svg class="enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
@@ -62,7 +62,7 @@
       <div class="g-banner" id="banner"></div>
 
       <section class="g-ov" id="ovStart" aria-label="시작 화면">
-        <p class="ov-kick">NEOWA ARCADE · 51</p>
+        <p class="ov-kick">NEOWA ARCADE · 39</p>
         <h1 class="ov-title">바둑 묘수풀이</h1>
         <p class="ov-desc">나는 흑. 표시(◎)된 백 돌을 정해진 수 안에 잡을 첫 수를 찾으세요. 백은 끝까지 버티고, 틀리면 정답을 보여 줘요.</p>
         <div class="ov-ctrl">
@@ -89,7 +89,7 @@
           </div>
         </details>
         
-        <button class="btn btn-p ov-start-btn" data-act="start"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>문제 풀기</button>
+        <button class="btn btn-p ov-start-btn" data-act="start"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>시작하기</button>
         <p class="ov-best">최고기록<b data-best>0</b></p>
         <p class="ov-hint"><span class="k-only" style="display:inline">스페이스 또는 </span>화면 아무 곳이나 탭</p>
       </section>
@@ -124,14 +124,14 @@
       </div>
       <div class="g-card"><h3>MORE GAMES</h3>
         <a class="g-more" href="../fall/"><img src="../assets/fall-card.jpg" alt=""><span><b>떨어지는 블록</b><span>낙하 퍼즐</span></span></a>
-        <a class="g-more" href="../flow/"><img src="../assets/flow-card.jpg" alt=""><span><b>컬러 플로우</b><span>컬러 플로우</span></span></a>
+        <a class="g-more" href="../colorroll/"><img src="../assets/colorroll-card.jpg" alt=""><span><b>색칠 롤링</b><span>색칠 퍼즐</span></span></a>
       </div>
     </aside>
   </main>
   <div></div>
 </div>
 
-<script src="../assets/arcade/arcade.js?v=7"></script>
+<script src="../assets/arcade/arcade.js?v=8"></script>
 <script>
 (function () {
   'use strict';
@@ -147,7 +147,7 @@
   function geo(sh) {
     land = !!(sh && sh.land); W = sh ? sh.W : 540; H = sh ? sh.H : 960;
     if (land) { CS = 72; GX = (W - 8 * CS) / 2; GY = 164; BP = 44; }
-    else { CS = 56; GX = (W - 8 * CS) / 2; GY = 262; BP = 30; }
+    else { CS = 58; GX = (W - 8 * CS) / 2; GY = 270; BP = 34; }
   }
   var LIMIT = [0, 0, 25, 40, 55], BASE = [0, 0, 100, 200, 350];
   var NB = [];
@@ -321,11 +321,11 @@
       c.strokeStyle = hints > 0 && phase === 'play' ? 'rgba(94,231,255,.5)' : 'rgba(255,255,255,.1)'; c.lineWidth = 1.5; A.rr(c, hb.x, hb.y, hb.w, hb.h, 16); c.stroke();
       c.fillStyle = hints > 0 && phase === 'play' ? '#5ee7ff' : 'rgba(255,255,255,.3)'; c.font = '700 19px "Pretendard Variable",system-ui'; c.fillText('힌트 ' + (hints == null ? 3 : hints), W / 2, hb.y + hb.h / 2);
       c.fillStyle = 'rgba(255,255,255,.5)'; c.font = '600 16px "Pretendard Variable",system-ui';
-      c.fillText('연속 정답 ' + (streak || 0) + '  ·  푼 문제 ' + (solved || 0), W / 2, hb.y + hb.h + 40);
+      c.fillText('연속 정답 ' + (streak || 0) + '  ·  푼 문제 ' + (solved || 0), W / 2, 838);
     }
     fx.draw(c); c.restore(); fx.drawFlash(c, W, H);
   }
-  function hintBtn() { return { x: W / 2 - 100, y: GY + 8 * CS + BP + 34, w: 200, h: 58 }; }
+  function hintBtn() { return { x: 150, y: 872, w: 240, h: 60 }; }
   function hud() {
     if (score == null) return;
     document.getElementById('hA').textContent = A.fmt(score); document.getElementById('hB').textContent = count;

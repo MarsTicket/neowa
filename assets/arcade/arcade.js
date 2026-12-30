@@ -48,6 +48,19 @@
     return function () { return on; };
   };
 
+  /* ---------- 세로 화면(540x960) 공통 자리 ----------
+     판이 있는 퍼즐·보드 게임이 같은 자리에 같은 크기로 그리도록 쓰는 값입니다. (기준: docs/GAME_GUIDE.md 7-3)
+     INFO 안내 한 줄의 가운데 높이 / MID 판의 가운데 높이 / WIDE 판의 최대 폭 / row(n) 아래 버튼 n개의 [x, y, w, h] */
+  A.ui = {
+    INFO: 118, MID: 498, WIDE: 512,
+    row: function (n) {
+      var gap = 10, w = n === 1 ? 240 : (512 - gap * (n - 1)) / n, x0 = n === 1 ? 150 : 14, out = [];
+      for (var i = 0; i < n; i++) out.push([x0 + i * (w + gap), 872, w, 60]);
+      return out;
+    },
+    hit: function (p, b) { return p.x >= b[0] && p.x <= b[0] + b[2] && p.y >= b[1] && p.y <= b[1] + b[3]; }
+  };
+
   /* ---------- 스프라이트 캐시: 빛 번짐(shadowBlur)은 한 번만 그려 둡니다 ---------- */
   var sprites = {};
   A.sprite = function (key, w, h, draw) {
@@ -487,6 +500,9 @@
        게임판 오른쪽 패널로 모으고, 게임판은 세로를 꽉 채웁니다. */
     var topBar = document.querySelector('.g-top'), shellEl = document.querySelector('.g-shell');
     var padEl = document.querySelector('.g-pad'), padHome = padEl ? [padEl.parentNode, padEl.nextSibling] : null;
+    // 점수판: 가로 화면에서는 오른쪽 패널로 옮김. 보스 체력·생명 막대를 판 위에서 바로 봐야 하는 게임은 그대로 둠
+    var hudEl = document.querySelector('.g-hud'), hudHome = hudEl ? [hudEl.parentNode, hudEl.nextSibling] : null;
+    if (cfg.id === 'shooting') hudEl = null;
     var panel = document.createElement('aside');
     panel.className = 'g-panel'; panel.id = 'panel';
     panel.innerHTML = '<div class="gp-slot" id="panelSlot"></div><div class="gp-padbox"></div>' +
@@ -516,6 +532,12 @@
         else if (!padIn && padEl.parentNode === padBox) padHome[0].insertBefore(padEl, padHome[1]);
       }
       body.classList.toggle('pad-in', !!padIn);
+      if (hudEl) {
+        if (land && hudEl.parentNode !== panel) panel.insertBefore(hudEl, S.panelSlot);
+        else if (!land && hudEl.parentNode === panel) hudHome[0].insertBefore(hudEl, hudHome[1]);
+      }
+      // 세로 화면: 위 메뉴줄을 게임판 위에 겹쳐서 판이 화면 높이를 다 쓰게 함. 게임 중에는 일시정지 버튼만 보임 (arcade.css 의 .slim)
+      body.classList.toggle('slim', !land && !!topBar);
       // 가로 전용 크기(cfg.land = [W, H])가 있는 게임은 가로에서 그 크기로 그립니다 (예: 오목 정사각형 판)
       var useLand = land && cfg.land;
       S.W = useLand ? cfg.land[0] : cfg.W; S.H = useLand ? cfg.land[1] : cfg.H;
@@ -541,7 +563,19 @@
       S.canvas.width = Math.round(w * dpr); S.canvas.height = Math.round(h * dpr);
       S.scale = (w * dpr) / S.W; S.cssScale = w / S.W;
       if (cfg.onResize) cfg.onResize(S);
+      seat(land);
     };
+    /* 세로 화면에서 게임판 자리 잡기 (판 크기는 게임이 onResize 에서 바꿀 수 있어 그 뒤에 잼)
+       --st 판 위 여백 / --ovt 메뉴줄이 판을 덮는 높이 / --hr 점수판 오른쪽 여백(일시정지 버튼 자리) */
+    function seat(land) {
+      var st = S.stage.style, h = parseFloat(st.getPropertyValue('--sh')) || 0, w = parseFloat(st.getPropertyValue('--sw')) || 0;
+      var free = Math.max(0, S.wrap.clientHeight - h), bar = 52, top = land ? 0 : Math.round(Math.max(free / 2, Math.min(free, bar)));
+      var over = land || !topBar ? 0 : Math.max(0, bar - top), aw = S.wrap.clientWidth;
+      var gap = over > 12 ? Math.round((aw + w) / 2 - (aw - 58)) + 4 : 0; // 58 = 버튼 48 + 화면 끝 여백 10
+      body.style.setProperty('--st', top + 'px');
+      body.style.setProperty('--ovt', over + 'px');
+      body.style.setProperty('--hr', Math.max(14, gap) + 'px');
+    }
     window.addEventListener('resize', S.fit);
     window.addEventListener('orientationchange', function () { setTimeout(S.fit, 200); });
     S.fit();

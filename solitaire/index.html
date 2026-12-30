@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/arcade/arcade.css?v=9">
+<link rel="stylesheet" href="../assets/arcade/arcade.css?v=10">
 <style>:root{--accent:#ff7aa8;--accent-ink:#2a0515;--ar:255,122,168}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-T386KYRRLK"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-T386KYRRLK');</script>
@@ -24,7 +24,7 @@
 <div class="g-shell">
   <header class="g-top">
     <a class="g-back" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>아케이드</span></a>
-    <div class="g-name"><small>STAGE 42</small>솔리테어</div>
+    <div class="g-name"><small>STAGE 31</small>솔리테어</div>
     <div class="g-icons">
       <button class="g-ic" data-act="mute" aria-label="소리 켜기/끄기"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg></button>
       <button class="g-ic" data-act="fs" aria-label="전체 화면"><svg class="enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
@@ -62,9 +62,9 @@
       <div class="g-banner" id="banner"></div>
 
       <section class="g-ov" id="ovStart" aria-label="시작 화면">
-        <p class="ov-kick">NEOWA ARCADE · 42</p>
+        <p class="ov-kick">NEOWA ARCADE · 31</p>
         <h1 class="ov-title">솔리테어</h1>
-        <p class="ov-desc">카드를 끌어다 놓아 직접 옮기는 솔리테어. 기초 더미로 올릴 수 있는 카드는 탭하면 바로 올라갑니다. 자동 이동은 시작 화면에서 켤 수 있어요. 네 무늬를 A부터 K까지 모두 모으면 승리.</p>
+        <p class="ov-desc">카드를 끌어 직접 옮기고, 탭하면 기초 더미로 올라갑니다. 네 무늬를 A부터 K까지 모두 모으면 승리.</p>
         <div class="ov-ctrl">
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>드래그로 직접 옮기기</span>
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>빠를수록 고득점</span>
@@ -111,7 +111,7 @@
         <div class="ov-meta" id="ovMeta"></div>
         <div class="ov-col">
           <button class="btn btn-p" data-act="restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>다시 하기</button>
-          <a class="ov-next" href="../blackjack/"><img src="../assets/blackjack-card.jpg" alt=""><span class="grow"><b>블랙잭</b>다음 게임 해 보기</span><span>→</span></a>
+          <a class="ov-next" href="../baseball/"><img src="../assets/baseball-card.jpg" alt=""><span class="grow"><b>숫자 야구</b>다음 게임 해 보기</span><span>→</span></a>
         </div>
         <p class="ov-best">최고기록<b data-best>0</b></p>
       </section>
@@ -123,15 +123,15 @@
         <div class="g-stat"><span>플레이 횟수</span><b data-plays>0</b></div>
       </div>
       <div class="g-card"><h3>MORE GAMES</h3>
-        <a class="g-more" href="../blackjack/"><img src="../assets/blackjack-card.jpg" alt=""><span><b>블랙잭</b><span>카드</span></span></a>
-        <a class="g-more" href="../math/"><img src="../assets/math-card.jpg" alt=""><span><b>암산 레이스</b><span>암산</span></span></a>
+        <a class="g-more" href="../baseball/"><img src="../assets/baseball-card.jpg" alt=""><span><b>숫자 야구</b><span>숫자 추리</span></span></a>
+        <a class="g-more" href="../stroop/"><img src="../assets/stroop-card.jpg" alt=""><span><b>색깔 함정</b><span>집중력</span></span></a>
       </div>
     </aside>
   </main>
   <div></div>
 </div>
 
-<script src="../assets/arcade/arcade.js?v=7"></script>
+<script src="../assets/arcade/arcade.js?v=8"></script>
 <script>
 (function () {
   'use strict';
@@ -338,19 +338,14 @@
       c.fillStyle = 'rgba(255,214,228,.85)'; c.font = '600 16px "Pretendard Variable",system-ui'; c.fillText(tut2, tx + tw / 2, ty + 64);
     }
     if (land) {
-      // 가로 화면: 왼쪽 아래에 점수·이동·시간 (버튼은 오른쪽 패널)
-      var ly = 300; c.textAlign = 'left'; c.textBaseline = 'middle';
-      [['SCORE', A.fmt(score || 0)], ['MOVES', String(moves || 0)], ['TIME', fmt(time || 0)]].forEach(function (r, k) {
-        c.fillStyle = 'rgba(255,214,228,.6)'; c.font = '600 17px "Chakra Petch",system-ui'; c.fillText(r[0], 22, ly + k * 84);
-        c.fillStyle = '#fff'; c.font = '700 34px "Chakra Petch",system-ui'; c.fillText(r[1], 22, ly + k * 84 + 34);
-      });
+      c.textAlign = 'left'; c.textBaseline = 'middle';
       if (auto && S.state === 'playing') { c.fillStyle = '#ffd166'; c.font = '700 16px "Pretendard Variable",system-ui'; c.fillText('자동 정리 중…', 22, 600); }
       fx.draw(c); c.restore(); fx.drawFlash(c, W, H); return;
     }
-    var btns = [['되돌리기', 60], ['끝내기', 400]];
-    if (!auto) btns.push(['힌트', 220]);
-    btns.forEach(function (b) { var q = b[1] === 400 && quitT > 0; c.fillStyle = q ? '#ff4d6d' : b[1] === 220 ? 'rgba(255,209,102,.14)' : 'rgba(255,255,255,.08)'; A.rr(c, b[1], 880, 100, 50, 14); c.fill(); c.fillStyle = q ? '#fff' : b[1] === 220 ? '#ffd166' : '#ffd6e4'; c.font = '700 16px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(q ? '정말 끝내기?' : b[0], b[1] + 50, 905); });
-    if (auto && S.state === 'playing') { c.fillStyle = '#ffd166'; c.font = '700 18px "Pretendard Variable",system-ui'; c.fillText('자동 정리 중…', W / 2, 905); }
+    var row = A.ui.row(3), btns = [['되돌리기', 0], ['끝내기', 2]];
+    if (!auto) btns.push(['힌트', 1]);
+    btns.forEach(function (b) { var q = b[1] === 2 && quitT > 0, R = row[b[1]]; c.fillStyle = q ? '#ff4d6d' : b[1] === 1 ? 'rgba(255,209,102,.14)' : 'rgba(255,255,255,.08)'; A.rr(c, R[0], R[1], R[2], R[3], 16); c.fill(); c.fillStyle = q ? '#fff' : b[1] === 1 ? '#ffd166' : '#ffd6e4'; c.font = '700 18px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(q ? '정말 끝내기?' : b[0], R[0] + R[2] / 2, 902); });
+    if (auto && S.state === 'playing') { c.fillStyle = '#ffd166'; c.font = '700 18px "Pretendard Variable",system-ui'; c.fillText('자동 정리 중…', W / 2, 902); }
     fx.draw(c); c.restore(); fx.drawFlash(c, W, H);
   }
   function quitPress() {
@@ -378,16 +373,18 @@
   var stage = document.getElementById('stage');
   stage.addEventListener('pointerdown', function (e) {
     if (S.state !== 'playing' || winT > 0) return; var p = S.toLocal(e);
-    if (!land && p.y > 880 && p.y < 930) {
-      if (p.x > 60 && p.x < 160) undo();
-      if (p.x > 220 && p.x < 320) showHint();
+    if (!land && p.y > 872 && p.y < 932) {
+      var row = A.ui.row(3);
+      if (A.ui.hit(p, row[0])) undo();
+      if (A.ui.hit(p, row[1])) showHint();
       // 끝내기는 실수로 누르지 않게 2.5초 안에 한 번 더 눌러야 끝남
-      if (p.x > 400 && p.x < 500) quitPress();
+      if (A.ui.hit(p, row[2])) quitPress();
       return;
     }
     var h = hit(p); if (!h) return;
     if (h.from === 'stock') { drawStock(); return; } if (h.from === 'empty') return;
-    var cards = cardsOf(h), y0 = h.from === 'tab' ? tabY(st.tab[h.i], h.k) : h.from === 'waste' ? wasteXY()[1] : foundXY(h.i)[1], x0 = h.from === 'tab' ? px(h.i) : h.from === 'waste' ? wasteTopX() : foundXY(h.i)[0];
+    var cards = cardsOf(h); if (!cards[0]) { A.sfx('tap'); return; } // 비어 있는 기초 더미: 집을 카드가 없음 (없는 카드를 그리려다 게임이 멈추던 곳)
+    var y0 = h.from === 'tab' ? tabY(st.tab[h.i], h.k) : h.from === 'waste' ? wasteXY()[1] : foundXY(h.i)[1], x0 = h.from === 'tab' ? px(h.i) : h.from === 'waste' ? wasteTopX() : foundXY(h.i)[0];
     drag = { src: h, cards: cards, x: p.x, y: p.y, ox: p.x - x0, oy: p.y - y0, sx: p.x, sy: p.y, t: performance.now(), id: e.pointerId, moved: false };
     try { stage.setPointerCapture(e.pointerId); } catch (er) {}
   });
@@ -401,8 +398,7 @@
     keydown: function (e) { var k = e.key; if ((k === ' ' || k === 'Enter') && !e.repeat) drawStock(); if (k === 'u' || k === 'U' || (k === 'z' && (e.ctrlKey || e.metaKey))) undo(); if ((k === 'h' || k === 'H') && !e.repeat) showHint();
       if (k === 'w' && st.waste.length) { if (autoMoveOn) autoMove({ from: 'waste' }); else if (!sendToFoundation({ from: 'waste' })) A.sfx('wall'); }
       if (/^[1-7]$/.test(k)) { var t = +k - 1, col = st.tab[t]; if (col.length) { if (autoMoveOn) { var fu = 0; while (fu < col.length && !col[fu].up) fu++; if (!autoMove({ from: 'tab', i: t, k: col.length - 1 }) && fu < col.length - 1) autoMove({ from: 'tab', i: t, k: fu }); } else if (!sendToFoundation({ from: 'tab', i: t, k: col.length - 1 })) A.sfx('wall'); } } } });
-  // 가로 화면 오른쪽 패널: 되돌리기·힌트·끝내기 큰 버튼 (점수는 게임판 왼쪽 아래에 그림)
-  document.querySelector('.g-hud').setAttribute('data-land-hide', '');
+  // 가로 화면 오른쪽 패널: 되돌리기·힌트·끝내기 큰 버튼 (점수판은 엔진이 패널로 옮김)
   S.panelSlot.innerHTML = '<button class="gp-btn main" id="pkUndo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>되돌리기</button>' +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="gp-btn" id="pkHint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>힌트</button>' +
     '<button class="gp-btn" id="pkQuit">끝내기</button></div>' +

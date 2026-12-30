@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/arcade/arcade.css?v=9">
+<link rel="stylesheet" href="../assets/arcade/arcade.css?v=10">
 <style>:root{--accent:#5ee7ff;--accent-ink:#03161c;--ar:94,231,255}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-T386KYRRLK"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-T386KYRRLK');</script>
@@ -24,7 +24,7 @@
 <div class="g-shell">
   <header class="g-top">
     <a class="g-back" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>아케이드</span></a>
-    <div class="g-name"><small>STAGE 18</small>에어 하키</div>
+    <div class="g-name"><small>STAGE 15</small>에어 하키</div>
     <div class="g-icons">
       <button class="g-ic" data-act="mute" aria-label="소리 켜기/끄기"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg></button>
       <button class="g-ic" data-act="fs" aria-label="전체 화면"><svg class="enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
@@ -62,7 +62,7 @@
       <div class="g-banner" id="banner"></div>
 
       <section class="g-ov" id="ovStart" aria-label="시작 화면">
-        <p class="ov-kick">NEOWA ARCADE · 18</p>
+        <p class="ov-kick">NEOWA ARCADE · 15</p>
         <h1 class="ov-title">에어 하키</h1>
         <p class="ov-desc">아래쪽 내 말렛을 끌어 퍽을 치세요. 7점을 먼저 내면 승리하고 다음 상대(더 강함)와 붙습니다.</p>
         <div class="ov-ctrl">
@@ -125,14 +125,14 @@
       </div>
       <div class="g-card"><h3>MORE GAMES</h3>
         <a class="g-more" href="../keeper/"><img src="../assets/keeper-card.jpg" alt=""><span><b>골키퍼</b><span>막기</span></span></a>
-        <a class="g-more" href="../fishy/"><img src="../assets/fishy-card.jpg" alt=""><span><b>큰 물고기</b><span>성장</span></span></a>
+        <a class="g-more" href="../survivor/"><img src="../assets/survivor-card.jpg" alt=""><span><b>네온 서바이버</b><span>생존 슈팅</span></span></a>
       </div>
     </aside>
   </main>
   <div></div>
 </div>
 
-<script src="../assets/arcade/arcade.js?v=7"></script>
+<script src="../assets/arcade/arcade.js?v=8"></script>
 <script>
 (function () {
   'use strict';
@@ -145,12 +145,18 @@
   // 둘이서 모드: 아래 파랑 = P1, 위 빨강 = P2 (화면 절반씩 손가락으로, 키보드는 P1 방향키 / P2 WASD)
   var duo = A.duo('hockey', { solo: ['SCORE', 'ME : CPU', 'ROUND'], duo: ['P1 : P2 승', 'P1 : P2', '판'] }, function () { if (S) hud(); }), tally = [0, 0], duoWin = 0, tTop = null;
   var me, cpu, puck, sMe, sCpu, round, score, pauseT, dyingT, target = null, keys = {}, lvl, stuckT = 0;
-  function resetPuck(toMe) { puck = { x: W / 2, y: (TOP + BOT) / 2 + (toMe ? 120 : -120), vx: 0, vy: 0 }; pauseT = 0.8; stuckT = 0; }
+  // pauseT: 새 퍽이 나온 뒤 컴퓨터가 치지 않고 기다려 주는 시간. 사람은 기다리지 않고 바로 칠 수 있고, 치는 순간 끝난다
+  function resetPuck(toMe) {
+    var m = toMe ? me : cpu, x = W / 2, y = (TOP + BOT) / 2 + (toMe ? 120 : -120);
+    if (Math.hypot(m.x - x, m.y - y) < MR + PR + 12) x += m.x < x ? 120 : -120; // 말렛이 있는 자리면 옆에 놓아 겹치지 않게
+    puck = { x: x, y: y, vx: 0, vy: 0 }; pauseT = 0.8; stuckT = 0;
+  }
   function newRound() { me = { x: W / 2, y: BOT - 120, vx: 0, vy: 0 }; cpu = { x: W / 2, y: TOP + 120, vx: 0, vy: 0 }; sMe = 0; sCpu = 0; lvl = Math.min(1, (round - 1) / 6); resetPuck(true); }
   function reset() { round = 1; score = 0; dyingT = 0; target = null; tTop = null; duoWin = 0; keys = {}; newRound(); fx.clear(); if (duo()) S.banner('P1 vs P2', '먼저 7점'); hud(); }
   function collide(m, pr) {
     var dx = puck.x - m.x, dy = puck.y - m.y, d = Math.hypot(dx, dy);
     if (d < MR + PR && d > 0) {
+      pauseT = 0;
       var nx = dx / d, ny = dy / d; puck.x = m.x + nx * (MR + PR); puck.y = m.y + ny * (MR + PR);
       var rv = (puck.vx - m.vx) * nx + (puck.vy - m.vy) * ny;
       if (rv < 0) { puck.vx -= 1.9 * rv * nx; puck.vy -= 1.9 * rv * ny; A.sfx('puck', (pr ? 1.1 : 0.9) + Math.min(Math.hypot(puck.vx, puck.vy), 1500) / 1500 * 0.5, A.clamp(puck.x / W * 2 - 1, -1, 1)); fx.burst(puck.x - nx * PR, puck.y - ny * PR, pr ? '#5ee7ff' : '#ff4d6d', 6, 160, 0.25, 2.2); }
@@ -211,11 +217,13 @@
       moveMallet(cpu, tx2, ty2, 2600, dt, TOP + MR, mid - MR);
     } else {
     var cspd = 520 + lvl * 700, cx, cy;
-    if (puck.y < mid + 40) { cx = puck.x + (puck.x - W / 2) * 0.1; cy = puck.y - 30; if (puck.y < cpu.y) { cy = TOP + MR; cx = puck.x + (puck.x < W / 2 ? 1 : -1) * (MR + PR + 12); } }
+    if (pauseT > 0 && puck.y < mid && puck.y >= cpu.y) { cx = puck.x; cy = puck.y - (MR + PR + 14); } // 기다리는 동안은 퍽 바로 뒤에 섬
+    else if (puck.y < mid + 40) { cx = puck.x + (puck.x - W / 2) * 0.1; cy = puck.y - 30; if (puck.y < cpu.y) { cy = TOP + MR; cx = puck.x + (puck.x < W / 2 ? 1 : -1) * (MR + PR + 12); } }
     else { cx = W / 2 + (puck.x - W / 2) * (0.35 + lvl * 0.3); cy = TOP + 110; }
     moveMallet(cpu, cx + Math.sin(S.time * 3) * (1 - lvl) * 20, cy, cspd, dt, TOP + MR, mid - MR);
+    if (pauseT > 0) { unpin(cpu); c0.x = cpu.x; c0.y = cpu.y; } // 아직 칠 차례가 아니면 퍽을 뚫지 않고 비켜 감
     }
-    if (pauseT > 0) { pauseT -= dt; hud(); return; }
+    if (pauseT > 0) pauseT -= dt;
     // 퍽: 말렛도 잘게 나눠 같이 움직여야 빠르게 휘두를 때 퍽을 뚫고 지나가지 않음
     var m1 = { x: me.x, y: me.y }, c1 = { x: cpu.x, y: cpu.y };
     var steps = Math.max(3, Math.ceil(Math.max(Math.hypot(m1.x - m0.x, m1.y - m0.y), Math.hypot(c1.x - c0.x, c1.y - c0.y), Math.hypot(puck.vx, puck.vy) * dt) / 20));
@@ -226,7 +234,7 @@
       if (inGoal && puck.y < TOP - PR) { goal(true); return; }
       if (inGoal && puck.y > BOT + PR) { goal(false); return; }
       walls(true);
-      collide(me, true); collide(cpu, false);
+      collide(me, true); if (two || pauseT <= 0) collide(cpu, false);
       // 말렛에 밀려 벽을 뚫고 나가지 않도록 벽을 한 번 더 적용하고, 겹친 말렛은 비켜 준다
       if (walls(false)) { unpin(me); unpin(cpu); m1.x = me.x; m1.y = me.y; c1.x = cpu.x; c1.y = cpu.y; m0.x = me.x; m0.y = me.y; c0.x = cpu.x; c0.y = cpu.y; }
     }

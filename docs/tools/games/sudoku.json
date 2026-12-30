@@ -7,6 +7,5 @@
   "keys": [["k-only", "<kbd>↑↓←→</kbd> 칸 이동 <kbd>1~9</kbd> 입력"], ["k-only", "<kbd>⌫</kbd> 지우기 <kbd>N</kbd> 메모 <kbd>H</kbd> 힌트 <kbd>U</kbd> 되돌리기"], ["t-only", "<kbd>탭</kbd> 칸 선택 → 숫자 버튼"], ["t-only", "<kbd>메모</kbd> 후보 숫자 적기"]],
   "rules": ["줄·칸마다 1~9 한 번씩", "<kbd style=\"color:#ff4d6d\">✕</kbd> 실수 3번이면 끝", "힌트 3번 (점수 감점)"],
   "hud": [["SCORE"], ["TIME", "0:00"], ["MISTAKE", "0/3"]],
-  "diff": ["쉬움", "보통", "어려움", "오늘의 퍼즐"],
-  "startLabel": "새 퍼즐"
+  "diff": ["쉬움", "보통", "어려움", "오늘의 퍼즐"]
 }

@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/arcade/arcade.css?v=9">
+<link rel="stylesheet" href="../assets/arcade/arcade.css?v=10">
 <style>:root{--accent:#7dff9b;--accent-ink:#04170a;--ar:125,255,155}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-T386KYRRLK"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-T386KYRRLK');</script>
@@ -24,7 +24,7 @@
 <div class="g-shell">
   <header class="g-top">
     <a class="g-back" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>아케이드</span></a>
-    <div class="g-name"><small>STAGE 49</small>다른 색 찾기</div>
+    <div class="g-name"><small>STAGE 37</small>다른 색 찾기</div>
     <div class="g-icons">
       <button class="g-ic" data-act="mute" aria-label="소리 켜기/끄기"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg></button>
       <button class="g-ic" data-act="fs" aria-label="전체 화면"><svg class="enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
@@ -62,7 +62,7 @@
       <div class="g-banner" id="banner"></div>
 
       <section class="g-ov" id="ovStart" aria-label="시작 화면">
-        <p class="ov-kick">NEOWA ARCADE · 49</p>
+        <p class="ov-kick">NEOWA ARCADE · 37</p>
         <h1 class="ov-title">다른 색 찾기</h1>
         <p class="ov-desc">여러 타일 중 하나만 색이 조금 다릅니다. 찾아서 탭하세요. 틀리면 3초가 줄어요.</p>
         <div class="ov-ctrl">
@@ -124,14 +124,14 @@
       </div>
       <div class="g-card"><h3>MORE GAMES</h3>
         <a class="g-more" href="../schulte/"><img src="../assets/schulte-card.jpg" alt=""><span><b>숫자 순서 찾기</b><span>집중력</span></span></a>
-        <a class="g-more" href="../summon/"><img src="../assets/summon-card.jpg" alt=""><span><b>운명의 소환진</b><span>소환 디펜스</span></span></a>
+        <a class="g-more" href="../marble/"><img src="../assets/marble-card.jpg" alt=""><span><b>네온 마블</b><span>액션 퍼즐</span></span></a>
       </div>
     </aside>
   </main>
   <div></div>
 </div>
 
-<script src="../assets/arcade/arcade.js?v=7"></script>
+<script src="../assets/arcade/arcade.js?v=8"></script>
 <script>
 (function () {
   'use strict';
@@ -154,7 +154,7 @@
     cur.x = Math.min(cur.x, n - 1); cur.y = Math.min(cur.y, n - 1);
   }
   function reset() { level = 1; time = 60; score = 0; endT = 0; streak = 0; fastN = 0; bestStreak = 0; seedRnd(diff === 1); next(); document.getElementById('hMult') && (document.getElementById('hMult').textContent = diff === 1 ? '오늘의 도전' : ''); fx.clear(); hud(); }
-  function geo() { var size = land ? 600 : 480, gap = n > 6 ? 4 : 8, cs = (size - gap * (n - 1)) / n; return { x0: (W - size) / 2, y0: land ? 70 : 200, cs: cs, gap: gap }; } // 가로 화면은 720x720 정사각형 판
+  function geo() { var size = land ? 600 : 504, gap = n > 6 ? 4 : 8, cs = (size - gap * (n - 1)) / n; return { x0: (W - size) / 2, y0: land ? 70 : A.ui.MID - 252, cs: cs, gap: gap }; } // 가로 화면은 720x720 정사각형 판
   function tap(i) {
     if (S.state !== 'playing' || endT > 0) return;
     if (i === odd) { var fast = qT < 2, pts = 10 * level + (fast ? 5 * level : 0); score += pts; streak = fast ? streak + 1 : 0; if (fast) fastN++; bestStreak = Math.max(bestStreak, streak); // 2초 안에 찾으면 1.5배
@@ -189,7 +189,7 @@
       c.drawImage(GL, x + dx, y, g.cs, g.cs);
       if (endT > 0 && i === odd) { c.strokeStyle = '#fff'; c.lineWidth = 4; A.rr(c, x - 3, y - 3, g.cs + 6, g.cs + 6, Math.min(20, g.cs * 0.22)); c.stroke(); } }
     if (kbd && S.state === 'playing') { c.strokeStyle = '#fff'; c.lineWidth = 3; A.rr(c, g.x0 + cur.x * (g.cs + g.gap) - 3, g.y0 + cur.y * (g.cs + g.gap) - 3, g.cs + 6, g.cs + 6, Math.min(20, g.cs * 0.22)); c.stroke(); }
-    c.fillStyle = 'rgba(255,255,255,.5)'; c.font = '600 16px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.fillText('하나만 다른 색을 찾아 탭하세요 · 2초 안에 찾으면 보너스', W / 2, land ? 700 : 740);
+    c.fillStyle = 'rgba(255,255,255,.5)'; c.font = '600 16px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.fillText('하나만 다른 색을 찾아 탭하세요 · 2초 안에 찾으면 보너스', W / 2, land ? 700 : 792);
     fx.draw(c); c.restore(); fx.drawFlash(c, W, H);
   }
   var last = '';

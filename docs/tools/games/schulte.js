@@ -2,7 +2,7 @@
   'use strict';
   var A = Arcade, W = 540, H = 960, SZ = 480, Y0 = 220, land = false;
   // 판 위치: 세로 540x960, 가로 화면은 720x720 정사각형
-  function geo(sh) { land = !!sh.land; W = sh.W; H = sh.H; SZ = land ? 610 : 480; Y0 = land ? 92 : 220; }
+  function geo(sh) { land = !!sh.land; W = sh.W; H = sh.H; SZ = land ? 610 : 505; Y0 = land ? 92 : A.ui.MID - SZ / 2; }
   var fx = new A.FX();
   var diff = +A.get('neowa_schulte_diff', '1') || 0, n, nums, nextN, time, endT, done, flashI = {}, kbdBuf = '', idleT = 0;
   var PAL = ['#ff9e4d', '#5ee7ff', '#7dff9b', '#ff7aa8', '#b48cff', '#ffd166'];
@@ -44,7 +44,7 @@
       if (!done[i]) { c.fillStyle = PAL[nums[i] % PAL.length]; c.font = '700 ' + Math.round(s * 0.42) + 'px "Chakra Petch",system-ui'; c.fillText(String(nums[i]), x + s / 2, y + s / 2 + 2); }
       if (f > 0) { c.fillStyle = 'rgba(255,255,255,' + f * 2 + ')'; A.rr(c, x + 3, y + 3, s - 6, s - 6, 12); c.fill(); }
       if (idleT > 6 && nums[i] === nextN && S.state === 'playing') { c.strokeStyle = 'rgba(255,209,102,' + (0.35 + Math.sin(S.time * 6) * 0.3) + ')'; c.lineWidth = 3; A.rr(c, x + 4, y + 4, s - 8, s - 8, 11); c.stroke(); } } // 6초 넘게 못 찾으면 살짝 알려 줌
-    c.fillStyle = '#ffd6b0'; c.font = '700 ' + (land ? 30 : 22) + 'px "Pretendard Variable",system-ui'; c.fillText(nextN && nextN <= n * n ? '다음: ' + nextN : '', W / 2, land ? 46 : 170);
+    c.fillStyle = '#ffd6b0'; c.font = '700 ' + (land ? 30 : 22) + 'px "Pretendard Variable",system-ui'; c.fillText(nextN && nextN <= n * n ? '다음: ' + nextN : '', W / 2, land ? 46 : A.ui.INFO);
     fx.draw(c); c.restore(); fx.drawFlash(c, W, H);
   }
   var last = '';

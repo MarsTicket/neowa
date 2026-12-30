@@ -12,7 +12,7 @@
   function geo(sh) {
     land = !!(sh && sh.land); W = sh ? sh.W : 540; H = sh ? sh.H : 960;
     if (land) { CS = 72; GX = (W - 8 * CS) / 2; GY = 164; BP = 44; }
-    else { CS = 56; GX = (W - 8 * CS) / 2; GY = 262; BP = 30; }
+    else { CS = 58; GX = (W - 8 * CS) / 2; GY = 270; BP = 34; }
   }
   var LIMIT = [0, 0, 25, 40, 55], BASE = [0, 0, 100, 200, 350];
   var NB = [];
@@ -186,11 +186,11 @@
       c.strokeStyle = hints > 0 && phase === 'play' ? 'rgba(94,231,255,.5)' : 'rgba(255,255,255,.1)'; c.lineWidth = 1.5; A.rr(c, hb.x, hb.y, hb.w, hb.h, 16); c.stroke();
       c.fillStyle = hints > 0 && phase === 'play' ? '#5ee7ff' : 'rgba(255,255,255,.3)'; c.font = '700 19px "Pretendard Variable",system-ui'; c.fillText('힌트 ' + (hints == null ? 3 : hints), W / 2, hb.y + hb.h / 2);
       c.fillStyle = 'rgba(255,255,255,.5)'; c.font = '600 16px "Pretendard Variable",system-ui';
-      c.fillText('연속 정답 ' + (streak || 0) + '  ·  푼 문제 ' + (solved || 0), W / 2, hb.y + hb.h + 40);
+      c.fillText('연속 정답 ' + (streak || 0) + '  ·  푼 문제 ' + (solved || 0), W / 2, 838);
     }
     fx.draw(c); c.restore(); fx.drawFlash(c, W, H);
   }
-  function hintBtn() { return { x: W / 2 - 100, y: GY + 8 * CS + BP + 34, w: 200, h: 58 }; }
+  function hintBtn() { return { x: 150, y: 872, w: 240, h: 60 }; }
   function hud() {
     if (score == null) return;
     document.getElementById('hA').textContent = A.fmt(score); document.getElementById('hB').textContent = count;

@@ -203,19 +203,14 @@
       c.fillStyle = 'rgba(255,214,228,.85)'; c.font = '600 16px "Pretendard Variable",system-ui'; c.fillText(tut2, tx + tw / 2, ty + 64);
     }
     if (land) {
-      // 가로 화면: 왼쪽 아래에 점수·이동·시간 (버튼은 오른쪽 패널)
-      var ly = 300; c.textAlign = 'left'; c.textBaseline = 'middle';
-      [['SCORE', A.fmt(score || 0)], ['MOVES', String(moves || 0)], ['TIME', fmt(time || 0)]].forEach(function (r, k) {
-        c.fillStyle = 'rgba(255,214,228,.6)'; c.font = '600 17px "Chakra Petch",system-ui'; c.fillText(r[0], 22, ly + k * 84);
-        c.fillStyle = '#fff'; c.font = '700 34px "Chakra Petch",system-ui'; c.fillText(r[1], 22, ly + k * 84 + 34);
-      });
+      c.textAlign = 'left'; c.textBaseline = 'middle';
       if (auto && S.state === 'playing') { c.fillStyle = '#ffd166'; c.font = '700 16px "Pretendard Variable",system-ui'; c.fillText('자동 정리 중…', 22, 600); }
       fx.draw(c); c.restore(); fx.drawFlash(c, W, H); return;
     }
-    var btns = [['되돌리기', 60], ['끝내기', 400]];
-    if (!auto) btns.push(['힌트', 220]);
-    btns.forEach(function (b) { var q = b[1] === 400 && quitT > 0; c.fillStyle = q ? '#ff4d6d' : b[1] === 220 ? 'rgba(255,209,102,.14)' : 'rgba(255,255,255,.08)'; A.rr(c, b[1], 880, 100, 50, 14); c.fill(); c.fillStyle = q ? '#fff' : b[1] === 220 ? '#ffd166' : '#ffd6e4'; c.font = '700 16px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(q ? '정말 끝내기?' : b[0], b[1] + 50, 905); });
-    if (auto && S.state === 'playing') { c.fillStyle = '#ffd166'; c.font = '700 18px "Pretendard Variable",system-ui'; c.fillText('자동 정리 중…', W / 2, 905); }
+    var row = A.ui.row(3), btns = [['되돌리기', 0], ['끝내기', 2]];
+    if (!auto) btns.push(['힌트', 1]);
+    btns.forEach(function (b) { var q = b[1] === 2 && quitT > 0, R = row[b[1]]; c.fillStyle = q ? '#ff4d6d' : b[1] === 1 ? 'rgba(255,209,102,.14)' : 'rgba(255,255,255,.08)'; A.rr(c, R[0], R[1], R[2], R[3], 16); c.fill(); c.fillStyle = q ? '#fff' : b[1] === 1 ? '#ffd166' : '#ffd6e4'; c.font = '700 18px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(q ? '정말 끝내기?' : b[0], R[0] + R[2] / 2, 902); });
+    if (auto && S.state === 'playing') { c.fillStyle = '#ffd166'; c.font = '700 18px "Pretendard Variable",system-ui'; c.fillText('자동 정리 중…', W / 2, 902); }
     fx.draw(c); c.restore(); fx.drawFlash(c, W, H);
   }
   function quitPress() {
@@ -243,16 +238,18 @@
   var stage = document.getElementById('stage');
   stage.addEventListener('pointerdown', function (e) {
     if (S.state !== 'playing' || winT > 0) return; var p = S.toLocal(e);
-    if (!land && p.y > 880 && p.y < 930) {
-      if (p.x > 60 && p.x < 160) undo();
-      if (p.x > 220 && p.x < 320) showHint();
+    if (!land && p.y > 872 && p.y < 932) {
+      var row = A.ui.row(3);
+      if (A.ui.hit(p, row[0])) undo();
+      if (A.ui.hit(p, row[1])) showHint();
       // 끝내기는 실수로 누르지 않게 2.5초 안에 한 번 더 눌러야 끝남
-      if (p.x > 400 && p.x < 500) quitPress();
+      if (A.ui.hit(p, row[2])) quitPress();
       return;
     }
     var h = hit(p); if (!h) return;
     if (h.from === 'stock') { drawStock(); return; } if (h.from === 'empty') return;
-    var cards = cardsOf(h), y0 = h.from === 'tab' ? tabY(st.tab[h.i], h.k) : h.from === 'waste' ? wasteXY()[1] : foundXY(h.i)[1], x0 = h.from === 'tab' ? px(h.i) : h.from === 'waste' ? wasteTopX() : foundXY(h.i)[0];
+    var cards = cardsOf(h); if (!cards[0]) { A.sfx('tap'); return; } // 비어 있는 기초 더미: 집을 카드가 없음 (없는 카드를 그리려다 게임이 멈추던 곳)
+    var y0 = h.from === 'tab' ? tabY(st.tab[h.i], h.k) : h.from === 'waste' ? wasteXY()[1] : foundXY(h.i)[1], x0 = h.from === 'tab' ? px(h.i) : h.from === 'waste' ? wasteTopX() : foundXY(h.i)[0];
     drag = { src: h, cards: cards, x: p.x, y: p.y, ox: p.x - x0, oy: p.y - y0, sx: p.x, sy: p.y, t: performance.now(), id: e.pointerId, moved: false };
     try { stage.setPointerCapture(e.pointerId); } catch (er) {}
   });
@@ -266,8 +263,7 @@
     keydown: function (e) { var k = e.key; if ((k === ' ' || k === 'Enter') && !e.repeat) drawStock(); if (k === 'u' || k === 'U' || (k === 'z' && (e.ctrlKey || e.metaKey))) undo(); if ((k === 'h' || k === 'H') && !e.repeat) showHint();
       if (k === 'w' && st.waste.length) { if (autoMoveOn) autoMove({ from: 'waste' }); else if (!sendToFoundation({ from: 'waste' })) A.sfx('wall'); }
       if (/^[1-7]$/.test(k)) { var t = +k - 1, col = st.tab[t]; if (col.length) { if (autoMoveOn) { var fu = 0; while (fu < col.length && !col[fu].up) fu++; if (!autoMove({ from: 'tab', i: t, k: col.length - 1 }) && fu < col.length - 1) autoMove({ from: 'tab', i: t, k: fu }); } else if (!sendToFoundation({ from: 'tab', i: t, k: col.length - 1 })) A.sfx('wall'); } } } });
-  // 가로 화면 오른쪽 패널: 되돌리기·힌트·끝내기 큰 버튼 (점수는 게임판 왼쪽 아래에 그림)
-  document.querySelector('.g-hud').setAttribute('data-land-hide', '');
+  // 가로 화면 오른쪽 패널: 되돌리기·힌트·끝내기 큰 버튼 (점수판은 엔진이 패널로 옮김)
   S.panelSlot.innerHTML = '<button class="gp-btn main" id="pkUndo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>되돌리기</button>' +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="gp-btn" id="pkHint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>힌트</button>' +
     '<button class="gp-btn" id="pkQuit">끝내기</button></div>' +

@@ -44,7 +44,7 @@
       <div class="g-card"><h3>RULES</h3>
         <div class="g-keys">
           <div>보호막은 한 번만 막아 줘요. 없을 때 부딪히면 끝</div>
-          <div><b>바람 고리</b>를 지나면 잠깐 무적으로 질주하며 장애물을 부숴요</div>
+          <div>바람 고리를 지나면 잠깐 무적으로 질주하며 장애물을 부숴요</div>
           <div>보석 25점, 한 줄을 다 먹으면 +50</div>
           <div>장애물을 아슬아슬하게 스치면 +30, 이어서 스치면 더 많이</div>
           <div>600m마다 새로운 동굴</div>
@@ -81,7 +81,7 @@
             <h4>RULES</h4>
             <div class="g-keys">
               <div>보호막은 한 번만 막아 줘요. 없을 때 부딪히면 끝</div>
-          <div><b>바람 고리</b>를 지나면 잠깐 무적으로 질주하며 장애물을 부숴요</div>
+          <div>바람 고리를 지나면 잠깐 무적으로 질주하며 장애물을 부숴요</div>
           <div>보석 25점, 한 줄을 다 먹으면 +50</div>
           <div>장애물을 아슬아슬하게 스치면 +30, 이어서 스치면 더 많이</div>
           <div>600m마다 새로운 동굴</div>
@@ -257,15 +257,15 @@
     if (dyingT <= 0 && (inv <= 0 || dash > 0 || Math.sin(t * 40) > -0.3)) { c.save(); c.translate(P.x, P.y); c.rotate(A.clamp(P.vy / 900, -0.5, 0.5)); if (dash > 0) { c.fillStyle = 'rgba(255,230,150,.5)'; c.beginPath(); c.moveTo(-14, -14); c.lineTo(-120, 0); c.lineTo(-14, 14); c.fill(); } c.fillStyle = '#e8623a'; c.beginPath(); c.ellipse(0, 0, 24, 10, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(-18, -2); c.lineTo(-30, -16); c.lineTo(-20, -15); c.lineTo(-8, -5); c.fill(); c.fillStyle = '#fff4dc'; c.beginPath(); c.ellipse(-2, 3, 13, 4, 0.1, 0, 7); c.fill(); c.fillStyle = '#4a7a98'; c.beginPath(); c.ellipse(5, -8, 7, 5, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.ellipse(26, 0, 2.5, 15 * Math.abs(Math.sin(t * 50)) + 3, 0, 0, 7); c.fill(); if (shield) { c.strokeStyle = 'rgba(220,242,255,.9)'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 32, 0, 7); c.stroke(); } c.restore(); }
     c.restore();
   }
-  function drawOver(c, t) {
+  function drawOver(c, t, d3) {
     var o = fx.offset(); c.save(); c.translate(o[0], o[1]);
     if (P && S.state === 'playing' && !started && dyingT <= 0) tutText(c, isTouch() ? '누르고 있으면 상승' : 'Space·↑ 누르고 있으면 상승', '떼면 내려가요', H / 2 - 130);
     if (P && dyingT <= 0 && dash > 0) { c.fillStyle = 'rgba(0,0,0,.35)'; A.rr(c, P.x - 34, P.y + 36, 68, 8, 4); c.fill(); c.fillStyle = '#ffd86a'; A.rr(c, P.x - 32, P.y + 38, 64 * dash / 2.4, 4, 2); c.fill(); }
     if (P && S.state === 'playing') { // 이번 동굴이 얼마나 남았는지
       var bw = Math.min(300, W - 200), bx = W / 2 - bw / 2, by = H - (W > H ? 16 : 26), k = ((dist + P.x) % ZL) / ZL; c.fillStyle = 'rgba(10,12,18,.45)'; A.rr(c, bx - 12, by - 20, bw + 24, 34, 14); c.fill(); c.fillStyle = 'rgba(255,255,255,.25)'; A.rr(c, bx, by + 2, bw, 5, 2.5); c.fill(); c.fillStyle = '#ffd86a'; A.rr(c, bx, by + 2, Math.max(5, bw * k), 5, 2.5); c.fill(); c.fillStyle = '#fff'; c.font = '700 13px "Pretendard Variable",system-ui'; c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillText(zoneName(zone), bx, by - 8); c.textAlign = 'right'; c.fillStyle = 'rgba(255,255,255,.75)'; c.fillText('다음 동굴 ' + Math.ceil((ZL - (dist + P.x) % ZL) / 10) + 'm', bx + bw, by - 8); }
-    fx.draw(c); c.restore(); fx.drawFlash(c, W, H);
+    if (!d3) fx.draw(c); c.restore(); if (!d3) fx.drawFlash(c, W, H);
   }
-  function render(c) { if (!(G3 && G3.draw(c, fx))) render2D(c); drawOver(c, S.time); }
+  function render(c) { var d3 = !!(G3 && G3.draw(c, fx)); if (!d3) render2D(c); drawOver(c, S.time, d3); }  // 3D일 때 fx는 G3.draw가 그림
   function state3() { return { ev: EV, state: S.state, W: W, H: H, P: P, PX: PX, SEG: SEG, ZL: ZL, walls: walls, wv: wv, obs: obs || [], gems: gems || [], items: items || [], dist: dist || 0, speed: speed || 300, hold: hold, zone: zone || 0, dash: dash || 0, inv: inv || 0, shield: !!shield, dying: dyingT || 0, started: started, best: bestM > 60 ? bestM * 10 + PX : -1 }; }
   var last = '';
   function hud() { var k = score + '|' + gemN; if (k === last) return; last = k; document.getElementById('hA').textContent = A.fmt(score); document.getElementById('hB').textContent = Math.floor(dist / 10) + 'm'; document.getElementById('hC').textContent = gemN; }

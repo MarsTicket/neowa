@@ -2,6 +2,10 @@
   'use strict';
   var A = Arcade, W = 540, H = 960;
   var fx = new A.FX();
+  // 3D 그림 (assets/arcade/3d/slide.js). 켜지지 않으면 아래 2D 그림으로 그대로 할 수 있음
+  var G3 = { draw: function () { return false; } }, ev = [];
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=4'; s.onload = function () { A.table3D('slide', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
+  function on3() { return !!G3.on; }
   var diff = +A.get('neowa_slide_diff', '0') || 0, land = false, N, CS, GX, GY, tiles, empty, moves, time, done, anim, cur;
   // 세로: 540×960 / 가로 화면: 720×720 정사각형 판 (점수판은 오른쪽 패널로)
   function layout() { N = 3 + sz(); if (land) { CS = Math.floor(660 / N); GX = (W - N * CS) / 2; GY = (H - N * CS) / 2; } else { CS = Math.floor(496 / N); GX = (W - N * CS) / 2; GY = A.ui.MID - N * CS / 2; } }
@@ -34,9 +38,11 @@
     var rnd = diff === DAILY ? seeded(+ymd() * 7 + (reset.re || 0)) : Math.random;
     var last = -1; for (var k = 0; k < 220 * N; k++) { var opts = nb(empty).filter(function (j) { return j !== last; }); var j = opts[Math.floor(rnd() * opts.length)]; last = empty; var t = tiles[j]; tiles[j] = 0; tiles[empty] = t; empty = j; }
     if (solved()) { reset.re = (reset.re || 0) + 1; return reset(); } reset.re = 0;
-    moves = 0; time = 0; done = 0; anim = {}; cur = empty; btCache = bestTime(); fx.clear(); hud();
+    moves = 0; time = 0; done = 0; anim = {}; cur = empty; btCache = bestTime(); ev.length = 0; ev.push({ k: 'new' }); fx.clear(); hud();
   }
   function nb(i) { var x = i % N, y = Math.floor(i / N), r = []; if (x > 0) r.push(i - 1); if (x < N - 1) r.push(i + 1); if (y > 0) r.push(i - N); if (y < N - 1) r.push(i + N); return r; }
+  // 제자리에 있는 조각 수
+  function rights() { var n = 0; tiles.forEach(function (v, i) { if (v && v === i + 1) n++; }); return n; }
   function tap(i) {
     if (done || S.state !== 'playing') return;
     var ex = empty % N, ey = Math.floor(empty / N), x = i % N, y = Math.floor(i / N);
@@ -44,10 +50,12 @@
     if (i === empty) return;
     // 같은 줄이면 한 번에 여러 칸 밀기
     var step = x === ex ? (y < ey ? -N : N) : (x < ex ? -1 : 1);
-    while (empty !== i) { swap(empty + step); moves++; }
+    var good0 = rights(), n = 0; while (empty !== i) { swap(empty + step); moves++; n++; }
+    var good = rights(); ev.push({ k: 'push', n: n, step: step }); tiles.forEach(function (v, k) { if (v && v === k + 1 && anim[v]) ev.push({ k: 'right', v: v, i: k }); });
+    if (good > good0) A.sfx('match', 0.9 + good / (N * N) * 0.6);
     tutDone();
     A.sfx('slide', 1.1); hud();
-    if (solved()) { done = 1.2; A.sfx('win'); for (var k = 0; k < 5; k++) fx.burst(A.rand(100, W - 100), A.rand(250, 700), A.pick(['#5ee7ff', '#ffd166', '#7dff9b']), 24, 360, 0.8, 4); }
+    if (solved()) { done = 2; A.sfx('win'); A.vibrate(80); ev.push({ k: 'win' }); if (!on3()) for (var k = 0; k < 5; k++) fx.burst(A.rand(100, W - 100), A.rand(250, 700), A.pick(['#d9a441', '#f4e3c0', '#a5683a']), 24, 360, 0.8, 4); }
   }
   // 기준 시간·이동 수(보통 실력)에서 기본 점수, 더 빠르고 적게 움직일수록 최대 4배까지
   // (예전 식은 4×4·5×5에서 몇 분만 지나도 최저점 50으로 떨어졌음)
@@ -55,52 +63,61 @@
   function timeKey() { return diff === DAILY ? 'neowa_slide_daily_' + ymd() : 'neowa_slide_time_' + diff; }
   function bestTime() { return parseFloat(A.get(timeKey(), '0')) || 0; }
   function update(dt) {
-    fx.update(dt); for (var k in anim) { anim[k].t += dt * 9; if (anim[k].t >= 1) delete anim[k]; }
-    if (done > 0) { done -= dt; if (done <= 0) { var key = timeKey(), b = bestTime(), nb = !b || time < b; if (nb) A.set(key, time.toFixed(1)); S.gameOver(score(), [['이동', String(moves)], ['시간', fmt(time)], [(diff === DAILY ? '오늘 최단' : '최단 시간') + (nb ? ' (신기록!)' : ''), fmt(nb ? time : b)]], { kick: diff === DAILY ? '오늘의 퍼즐 SOLVED!' : N + '×' + N + ' SOLVED!', win: true }); } return; }
+    fx.update(dt); if (!on3()) ev.length = 0; for (var k in anim) { anim[k].t += dt * 9; if (anim[k].t >= 1) delete anim[k]; }
+    if (done > 0) { done -= dt; if (done <= 0) { var key = timeKey(), b = bestTime(), nb = !b || time < b; if (nb) A.set(key, time.toFixed(1)); S.gameOver(score(), [['이동', String(moves)], ['시간', fmt(time)], [(diff === DAILY ? '오늘 최단' : '최단 시간') + (nb ? ' (신기록!)' : ''), fmt(nb ? time : b)]], { kick: diff === DAILY ? '오늘의 퍼즐 완성!' : N + '×' + N + ' 완성!', win: true }); } return; }
     time += dt; hud();
   }
   function fmt(s) { s = Math.floor(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
-  /* 그림: 나무 퍼즐 판과 나무 조각(제자리면 초록 빛 표시), 서재 배경 */
-  function tileSpr(cs, right) {
-    return A.sprite('sl' + cs + (right ? 'r' : ''), cs, cs, function (x) {
-      x.fillStyle = 'rgba(0,0,0,.45)'; A.rr(x, 5, 7, cs - 8, cs - 8, 12); x.fill();
-      var g = x.createLinearGradient(0, 0, cs, cs); g.addColorStop(0, right ? '#f0dcae' : '#e0bc84'); g.addColorStop(1, right ? '#c8a46a' : '#a8784a'); x.fillStyle = g; A.rr(x, 4, 4, cs - 8, cs - 8, 12); x.fill();
-      x.strokeStyle = 'rgba(120,70,30,.25)'; x.lineWidth = 1.2; for (var i = 0; i < 6; i++) { var yy = 10 + i * (cs - 20) / 5 + Math.random() * 4; x.beginPath(); x.moveTo(8, yy); x.bezierCurveTo(cs * 0.3, yy - 4, cs * 0.6, yy + 5, cs - 8, yy); x.stroke(); }
-      x.fillStyle = 'rgba(255,255,255,.35)'; A.rr(x, 8, 7, cs - 16, 4, 2); x.fill();
-      x.strokeStyle = right ? 'rgba(125,255,155,.9)' : 'rgba(90,50,20,.5)'; x.lineWidth = right ? 3 : 1.5; A.rr(x, 4, 4, cs - 8, cs - 8, 12); x.stroke();
+  // 3D 장면에 넘기는 상태
+  var V = { pic: pic };
+  function view() { V.key = [land, N, CS].join(); V.land = land; V.N = N; V.CS = CS; V.GX = GX; V.GY = GY; V.tiles = tiles; V.anim = anim; V.ev = ev; V.won = done > 0; V.no = numFont; return V; }
+  var numFont = '800 {}px "Pretendard Variable",system-ui';
+  /* 나무 상감 그림 (가로세로 1 x 1): 해 뜨는 산과 호수, 소나무. 조각마다 자기 자리만큼 잘라 씀 */
+  function pic(x) {
+    function r(c, a, b, w, h) { x.fillStyle = c; x.fillRect(a, b, w, h); }
+    function hill(c, pts) { x.fillStyle = c; x.beginPath(); x.moveTo(0, 1); pts.forEach(function (p) { x.lineTo(p[0], p[1]); }); x.lineTo(1, 1); x.closePath(); x.fill(); }
+    r('#efd4a0', 0, 0, 1, 1); r('#ecca90', 0, 0.16, 1, 0.12); r('#e8c083', 0, 0.28, 1, 0.3);
+    x.fillStyle = '#f8e6bd'; x.beginPath(); x.arc(0.68, 0.27, 0.15, 0, 7); x.fill(); x.fillStyle = '#f3b866'; x.beginPath(); x.arc(0.68, 0.27, 0.105, 0, 7); x.fill();
+    hill('#d8a868', [[0, 0.46], [0.17, 0.3], [0.32, 0.45], [0.46, 0.33], [0.62, 0.5], [0.82, 0.38], [1, 0.5]]); hill('#c68f52', [[0, 0.58], [0.24, 0.42], [0.42, 0.58], [0.6, 0.52], [0.78, 0.6], [1, 0.52]]);
+    r('#e9cb98', 0, 0.62, 1, 0.38); x.fillStyle = '#f5dcae'; [[0.55, 0.66, 0.28], [0.5, 0.71, 0.36], [0.6, 0.76, 0.2], [0.12, 0.7, 0.2], [0.42, 0.83, 0.24], [0.68, 0.9, 0.22]].forEach(function (q) { x.fillRect(q[0], q[1], q[2], 0.012); });
+    hill('#b87d45', [[0, 0.84], [0.2, 0.8], [0.4, 0.9], [0.62, 0.97], [1, 0.93]]);
+    [[0.13, 0.86, 0.34], [0.27, 0.9, 0.24], [0.9, 0.97, 0.26]].forEach(function (q) { x.fillStyle = '#a56d3a'; x.fillRect(q[0] - 0.01, q[1] - 0.05, 0.02, 0.07); for (var k = 0; k < 4; k++) { var w = q[2] * (0.32 - k * 0.06), y = q[1] - 0.04 - k * q[2] * 0.2; x.beginPath(); x.moveTo(q[0] - w, y); x.lineTo(q[0], y - q[2] * 0.32); x.lineTo(q[0] + w, y); x.fill(); } });
+  }
+  function tileSpr(cs, v, right) {
+    return A.sprite('sl3' + N + '_' + cs + '_' + v + (right ? 'r' : ''), cs, cs, function (x) {
+      x.fillStyle = 'rgba(30,14,4,.45)'; A.rr(x, 5, 7, cs - 8, cs - 8, 12); x.fill(); x.save(); A.rr(x, 3, 3, cs - 6, cs - 6, 12); x.clip(); x.save(); x.scale(cs * N, cs * N); x.translate(-((v - 1) % N) / N, -Math.floor((v - 1) / N) / N); pic(x); x.restore(); x.restore();
+      x.strokeStyle = right ? '#d9a02e' : 'rgba(90,50,20,.5)'; x.lineWidth = right ? 5 : 2; A.rr(x, 4, 4, cs - 8, cs - 8, 11); x.stroke(); numberOn(x, v, cs / 2, cs / 2, cs);
     });
   }
-  // 화면 크기(세로/가로)별로 따로 그림
-  function sbgSpr() { return A.sprite('slbg' + W + 'x' + H, W, H, function (x) {
-    var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1a1208'); g.addColorStop(1, '#0a0704'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-    for (var i = 0; i < 40; i++) { x.strokeStyle = 'rgba(255,200,140,.03)'; x.lineWidth = 2; x.beginPath(); x.moveTo(0, i * 26); x.bezierCurveTo(W * 0.3, i * 26 - 8, W * 0.6, i * 26 + 10, W, i * 26); x.stroke(); }
-    var r = x.createRadialGradient(W / 2, 200, 0, W / 2, 200, 500); r.addColorStop(0, 'rgba(255,200,120,.15)'); r.addColorStop(1, 'rgba(255,200,120,0)'); x.fillStyle = r; x.fillRect(0, 0, W, H);
-  }); }
+  function numberOn(x, v, cx, cy, cs) { x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = numFont.replace('{}', Math.round(cs * 0.44)); x.lineJoin = 'round'; x.strokeStyle = 'rgba(255,246,224,.9)'; x.lineWidth = cs * 0.06; x.strokeText(v, cx, cy + cs * 0.02); x.fillStyle = '#4a2208'; x.fillText(v, cx, cy + cs * 0.02); }
+  V.numberOn = numberOn;
   function render(c) {
-    var o = fx.offset();
-    c.save(); c.translate(o[0], o[1]);
-    c.drawImage(sbgSpr(), -10, -10, W + 20, H + 20);
     if (!tiles) { layout(); tiles = []; for (var i = 1; i < N * N; i++) tiles.push(i); tiles.push(0); anim = {}; }
-    c.fillStyle = 'rgba(0,0,0,.5)'; A.rr(c, GX - 12, GY - 8, N * CS + 26, N * CS + 26, 20); c.fill();
-    var fg = c.createLinearGradient(0, GY - 14, 0, GY + N * CS + 14); fg.addColorStop(0, '#6a4020'); fg.addColorStop(1, '#3a2010'); c.fillStyle = fg; A.rr(c, GX - 14, GY - 14, N * CS + 28, N * CS + 28, 20); c.fill();
-    c.fillStyle = '#20130a'; A.rr(c, GX - 4, GY - 4, N * CS + 8, N * CS + 8, 12); c.fill();
-    c.textAlign = 'center'; c.textBaseline = 'middle';
+    if (G3.draw(c, fx)) { ui(c); return; }
+    var o = fx.offset(), L = N * CS;
+    c.save(); c.translate(o[0], o[1]);
+    c.fillStyle = '#5f7a72'; c.fillRect(-10, -10, W + 20, H + 20); c.fillStyle = 'rgba(255,255,255,.05)'; for (var w = 0; w < H; w += 24) c.fillRect(-10, w, W + 20, 10);
+    c.fillStyle = 'rgba(20,10,4,.4)'; A.rr(c, GX - 14, GY - 6, L + 32, L + 32, 20); c.fill(); c.fillStyle = '#7a4524'; A.rr(c, GX - 15, GY - 15, L + 30, L + 30, 20); c.fill(); c.fillStyle = '#3a1f0e'; A.rr(c, GX - 3, GY - 3, L + 6, L + 6, 10); c.fill();
     var cs = Math.round(CS);
     tiles.forEach(function (v, i) {
       if (!v) return; var x = i % N, y = Math.floor(i / N), a = anim[v];
       if (a) { var fx0 = a.from % N, fy0 = Math.floor(a.from / N), e = 1 - Math.pow(1 - a.t, 3); x = A.lerp(fx0, x, e); y = A.lerp(fy0, y, e); }
-      var px = GX + x * CS, py = GY + y * CS, right = v === i + 1;
-      c.drawImage(tileSpr(cs, right), px, py, CS, CS);
-      c.font = '700 ' + Math.round(CS * 0.42) + 'px "Chakra Petch",system-ui';
-      c.fillStyle = 'rgba(255,240,210,.5)'; c.fillText(String(v), px + CS / 2 + 1, py + CS / 2 + 3);
-      c.fillStyle = right ? '#1e5a2a' : '#4a2a10'; c.fillText(String(v), px + CS / 2, py + CS / 2 + 1);
+      c.drawImage(tileSpr(cs, v, v === i + 1), GX + x * CS, GY + y * CS, CS, CS);
     });
-    if (cur != null && kbd && S.state === 'playing') { c.strokeStyle = '#ffd166'; c.lineWidth = 3; A.rr(c, GX + (empty % N) * CS + 4, GY + Math.floor(empty / N) * CS + 4, CS - 8, CS - 8, 14); c.stroke(); }
+    fx.draw(c); c.restore(); fx.drawFlash(c, W, H); ui(c);
+  }
+  // 표시와 글자: 2D와 3D 위에 똑같이 그림
+  function ui(c) {
+    if (!land && A.topShade && S.state !== 'ready') A.topShade(c, W, '20,28,24');
+    if (cur != null && kbd && S.state === 'playing') { c.strokeStyle = '#ffd98a'; c.lineWidth = 4; A.rr(c, GX + (empty % N) * CS + 6, GY + Math.floor(empty / N) * CS + 6, CS - 12, CS - 12, 14); c.stroke(); }
+    if (!land && S.state !== 'ready' && empty != null) { // 제자리 조각 수
+      var n = rights(), m = N * N - 1, y = GY + N * CS + 56; c.fillStyle = 'rgba(40,24,12,.86)'; A.rr(c, W / 2 - 150, y - 26, 300, 52, 20); c.fill(); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = '#ffe2a8'; c.font = '700 17px "Pretendard Variable",system-ui'; c.fillText('제자리 ' + n + '/' + m, W / 2 - 130, y - 5); c.textAlign = 'right'; c.fillStyle = 'rgba(255,248,234,.8)'; c.font = '600 14px "Pretendard Variable",system-ui'; c.fillText('같은 줄은 한 번에 밀려요', W / 2 + 130, y - 5);
+      c.fillStyle = 'rgba(255,255,255,.2)'; A.rr(c, W / 2 - 130, y + 10, 260, 6, 3); c.fill(); c.fillStyle = '#e7b04a'; if (n) { A.rr(c, W / 2 - 130, y + 10, Math.max(6, 260 * n / m), 6, 3); c.fill(); }
+    }
     if (tut && tiles && empty != null) { var tn = nb(empty)[0], tx = GX + (tn % N + 0.5) * CS, ty = GY + (Math.floor(tn / N) + 0.5) * CS; drawTut(c, tx, ty, isTouch() ? '빈칸 옆 조각을 탭하면 밀려요' : '방향키나 클릭으로 조각을 빈칸으로', ty > H / 2); }
-    fx.draw(c); c.restore(); fx.drawFlash(c, W, H);
   }
   var kbd = false, btCache = 0;
-  function hud() { document.getElementById('hA').textContent = A.fmt(score()); document.getElementById('hB').textContent = moves; document.getElementById('hC').textContent = fmt(time); var bt = btCache; document.getElementById('hMult').textContent = (diff === DAILY ? '오늘의 퍼즐 ' : '') + N + '×' + N + (bt ? ' · 최단 ' + fmt(bt) : ''); }
+  function hud() { document.getElementById('hA').textContent = A.fmt(score()); document.getElementById('hB').textContent = moves; document.getElementById('hC').textContent = fmt(time); var bt = btCache; document.getElementById('hMult').textContent = (diff === DAILY ? '오늘의 퍼즐 ' : '') + N + '×' + N + (bt ? ' · 최단 ' + fmt(bt) : '') + (land && tiles ? ' · 제자리 ' + rights() + '/' + (N * N - 1) : ''); }
   document.getElementById('stage').addEventListener('pointerdown', function (e) { if (S.state !== 'playing') return; kbd = false; var p = S.toLocal(e), x = Math.floor((p.x - GX) / CS), y = Math.floor((p.y - GY) / CS); if (x >= 0 && y >= 0 && x < N && y < N) tap(y * N + x); });
   var dbtns = document.querySelectorAll('[data-diff]');
   function paint() { dbtns.forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-diff') === diff); }); }
@@ -116,7 +133,7 @@
     new MutationObserver(sync).observe(hudEl, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['style'] });
     sync();
   }
-  var S = new A.Shell({ id: 'slide', W: W, H: H, land: [720, 720], onResize: geo, reset: reset, update: update, idle: function (dt) { fx.update(dt); }, render: render,
+  var S = new A.Shell({ id: 'slide', W: W, H: H, land: [800, 720], bloom: 0, onResize: geo, reset: reset, update: update, idle: function (dt) { fx.update(dt); }, render: render,
     keydown: function (e) { kbd = true; var k = e.key, ex = empty % N, ey = Math.floor(empty / N);
       // 방향키: 그 방향의 조각이 빈칸으로 들어옴
       if ((k === 'ArrowLeft' || k === 'a') && ex < N - 1) tap(empty + 1); if ((k === 'ArrowRight' || k === 'd') && ex > 0) tap(empty - 1);

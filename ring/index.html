@@ -6,9 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#05060c">
 <title>타이밍 링 · 너와 아케이드</title>
-<meta name="description" content="설치 없이 바로 하는 타이밍 게임. 돌아가는 바늘이 목표 구간에 들어오는 순간 탭하세요. 맞힐수록 빨라집니다.">
+<meta name="description" content="설치 없이 바로 하는 한 번 누르기 게임. 뻐꾸기 시계의 바늘이 초록 구간에 들어오는 순간 탭하세요. 열 번 맞힐 때마다 한 시간이 흐르고 새 재미가 열립니다.">
 <meta property="og:title" content="타이밍 링 · 너와 아케이드">
-<meta property="og:description" content="딱 한 번의 탭. 바늘이 구간에 들어오는 순간을 잡아라.">
+<meta property="og:description" content="뻐꾹! 바늘이 구간에 들어오는 순간, 딱 한 번의 탭.">
 <meta property="og:image" content="https://neowa.kr/assets/ring-card.jpg">
 <link rel="icon" href="../assets/favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="../assets/arcade/arcade.css?v=10">
-<style>:root{--accent:#ff9ecf;--accent-ink:#2a0517;--ar:255,158,207}</style>
+<style>:root{--accent:#ffc24a;--accent-ink:#3a2206;--ar:255,194,74}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-T386KYRRLK"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-T386KYRRLK');</script>
 </head>
@@ -43,11 +43,12 @@
       </div>
       <div class="g-card"><h3>RULES</h3>
         <div class="g-keys">
-          <div>구간 밖에서 탭하면 끝</div>
-          <div>구간을 그냥 지나쳐도 끝</div>
-          <div>맞힐 때마다 빨라지고 방향이 바뀜</div>
-          <div>노란 정중앙 연속 = 보너스 UP</div>
-          <div>30히트부터 구간이 움직임</div>
+          <div>초록 구간에서 누르면 성공, 가운데 금빛은 완벽</div>
+          <div>빈 곳을 누르거나 구간을 지나치면 추가 하나 떨어지고, 셋 다 떨어지면 끝</div>
+          <div>열 번 맞힐 때마다 한 시간: 이어 맞히기, 먹구름, 움직이는 구간이 차례로 나와요</div>
+          <div>먹구름은 누르지 말고 그냥 지나가세요</div>
+          <div>완벽 일곱 번이면 황금 태엽: 7초 동안 점수 2배, 실수해도 괜찮아요</div>
+          <div>3시와 5시, 그 뒤로는 네 시간마다 추 하나를 되찾아요</div>
         </div>
       </div>
     </aside>
@@ -57,17 +58,17 @@
       <div class="g-hud">
         <div class="h-box"><span class="h-lb">SCORE</span><span class="h-v" id="hA">0</span><span class="h-mult" id="hMult"></span></div>
         <div class="h-box c"><span class="h-lb">HIT</span><span class="h-v sm" id="hB">0</span></div>
-        <div class="h-box r"><span class="h-lb">SPEED</span><span class="h-v sm" id="hC">1.0</span></div>
+        <div class="h-box r"><span class="h-lb">TIME</span><span class="h-v sm" id="hC">1시</span></div>
       </div>
       <div class="g-banner" id="banner"></div>
 
       <section class="g-ov" id="ovStart" aria-label="시작 화면">
         <p class="ov-kick">NEOWA ARCADE · 11</p>
         <h1 class="ov-title">타이밍 링</h1>
-        <p class="ov-desc">바늘이 분홍 구간 안에 있을 때 탭하세요. 노란 정중앙을 연속으로 맞히면 보너스가 커져요. 빗나가면 끝!</p>
+        <p class="ov-desc">뻐꾸기 시계의 바늘이 초록 구간에 올 때 탭하세요. 가운데 금빛을 맞히면 완벽, 일곱 번 모으면 황금 태엽이 돌아갑니다.</p>
         <div class="ov-ctrl">
           <span><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/></svg>탭 한 번</span>
-          <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 9 9H2l6 4.5L5.5 21 12 16.5 18.5 21 16 13.5 22 9h-7z"/></svg>정중앙 = 보너스</span>
+          <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 9 9H2l6 4.5L5.5 21 12 16.5 18.5 21 16 13.5 22 9h-7z"/></svg>가운데 금빛 = 완벽</span>
         </div>
         <details class="ov-keys" data-nostart>
           <summary>조작법 · 규칙 보기</summary>
@@ -80,11 +81,12 @@
             </div>
             <h4>RULES</h4>
             <div class="g-keys">
-              <div>구간 밖에서 탭하면 끝</div>
-          <div>구간을 그냥 지나쳐도 끝</div>
-          <div>맞힐 때마다 빨라지고 방향이 바뀜</div>
-          <div>노란 정중앙 연속 = 보너스 UP</div>
-          <div>30히트부터 구간이 움직임</div>
+              <div>초록 구간에서 누르면 성공, 가운데 금빛은 완벽</div>
+          <div>빈 곳을 누르거나 구간을 지나치면 추가 하나 떨어지고, 셋 다 떨어지면 끝</div>
+          <div>열 번 맞힐 때마다 한 시간: 이어 맞히기, 먹구름, 움직이는 구간이 차례로 나와요</div>
+          <div>먹구름은 누르지 말고 그냥 지나가세요</div>
+          <div>완벽 일곱 번이면 황금 태엽: 7초 동안 점수 2배, 실수해도 괜찮아요</div>
+          <div>3시와 5시, 그 뒤로는 네 시간마다 추 하나를 되찾아요</div>
             </div>
           </div>
         </details>
@@ -133,168 +135,117 @@
 
 <script src="../assets/arcade/arcade.js?v=8"></script>
 <script>
+/* 타이밍 링 = 뻐꾸기 시계 태엽 감기. 한 번 누르기로만 하는 게임
+   - 바늘 앞쪽에 목표 구간이 차례로 놓임(z.d = 바늘 진행 방향으로 남은 각도). 다 맞히면 바늘이 되돌아감
+   - 10번 맞힐 때마다 한 시간이 흐르고 새 요소가 늘어남: 2시 이어 맞히기, 3시 먹구름, 4시 움직이는 구간, 6시 출렁이는 바늘
+   - 3D는 assets/arcade/3d/ring.js, 못 쓰면 아래 render2D */
 (function () {
   'use strict';
-  var A = Arcade, W = 540, H = 960, CX = W / 2, CY = 500, R = 190, TY = 810, zdrift = 0;
-  // 가로 화면은 정사각형 판(720x720)에 링을 크게
-  function geo(sh) { landStats(sh); W = sh.W; H = sh.H; if (sh.land) { CX = W / 2; CY = H / 2; R = 250; TY = 44; } else { CX = W / 2; CY = 500; R = 190; TY = 810; } }
-  var fx = new A.FX();
-  var ang, dir, spd, zone, zoneW, hits, score, dyingT, passed, perfect, pulse, chain, bestChain;
-  function newZone() {
-    // 구간 폭: 점점 좁아지지만, 바늘이 구간을 지나는 시간이 0.1초 밑으로는 안 내려가게 (사람이 반응할 수 있는 한계)
-    zoneW = Math.max(spd * 0.1, 0.75 - hits * 0.022);
-    var away = A.rand(1.2, Math.PI * 2 - 1.2); zone = (ang + dir * away + Math.PI * 4) % (Math.PI * 2);
-    passed = false;
-    // 30히트부터 구간이 천천히 움직임 (방향은 무작위)
-    zdrift = hits >= 30 ? (Math.random() < 0.5 ? -1 : 1) * Math.min(0.6, 0.25 + (hits - 30) * 0.01) : 0;
+  var A = Arcade, W = 540, H = 960, CX = 270, CY = 476, R = 190, TY = 800, PI = Math.PI, G3 = null, EV = [];
+  function geo(sh) { landStats(sh); W = sh.W; H = sh.H; if (sh.land) { CX = 360; CY = 372; R = 216; TY = 676; } else { CX = 270; CY = 476; R = 190; TY = 800; } }
+  function ev(t, o) { if (!(G3 && G3.on)) return; o = o || {}; o.t = t; if (EV.length > 60) EV.shift(); EV.push(o); }
+  var fx = new A.FX(), ang = -PI / 2, dir = 1, spd = 2, zones = [], hits = 0, score = 0, perfect = 0, chain = 0, bestChain = 0, lives = 3, gauge = 0, gold = 0, hour = 1, stun = 0, dying = 0, wob = 0, wobT = 0, pulse = 0, roundN = 0, early = 0, cuckoo = 0;
+  var GMAX = 7, SCALE = [1, 1.122, 1.26, 1.498, 1.682, 2], HNEW = { 2: '두 번 이어 맞혀요', 3: '먹구름은 누르지 말고 지나가요', 4: '구간이 움직여요', 5: '세 번 잇기도 나와요', 6: '바늘이 출렁여요' };
+  function reset() { ang = -PI / 2; dir = 1; hits = score = perfect = chain = bestChain = gauge = gold = stun = dying = pulse = roundN = early = cuckoo = 0; lives = 3; hour = 1; spd = 2; fx.clear(); ev('reset'); newRound(); hud(); }
+  function newRound() {
+    var lv = hour, r = Math.random(), n = lv < 2 ? 1 : lv >= 5 && r > 0.82 ? 3 : r < 0.46 ? 1 : 2, trap = lv >= 3 && Math.random() < Math.min(0.55, 0.3 + lv * 0.03), dr = lv >= 4 && Math.random() < 0.45 ? (Math.random() < 0.5 ? -1 : 1) * Math.min(0.62, 0.2 + lv * 0.045) : 0, w, d, g, i;
+    spd = Math.min(5.6, 2 + hits * 0.034); wob = lv >= 6 && Math.random() < 0.4 ? 0.42 : 0; wobT = 0;
+    // 구간을 지나는 시간: 0.15초에서 시작해 천천히 0.07초까지(사람이 맞힐 수 있는 한계)
+    var pass = Math.max(0.07, 0.15 - hits * 0.0004); w = Math.max(spd * pass, 0.78 - hits * 0.006) * (gold > 0 ? 1.4 : 1); if (n > 1) w = Math.max(spd * pass, w * 0.86);
+    zones = []; g = Math.max(0.28, spd * 0.17); d = n === 1 && !trap ? A.rand(1.15, 4.3) : A.rand(1.1, 1.7);
+    var ti = trap ? A.irand ? A.irand(0, n - 1) : Math.floor(Math.random() * n) : -1;
+    for (i = 0; i < n; i++) {
+      if (i === ti) { zones.push({ d: d, w: 0.46, bad: true, k: 0, dr: dr, t: 0 }); d += 0.23 + g + w / 2; }
+      zones.push({ d: d, w: w, bad: false, k: i, dr: dr, t: 0 }); d += w / 2 + g + A.rand(0, 0.5) + (i + 1 === ti ? 0.23 : w / 2);
+    }
+    if (dr) { var last = zones[zones.length - 1]; if (last.d + last.w > 5) zones.forEach(function (z) { z.dr = 0; }); }
+    ev('round');
   }
-  function reset() { ang = -Math.PI / 2; dir = 1; spd = 2.2; hits = 0; score = 0; dyingT = 0; perfect = 0; pulse = 0; chain = 0; bestChain = 0; newZone(); fx.clear(); hud(); }
-  function diff(a, b) { var d = (a - b) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; }
+  function zang(z) { return ang + dir * z.d; }
+  function heal() { if (lives < 3) { lives++; ev('heal', { n: lives }); fx.text(CX, CY + R * 0.7, '추 하나 다시!', '#c8ffb0', 22); } }
   function tap() {
-    if (S.state !== 'playing' || dyingT > 0) return;
-    var d = Math.abs(diff(ang, zone));
-    if (d <= zoneW / 2) {
-      hits++; tutDone(); var acc = 1 - d / (zoneW / 2), pts = 10 + Math.round(acc * 20);
-      if (acc > 0.8) {
-        // 연속 퍼펙트: 2연속부터 +10씩 (최대 +50)
-        chain++; bestChain = Math.max(bestChain, chain); pts += 20 + Math.min(50, (chain - 1) * 10); perfect++;
-        fx.text(CX, CY - 40, (chain > 1 ? 'PERFECT ×' + chain + ' +' : 'PERFECT +') + pts, '#ffd166', 26); A.sfx('gold', 1 + Math.min(chain, 6) * 0.05);
-      } else { chain = 0; fx.text(CX, CY - 40, '+' + pts, '#fff', 22); A.sfx('right', 1 + Math.min(hits, 20) * 0.03); }
-      score += pts; dir *= -1; spd = Math.min(5.4, 2.2 + hits * 0.1);
-      var nx = CX + Math.cos(ang) * R, ny = CY + Math.sin(ang) * R;
-      fx.burst(nx, ny, '#ff9ecf', 18, 260, 0.5, 3); fx.ring(CX, CY, '#ff9ecf', R * 1.3, 0.4); fx.shake(3, 0.1); A.vibrate(15); pulse = 1;
-      if (hits % 10 === 0) { S.banner(hits + ' HIT', hits === 30 ? '이제 구간이 움직여요!' : '더 빠르게'); A.sfx('level'); }
-      newZone();
-    } else lose();
+    if (S.state !== 'playing' || dying > 0 || stun > 0) return;
+    var i, z, hit = null, bad = null;
+    for (i = 0; i < zones.length; i++) { z = zones[i]; if (z.done || Math.abs(z.d) > z.w / 2) continue; if (z.bad) bad = z; else { hit = z; break; } }
+    if (!hit) { if (gold > 0) { ev('blank', { a: ang }); A.sfx('tick'); return; } lose(bad ? '먹구름!' : '빗나감'); return; }
+    var acc = Math.abs(hit.d) / (hit.w / 2), p = acc <= 0.34, m = gold > 0 ? 2 : 1, pts, nx = CX + Math.cos(ang) * R, ny = CY + Math.sin(ang) * R;
+    hit.done = true; hits++; tutDone(); pulse = 1; A.vibrate(p ? 22 : 12);
+    if (p) { chain++; perfect++; bestChain = Math.max(bestChain, chain); pts = 30 + Math.min(50, (chain - 1) * 5); if (gold <= 0) gauge++; A.sfx('gold', SCALE[Math.min(5, (chain - 1) % 6)]); } else { chain = 0; pts = 10; A.sfx('right', SCALE[Math.min(5, roundN % 6)]); }
+    roundN++; pts *= m; score += pts; early = 0;
+    fx.text(nx + (CX - nx) * 0.34, ny + (CY - ny) * 0.34, (p ? (chain > 1 ? '완벽 ×' + chain + ' ' : '완벽 ') : '') + '+' + pts, p ? '#ffe28a' : '#ffffff', p ? 25 : 21);
+    ev('hit', { a: ang, p: p, c: chain, k: hit.k }); if (p) { S.slow && S.slow(0.35, 0.05); fx.shake(4, 0.12); }
+    if (gauge >= GMAX && gold <= 0) { gauge = 0; gold = 7; S.banner('황금 태엽', '7초 동안 점수 2배, 실수해도 괜찮아요'); A.sfx('power'); ev('gold'); }
+    if (hits % 10 === 0) nextHour();
+    if (!zones.some(function (q) { return !q.bad && !q.done; })) { var n = zones.filter(function (q) { return !q.bad; }).length; if (n > 1) { score += n * 15 * m; fx.text(CX, CY - R * 0.36, n + '번 잇기 +' + n * 15 * m, '#bfe8ff', 22); } dir *= -1; newRound(); }
     hud();
   }
-  function lose() {
-    dyingT = 1; fx.shake(10, 0.4); fx.flashIt('#ff2244', 0.5); A.sfx('hurt'); A.vibrate(150);
-    fx.burst(CX + Math.cos(ang) * R, CY + Math.sin(ang) * R, '#ff4d6d', 30, 320, 0.7, 4);
+  function clock() { var d = Math.floor((hour - 1) / 12); return (d ? (d + 1) + '일째 ' : '') + ((hour - 1) % 12 + 1) + '시'; }
+  function nextHour() {
+    hour++; var b = 50 * Math.min(hour, 12); score += b; cuckoo = 2.4; S.banner(clock(), HNEW[hour] || (lives < 3 && hour % 4 === 1 ? '추 하나를 되찾아요' : '조금 더 빠르게')); A.sfx('level'); [0.25, 0.55].forEach(function (t, k) { setTimeout(function () { if (S.state === 'playing') A.sfx('right', k ? 1 : 1.26); }, t * 1000); });
+    if (hour < 7 ? hour % 2 : hour % 4 === 1) heal(); ev('hour', { h: hour }); fx.text(CX, CY - R * 1.2, '뻐꾹! +' + b, '#fff2b8', 24);
+  }
+  function lose(why) {
+    chain = 0; lives--; fx.shake(9, 0.3); fx.flashIt('#ff7a5a', 0.28); A.sfx('hurt'); A.vibrate(110); ev('miss', { a: ang, n: lives });
+    fx.text(CX, CY - R * 0.36, why, '#ffd0c0', 26);
+    if (lives <= 0) { dying = 1.3; ev('over'); } else stun = 0.75; hud();
   }
   function update(dt) {
-    fx.update(dt); if (pulse > 0) pulse -= dt * 3;
-    if (dyingT > 0) { dyingT -= dt; if (dyingT <= 0) S.gameOver(score, [['명중', String(hits)], ['최다 연속 퍼펙트', String(bestChain)], vsBest(score)]); return; }
-    // 진행 방향 기준 거리: 음수 = 구간에 다가가는 중, 양수 = 지나감
-    if (zdrift) zone = (zone + zdrift * dt + Math.PI * 4) % (Math.PI * 2);
-    var before = diff(ang, zone) * dir; ang = (ang + dir * spd * dt + Math.PI * 4) % (Math.PI * 2); var after = diff(ang, zone) * dir;
-    // 구간을 그냥 지나쳤는지 (한 프레임에 구간을 통째로 건너뛰어도 잡아냄)
-    if (!passed && before <= zoneW / 2 && before > -Math.PI / 2 && after > zoneW / 2) { passed = true; lose(); }
+    fx.update(dt); if (pulse > 0) pulse -= dt * 3; if (cuckoo > 0) cuckoo -= dt;
+    if (dying > 0) { dying -= dt; if (dying <= 0) S.gameOver(score, [['시각', clock()], ['명중', String(hits)], ['최다 연속 완벽', String(bestChain)], vsBest(score)]); return; }
+    if (stun > 0) { stun -= dt; if (stun <= 0) newRound(); return; }
+    if (gold > 0) { gold -= dt; if (gold <= 0) { gold = 0; ev('goldEnd'); A.sfx('tick'); } }
+    wobT += dt; var mv = spd * dt * (wob ? 1 + wob * Math.sin(wobT * 6) : 1), i, z, miss = false; ang = (ang + dir * mv) % (PI * 2);
+    for (i = 0; i < zones.length; i++) {
+      z = zones[i]; z.t += dt; z.d += z.dr * dt - mv; if (z.done) continue;
+      if (z.d < -z.w / 2) { z.done = true; if (z.bad) { score += 5; ev('pass', { a: ang }); } else miss = true; }
+    }
+    if (miss) { if (gold > 0) { chain = 0; if (!zones.some(function (q) { return !q.bad && !q.done; })) newRound(); } else lose('지나쳤어요'); }
   }
-  /* 그림: 별빛 배경(방사 질감 + 궤도 링 장식), 금속 다이얼(눈금), 빛나는 목표 구간(번짐은 미리 그린 점으로), 네온 바늘 */
-  function bgSpr() {
-    return A.sprite('rgbg' + W + 'x' + H, W, H, function (x) {
-      var g = x.createRadialGradient(CX, CY, 0, CX, CY, 700); g.addColorStop(0, '#3a1030'); g.addColorStop(0.5, '#160818'); g.addColorStop(1, '#05020a'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-      // 은은한 방사 질감: 중심에서 퍼지는 옅은 빛살
-      var i, a;
-      for (i = 0; i < 24; i++) {
-        a = i / 24 * Math.PI * 2;
-        x.strokeStyle = i % 2 ? 'rgba(255,158,207,.012)' : 'rgba(255,158,207,.028)'; x.lineWidth = 26;
-        x.beginPath(); x.moveTo(CX + Math.cos(a) * R * 0.8, CY + Math.sin(a) * R * 0.8); x.lineTo(CX + Math.cos(a) * 760, CY + Math.sin(a) * 760); x.stroke();
-      }
-      for (i = 0; i < 120; i++) { x.globalAlpha = Math.random() * 0.7; x.fillStyle = Math.random() < 0.3 ? '#ffc8e8' : '#fff'; x.fillRect(Math.random() * W, Math.random() * H, 1.3, 1.3); }
-      x.globalAlpha = 1;
-      // 작은 궤도 링 장식: 링 위를 도는 위성 점
-      for (i = 0; i < 4; i++) {
-        x.strokeStyle = 'rgba(255,158,207,' + (0.08 - i * 0.015) + ')'; x.lineWidth = 1; x.beginPath(); x.arc(CX, CY, R + 70 + i * 50, 0, 7); x.stroke();
-        a = 0.7 + i * 1.3;
-        x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.arc(CX + Math.cos(a) * (R + 70 + i * 50), CY + Math.sin(a) * (R + 70 + i * 50), 2.2, 0, 7); x.fill();
-      }
-      // 가장 안쪽 궤도 위 작은 위성: 고리가 있는 점
-      a = 2.4; var sx = CX + Math.cos(a) * (R + 70), sy = CY + Math.sin(a) * (R + 70);
-      x.fillStyle = 'rgba(255,255,255,.8)'; x.beginPath(); x.arc(sx, sy, 3, 0, 7); x.fill();
-      x.strokeStyle = 'rgba(255,255,255,.3)'; x.lineWidth = 1; x.beginPath(); x.arc(sx, sy, 7, 0, 7); x.stroke();
-    });
-  }
-  function dialSpr() {
-    return A.sprite('rgdial' + R, R * 2 + 90, R * 2 + 90, function (x) {
-      var m = R + 45; x.translate(m, m);
-      x.fillStyle = 'rgba(0,0,0,.45)'; x.beginPath(); x.arc(4, 8, R + 26, 0, 7); x.fill();
-      var g = x.createLinearGradient(-R, -R, R, R); g.addColorStop(0, '#6a5a78'); g.addColorStop(0.5, '#2a2034'); g.addColorStop(1, '#14101c');
-      x.fillStyle = g; x.beginPath(); x.arc(0, 0, R + 24, 0, 7); x.arc(0, 0, R - 24, 0, 7, true); x.fill();
-      // 금속 테두리 질감: 동심원 브러시 결
-      var r, k;
-      for (r = R - 23; r <= R + 23; r += 3) {
-        x.strokeStyle = (Math.round(r) % 6 === 0) ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.06)'; x.lineWidth = 1;
-        x.beginPath(); x.arc(0, 0, r, 0, 7); x.stroke();
-      }
-      // 금속 테두리 가장자리: 바깥 밝은 선, 안쪽 어두운 선
-      x.strokeStyle = 'rgba(255,255,255,.18)'; x.lineWidth = 1.5; x.beginPath(); x.arc(0, 0, R + 24, 0, 7); x.stroke();
-      x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 1.5; x.beginPath(); x.arc(0, 0, R - 24, 0, 7); x.stroke();
-      // 리벳 4개 (대각선, 밴드 가운데)
-      for (k = 0; k < 4; k++) {
-        var ra = Math.PI / 4 + k * Math.PI / 2, rx = Math.cos(ra) * R, ry = Math.sin(ra) * R;
-        x.fillStyle = '#3a3244'; x.beginPath(); x.arc(rx, ry, 4.5, 0, 7); x.fill();
-        x.fillStyle = 'rgba(255,255,255,.4)'; x.beginPath(); x.arc(rx - 1.5, ry - 1.5, 1.8, 0, 7); x.fill();
-        x.fillStyle = 'rgba(0,0,0,.5)'; x.beginPath(); x.arc(rx, ry, 1.4, 0, 7); x.fill();
-      }
-      x.strokeStyle = 'rgba(255,255,255,.25)'; x.lineWidth = 2; x.beginPath(); x.arc(0, 0, R + 23, Math.PI * 1.05, Math.PI * 1.7); x.stroke();
-      x.fillStyle = '#0c0812'; x.beginPath(); x.arc(0, 0, R + 17, 0, 7); x.arc(0, 0, R - 17, 0, 7, true); x.fill();
-      for (var i = 0; i < 60; i++) { var a = i / 60 * Math.PI * 2, l = i % 5 ? 6 : 12; x.strokeStyle = i % 5 ? 'rgba(255,255,255,.25)' : 'rgba(255,255,255,.6)'; x.lineWidth = i % 5 ? 1 : 2; x.beginPath(); x.moveTo(Math.cos(a) * (R - 24 - 2), Math.sin(a) * (R - 24 - 2)); x.lineTo(Math.cos(a) * (R - 24 - 2 - l), Math.sin(a) * (R - 24 - 2 - l)); x.stroke(); }
-      // 유리 광택: 안쪽 원 안에 대각선 빛 + 아래쪽 옅은 반사
-      x.save();
-      x.beginPath(); x.arc(0, 0, R - 17, 0, 7); x.clip();
-      x.translate(-R * 0.35, -R * 0.48); x.rotate(-0.6);
-      var gg = x.createLinearGradient(0, -R * 0.3, 0, R * 0.3); gg.addColorStop(0, 'rgba(255,255,255,.14)'); gg.addColorStop(1, 'rgba(255,255,255,0)');
-      x.fillStyle = gg; x.beginPath(); x.ellipse(0, 0, R * 0.55, R * 0.28, 0, 0, 7); x.fill();
-      x.restore();
-      x.strokeStyle = 'rgba(255,255,255,.05)'; x.lineWidth = 10; x.beginPath(); x.arc(0, 0, R - 30, Math.PI * 0.25, Math.PI * 0.75); x.stroke();
-      var ig = x.createRadialGradient(0, 0, 0, 0, 0, R - 40); ig.addColorStop(0, 'rgba(255,158,207,.12)'); ig.addColorStop(1, 'rgba(255,158,207,0)'); x.fillStyle = ig; x.beginPath(); x.arc(0, 0, R - 40, 0, 7); x.fill();
-    });
-  }
-  // 네온 포인터 바늘: 얇은 몸체 + 빛나는 끝 + 중심축 캡 (스프라이트, 중심이 원점, +x 방향)
-  function needleSpr() {
-    return A.sprite('rgneedle' + R, R + 90, 90, function (x) {
-      var m = (R + 90) / 2; x.translate(m, 45);
-      // 끝 빛 번짐 (미리 그림)
-      var tg = x.createRadialGradient(R + 30, 0, 0, R + 30, 0, 24);
-      tg.addColorStop(0, 'rgba(255,255,255,.9)'); tg.addColorStop(0.3, 'rgba(255,158,207,.5)'); tg.addColorStop(1, 'rgba(255,158,207,0)');
-      x.fillStyle = tg; x.beginPath(); x.arc(R + 30, 0, 24, 0, 7); x.fill();
-      // 부드러운 그림자 (어긋난 어두운 복사본)
-      x.fillStyle = 'rgba(0,0,0,.3)';
-      x.beginPath(); x.moveTo(-32, -2); x.lineTo(R + 34, 3); x.lineTo(-32, 8); x.closePath(); x.fill();
-      // 얇은 몸체
-      var ng = x.createLinearGradient(0, -4, 0, 4); ng.addColorStop(0, '#ffffff'); ng.addColorStop(0.55, '#ffe3f2'); ng.addColorStop(1, '#c9a8c8');
-      x.fillStyle = ng;
-      x.beginPath(); x.moveTo(-34, -3.5); x.lineTo(R + 8, -2); x.lineTo(R + 34, 0); x.lineTo(R + 8, 2); x.lineTo(-34, 3.5); x.closePath(); x.fill();
-      x.strokeStyle = '#ff9ecf'; x.lineWidth = 1.5;
-      x.beginPath(); x.moveTo(-30, 0); x.lineTo(R + 26, 0); x.stroke();
-      x.fillStyle = '#fff'; x.beginPath(); x.arc(R + 30, 0, 3, 0, 7); x.fill();
-      // 중심축 캡: 금속 원 + 분홍 심
-      var hg = x.createRadialGradient(-4, -5, 1, 0, 0, 17);
-      hg.addColorStop(0, '#f2eef8'); hg.addColorStop(0.6, '#8d86a0'); hg.addColorStop(1, '#4a4356');
-      x.fillStyle = hg; x.beginPath(); x.arc(0, 0, 16, 0, 7); x.fill();
-      x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 1.5; x.beginPath(); x.arc(0, 0, 15, 0, 7); x.stroke();
-      x.fillStyle = '#ff9ecf'; x.beginPath(); x.arc(0, 0, 7, 0, 7); x.fill();
-      x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.arc(-2, -2, 2.4, 0, 7); x.fill();
-    });
-  }
-  function render(c) {
-    var o = fx.offset(), t = S.time;
-    c.save(); c.translate(o[0], o[1]);
-    c.drawImage(bgSpr(), -10, -10, W + 20, H + 20);
-    var a0 = ang == null ? t * 2 : ang, z = zone == null ? 0.5 : zone, zw = zoneW || 0.7;
-    A.draw(c, dialSpr(), CX, CY, 1);
-    c.lineCap = 'round';
-    // 목표 구간: 넓고 옅은 선 + 진한 선 + 밝은 심
-    c.save(); c.globalCompositeOperation = 'lighter';
-    c.strokeStyle = 'rgba(255,158,207,.22)'; c.lineWidth = 52; c.beginPath(); c.arc(CX, CY, R, z - zw / 2, z + zw / 2); c.stroke();
+
+  /* ---------- 2D 그림(3D를 못 쓸 때) ---------- */
+  var SKY = [['#8fc8ee', '#fdf0d0', '#8fbf6a'], ['#5aaeea', '#d8f0f4', '#74b454'], ['#6a7cc8', '#ffc890', '#8a9a58'], ['#16244e', '#5470a8', '#2f5048']];
+  function phase() { return Math.floor((hour - 1) / 2) % 4; }
+  function bgSpr() { var ph = phase(); return A.sprite('rg2bg' + W + 'x' + H + ph, W, H, function (x) {
+    var p = SKY[ph], g = x.createLinearGradient(0, 0, 0, H), i; g.addColorStop(0, p[0]); g.addColorStop(0.75, p[1]); g.addColorStop(1, p[1]); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    if (ph === 3) for (i = 0; i < 60; i++) { x.fillStyle = 'rgba(255,255,255,.7)'; x.fillRect((i * 97) % W, (i * 53) % (H * 0.6), 2, 2); }
+    x.fillStyle = p[2]; x.beginPath(); x.moveTo(0, H); for (i = 0; i <= 20; i++) x.lineTo(i / 20 * W, H * 0.8 + Math.sin(i * 0.7) * 26); x.lineTo(W, H); x.fill();
+    // 나무 시계 몸통과 지붕
+    var q = R + 52; x.fillStyle = '#7a4a28'; A.rr(x, CX - q, CY - q + 10, q * 2, q * 2 - 10, 26); x.fill(); x.fillStyle = '#93602f'; A.rr(x, CX - q + 12, CY - q + 22, q * 2 - 24, q * 2 - 34, 20); x.fill();
+    x.fillStyle = '#5a3418'; x.beginPath(); x.moveTo(CX, CY - q - 120); x.lineTo(CX + q + 26, CY - q + 34); x.lineTo(CX + q - 6, CY - q + 50); x.lineTo(CX, CY - q - 70); x.lineTo(CX - q + 6, CY - q + 50); x.lineTo(CX - q - 26, CY - q + 34); x.fill();
+  }); }
+  function dialSpr() { return A.sprite('rg2dial' + R, R * 2 + 90, R * 2 + 90, function (x) {
+    var m = R + 45, i, a, g; x.translate(m, m); g = x.createLinearGradient(-R, -R, R, R); g.addColorStop(0, '#ffe39a'); g.addColorStop(0.5, '#c8903a'); g.addColorStop(1, '#8a5a1e'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, R + 34, 0, 7); x.fill();
+    x.fillStyle = '#fff6e2'; x.beginPath(); x.arc(0, 0, R + 24, 0, 7); x.fill(); x.fillStyle = '#e6d2a8'; x.beginPath(); x.arc(0, 0, R + 19, 0, 7); x.fill(); x.fillStyle = '#fbeccb'; x.beginPath(); x.arc(0, 0, R - 24, 0, 7); x.fill();
+    x.fillStyle = '#5a3a22'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '700 26px Georgia,serif'; ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'].forEach(function (s, k) { a = k / 12 * PI * 2 - PI / 2; x.fillText(s, Math.cos(a) * (R - 50), Math.sin(a) * (R - 50)); });
+    for (i = 0; i < 60; i++) { a = i / 60 * PI * 2; x.strokeStyle = 'rgba(90,58,34,.5)'; x.lineWidth = i % 5 ? 1 : 3; x.beginPath(); x.moveTo(Math.cos(a) * (R - 30), Math.sin(a) * (R - 30)); x.lineTo(Math.cos(a) * (R - 25), Math.sin(a) * (R - 25)); x.stroke(); }
+  }); }
+  function arc(c, a, w, lw, col) { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.arc(CX, CY, R, a - w / 2, a + w / 2); c.stroke(); }
+  function render2D(c) {
+    var t = S.time, i, z, o = fx.offset(); c.save(); c.translate(o[0], o[1]); c.drawImage(bgSpr(), -10, -10, W + 20, H + 20); A.draw(c, dialSpr(), CX, CY, 1); c.lineCap = 'butt';
+    var list = S.state === 'ready' ? [{ d: 1.4, w: 0.75 }] : zones, a0 = S.state === 'ready' ? t * 1.6 : ang, zz = S.state === 'ready' ? null : 0;
+    for (i = 0; i < list.length; i++) { z = list[i]; if (z.done) continue; var a = zz === null ? 0.6 : zang(z); if (z.bad) { arc(c, a, z.w, 34, '#3e4258'); arc(c, a, z.w * 0.8, 24, '#6a7088'); c.fillStyle = '#ffd23a'; c.font = '700 26px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('⚡', CX + Math.cos(a) * R, CY + Math.sin(a) * R); } else { arc(c, a, z.w, 36, '#2c7d5c'); arc(c, a, z.w, 30, gold > 0 ? '#ffb21e' : '#3fbf86'); arc(c, a, z.w * 0.34, 30, '#ffe04a'); } }
+    // 바늘
+    c.save(); c.translate(CX, CY); c.rotate(a0); c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(-40, 4, R + 40, 6); c.fillStyle = '#c8402e'; c.beginPath(); c.moveTo(-46, -5); c.lineTo(R - 18, -4); c.lineTo(R + 24, 0); c.lineTo(R - 18, 4); c.lineTo(-46, 5); c.fill(); c.beginPath(); c.arc(-46, 0, 13, 0, 7); c.fill(); c.fillStyle = '#ffd86a'; c.beginPath(); c.arc(0, 0, 17, 0, 7); c.fill(); c.restore();
+    // 뻐꾸기
+    var up = cuckoo > 0 ? 1 : 0, by = CY - R - 86; c.fillStyle = '#3a2010'; A.rr(c, CX - 26, by - 26, 52, 52, 24); c.fill(); if (up) { c.fillStyle = '#4a8ad0'; c.beginPath(); c.arc(CX, by + 4 + Math.sin(t * 14) * 3, 19, 0, 7); c.fill(); c.fillStyle = '#ffb02a'; c.beginPath(); c.moveTo(CX - 6, by + 4); c.lineTo(CX + 6, by + 4); c.lineTo(CX, by + 17); c.fill(); c.fillStyle = '#fff'; c.fillRect(CX - 9, by - 5, 5, 6); c.fillRect(CX + 4, by - 5, 5, 6); }
     c.restore();
-    c.strokeStyle = '#ff9ecf'; c.lineWidth = 30; c.beginPath(); c.arc(CX, CY, R, z - zw / 2, z + zw / 2); c.stroke();
-    c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 6; c.beginPath(); c.arc(CX, CY, R - 7, z - zw / 2, z + zw / 2); c.stroke();
-    c.strokeStyle = '#ffd166'; c.lineWidth = 30; c.beginPath(); c.arc(CX, CY, R, z - zw * 0.1, z + zw * 0.1); c.stroke();
-    c.save(); c.globalCompositeOperation = 'lighter'; A.draw(c, A.glowDot('#ffd166', 10), CX + Math.cos(z) * R, CY + Math.sin(z) * R, 1.3 + Math.sin(t * 8) * 0.15); c.restore();
-    c.lineCap = 'butt';
-    // 바늘: 네온 포인터 (얇은 몸체 + 빛나는 끝 + 중심축 캡, 미리 그린 스프라이트)
-    A.draw(c, needleSpr(), CX, CY, 1, a0);
-    // 가운데 숫자
-    c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = '700 ' + (96 + (pulse > 0 ? pulse * 20 : 0)) + 'px "Chakra Petch",system-ui'; c.fillText(String(hits || 0), CX, CY);
-    c.font = '600 16px "Chakra Petch",system-ui'; c.fillStyle = 'rgba(255,255,255,.5)'; c.fillText('HITS', CX, CY + 64);
-    if (tut && hits === 0 && S.state === 'playing' && dyingT <= 0) tutText(c, isTouch() ? '바늘이 분홍 구간에 오면 탭!' : '바늘이 분홍 구간에 오면 Space!', '노란 정중앙이면 보너스', TY);
-    fx.draw(c); c.restore(); fx.drawFlash(c, W, H);
   }
-  function hud() { document.getElementById('hA').textContent = A.fmt(score); document.getElementById('hB').textContent = hits; document.getElementById('hC').textContent = spd.toFixed(1); var m = document.getElementById('hMult'); if (m) m.textContent = chain > 1 ? 'PERFECT ×' + chain : ''; }
+  function drawOver(c, t, d3) {
+    var i, o = fx.offset(); c.save(); if (!d3) c.translate(o[0], o[1]); var py = CY + R * 0.4;
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    if (!d3 && S.state !== 'ready') { c.fillStyle = '#5a3418'; c.font = '700 ' + (46 + Math.max(0, pulse) * 10) + 'px "Chakra Petch",system-ui'; c.fillText(String(hits), CX, py); }
+    if (S.state !== 'ready') {
+      // 남은 추와 황금 태엽 게이지
+      if (!d3) for (i = 0; i < 3; i++) { c.fillStyle = i < lives ? '#8a5228' : 'rgba(60,40,24,.3)'; c.beginPath(); c.ellipse(CX + (i - 1) * 44, CY + R + 76, 11, 19, 0, 0, 7); c.fill(); }
+      if (d3 && W > 600) { c.fillStyle = 'rgba(60,34,14,.5)'; A.rr(c, 14, H - 62, 128, 48, 24); c.fill(); for (i = 0; i < 3; i++) { c.fillStyle = i < lives ? '#e0a060' : 'rgba(255,240,220,.18)'; c.beginPath(); c.ellipse(44 + i * 34, H - 37, 9, 15, 0, 0, 7); c.fill(); } }
+      var gw = 150, gx = CX - gw / 2, gy = CY + R * 1.345; if (gold > 0 || gauge > 0) { c.fillStyle = 'rgba(60,34,14,.42)'; A.rr(c, gx - 3, gy - 3, gw + 6, 14, 7); c.fill(); var f = gold > 0 ? gold / 7 : gauge / GMAX; c.fillStyle = gold > 0 ? '#ffb21e' : '#ffd860'; A.rr(c, gx, gy, Math.max(8, gw * f), 8, 4); c.fill(); }
+    }
+    if (tut && hits === 0 && S.state === 'playing' && dying <= 0) tutText(c, isTouch() ? '바늘이 초록 구간에 오면 탭!' : '바늘이 초록 구간에 오면 Space!', '가운데 금빛이면 완벽', TY);
+    if (!d3) fx.draw(c); c.restore(); if (!d3) fx.drawFlash(c, W, H);
+  }
+  function render(c) { var d3 = !!(G3 && G3.draw(c, fx)); if (!d3) render2D(c); drawOver(c, S.time, d3); }
+  function state3() { return { ev: EV, state: S.state, W: W, H: H, CX: CX, CY: CY, R: R, ang: ang, dir: dir, zones: zones, hits: hits, lives: lives, gauge: gauge / GMAX, gold: gold, hour: hour, stun: stun, dying: dying, spd: spd, pulse: pulse }; }
+  function hud() { document.getElementById('hA').textContent = A.fmt(score); document.getElementById('hB').textContent = hits; document.getElementById('hC').textContent = ((hour - 1) % 12 + 1) + '시'; var m = document.getElementById('hMult'); if (m) m.textContent = gold > 0 ? '황금 ×2' : chain > 1 ? '완벽 ×' + chain : ''; }
   document.getElementById('stage').addEventListener('pointerdown', function (e) { if (S.state === 'playing') { e.preventDefault(); tap(); } });
   // 가로 화면: 판 위 점수판이 판을 가리지 않게, 오른쪽 패널에 같은 점수판을 만들어 글자를 따라 씀
   function landStats(S) {
@@ -321,6 +272,8 @@
   }
   var S = new A.Shell({ id: 'ring', W: W, H: H, land: [720, 720], onResize: geo, reset: reset, update: update, idle: function (dt) { fx.update(dt); }, render: render,
     keydown: function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) tap(); } });
+  function js(u, f) { var s = document.createElement('script'); s.src = u; s.async = true; if (f) s.onload = f; document.head.appendChild(s); }
+  js('../assets/arcade/g3d.js?v=1', function () { js('../assets/arcade/3d/kit.js?v=1', function () { G3 = A.G3D.boot('ring', state3, { ver: 1, pr: 1.75, soft: true }); }); });
 })();
 
 </script>

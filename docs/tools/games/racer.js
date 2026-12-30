@@ -66,12 +66,14 @@
 
   function boost() { boostT = BOOST_T; gauge = 0; ev.push({ t: 'boost' }); fx.shake(8, 0.3); if (!G3.on) fx.flashIt('#fff0c0', 0.35); A.sfx('power'); A.sfx('whoosh', 0.7); A.vibrate(40); S.banner('부스터!', '부딪혀도 모두 날려 버려요'); A.music.intensity(2); }
   function addGauge(n) { if (boostT > 0 || dyingT > 0) return; gauge = Math.min(100, gauge + n); if (gauge >= 100) boost(); }
-  var ty = 0;
-  function gain(n, txt, col, y) { score += n; ty = (ty + 1) % 3; fx.text(W / 2, PY - (y || 110) - ty * 30, txt + ' +' + n, col || '#ffffff', 22); }
+  // 떠오르는 글자: 거의 동시에 뜨면 위로 벌려 겹치지 않게
+  var sayT = -9, sayN = 0;
+  function say(txt, col, size) { if (clock - sayT < 0.75) sayN = (sayN + 1) % 5; else sayN = 0; sayT = clock; fx.text(W / 2, PY - 110 - sayN * 36, txt, col, size || 22); }
+  function gain(n, txt, col) { score += n; say(txt + ' +' + n, col || '#ffffff', 22); }
   function blast(o, pts) { o.gone = true; smashN++; ev.push({ t: 'blast', k: o.t, v: o.k, c: o.c, off: o.off, d: o.d, dir: o.off < relX() ? -1 : 1 }); A.sfx('boom', A.rand(1, 1.25), pan(o.off)); A.vibrate(40); fx.shake(8, 0.2); puff(PXx(), PY - 20, '#ffb25c', 26, 420, 0.6, 4); if (pts) gain(pts, '박살', '#ffd166'); }
   function hurt(o, f, slow, txt) {
     chain = 0; invT = 1.1; fuel -= f; speed *= slow; ev.push({ t: 'hit', k: o.t, v: o.k, c: o.c, off: o.off, d: o.d, dir: o.off < relX() ? -1 : 1 }); fx.shake(13, 0.35); if (!G3.on) fx.flashIt('#ff5a3c', 0.25); puff(PXx(), PY - 20, '#ff8a4c', 24, 340, 0.5, 3.5);
-    A.sfx('hurt'); A.sfx('boom', 0.8); A.vibrate(120); fx.text(W / 2, PY - 100, txt || '연료 -' + f, '#ffb3a6', 22);
+    A.sfx('hurt'); A.sfx('boom', 0.8); A.vibrate(120); say(txt || '연료 -' + f, '#ffb3a6', 22);
   }
   function PXx() { return S.land ? S.W / 2 : W / 2; }
 
@@ -120,27 +122,27 @@
       }
       var dx = Math.abs(o.off - rel), up = airH > 0.2;
       if (o.t === 'c') { if (dx < 42 && Math.abs(y) < 52 && (o.h > 0 ? airH > 0.12 : !up)) { o.gone = true; coinN++; score += 20; addGauge(1.6); ev.push({ t: 'coin', off: o.off, h: o.h }); puff(PXx(), PY - 20, '#ffd166', 6, 150, 0.3, 2.5); A.sfx('coin', 1 + (coinN % 10) * 0.04, pan(o.off)); } continue; }
-      if (o.t === 'f') { if (dx < 50 && Math.abs(y) < 56) { o.gone = true; fuel = Math.min(100, fuel + 24); score += 100; ev.push({ t: 'fuel', off: o.off }); puff(PXx(), PY - 20, '#7be08f', 14, 220, 0.4, 3); fx.text(W / 2, PY - 110, '연료 +24', '#b8f2c4', 22); A.sfx('power'); } continue; }
+      if (o.t === 'f') { if (dx < 50 && Math.abs(y) < 56) { o.gone = true; fuel = Math.min(100, fuel + 24); score += 100; ev.push({ t: 'fuel', off: o.off }); puff(PXx(), PY - 20, '#7be08f', 14, 220, 0.4, 3); say('연료 +24', '#b8f2c4', 22); A.sfx('power'); } continue; }
       if (up) { if ((o.t === 'w' || o.t === 'r' || o.t === 'o' || o.t === 'm') && dx < 44 && Math.abs(y) < 50 && !o.over) { o.over = true; gain(80, '뛰어넘기', '#ffffff'); A.sfx('tick', 1.4); } continue; }
       if (o.t === 'p') { if (dx < 46 && Math.abs(y) < 40 && !o.used) { o.used = true; padT = 1.3; score += 50; ev.push({ t: 'pad' }); A.sfx('charge', 1.2); A.sfx('whoosh'); } continue; }
-      if (o.t === 'j') { if (dx < 48 && y < 26 && y > -40 && airT <= 0) { airT = AIR_T; airH = 0.01; score += 50; ev.push({ t: 'fly' }); A.sfx('jump', 0.8); A.sfx('whoosh', 0.9); fx.text(W / 2, PY - 120, '점프!', '#ffffff', 26); } continue; }
-      if (o.t === 'l') { if (dx < 40 && Math.abs(y) < 34 && !o.used && boostT <= 0) { o.used = true; spinT = 0.85; ev.push({ t: 'slip' }); A.sfx('slide', 0.6); fx.text(W / 2, PY - 100, z === 4 ? '빙판!' : '미끄덩!', '#ffffff', 22); A.vibrate(40); } continue; }
+      if (o.t === 'j') { if (dx < 48 && y < 26 && y > -40 && airT <= 0) { airT = AIR_T; airH = 0.01; score += 50; ev.push({ t: 'fly' }); A.sfx('jump', 0.8); A.sfx('whoosh', 0.9); say('점프!', '#ffffff', 26); } continue; }
+      if (o.t === 'l') { if (dx < 40 && Math.abs(y) < 34 && !o.used && boostT <= 0) { o.used = true; spinT = 0.85; ev.push({ t: 'slip' }); A.sfx('slide', 0.6); say(z === 4 ? '빙판!' : '미끄덩!', '#ffffff', 22); A.vibrate(40); } continue; }
       if (o.t === 'b') { if (dx < 38 && Math.abs(y) < 44) { o.gone = true; ev.push({ t: 'cone', off: o.off, d: o.d, dir: o.off < rel ? -1 : 1 }); A.sfx('hit', 1.2, pan(o.off)); if (boostT <= 0) { speed *= 0.9; fuel -= 1.5; } else score += 30; } continue; }
       var big = o.t === 'o', hx = big ? 52 : 46, hy = big ? 96 : o.t === 'r' ? 80 : 50; if (o.out || dx > hx || Math.abs(y) > hy) continue;
       if (boostT > 0) { blast(o, 150); continue; }
       if (o.t === 'r') {
         if (dx > 20 && y > -70 && y < 62) { // 옆에서 밀기: 길 밖으로 나가면 박살
           var dir = o.off > rel ? 1 : -1; o.vx = dir * Math.max(210, Math.abs(car.vx) * 0.9); o.off = rel + dir * 47; car.vx = -dir * 130; ev.push({ t: 'bump', dir: dir }); A.sfx('steel', 1.1); A.vibrate(25); fx.shake(5, 0.14); o.pushed = (o.pushed || 0) + 1; if (Math.abs(o.off) > RW / 2 - 46 || o.pushed > 2) { o.out = 1; o.vx = dir * 330; }
-        } else if (y > 0 && invT <= 0) { speed = Math.min(speed, o.v * 0.8); o.v *= 1.12; o.d += 24; hurt(o, 6, 0.9, '추돌! 연료 -6'); }
+        } else if (y > 0 && invT <= 0) { speed = Math.min(speed, o.v * 0.8); o.v *= 1.12; o.d += 24; hurt(o, 6, 0.9, '쿵! 연료 -6'); }
         continue;
       }
       if (invT > 0) { if (o.t !== 'o') { ev.push({ t: 'blast', k: o.t, v: o.k, c: o.c, off: o.off, d: o.d, dir: o.off < rel ? -1 : 1 }); o.gone = true; } continue; }
       o.gone = o.t !== 'o'; hurt(o, big ? 24 : 14, 0.35);
     }
     score += speed * dt / 30;
-    var fl = Math.floor(fuel / 6); if (fuel < 24 && fl !== lowF && fuel > 0) { lowF = fl; A.sfx('warn'); fx.text(W / 2, PY - 160, '연료 부족!', '#ffb3a6', 20); } if (fuel > 30) lowF = 99;
+    var fl = Math.floor(fuel / 6); if (fuel < 24 && fl !== lowF && fuel > 0) { lowF = fl; A.sfx('warn'); say('연료 부족!', '#ffb3a6', 20); } if (fuel > 30) lowF = 99;
     var low = fuel < 24; if (low !== lowMood) { lowMood = low; A.music.mood(low ? 'danger' : null); }
-    if (fuel <= 0) { fuel = 0; dyingT = 1.7; boostT = 0; drifting = false; A.music.mood(null); A.music.intensity(null); lowMood = false; A.sfx('drop'); ev.push({ t: 'empty' }); fx.text(W / 2, PY - 120, '연료가 떨어졌어요', '#ffffff', 26); }
+    if (fuel <= 0) { fuel = 0; dyingT = 1.7; boostT = 0; drifting = false; A.music.mood(null); A.music.intensity(null); lowMood = false; A.sfx('drop'); ev.push({ t: 'empty' }); say('연료가 떨어졌어요', '#ffffff', 26); }
     hud();
   }
 

@@ -77,7 +77,8 @@
     var t = S.time;
     // 안내 말풍선은 판 바깥(위·아래 빈 곳)에 두어 타일을 가리지 않게 한다
     var bTop = GY, bBot = GY + ROWS * CH, by = (y - GY) < ROWS * CH * 0.5 ? bTop - 34 : bBot + 34;
-    by = A.clamp(by, 46, H - 46);
+    // 판이 화면에 꽉 차 바깥에 자리가 없으면, 가리키는 타일을 덮지 않게 바로 옆 줄에 둔다
+    if (by < 46 || by > H - 46) by = y + (by < y ? 1 : -1) * (CH * 0.5 + 24);
     c.save(); c.textAlign = 'center'; c.textBaseline = 'middle';
     var rr = 26 + 6 * Math.sin(t * 6); c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 8; c.beginPath(); c.arc(x, y, rr, 0, 7); c.stroke(); c.strokeStyle = 'rgba(255,255,255,' + (0.6 + 0.4 * Math.sin(t * 6)) + ')'; c.lineWidth = 4; c.stroke();
     c.font = '700 17px "Pretendard Variable",system-ui'; var w = Math.min(W - 24, c.measureText(msg).width + 30), bx = A.clamp(x, w / 2 + 12, W - w / 2 - 12);

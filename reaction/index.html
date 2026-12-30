@@ -290,6 +290,7 @@
   // 글자와 단추: 2D와 3D 위에 똑같이 그림
   function ui(c) {
     if (!land && !duo() && A.topShade && S.state !== 'ready') A.topShade(c, W, '70,40,14');
+    if (S.state === 'ready') return; // 시작 화면에서는 안내 글과 겹치지 않게 글자를 숨김
     c.textAlign = 'center'; c.textBaseline = 'middle';
     if (duo()) { drawSide(c, 1); drawSide(c, 0); if (land) { c.fillStyle = 'rgba(58,34,14,.55)'; c.fillRect(W / 2 - 3, 0, 6, H); } else { c.fillStyle = 'rgba(58,34,14,.55)'; c.fillRect(0, MID - 3, W, 6); if (phase !== 'go') drawFlip(c); } return; }
     var q = parts(0), z = at3(q.s[0], q.s[1], 52), i, t = times || [], n = t.length, by = land ? 292 : 402, sy = land ? 350 : 456, sw = land ? 100 : 94, sx = W / 2 - sw * 2.5;

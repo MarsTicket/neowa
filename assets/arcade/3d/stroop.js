@@ -1,0 +1,55 @@
+/* 색깔 함정 3D 장면: 바다를 가는 배의 돛과 갑판. 규칙은 docs/tools/games/stroop.js. 바다가 z = 0 입니다.
+   단추 색은 빛을 받지 않는 재질이라 문제의 글자 색과 항상 똑같이 보입니다. */
+Arcade.G3D.define('stroop', function (X) {
+  'use strict';
+  var A = Arcade, K = A.TableKit(X, { eye: [0.5, 1.0, 1.3], sky: 0xf4fbff, ground: 0x8a7a5c, key: 0xfff2d8, keyI: 1.75, hemi: 1.3, dir: [-0.7, 0.6, 1.1], envTop: '#eefaff', envLow: '#7a8a80', shades: 60 }), T = X.THREE, P2 = Math.PI / 2, i0;
+  var U = { uT: { value: 0 }, uS: { value: 0 } };
+  var sea = new T.Mesh(new T.PlaneGeometry(3600, 3600), new T.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec2 vP; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vP = w.xy; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: 'uniform float uT; uniform float uS; varying vec2 vP;\nfloat h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }\nfloat n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }\nvoid main(){ vec2 p = vP + vec2(0.0, uS); float w = n(p * 0.008 + uT * 0.05), a = n(p * vec2(0.02, 0.045) + vec2(uT * 0.25, w * 3.0)), b = n(p * vec2(0.03, 0.07) - vec2(uT * 0.3, w * 2.0)); vec3 c = mix(vec3(0.10, 0.42, 0.56), vec3(0.24, 0.62, 0.70), w * 0.75 + a * 0.3); float f = smoothstep(0.03, 0.0, abs(a - b) ) * smoothstep(0.45, 0.8, n(p * 0.012 + 7.0)); c = mix(c, vec3(0.93, 0.98, 0.98), f * 0.6); c += smoothstep(0.78, 0.95, a * b * 1.7) * 0.18; gl_FragColor = vec4(c, 1.0);\n#include <colorspace_fragment>\n }' }));
+  sea.position.set(480, -480, 0); X.scene.add(sea);
+  var deckM = K.mat({ s: K.surf.wood({ a: '#dcae74', b: '#b98147', planks: 6, rings: 4, seed: 11 }), r: 0.6, env: 0.3, bump: 0.8 }), rimM = K.mat({ s: K.surf.wood({ a: '#8f5a30', b: '#65391a', rings: 4, seed: 4 }), r: 0.5, env: 0.4 }), hull = null;
+  /* 돛 */
+  var SX = 26, SY = 14, sg = new T.PlaneGeometry(1, 1, SX, SY), sail = K.mesh(sg, K.mat({ s: K.surf.cloth({ a: '#fffaf0', b: '#f3e8d0', seed: 2 }), r: 0.9, env: 0.35, side: T.DoubleSide }), 0, 0, 0, { cast: true }), yard = K.pool(new T.CylinderGeometry(1, 1, 1, 20).rotateZ(P2), rimM, 4), knob = K.pool(new T.SphereGeometry(1, 18, 12), K.mat({ color: 0xe9c46a, r: 0.3, m: 0.5, env: 1 }), 24), rope = K.pool(new T.CylinderGeometry(2, 2, 1, 8), K.mat({ color: 0xe6d3aa, r: 0.9, env: 0.2 }), 12);
+  var hem = K.pool(K.rbox(1, 12, 4, 2, 1), K.mat({ r: 0.7, env: 0.3 }), 8), pen = K.pool((function () { var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-11, 0, 0, 11, 0, 0, 0, -26, 0], 3)); g.setAttribute('normal', new T.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1], 3)); g.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 1, 0, 0.5, 1], 2)); g.setIndex([2, 1, 0]); return g; })(), K.mat({ r: 0.8, env: 0.3, side: T.DoubleSide }), 40);
+  /* 색 단추 */
+  var frame = K.pool(K.rbox(100, 100, 22, 14, 3), rimM, 4), face = K.pool((function () { var s = new T.Shape(), w = 0.5, r = 0.1; s.moveTo(-w + r, -w); s.lineTo(w - r, -w); s.quadraticCurveTo(w, -w, w, -w + r); s.lineTo(w, w - r); s.quadraticCurveTo(w, w, w - r, w); s.lineTo(-w + r, w); s.quadraticCurveTo(-w, w, -w, w - r); s.lineTo(-w, -w + r); s.quadraticCurveTo(-w, -w, -w + r, -w); return new T.ShapeGeometry(s, 10); })(), K.flat({}), 8, { cast: false }), sheen = K.cards(K.softTex, 40, { order: 12 });
+  /* 섬, 등대, 갈매기, 물보라 */
+  var isle = K.pool(K.merge([[new T.SphereGeometry(1, 26, 12), '#f0dcae', 0, 0, 0, 0, 0, 0, 74, 56, 16], [new T.SphereGeometry(1, 22, 12), '#86b86a', -8, 6, 8, 0, 0, 0, 50, 36, 20], [new T.IcosahedronGeometry(12, 1), '#8d939b', 46, -20, 8], [new T.IcosahedronGeometry(8, 1), '#a3a9b0', 58, -8, 6]]), K.mat({ vertexColors: true, r: 0.85, env: 0.25 }), 6);
+  var tower = K.pool(K.merge([[K.lathe([[0, 0], [17, 0], [15, 24], [0, 24]], 24), '#fffaf0', 0, 0, 16], [K.lathe([[0, 0], [15, 0], [13, 22], [0, 22]], 24), '#d8553d', 0, 0, 40], [K.lathe([[0, 0], [13, 0], [11.4, 20], [0, 20]], 24), '#fffaf0', 0, 0, 62], [K.lathe([[0, 0], [16, 0], [16, 4], [9, 4], [9, 18], [0, 18]], 24), '#4a5560', 0, 0, 82], [K.lathe([[0, 0], [13, 0], [0, 14]], 24), '#d8553d', 0, 0, 100]]), K.mat({ vertexColors: true, r: 0.6, env: 0.35 }), 3), tree = K.pool(K.merge([[new T.ConeGeometry(12, 26, 10).rotateX(P2), '#4f8a4a', 0, 0, 20], [new T.ConeGeometry(9, 20, 10).rotateX(P2), '#5f9c56', 0, 0, 34]]), K.mat({ vertexColors: true, r: 0.85, env: 0.2 }), 12);
+  var wing = K.pool((function () { var g = new T.PlaneGeometry(26, 9, 4, 1), p = g.attributes.position, i; for (i = 0; i < p.count; i++) { var u = (p.getX(i) + 13) / 26; p.setX(i, u * 26); p.setY(i, p.getY(i) * (1 - u * 0.7) - u * u * 5); } g.computeVertexNormals(); return g; })(), K.mat({ color: 0xffffff, r: 0.8, env: 0.5, side: T.DoubleSide }), 12), birdB = K.pool(new T.SphereGeometry(1, 12, 8), K.mat({ color: 0xffffff, r: 0.7, env: 0.5 }), 6), glow = K.cards(K.softTex, 12, { order: 22, add: true });
+  var press = [0, 0, 0, 0], good = [0, 0, 0, 0], puff = 0, rock = 0, spd = 60, isl = [], left = 1;
+  function addIsle(st, y, lh) { left = -left; if (lh && st.land) left = 1; var x = st.land ? (left > 0 ? 24 : 270) : left > 0 ? 40 : 506; isl.push({ x: x, x0: x, side: st.land ? (lh ? -1 : 0) : -left, from: st.land ? 60 : 260, y: y, lh: lh, s: 0.9 + Math.random() * 0.3, r: Math.random() * 0.6 }); }
+  K.layout(function (st) {
+    if (hull) { X.scene.remove(hull); hull.children.forEach(function (m) { m.geometry.dispose(); }); } hull = new T.Group(); X.scene.add(hull); var W = X.W, H = X.H, l = st.land, pts = [], i;
+    for (i = 0; i <= 24; i++) { var u = i / 24, b = Math.sin(u * Math.PI); if (l) pts.push([458 - b * 14, -60 + u * (H + 120)]); else pts.push([-60 + u * (W + 120), 548 - b * 14]); }
+    var g = K.extrude(function (s) { if (l) { s.moveTo(W + 80, 60); s.lineTo(W + 80, -H - 60); for (i = 24; i >= 0; i--) s.lineTo(pts[i][0], -pts[i][1]); } else { s.moveTo(-60, -H - 80); for (i = 0; i <= 24; i++) s.lineTo(pts[i][0], -pts[i][1]); s.lineTo(W + 60, -H - 80); } s.closePath(); }, 10, 1, 1), uv = g.attributes.uv, p = g.attributes.position; for (i = 0; i < uv.count; i++) uv.setXY(i, l ? p.getX(i) / 330 : p.getY(i) / 330, l ? p.getY(i) / 330 : p.getX(i) / 330);
+    K.mesh(g, deckM, 0, 0, 0, { to: hull, cast: true }); K.mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(function (q) { return new T.Vector3(q[0], -q[1], 20); })), 48, 8, 10), rimM, 0, 0, 0, { to: hull, cast: true });
+    isl = []; addIsle(st, 150, false); addIsle(st, l ? 520 : 330, false);
+  });
+  function draw(st, dt) {
+    while (st.ev.length) event(st.ev.shift(), st);
+    var W = X.W, H = X.H, t = K.time, l = st.land, s = st.sail, i, q, cx = s[0] + s[2] / 2, cy = s[1] + s[3] / 2; puff = Math.max(0, puff - dt * 2.6); rock = Math.max(0, rock - dt); spd += ((60 + Math.min(20, st.combo) * 9) - spd) * Math.min(1, dt * 2); U.uT.value = t; U.uS.value += spd * dt;
+    // 섬이 아래로 지나감
+    for (i = isl.length - 1; i >= 0; i--) { q = isl[i]; q.y += spd * dt; q.x = q.x0 + q.side * Math.max(0, q.y - q.from) * 1.1; if (q.y > H + 140) { isl.splice(i, 1); continue; } glow.add(q.x, q.y, 1, 210 * q.s, 170 * q.s, '#bfeef0', 0.35); isle.add(q.x, q.y, 0, { s: q.s, rz: q.r }); if (q.lh) { tower.add(q.x - 8, q.y - 4, 8, { s: q.s }); glow.add(q.x - 8, q.y - 4 - 0, 104, 190, 190, '#fff0a8', 0.55 + Math.sin(t * 5) * 0.25); } else { tree.add(q.x - 18, q.y - 8, 10, { s: q.s }); tree.add(q.x + 4, q.y + 6, 8, { s: q.s * 0.8 }); tree.add(q.x + 12, q.y - 14, 8, { s: q.s * 0.9 }); } }
+    if (isl.length < 2) addIsle(st, -150, false);
+    // 뱃머리 물살
+    if (Math.random() < dt * spd / 14) { var u = Math.random(); K.burst(l ? 440 : u * W, l ? u * H : 536, 4, '#f4fcfc', 1, 'puff', { spd: 26, up: 14, size: 34, life: 0.8, o: 0.6 }); }
+    // 돛: 바람에 부풀고 펄럭임
+    var p = sg.attributes.position, wind = 26 + Math.min(20, st.combo) * 0.9 + Math.sin(puff * 3.14) * 26, k = 0, ix, iy, rx = rock > 0 ? Math.sin(rock * 30) * rock * 10 : 0;
+    for (iy = 0; iy <= SY; iy++) for (ix = 0; ix <= SX; ix++, k++) { var a = ix / SX, b = iy / SY, bulge = Math.sin(a * Math.PI) * Math.sin(b * Math.PI); p.setXYZ(k, (a - 0.5) * s[2], (0.5 - b) * s[3], 34 + bulge * wind + Math.sin(a * 9 - t * 3.4 + b * 3) * 2.4 * (1 - bulge * 0.7) * (0.3 + b)); } p.needsUpdate = true; sg.computeVertexNormals(); sail.position.set(cx + rx, -cy, 0); K.dirty();
+    for (i = 0; i < 2; i++) { var yy = i ? s[1] + s[3] + 3 : s[1] - 3; yard.add(cx + rx, yy, 36, { sx: s[2] + 34, sy: 8, sz: 8 }); knob.add(cx + rx - s[2] / 2 - 19, yy, 36, { s: 10 }); knob.add(cx + rx + s[2] / 2 + 19, yy, 36, { s: 10 }); }
+    var hc = st.mean ? '#ffc21f' : '#c9b48c'; hem.add(cx + rx, s[1] + 13, 39, { sx: s[2] - 4, c: hc }); hem.add(cx + rx, s[1] + s[3] - 13, 39, { sx: s[2] - 4, c: hc });
+    for (i = 0; i < 11; i++) { q = i / 10; var px = l ? 6 + q * 430 : 6 + q * (W - 12), py = (l ? 14 : 108) + Math.sin(q * Math.PI) * 16; pen.add(px, py, 60, { rx: Math.sin(t * 4 + i) * 0.3, c: st.mean ? (i % 2 ? '#ffcf3f' : '#fff6e0') : i % 2 ? '#fff6e0' : '#33566e' }); }
+    // 색 단추
+    st.btn.forEach(function (b, i) { press[i] = Math.max(0, press[i] - dt * 5); good[i] = Math.max(0, good[i] - dt * 1.6); var z = 9 - Math.sin(Math.min(1, press[i]) * 3.14) * 9, x = b.x + b.w / 2, y = b.y + b.h / 2; frame.add(x, y, 10 + z - 4, { sx: b.w / 100, sy: b.h / 100 }); face.add(x, y, 10 + z + 7.6, { sx: b.w - 24, sy: b.h - 24, sz: 1, c: b.c }); if (good[i] > 0) { K.shade; glow.add(x, y, 30, b.w * 1.9, b.h * 1.9, '#fff3c0', good[i] * 0.5 * (0.6 + 0.4 * Math.sin(t * 24))); } });
+    // 갈매기
+    for (i = 0; i < 3; i++) { q = t * 0.16 + i * 2.2; var gx = (l ? 220 : W / 2) + Math.cos(q) * (l ? 230 : W * 0.5), gy = (l ? 300 : 300) + Math.sin(q * 1.3 + i) * (l ? 240 : 210), hd = Math.atan2(-Math.cos(q * 1.3 + i) * 1.3 * 210, -Math.sin(q) * W * 0.5), f = Math.sin(t * 7 + i * 2) * 0.5; if (Math.abs(gx - cx) < s[2] / 2 + 14 && Math.abs(gy - cy) < s[3] / 2 + 30) continue; birdB.add(gx, gy, 90, { sx: 9, sy: 3.6, sz: 3.4, rz: hd }); wing.add(gx, gy, 91, { rz: hd + P2, ry: -f, s: 0.8 }); wing.add(gx, gy, 91, { rz: hd + P2, ry: f, s: 0.8, sx: -0.8 }); }
+  }
+  function event(e, st) {
+    var b = st.btn[e.slot], x, y, i; if (b) { x = b.x + b.w / 2; y = b.y + b.h / 2; press[e.slot] = 1; }
+    if (e.k === 'new') { puff = rock = 0; spd = 60; K.clearFx(); }
+    else if (e.k === 'ok') { puff = 1; K.burst(x, y, 34, ['#fff6dc', '#ffe07a'], e.fast ? 16 : 9, 'star', { spd: 330, up: 180, size: 22, life: 0.55 }); if (e.n % 10 === 0) { addIsle(st, -110, true); isl[isl.length - 1].y = st.land ? 40 : 130; for (i = 0; i < 3; i++) K.burst(X.W * (st.land ? 0.1 + i * 0.16 : 0.2 + i * 0.3), st.land ? 120 : 220, 70, ['#fff6e0', '#ffcf3f', '#33566e', '#e88a6a'], 18, 'conf', { spd: 360, up: 420, size: 13, life: 1.8 }); K.kick(0, 120, -220); } }
+    else if (e.k === 'no') { rock = 0.6; if (e.right >= 0) good[e.right] = 1; K.kick(340, 0, 0); for (i = 0; i < 6; i++) K.burst(st.land ? 440 : X.W * (i + 0.5) / 6, st.land ? X.H * (i + 0.5) / 6 : 540, 12, '#eefafa', 3, 'puff', { spd: 90, up: 160, size: 50, life: 0.7, o: 0.7 }); }
+  }
+  return K.scene(draw);
+});

@@ -39,26 +39,26 @@ Style: premium mobile arcade game key art, glossy neon on a very dark navy-black
 | # | 게임 | 파일 | 현재 그림 | 장면(한국어) |
 |---|---|---|---|---|
 | 1 | 별빛 수호대 | `assets/shooting-card.jpg` | ✅ 일러스트 | 파란 전투기가 붉은 적기 3대를 향해 위로 쏘아 올리는 장면 |
-| 2 | 네온 스네이크 | `assets/snake-card.jpg` | ✅ 일러스트 | 네온 뱀이 사과를 향해 가는 장면 |
-| 3 | 네온 브레이커 | `assets/breakout-card.jpg` | ✅ 일러스트 | 빛나는 공이 무지개 벽돌을 부수고 아래 패들이 받는 장면 |
-| 4 | 네온 대시 | `assets/runner-card.jpg` | ✅ 일러스트 | 보라색 큐브가 신스웨이브 도시를 달리며 점프 |
+| 2 | 스네이크 | `assets/snake-card.jpg` | ✅ 일러스트 | 네온 뱀이 사과를 향해 가는 장면 |
+| 3 | 벽돌 깨기 | `assets/breakout-card.jpg` | ✅ 일러스트 | 빛나는 공이 무지개 벽돌을 부수고 아래 패들이 받는 장면 |
+| 4 | 도시 달리기 | `assets/runner-card.jpg` | ✅ 일러스트 | 보라색 큐브가 신스웨이브 도시를 달리며 점프 |
 | 5 | 하늘 탑 쌓기 | `assets/tower-card.jpg` | ✅ 일러스트 | 노을 하늘로 쌓아 올린 블록 탑 |
 | 6 | 오빗 점프 | `assets/orbit-card.jpg` | ✅ 일러스트 | 행성 사이를 도는 작은 우주선 |
-| 7 | 네온 회피 | `assets/dodge-card.jpg` | ✅ 일러스트 | 붉은 탄막 사이를 피하는 빛 구슬 |
-| 8 | 네온 블록 | `assets/blocks-card.jpg` | ✅ 일러스트 | 8x8 블록 퍼즐판, 한 줄이 터지는 순간 |
+| 7 | 탄막 피하기 | `assets/dodge-card.jpg` | ✅ 일러스트 | 붉은 탄막 사이를 피하는 빛 구슬 |
+| 8 | 블록 채우기 | `assets/blocks-card.jpg` | ✅ 일러스트 | 8x8 블록 퍼즐판, 한 줄이 터지는 순간 |
 | 9 | 스도쿠 | `assets/sudoku-card.jpg` | ✅ 일러스트 | 라임색으로 빛나는 스도쿠 판 |
-| 10 | 네온 동굴 | `assets/cave-card.jpg` | ✅ 일러스트 | 좁은 네온 동굴을 나는 비행체 |
+| 10 | 동굴 비행 | `assets/cave-card.jpg` | ✅ 일러스트 | 좁은 네온 동굴을 나는 비행체 |
 | 11 | 타이밍 링 | `assets/ring-card.jpg` | ✅ 일러스트 | 돌아가는 바늘과 분홍 목표 구간의 링 |
 | 12 | 바람 궁수 | `assets/archery-card.jpg` | ✅ 일러스트 | 석양 언덕에서 과녁을 겨눈 궁수 |
-| 13 | 네온 하이웨이 | `assets/lanes-card.jpg` | ✅ 일러스트 | 네온 고속도로를 달리는 주황 스포츠카 |
+| 13 | 하이웨이 질주 | `assets/lanes-card.jpg` | ✅ 일러스트 | 네온 고속도로를 달리는 주황 스포츠카 |
 | 14 | 우주 광부 | `assets/rocks-card.jpg` | ✅ 일러스트 | 운석을 쏘아 부수는 우주선 |
 | 15 | 에어 하키 | `assets/hockey-card.jpg` | ✅ 일러스트 | 네온 에어하키 테이블과 퍽 |
 | 16 | 골키퍼 | `assets/keeper-card.jpg` | ✅ 일러스트 | 공을 막는 골키퍼 장갑 |
 | 17 | 두더지 탭 | `assets/whack-card.jpg` | ✅ 일러스트 | 구멍에서 튀어나온 두더지들 |
 | 18 | 탑뷰 레이서 | `assets/racer-card.jpg` | ✅ 일러스트 | 구불구불한 도로를 달리는 노란 레이싱카 |
-| 19 | 네온 서바이버 | `assets/survivor-card.jpg` | ✅ 일러스트 | 적 무리에 둘러싸여 자동 사격하는 주인공 |
+| 19 | 나 홀로 서바이버 | `assets/survivor-card.jpg` | ✅ 일러스트 | 적 무리에 둘러싸여 자동 사격하는 주인공 |
 | 20 | 포격전 | `assets/artillery-card.jpg` | ✅ 일러스트 | 언덕 너머로 포탄을 쏘는 두 탱크 |
-| 21 | 네온 핀볼 | `assets/pinball-card.jpg` | ✅ 일러스트 | 네온 핀볼 테이블과 은빛 공 |
+| 21 | 핀볼 | `assets/pinball-card.jpg` | ✅ 일러스트 | 네온 핀볼 테이블과 은빛 공 |
 | 22 | 숫자 밀기 | `assets/slide-card.jpg` | ✅ 일러스트 | 숫자 슬라이드 퍼즐 타일 |
 | 23 | 빛 순서 기억 | `assets/sequence-card.jpg` | ✅ 일러스트 | 빛나는 4색 원형 패드 |
 | 24 | 파이프 연결 | `assets/pipes-card.jpg` | ✅ 일러스트 | 물이 흐르는 파이프 연결 퍼즐 |
@@ -78,7 +78,7 @@ Style: premium mobile arcade game key art, glossy neon on a very dark navy-black
 | 38 | 숫자 순서 찾기 | `assets/schulte-card.jpg` | ✅ 일러스트 | 흩어진 숫자를 순서대로 찾는 격자 |
 | 39 | 바둑 묘수풀이 | `assets/baduk-card.jpg` | ✅ 일러스트 | 표시된 백 돌을 잡는 바둑 수읽기 |
 | 40 | 떨어지는 블록 | `assets/fall-card.jpg` | ✅ 일러스트 | 떨어지는 블록을 돌려 줄을 지우는 퍼즐 |
-| 41 | 네온 마블 | `assets/marble-card.jpg` | ✅ 일러스트 | 구슬 대포가 빛나는 구슬을 쏘아 고대 사원 궤도를 따라 이어진 구슬 줄을 맞추는 장면 |
+| 41 | 구슬 사슬 | `assets/marble-card.jpg` | ✅ 일러스트 | 구슬 대포가 빛나는 구슬을 쏘아 고대 사원 궤도를 따라 이어진 구슬 줄을 맞추는 장면 |
 | 42 | 컬러 플로우 | `assets/flow-card.jpg` | ✅ 일러스트 | 같은 색 점들을 네온 길로 이어 빈칸 없이 판을 채우는 장면 |
 | 43 | 색칠 롤링 | `assets/colorroll-card.jpg` | ⬜ 임시 캡처 | 공을 굴려 보라색 판을 분홍색으로 칠하는 장면 |
 

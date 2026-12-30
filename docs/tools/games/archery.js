@@ -1,8 +1,13 @@
 (function () {
   'use strict';
+  /* 바람 궁수: 끌어서 당기고 놓아서 쏘기. 화살 10발, 정중앙이면 한 발 더.
+     - 쏠 때마다 과녁이 바뀜: 바위 기둥 위 과녁, 열기구에 매달려 오르내리는 과녁
+     - 길목 풍선(+5), 도는 바람개비(막음), 3연속 명중이면 불화살(점수 2배), 5발마다 하늘이 바뀜
+     - 3D 그림은 assets/arcade/3d/archery.js. 3D를 못 쓰면 아래 2D 그림 */
   var A = Arcade, W = 540, H = 960, BX = 70, BY = 764, G = 520, GY = 760, TX = [330, 490], TYR = [260, 640], FLAGY = 150;
   // 활을 든 손 위치(궁수 그림의 주먹) — 활 그림·시위·화살이 모두 이 점을 중심으로 그려집니다
   var BOWX = 41, BOWY = 96, NOCK = 61;   // 활 중심 오프셋, 시위에 걸린 화살 끝 거리
+  var STG = ['아침 언덕', '한낮의 언덕', '노을 언덕', '달밤 언덕'];
   // 가로 화면은 840x720 넓은 사거리: 땅·궁수·과녁 범위를 다시 잡고, 진행 중인 과녁·화살은 비율대로 옮김
   function geo(sh) {
     landStats(sh); if (sh.W === W && sh.H === H) return;
@@ -10,64 +15,101 @@
     W = sh.W; H = sh.H; GY = nGY; BY = GY + 4;
     if (sh.land) { TX = [480, 780]; TYR = [150, 480]; FLAGY = 40; } else { TX = [330, 490]; TYR = [260, 640]; FLAGY = 150; }
     if (target) { target.x *= sx; target.y *= sy; target.base *= sy; }
+    if (mill) { mill.x *= sx; mill.y *= sy; }
+    pops.forEach(function (b) { b.x *= sx; b.y *= sy; });
     if (arrow) { arrow.x *= sx; arrow.y *= sy; if (arrow.dy != null) arrow.dy *= sy; }
     pulling = null;
   }
-  var fx = new A.FX();
-  var arrows, score, streak, wind, target, arrow, aim, pulling, dyingT, results, nextT, extra, keysAim = { a: -0.5, p: 0.6 };
+  var fx = new A.FX(), G3 = null, EV = [];
+  function on3() { return !!(G3 && G3.on); }
+  function ev(t, x, y, o) { if (!on3()) return; o = o || {}; o.t = t; o.x = x; o.y = y; if (EV.length < 60) EV.push(o); }
+  var arrows, score, streak, wind, target, arrow, aim, pulling, dyingT, results, nextT, extra, stageN = 0, keysAim = { a: -0.5, p: 0.6 }, pops = [], mill = null, recoil = 0;
   function groundY(x) { return GY + Math.sin(x * 0.02) * 14; }
-  function newTarget() {
-    var lv = Math.min(12, results.length);   // 쏜 화살 수만큼 어려워짐 (보너스 화살로 늘어나도 상한 있음)
-    target = { x: A.rand(TX[0], TX[1]), y: A.rand(TYR[0], TYR[1]), r: 54 - lv * 1.2, vy: lv >= 4 ? A.rand(40, 90) * (Math.random() < 0.5 ? -1 : 1) : 0, base: 0 };
-    target.base = target.y;
-    wind = Math.round(A.rand(-1, 1) * (2 + lv * 0.6) * 10) / 10;
+  // 과녁 움직임 (tg.vy가 있으면 오르내림)
+  function moveT(tg, dt) { if (!tg.vy) return; tg.y += tg.vy * dt; if (tg.y > tg.hi) { tg.y = tg.hi; tg.vy = -Math.abs(tg.vy); } if (tg.y < tg.lo) { tg.y = tg.lo; tg.vy = Math.abs(tg.vy); } }
+  // 이 각도와 힘으로 쏘면 어떻게 되는지 미리 계산: 길목 풍선 자리와 느린 장면에 씀
+  function simulate(a, p, tg, each) {
+    var sp = nock(a), v = 520 + p * 900, x = sp[0], y = sp[1], vx = Math.cos(a) * v, vy = Math.sin(a) * v, h = 1 / 120, q = { x: tg.x, y: tg.y, vy: tg.vy, lo: tg.lo, hi: tg.hi, r: tg.r };
+    for (var i = 0; i < 480; i++) {
+      moveT(q, h); vy += G * h; vx += wind * 22 * h; x += vx * h; y += vy * h; if (each) each(x, y);
+      if (Math.abs(x - q.x) < 14 && Math.abs(y - q.y) < q.r) return Math.max(1, 10 - Math.floor(Math.abs(y - q.y) / q.r * 10));
+      if (x > W + 40 || (vy > 0 && y > groundY(x) + 6)) return 0;
+    }
+    return 0;
   }
-  function reset() { arrows = 10; score = 0; streak = 0; arrow = null; pulling = null; dyingT = 0; results = []; aim = null; nextT = 0; extra = 0; newTarget(); fx.clear(); hud(); }
+  function newTarget() {
+    var lv = Math.min(14, results.length), fly = lv >= 3 && (lv % 5 === 4 || Math.random() < 0.38);   // 쏜 화살 수만큼 어려워짐 (보너스 화살로 늘어나도 상한 있음)
+    target = { x: A.rand(TX[0], TX[1]), y: A.rand(TYR[0], TYR[1]), r: 54 - lv * 1.1, vy: 0, kind: fly ? 'fly' : 'rock', born: 0, hit: 0, id: results.length };
+    if (fly) { target.vy = A.rand(45, 60 + lv * 4) * (Math.random() < 0.5 ? -1 : 1); target.lo = Math.max(TYR[0] - 60, target.y - 120); target.hi = Math.min(GY - 110, target.y + 120); }
+    wind = Math.round(A.rand(-1, 1) * (2 + lv * 0.55) * 10) / 10;
+    pops = []; mill = null;
+    // 과녁에 닿는 길 하나를 찾아 그 길목에 풍선과 바람개비를 놓습니다 (막히지 않게 항상 맞힐 수 있는 길)
+    if (lv >= 2) for (var k = 0; k < 90; k++) {
+      var a = A.rand(-1.05, -0.1), p = A.rand(0.35, 1), path = [];
+      if (simulate(a, p, target, function (x, y) { path.push([x, y]); }) >= 6 && path.length > 30) {
+        var near = function (f) { return path[Math.floor(path.length * f)]; };
+        if (Math.random() < 0.62) { [0.42, 0.66].forEach(function (f, i) { if (i && Math.random() < 0.45) return; var q = near(f); if (q[1] > 90) pops.push({ x: q[0], y: q[1], r: 21, c: A.irand(0, 3), t: Math.random() * 6, on: true }); }); }
+        else if (lv >= 5) { var m = near(0.52); if (m[1] > 150 && target.x - m[0] > 80) mill = { x: m[0], y: Math.min(GY - 130, m[1] + A.rand(-45, 45)), len: 98, a: Math.random() * 6, w: A.rand(0.8, 1.35) * (Math.random() < 0.5 ? -1 : 1) }; }
+        break;
+      }
+    }
+    ev('next', target.x, target.y);
+  }
+  function reset() { arrows = 10; score = 0; streak = 0; arrow = null; pulling = null; dyingT = 0; results = []; aim = null; nextT = 0; extra = 0; stageN = 0; EV.length = 0; ev('reset', 0, 0); newTarget(); fx.clear(); hud(); }
   function nock(angle) { return [BX + BOWX + Math.cos(angle) * NOCK, BY - BOWY + Math.sin(angle) * NOCK]; }
   function shoot(angle, power) {
     if (S.state !== 'playing' || arrow || arrows <= 0 || dyingT > 0) return;
     var v = 520 + power * 900, sp = nock(angle);
-    arrow = { x: sp[0], y: sp[1], vx: Math.cos(angle) * v, vy: Math.sin(angle) * v, t: 0, stuck: false };
-    arrows--; A.sfx('whoosh', 1.2); A.sfx('tap', 1.6); tutDone(); hud();
+    arrow = { x: sp[0], y: sp[1], vx: Math.cos(angle) * v, vy: Math.sin(angle) * v, t: 0, stuck: false, pops: 0, fire: streak >= 3, spin: 0, pred: simulate(angle, power, target) };
+    arrows--; recoil = 1; A.sfx('whoosh', 1.2); A.sfx('tap', 1.6); if (arrow.fire) A.sfx('charge', 1.3); A.vibrate(12); ev('shoot', sp[0], sp[1], { a: angle, p: power }); tutDone(); hud();
   }
+  function pan(x) { return A.clamp(x / W * 2 - 1, -1, 1); }
   function settle(pts, x, y) {
     if (pts > 0) {
-      streak++; var bonus = streak >= 3 ? (streak - 2) * 2 : 0; score += pts + bonus;
-      fx.text(x, y - 40, (pts === 10 ? '정중앙! ' : '') + '+' + (pts + bonus), pts >= 9 ? '#ffd166' : '#fff', pts === 10 ? 28 : 22);
-      fx.burst(x, y, pts >= 9 ? '#ffd166' : '#ff9ecf', 20, 260, 0.5, 3); A.sfx('hit', 0.8, A.clamp(x / W * 2 - 1, -1, 1)); A.sfx(pts >= 9 ? 'gold' : 'coin', 1 + Math.min(streak, 12) * 0.04, A.clamp(x / W * 2 - 1, -1, 1)); if (streak >= 3) A.sfx('combo', 1 + Math.min(streak, 12) * 0.05); if (pts === 10) fx.shake(5, 0.2);
-      // 정중앙이면 화살 1발 보너스
-      if (pts === 10) { arrows++; extra++; fx.text(x, y - 76, '보너스 화살 +1', '#7dff9b', 18); A.sfx('power'); }
-    } else { streak = 0; fx.text(x, y - 30, '빗나감', '#ff4d6d', 20); A.sfx('wrong'); }
+      streak++; var f = arrow.fire ? 2 : 1, gain = (pts + arrow.pops * 5) * f; score += gain; target.hit = 1; target.pts = pts;
+      fx.text(x - 20, y - 44, (pts === 10 ? '정중앙! ' : '') + '+' + gain, pts >= 9 ? '#ffe066' : '#ffffff', pts === 10 ? 34 : pts >= 7 ? 28 : 24);
+      if (f > 1) fx.text(x - 20, y - 78, '불화살 ×2', '#ffb05a', 20); else if (arrow.pops) fx.text(x - 20, y - 78, '풍선 통과', '#9fe8ff', 20);
+      A.sfx('hit', 0.8, pan(x)); A.sfx(pts >= 9 ? 'gold' : 'coin', 1 + Math.min(streak, 12) * 0.04, pan(x)); if (streak >= 3) A.sfx('combo', 1 + Math.min(streak, 10) * 0.05);
+      fx.shake(pts >= 9 ? 10 : 4, 0.2); A.vibrate(pts >= 9 ? [20, 30, 40] : 20); ev('hit', x, y, { pts: pts, fire: arrow.fire });
+      if (!on3()) fx.burst(x, y, pts >= 9 ? '#ffd166' : '#e8c890', 20, 260, 0.5, 3);
+      if (pts === 10) { arrows++; extra++; fx.text(x - 20, y - (f > 1 || arrow.pops ? 108 : 80), '화살 +1', '#a8ffb0', 20); A.sfx('power'); S.slow(0.3, 0.12); }
+      if (streak === 3) S.banner('불화살!', '빗나갈 때까지 점수 2배');
+    } else { if (streak >= 3) S.banner('불이 꺼졌어요', ''); streak = 0; fx.text(x, y - 30, '빗나감', '#ff9a8a', 24); A.sfx('wrong'); }
     results.push(pts);
-    nextT = 0.7;   // 0.7초 뒤 다음 과녁 (게임 시간 기준이라 일시정지·다시 하기에도 안전)
+    nextT = pts === 10 ? 1.3 : pts > 0 ? 1.0 : 0.8;   // 잠시 뒤 다음 과녁 (게임 시간 기준이라 일시정지·다시 하기에도 안전)
     hud();
   }
+  function endMeta() { var tens = results.filter(function (r) { return r === 10; }).length; return [['정중앙', tens + '발'], ['명중', results.filter(function (r) { return r > 0; }).length + '/' + results.length], vsBest(score)]; }
   function update(dt) {
-    fx.update(dt);
-    if (dyingT > 0) { dyingT -= dt; if (dyingT <= 0) { var tens = results.filter(function (r) { return r === 10; }).length; S.gameOver(score, [['정중앙', tens + '발'], ['명중', results.filter(function (r) { return r > 0; }).length + '/' + results.length], vsBest(score)], { kick: 'FINISH', win: true }); } return; }
-    if (nextT > 0) { nextT -= dt; if (nextT <= 0) { arrow = null; if (arrows <= 0) dyingT = 0.6; else { newTarget(); if (arrows === 1) S.banner('마지막 화살', '정중앙이면 한 발 더!'); } hud(); } }
-    if (target.vy) { target.y += target.vy * dt; if (Math.abs(target.y - target.base) > 120 || target.y < TYR[0] - 60 || target.y > GY - 80) target.vy *= -1; }
-    if (keyMode.up) keysAim.a = Math.max(-1.3, keysAim.a - dt * 1.2); if (keyMode.down) keysAim.a = Math.min(0.2, keysAim.a + dt * 1.2);
-    if (keyMode.left) keysAim.p = Math.max(0.05, keysAim.p - dt * 0.8); if (keyMode.right) keysAim.p = Math.min(1, keysAim.p + dt * 0.8);
+    fx.update(dt); recoil *= Math.exp(-dt * 9);
+    if (dyingT > 0) { dyingT -= dt; if (dyingT <= 0) { S.gameOver(score, endMeta()); return; } }
+    if (target.born < 1) target.born = Math.min(1, target.born + dt * 2.6); if (target.hit > 0) target.hit = Math.max(0, target.hit - dt * 1.6);
+    if (nextT > 0) { nextT -= dt; if (nextT <= 0) { arrow = null; if (arrows <= 0) { dyingT = 0.6; ev('end', 0, 0); } else { newTarget(); var sn = Math.floor(results.length / 5); if (sn !== stageN) { stageN = sn; S.banner(STG[sn % 4], '바람이 더 세집니다'); A.sfx('level'); ev('stage', 0, 0); } else if (arrows === 1) S.banner('마지막 화살', '정중앙이면 한 발 더!'); } hud(); } }
+    moveT(target, dt); if (mill) mill.a += mill.w * dt; pops.forEach(function (b) { b.t += dt; });
+    if (keyMode.up) keysAim.a = Math.max(-1.3, keysAim.a - dt * 0.9); if (keyMode.down) keysAim.a = Math.min(0.2, keysAim.a + dt * 0.9);
+    if (keyMode.left) keysAim.p = Math.max(0.05, keysAim.p - dt * 0.6); if (keyMode.right) keysAim.p = Math.min(1, keysAim.p + dt * 0.6);
     if (arrow && !arrow.stuck) {
-      var steps = 4;
+      arrow.t += dt; var steps = 6;
+      if (arrow.pred >= 9 && !arrow.slo && target.x - arrow.x < 190) { arrow.slo = true; S.slow(0.28, 0.42); }
       for (var s = 0; s < steps; s++) {
-        var h = dt / steps; arrow.vy += G * h; arrow.vx += wind * 22 * h; arrow.x += arrow.vx * h; arrow.y += arrow.vy * h;
-        if (Math.abs(arrow.x - target.x) < 14 && Math.abs(arrow.y - target.y) < target.r) {
-          arrow.stuck = true; arrow.dy = arrow.y - target.y;
-          var d = Math.abs(arrow.y - target.y) / target.r, pts = Math.max(1, 10 - Math.floor(d * 10));
-          settle(pts, target.x, arrow.y); break;
+        var h = dt / steps; arrow.vy += G * h; arrow.vx += wind * 22 * h; arrow.x += arrow.vx * h; arrow.y += arrow.vy * h; if (arrow.off) arrow.spin += h * 14;
+        if (!arrow.off) {
+          for (var k = 0; k < pops.length; k++) { var b = pops[k]; if (b.on && Math.hypot(b.x - arrow.x, b.y - arrow.y) < b.r + 5) { b.on = false; arrow.pops++; A.sfx('pop', 1.1 + k * 0.2, pan(b.x)); A.sfx('coin', 1.2); fx.text(b.x, b.y - 26, '+5', '#ffffff', 22); ev('popb', b.x, b.y, { c: b.c }); if (!on3()) fx.burst(b.x, b.y, '#ffd166', 14, 240, 0.4, 3); } }
+          if (mill) for (k = 0; k < 3; k++) { var ba = mill.a + k * 2.0944, ux = Math.cos(ba), uy = Math.sin(ba), dx = arrow.x - mill.x, dy = arrow.y - mill.y, al = dx * ux + dy * uy, pe = Math.abs(dx * uy - dy * ux); if (al > 6 && al < mill.len && pe < 9) { arrow.off = true; arrow.vx *= -0.22; arrow.vy = -160; A.sfx('steel', 0.7, pan(arrow.x)); fx.text(arrow.x, arrow.y - 26, '막힘!', '#ffd0a0', 24); fx.shake(6, 0.2); ev('mill', arrow.x, arrow.y); break; } }
+          if (Math.abs(arrow.x - target.x) < 14 && Math.abs(arrow.y - target.y) < target.r) {
+            arrow.stuck = true; arrow.dy = arrow.y - target.y; settle(Math.max(1, 10 - Math.floor(Math.abs(arrow.y - target.y) / target.r * 10)), target.x, arrow.y); break;
+          }
         }
-        if (arrow.vy > 0 && arrow.y > groundY(arrow.x) + 6 && arrow.x < W + 20) { arrow.stuck = true; arrow.y = groundY(arrow.x) + 6; fx.burst(arrow.x, arrow.y, '#8a6a5a', 8, 120, 0.3, 2); settle(0, A.clamp(arrow.x, 60, W - 60), A.clamp(arrow.y, 160, GY + 40)); break; }
-        if (arrow.x > W + 40 || arrow.y > H + 40 || arrow.y < -400) { arrow.stuck = true; arrow.gone = true; settle(0, A.clamp(arrow.x, 60, W - 60), A.clamp(arrow.y, 160, GY + 40)); break; }
+        if (arrow.vy > 0 && arrow.y > groundY(arrow.x) + 6 && arrow.x < W + 20) { arrow.stuck = true; arrow.y = groundY(arrow.x) + 6; ev('ground', arrow.x, arrow.y); if (!on3()) fx.burst(arrow.x, arrow.y, '#8a6a5a', 8, 120, 0.3, 2); settle(0, A.clamp(arrow.x, 60, W - 60), A.clamp(arrow.y, 160, GY + 40)); break; }
+        if (arrow.x > W + 60 || arrow.y > H + 40 || arrow.y < -500) { arrow.stuck = true; arrow.gone = true; settle(0, A.clamp(arrow.x, 60, W - 60), A.clamp(arrow.y, 160, GY + 40)); break; }
       }
-      if (!arrow.stuck) fx.spark(arrow.x, arrow.y, '#ffd166', 0, 0, 0.25, 1.6);
+      if (!arrow.stuck && !on3()) fx.spark(arrow.x, arrow.y, arrow.fire ? '#ff8a3c' : '#ffd166', 0, 0, 0.25, arrow.fire ? 3 : 1.6);
     }
     if (arrow && arrow.stuck && !arrow.gone && arrow.dy != null) arrow.y = target.y + arrow.dy;
   }
   var keyMode = {};
   function curAim() {
-    if (pulling) { var dx = pulling.sx - pulling.x, dy = pulling.sy - pulling.y, len = Math.min(240, Math.hypot(dx, dy)); return { a: Math.atan2(dy, Math.max(1, dx)), p: len / 240 }; }
+    if (pulling) { var dx = pulling.sx - pulling.x, dy = pulling.sy - pulling.y, len = Math.min(240, Math.hypot(dx, dy)); return { a: A.clamp(Math.atan2(dy, Math.max(1, dx)), -1.45, 0.5), p: len / 240 }; }
     if (aim) return aim;
     return keysAim;
   }
@@ -128,7 +170,7 @@
     x.strokeStyle = '#c88a4a'; x.lineWidth = 3.5; x.beginPath(); x.arc(0, 0, 48, -1.2, 1.2); x.stroke();
     x.fillStyle = '#2a1810'; x.fillRect(44, -6, 8, 12);
   });
-  function render(c) {
+  function render2D(c) {
     var o = fx.offset(), t = S.time;
     c.save(); c.translate(o[0], o[1]);
     c.drawImage(bgSpr(), -10, -10, W + 20, H + 20);
@@ -147,6 +189,7 @@
     for (var q = 0; q <= 6; q++) c.lineTo(dir * fl * q / 6, 2 + Math.sin(t * 8 + q) * (2 + Math.abs(wv)) * q / 6);
     for (q = 6; q >= 0; q--) c.lineTo(dir * fl * q / 6, 20 + Math.sin(t * 8 + q + 0.6) * (2 + Math.abs(wv)) * q / 6 - (wv === 0 ? q * 2 : 0));
     c.fill(); c.restore();
+    drawMill(c); drawPops(c, t);
     // 과녁 (나무 받침 두 개 + 그림자 + 그림)
     var tg = target || { x: 420, y: 450, r: 54 };
     c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(tg.x + 6, GY + 14, 30, 5, 0, 0, 7); c.fill();
@@ -174,24 +217,35 @@
     c.strokeStyle = 'rgba(255,206,110,.22)'; c.lineWidth = 3.6; c.stroke();
     if (!arrow) arrowAt(c, NOCK - pull, 0, 0);
     c.restore();
-    // 예상 궤적 (처음 일부만)
-    if (S.state === 'playing' && !arrow && (pulling || keyMode.any)) {
-      var sp = nock(am.a), v = 520 + am.p * 900, ax = sp[0], ay = sp[1], vx = Math.cos(am.a) * v, vy = Math.sin(am.a) * v;
-      c.fillStyle = 'rgba(255,255,255,.5)';
-      for (var k = 0; k < 9; k++) { for (var q = 0; q < 4; q++) { vy += G * 0.01; vx += wv * 22 * 0.01; ax += vx * 0.01; ay += vy * 0.01; } c.beginPath(); c.arc(ax, ay, 3, 0, 7); c.fill(); }
-    }
-    // 첫 화살 안내
-    if (tut && S.state === 'playing' && results && !results.length && !arrow && !pulling && !keyMode.any) {
-      var tch = document.body.classList.contains('touch');
-      c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,' + (0.7 + Math.sin(t * 5) * 0.25) + ')'; c.font = '700 22px "Pretendard Variable",system-ui';
-      c.fillText(tch ? '화면을 왼쪽 아래로 끌었다가 놓기' : '마우스로 왼쪽 아래로 끌었다 놓기', W / 2, H - (H - GY) * 0.55);
-      c.font = '600 16px "Pretendard Variable",system-ui'; c.fillStyle = 'rgba(255,255,255,.55)';
-      c.fillText(tch ? '많이 끌수록 세게 날아가요' : '또는 ↑↓ 각도 · ←→ 힘 · Space 발사', W / 2, H - (H - GY) * 0.55 + 30);
-    }
-    if (arrow && !arrow.gone) { var an = arrow.stuck ? (arrow.dy == null ? Math.atan2(arrow.vy, arrow.vx) : 0) : Math.atan2(arrow.vy, arrow.vx); arrowAt(c, arrow.x, arrow.y, an); }
+    if (arrow && !arrow.gone) { var an = (arrow.stuck ? (arrow.dy == null ? Math.atan2(arrow.vy, arrow.vx) : 0) : Math.atan2(arrow.vy, arrow.vx)) + arrow.spin; arrowAt(c, arrow.x, arrow.y, an); }
     fx.draw(c); c.restore(); fx.drawFlash(c, W, H);
   }
-  function hud() { document.getElementById('hA').textContent = A.fmt(score); document.getElementById('hB').textContent = arrows; document.getElementById('hC').textContent = (wind > 0 ? '→' : wind < 0 ? '←' : '') + Math.abs(wind || 0).toFixed(1); document.getElementById('hMult').textContent = streak >= 3 ? streak + '연속 명중' : ''; }
+  function drawMill(c) {
+    if (!mill) return; c.save(); c.strokeStyle = '#7a5636'; c.lineWidth = 9; c.beginPath(); c.moveTo(mill.x, mill.y); c.lineTo(mill.x, GY + 10); c.stroke();
+    for (var k = 0; k < 3; k++) { c.save(); c.translate(mill.x, mill.y); c.rotate(mill.a + k * 2.0944); c.fillStyle = '#e9dcc4'; c.fillRect(8, -8, mill.len - 8, 16); c.strokeStyle = '#8a5a30'; c.lineWidth = 2; c.strokeRect(8, -8, mill.len - 8, 16); c.restore(); }
+    c.fillStyle = '#c8503a'; c.beginPath(); c.arc(mill.x, mill.y, 10, 0, 7); c.fill(); c.restore();
+  }
+  function drawPops(c, t) { pops.forEach(function (b) { if (!b.on) return; var y = b.y + Math.sin(b.t * 2) * 3; c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(b.x, y + b.r); c.quadraticCurveTo(b.x + 5, y + b.r + 16, b.x, y + b.r + 30); c.stroke(); c.fillStyle = ['#ff6f61', '#5fb8ff', '#ffc93f', '#7ed957'][b.c]; c.beginPath(); c.ellipse(b.x, y, b.r * 0.9, b.r, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(b.x - 7, y - 8, 4, 6, 0.4, 0, 7); c.fill(); }); }
+  /* 3D 위에도 그리는 것: 바람, 조준 길, 힘, 안내 */
+  function drawOver(c, t) {
+    if (S.state !== 'playing' && S.state !== 'paused') return;
+    var d3 = on3(), at = function (x, y) { return d3 ? G3.mod.at(x, y) : { x: x, y: y }; }, k, q, wv = wind || 0;
+    if (d3) { // 바람 표시 (2D는 깃발 그림이 있음)
+      var fy = W > H ? 46 : 112; c.save(); c.translate(W / 2, fy); c.fillStyle = 'rgba(20,34,46,.5)'; A.rr(c, -82, -20, 164, 40, 20); c.fill();
+      c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 17px "Pretendard Variable",system-ui'; c.fillText('바람 ' + Math.abs(wv).toFixed(1), wv ? (wv > 0 ? -18 : 18) : 0, 1);
+      if (wv) { var s = wv > 0 ? 1 : -1, n = Math.min(3, 1 + Math.floor(Math.abs(wv) / 2.5)); c.strokeStyle = '#9fe0ff'; c.lineWidth = 4; c.lineCap = c.lineJoin = 'round'; for (k = 0; k < n; k++) { c.globalAlpha = 0.45 + 0.55 * Math.max(0, Math.sin(t * 6 - k)); var ax0 = s * (40 + k * 11); c.beginPath(); c.moveTo(ax0 - s * 4, -8); c.lineTo(ax0 + s * 4, 0); c.lineTo(ax0 - s * 4, 8); c.stroke(); } }
+      c.restore();
+    }
+    if (S.state === 'playing' && !arrow && (pulling || keyMode.any)) {
+      var am = curAim(), sp = nock(am.a), v = 520 + am.p * 900, ax = sp[0], ay = sp[1], vx = Math.cos(am.a) * v, vy = Math.sin(am.a) * v, p;
+      for (k = 0; k < 9; k++) { for (q = 0; q < 4; q++) { vy += G * 0.01; vx += wv * 22 * 0.01; ax += vx * 0.01; ay += vy * 0.01; } p = at(ax, ay); c.fillStyle = 'rgba(255,255,255,' + (0.95 - k * 0.07) + ')'; c.strokeStyle = 'rgba(30,40,50,.35)'; c.lineWidth = 2; c.beginPath(); c.arc(p.x, p.y, 7 - k * 0.42, 0, 7); c.fill(); c.stroke(); }
+      p = at(BX + 6, BY + 26); c.fillStyle = 'rgba(20,34,46,.6)'; A.rr(c, p.x - 46, p.y - 13, 124, 26, 13); c.fill(); c.fillStyle = am.p > 0.85 ? '#ff9a5c' : '#ffd166'; A.rr(c, p.x - 42, p.y - 9, 10 + 106 * am.p, 18, 9); c.fill();
+      c.fillStyle = '#fff'; c.font = '700 14px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.strokeStyle = 'rgba(40,30,20,.7)'; c.lineWidth = 3; c.strokeText('힘 ' + Math.round(am.p * 100), p.x + 16, p.y + 1); c.fillText('힘 ' + Math.round(am.p * 100), p.x + 16, p.y + 1);
+    }
+    if (tut && S.state === 'playing' && results && !results.length && !arrow && !pulling && !keyMode.any) tutText(c, isTouch() ? '왼쪽 아래로 끌었다가 놓기' : '왼쪽 아래로 끌었다 놓기', isTouch() ? '많이 끌수록 세게 날아가요' : '또는 ↑↓ 각도 · ←→ 힘 · Space 발사', H - (H - GY) * 0.42);
+  }
+  function render(c) { if (!target) return; if (!(G3 && G3.draw(c, fx))) render2D(c); drawOver(c, S.time); }
+  function hud() { document.getElementById('hA').textContent = A.fmt(score); document.getElementById('hB').textContent = arrows; document.getElementById('hC').textContent = (wind > 0 ? '→' : wind < 0 ? '←' : '') + Math.abs(wind || 0).toFixed(1); document.getElementById('hMult').textContent = streak >= 3 ? '불화살 ×2' : streak === 2 ? '2연속 명중' : ''; }
   var stage = document.getElementById('stage');
   stage.addEventListener('pointerdown', function (e) { if (S.state !== 'playing' || arrow) return; var p = S.toLocal(e); pulling = { sx: p.x, sy: p.y, x: p.x, y: p.y, id: e.pointerId }; try { stage.setPointerCapture(e.pointerId); } catch (er) {} });
   stage.addEventListener('pointermove', function (e) { if (!pulling || pulling.id !== e.pointerId) return; var p = S.toLocal(e); pulling.x = p.x; pulling.y = p.y; });
@@ -223,10 +277,19 @@
     if (b) { c.font = '600 16px "Pretendard Variable",system-ui'; c.fillStyle = 'rgba(255,255,255,.7)'; c.fillText(b, W / 2, y + 30); }
     c.restore();
   }
-  var S = new A.Shell({ id: 'archery', W: W, H: H, land: [840, 720], onResize: geo, reset: reset, update: update, idle: function (dt) { fx.update(dt); }, render: render,
+  var S = new A.Shell({ id: 'archery', W: W, H: H, land: [840, 720], onResize: geo, init: function () { results = []; wind = 2.4; target = { x: 420, y: 470, r: 54, vy: 0, kind: 'rock', born: 1, hit: 0, id: -1 }; }, reset: reset, update: update, idle: function (dt) { fx.update(dt); }, render: render,
     keydown: function (e) { var k = e.key; keyMode.any = true;
       if (k === 'ArrowUp' || k === 'w') keyMode.up = true; if (k === 'ArrowDown' || k === 's') keyMode.down = true;
       if (k === 'ArrowLeft' || k === 'a') keyMode.left = true; if (k === 'ArrowRight' || k === 'd') keyMode.right = true;
       if ((k === ' ' || k === 'Enter') && !e.repeat) shoot(keysAim.a, keysAim.p); },
     keyup: function (e) { var k = e.key; if (k === 'ArrowUp' || k === 'w') keyMode.up = false; if (k === 'ArrowDown' || k === 's') keyMode.down = false; if (k === 'ArrowLeft' || k === 'a') keyMode.left = false; if (k === 'ArrowRight' || k === 'd') keyMode.right = false; } });
+  /* 3D 장면 켜기 */
+  function js(u, f) { var s = document.createElement('script'); s.src = u; s.onload = f; document.head.appendChild(s); }
+  js('../assets/arcade/g3d.js?v=1', function () { js('../assets/arcade/3d/kit.js?v=1', function () {
+    var st = {};
+    G3 = A.G3D.boot('archery', function () {
+      st.ev = EV; st.state = S.state; st.W = W; st.H = H; st.GY = GY; st.BX = BX; st.BY = BY; st.BOWX = BOWX; st.BOWY = BOWY; st.NOCK = NOCK; st.wind = wind || 0; st.target = target; st.pops = pops; st.mill = mill; st.arrow = arrow; st.aim = curAim(); st.pull = S.state === 'playing' && !arrow ? (pulling || keyMode.any ? curAim().p : 0.12) : 0.2; st.recoil = recoil; st.fire = streak >= 3; st.stage = stageN; st.end = dyingT > 0 || S.state === 'over';
+      return st;
+    }, { ver: 1, pr: 1.75, soft: true });
+  }); });
 })();

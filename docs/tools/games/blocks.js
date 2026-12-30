@@ -15,7 +15,7 @@
   var starG = [], stars = 0, starSum = 0, level = 1, ev = [], hudPop = 0;
   // 3D 그림 (assets/arcade/3d/blocks.js). 켜지지 않으면 아래 2D 그림으로 그대로 할 수 있음
   var G3 = { draw: function () { return false; } };
-  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=1'; s.onload = function () { A.table3D('blocks', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=2'; s.onload = function () { A.table3D('blocks', view, function (h) { G3 = h; }, 2); }; document.head.appendChild(s); })();
   function on3() { return !!G3.on; }
   // 조각 모양 (x,y 칸 목록)
   var SHAPES = [
@@ -283,6 +283,7 @@
   function ui(c) {
     var t = S.time, i;
     if (!tray || (S.state !== 'playing' && S.state !== 'paused')) return;
+    if (!land && A.topShade) A.topShade(c, W);
     c.save(); c.textAlign = 'center'; c.textBaseline = 'middle';
     if (kbd) for (i = 0; i < 3; i++) if (!tray[i].used) {
       var kx = SLOT_X[i] - SBW + 18, ky = SLOT_Y[i] - SBH + 18; c.fillStyle = i === cursor.sel ? '#c2452f' : '#7a5232'; c.beginPath(); c.arc(kx, ky, 13, 0, 7); c.fill(); c.fillStyle = '#fff'; c.font = '700 16px "Chakra Petch",system-ui'; c.fillText(String(i + 1), kx, ky + 1);

@@ -715,7 +715,7 @@ function blob(x, px, py, r, R, wob) { x.beginPath(); var P = [], i, n = 12; for 
   S = new A.Shell({ id: 'snake', W: W, H: H, land: [840, 600], bloom: 0, onResize: geo, init: function () {}, reset: reset, update: update, idle: idle, render: render,
     keydown: function (e) { var m = KEYMAP[e.key]; if (m) { e.preventDefault(); turn(m[0], m[1]); } } });
   startDemo();
-  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/g3d.js?v=4'; s.onload = function () { G3 = A.G3D.boot('snake', view, { pr: 2, soft: true }); }; document.head.appendChild(s); })();
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/g3d.js?v=4'; s.onload = function () { G3 = A.G3D.boot('snake', view, { pr: 2, soft: true, ver: 2 }); }; document.head.appendChild(s); })();
   document.querySelector('.g-hud').setAttribute('data-land-hide', '');
   S.panelSlot.innerHTML = '<div class="g-card gp-stats"><div><span>SCORE</span><b id="pkScore">0</b></div><div><span id="pkLb">굴 1</span><b id="pkLevel">0/8</b></div><div><span>연속</span><b id="pkMul">×1</b></div></div>';
   pEl = { score: $('pkScore'), level: $('pkLevel'), mul: $('pkMul'), lb: $('pkLb') };

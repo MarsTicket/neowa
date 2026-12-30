@@ -724,7 +724,7 @@
     var slowS = 1, slowT = 0;
     S.slow = function (s, t) { if (S.state === 'playing') { slowS = s; slowT = Math.max(slowT, t); } };
     function frame(now) {
-      var dt = Math.min(0.033, (now - last) / 1000); last = now;
+      var dt = Math.max(0, Math.min(0.033, (now - last) / 1000)); last = now;
       if (slowT > 0) { slowT -= dt; dt *= slowS; }
       S.time += dt;
       if (S.state === 'playing') cfg.update(dt);

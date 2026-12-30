@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="../assets/arcade/arcade.css?v=10">
-<style>:root{--accent:#9be7ff;--accent-ink:#03141c;--ar:155,231,255}</style>
+<style>:root{--accent:#a8d49a;--accent-ink:#10260c;--ar:168,212,154}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-T386KYRRLK"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-T386KYRRLK');</script>
 </head>
@@ -36,18 +36,18 @@
     <aside class="g-side side-l">
       <div class="g-card"><h3>CONTROLS</h3>
         <div class="g-keys">
-          <div class="k-only"><kbd>0</kbd>~<kbd>9</kbd> 입력 <kbd>Enter</kbd> 확인 <kbd>⌫</kbd> 지우기</div>
+          <div class="k-only"><kbd>0</kbd>~<kbd>9</kbd> 입력 <kbd>Enter</kbd> 던지기 <kbd>⌫</kbd> 지우기</div>
           <div class="k-only"><kbd>Tab</kbd> 메모 켜기/끄기</div>
-          <div><kbd>탭</kbd> 숫자 키패드·메모</div>
+          <div><kbd>탭</kbd> 숫자판 · 위쪽 숫자 줄은 메모</div>
           <div class="k-only"><kbd>P</kbd> 일시정지 <kbd>M</kbd> 소리 <kbd>F</kbd> 전체</div>
         </div>
       </div>
       <div class="g-card"><h3>RULES</h3>
         <div class="g-keys">
           <div>같은 숫자는 두 번 안 씀</div>
-          <div>10번 안에 맞히기</div>
+          <div>10번 안에 맞히면 삼진, 못 맞히면 홈런</div>
           <div>OUT 나온 숫자는 숫자판에 X 표시</div>
-          <div>메모를 켜고 후보 숫자에 ✓ / ✗ 표시</div>
+          <div>숫자 줄을 눌러 후보(✓)와 제외(✕) 표시</div>
           <div>적게 맞힐수록 높은 랭크 (S+·S·A·B)</div>
           <div>오늘의 도전: 오늘은 모두 같은 문제(3자리)</div>
         </div>
@@ -76,17 +76,17 @@
           <div class="ov-keys-body">
             <h4>CONTROLS</h4>
             <div class="g-keys">
-              <div class="k-only"><kbd>0</kbd>~<kbd>9</kbd> 입력 <kbd>Enter</kbd> 확인 <kbd>⌫</kbd> 지우기</div>
+              <div class="k-only"><kbd>0</kbd>~<kbd>9</kbd> 입력 <kbd>Enter</kbd> 던지기 <kbd>⌫</kbd> 지우기</div>
           <div class="k-only"><kbd>Tab</kbd> 메모 켜기/끄기</div>
-          <div><kbd>탭</kbd> 숫자 키패드·메모</div>
+          <div><kbd>탭</kbd> 숫자판 · 위쪽 숫자 줄은 메모</div>
               <div class="k-only"><kbd>P</kbd> 일시정지 <kbd>M</kbd> 소리 <kbd>F</kbd> 전체</div>
             </div>
             <h4>RULES</h4>
             <div class="g-keys">
               <div>같은 숫자는 두 번 안 씀</div>
-          <div>10번 안에 맞히기</div>
+          <div>10번 안에 맞히면 삼진, 못 맞히면 홈런</div>
           <div>OUT 나온 숫자는 숫자판에 X 표시</div>
-          <div>메모를 켜고 후보 숫자에 ✓ / ✗ 표시</div>
+          <div>숫자 줄을 눌러 후보(✓)와 제외(✕) 표시</div>
           <div>적게 맞힐수록 높은 랭크 (S+·S·A·B)</div>
           <div>오늘의 도전: 오늘은 모두 같은 문제(3자리)</div>
             </div>
@@ -141,6 +141,10 @@
   'use strict';
   var A = Arcade, W = 540, H = 960, MAXT = 10, land = false;
   var fx = new A.FX();
+  // 3D 그림 (assets/arcade/3d/baseball.js). 켜지지 않으면 아래 2D 그림으로 그대로 할 수 있음
+  var G3 = { draw: function () { return false; } }, ev = [];
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=4'; s.onload = function () { A.table3D('baseball', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
+  function on3() { return !!G3.on; }
   var diff = +A.get('neowa_baseball_diff', '0') || 0, LEN, secret, input, tries, log, score, streak, solved, endT, shake = 0;
   var memo = {}, memoOn = false, pitchT = 0, pitch = null, res = null, resT = 0, endMode = '', rank = '', bestTries = 0, newBest = false;
   var S;
@@ -149,7 +153,7 @@
     var d = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
     for (var i = d.length - 1; i > 0; i--) { var j = ri(0, i), t = d[i]; d[i] = d[j]; d[j] = t; }
     secret = d.slice(0, LEN); input = []; tries = 0; log = []; endT = 0; memo = {}; res = null; resT = 0; endMode = '';
-    bestTries = A.getInt(bestKey());
+    bestTries = A.getInt(bestKey()); ev.push({ k: 'new' });
   }
   // 오늘의 도전: 로컬 날짜(YYYYMMDD)로 시드를 고정해 오늘은 누구나 같은 문제. rnd()는 평소엔 Math.random
   function today() { var d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
@@ -174,7 +178,7 @@
     if (S.state !== 'playing' || endT > 0) return;
     if (input.length !== LEN) { shake = 0.3; A.sfx('wall'); return; }
     var s = 0, b = 0; input.forEach(function (v, i) { if (secret[i] === v) s++; else if (secret.indexOf(v) >= 0) b++; });
-    tries++; log.push({ g: input.slice(), s: s, b: b }); pitch = { t: 0, s: s, b: b }; pitchT = 0; res = { s: s, b: b }; resT = 0; input = [];
+    tries++; log.push({ g: input.slice(), s: s, b: b }); pitch = { t: 0, s: s, b: b }; pitchT = 0; res = { s: s, b: b }; resT = 0; input = []; ev.push({ k: 'pitch', s: s, b: b, win: s === LEN, lose: s !== LEN && tries >= MAXT });
     if (s === LEN) {
       var rk = rankOf(tries), bonus = rk === 'S+' ? 300 : rk === 'S' ? 200 : rk === 'A' ? 120 : rk === 'B' ? 60 : 20;
       var pts = (MAXT - tries + 1) * 50 * (LEN === 4 ? 2 : 1) + bonus;
@@ -182,19 +186,18 @@
       newBest = !bestTries || tries < bestTries;
       if (newBest) { A.set(bestKey(), tries); bestTries = tries; }
       A.sfx('win'); if (newBest) A.sfx('record', 1.1);
-      if (!land) fx.text(W / 2, 300, '정답! +' + pts, '#ffd166', 30);
-      for (var k = 0; k < 5; k++) fx.burst(land ? A.rand(40, 430) : A.rand(90, W - 90), land ? A.rand(115, 290) : A.rand(190, 420), k % 2 ? '#ffd166' : '#9be7ff', 18, 320, 0.7, 4);
-      fx.flashIt('#ffd166', 0.3); fx.shake(6, 0.25);
+      endT = 2.3; var F0 = geo().field; fx.text(F0.x + F0.w / 2, F0.y + F0.h * 0.5, '정답! ' + rk + ' 랭크 +' + pts, '#ffe08a', 30);
+      if (!on3()) for (var k = 0; k < 5; k++) fx.burst(A.rand(F0.x + 40, F0.x + F0.w - 40), A.rand(F0.y + 20, F0.y + F0.h - 20), k % 2 ? '#e7b04a' : '#ffffff', 18, 320, 0.7, 4);
     } else if (tries >= MAXT) {
-      endT = 2.4; endMode = 'lose'; rank = ''; A.sfx('hurt'); A.sfx('over', 0.9); fx.shake(8, 0.3);
+      endT = 2.4; endMode = 'lose'; rank = ''; A.sfx('hurt'); A.sfx('over', 0.9); if (!on3()) fx.shake(8, 0.3);
     } else {
       A.sfx(s ? 'hit' : b ? 'match' : 'wrong', 1 + s * 0.1);
-      if (s) { fx.shake(3, 0.18); }
+      
     }
     hud();
   }
   function update(dt) {
-    fx.update(dt); if (shake > 0) shake -= dt;
+    fx.update(dt); if (!on3()) ev.length = 0; if (shake > 0) shake -= dt;
     if (resT < 1) resT = Math.min(1, resT + dt * 2.4);
     if (pitch) { pitchT += dt; if (pitchT > 0.5) pitch = null; }
     if (endT > 0) {
@@ -211,25 +214,8 @@
 
   /* ---------- 배치 ---------- */
   function geo() {
-    if (land) return {
-      slots: { x: 24, y: 16, w: 58, h: 62, gap: 10 },
-      field: { x: 16, y: 100, w: 436, h: 176 },
-      read: { x: 16, y: 288, w: 436, h: 50 },
-      hist: { x: 16, y: 348, w: 436, rowH: 27, max: 5 },
-      board: { x: 16, y: 500, w: 436, h: 88 },
-      memo: { x: 480, y: 486, w: 400, h: 46 },
-      pad: { x: 480, y: 16, cols: 3, cw: 128, ch: 108, gap: 8 }
-    };
-    var kw = 150, kh = 56, kg = 8, px = (W - (kw * 3 + kg * 2)) / 2;
-    return {
-      slots: { x: 0, y: 96, w: 76, h: 64, gap: 10 },
-      field: { x: 20, y: 170, w: W - 40, h: 162 },
-      read: { x: 20, y: 340, w: W - 40, h: 46 },
-      hist: { x: 20, y: 396, w: W - 40, rowH: 25, max: 5 },
-      board: { x: 20, y: 540, w: W - 40, h: 90 },
-      memo: { x: 20, y: 640, w: W - 40, h: 38 },
-      pad: { x: px, y: 690, cols: 3, cw: kw, ch: kh, gap: kg }
-    };
+    if (land) return { field: { x: 16, y: 14, w: 436, h: 206 }, hist: { x: 16, y: 230, w: 436, rowH: 32 }, slots: { y: 408, w: 70, h: 70, gap: 14, cx: 234 }, board: { x: 16, y: 496, w: 436, h: 44 }, tip: { x: 234, y: 566 }, pad: { x: 480, y: 14, cw: 128, ch: 134, gap: 8 } };
+    return { field: { x: 14, y: 92, w: W - 28, h: 228 }, hist: { x: 18, y: 330, w: W - 36, rowH: 32 }, slots: { y: 508, w: 72, h: 72, gap: 16, cx: W / 2 }, board: { x: 14, y: 592, w: W - 28, h: 42 }, tip: null, pad: { x: 37, y: 644, cw: 150, ch: 69, gap: 8 } };
   }
   function keys() {
     var g = geo(), p = g.pad, ks = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'], r = [];
@@ -240,210 +226,55 @@
     return r;
   }
 
+  // 후보 칩: 0~9 한 줄. 누르면 ✓ / ✗
+  function boardCells(g) { var b = g.board, gap = 5, cw = (b.w - gap * 9) / 10, r = []; for (var n = 0; n < 10; n++) r.push({ n: n, x: b.x + n * (cw + gap), y: b.y, w: cw, h: b.h }); return r; }
+  function slotXY(g, i) { var s = g.slots, tw = LEN * s.w + (LEN - 1) * s.gap; return [s.cx - tw / 2 + i * (s.w + s.gap) + s.w / 2, s.y + s.h / 2]; }
+
   /* ---------- 그리기 ---------- */
-  function drawSlots(c, g) {
-    var n = LEN, s = g.slots, total = n * s.w + (n - 1) * s.gap, x0 = land ? s.x : (W - total) / 2;
-    var showSecret = endMode === 'win' || endMode === 'lose';
-    for (var i = 0; i < n; i++) {
-      var x = x0 + i * (s.w + s.gap), v = showSecret ? secret[i] : input[i];
-      c.save();
-      c.fillStyle = showSecret ? 'rgba(255,209,102,.16)' : 'rgba(155,231,255,.07)';
-      A.rr(c, x, s.y, s.w, s.h, 16); c.fill();
-      c.lineWidth = i === input.length && !showSecret ? 3.5 : 2;
-      c.strokeStyle = showSecret ? '#ffd166' : (i === input.length ? '#9be7ff' : 'rgba(155,231,255,.28)');
-      c.shadowColor = showSecret ? '#ffd166' : '#9be7ff'; c.shadowBlur = i === input.length || showSecret ? 16 : 0;
-      A.rr(c, x, s.y, s.w, s.h, 16); c.stroke(); c.restore();
-      if (v != null) {
-        c.fillStyle = '#fff'; c.font = '700 ' + Math.round(s.h * 0.58) + 'px "Chakra Petch",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
-        c.fillText(String(v), x + s.w / 2, s.y + s.h / 2 + 3);
-      }
-    }
-
-  }
-  function drawField(c, g) {
-    var f = g.field, cx = f.x + f.w / 2, cy = f.y + 26;
-    // 조명 그라데이션
-    var rg = c.createRadialGradient(cx, f.y + 10, 4, cx, f.y + 10, f.h * 1.6);
-    rg.addColorStop(0, 'rgba(155,231,255,.16)'); rg.addColorStop(1, 'rgba(155,231,255,0)');
-    c.fillStyle = rg; c.fillRect(f.x, f.y, f.w, f.h);
-    // 그라운드
-    c.save();
-    var G = c.createLinearGradient(0, f.y + 30, 0, f.y + f.h);
-    G.addColorStop(0, 'rgba(20,46,60,.65)'); G.addColorStop(1, 'rgba(8,24,34,.2)');
-    c.fillStyle = G; A.rr(c, f.x + 10, f.y + 24, f.w - 20, f.h - 26, 18); c.fill(); c.restore();
-    // 다이아몬드
-    var dsz = Math.min(f.w * 0.34, f.h * 0.82), dx = cx, dy = f.y + f.h * 0.52;
-    var P = { home: [dx, dy + dsz * 0.62], first: [dx + dsz * 0.62, dy], second: [dx, dy - dsz * 0.62], third: [dx - dsz * 0.62, dy] };
-    c.save(); c.strokeStyle = 'rgba(255,209,102,.5)'; c.lineWidth = 2.4; c.shadowColor = '#ffd166'; c.shadowBlur = 10;
-    c.beginPath(); c.moveTo(P.home[0], P.home[1]); c.lineTo(P.first[0], P.first[1]); c.lineTo(P.second[0], P.second[1]); c.lineTo(P.third[0], P.third[1]); c.closePath(); c.stroke(); c.restore();
-    // 베이스·마운드
-    A.draw(c, A.glowDot('#ffd166', 5), P.first[0], P.first[1], 1.4);
-    A.draw(c, A.glowDot('#ffd166', 5), P.second[0], P.second[1], 1.4);
-    A.draw(c, A.glowDot('#ffd166', 5), P.third[0], P.third[1], 1.4);
-    A.draw(c, A.glowDot('#9be7ff', 6), P.home[0], P.home[1], 1.6);
-    // 투수
-    c.fillStyle = 'rgba(200,230,255,.5)'; c.beginPath(); c.arc(P.second[0], P.second[1] - 16, 7, 0, 7); c.fill();
-    // 공
-    if (pitch) {
-      var t = Math.min(1, pitchT / 0.42), bx = A.lerp(P.second[0], P.home[0], t), by = A.lerp(P.second[1] - 12, P.home[1] - 6, t) - Math.sin(t * Math.PI) * 26;
-      A.draw(c, A.glowDot('#ffffff', 7), bx, by, 1);
-    }
-    // 결과 글자
-    if (res && resT < 1) {
-      var txt = res.s === LEN ? 'HOME RUN' : res.s ? 'STRIKE!' : res.b ? 'BALL' : 'OUT';
-      var col = res.s === LEN ? '#ffd166' : res.s ? '#ffd166' : res.b ? '#9be7ff' : 'rgba(255,255,255,.6)';
-      var pop = 1 + (1 - resT) * 0.35;
-      c.save(); c.translate(cx, f.y + f.h - 24); c.scale(pop, pop);
-      c.font = '700 30px "Chakra Petch",system-ui'; c.textAlign = 'center'; c.fillStyle = col;
-      c.shadowColor = col; c.shadowBlur = 18; c.fillText(txt, 0, 0); c.restore();
-    }
-    // 스트라이크·볼 램프
-    var lampY = f.y + 10, lampR = 7;
-    if (!land) {
-      for (var i = 0; i < 3; i++) {
-        var on = res && res.s > i;
-        c.beginPath(); c.arc(f.x + f.w - 132 + i * 26, lampY, lampR, 0, 7);
-        c.fillStyle = on ? '#ffd166' : 'rgba(255,209,102,.16)'; c.fill();
-        if (on) { c.strokeStyle = '#ffd166'; c.lineWidth = 2; c.stroke(); }
-      }
-      for (i = 0; i < 3; i++) {
-        var on2 = res && res.b > i;
-        c.beginPath(); c.arc(f.x + f.w - 52 + i * 20, lampY, lampR - 1.5, 0, 7);
-        c.fillStyle = on2 ? '#9be7ff' : 'rgba(155,231,255,.16)'; c.fill();
-      }
-      c.font = '700 12px "Chakra Petch",system-ui'; c.fillStyle = 'rgba(255,255,255,.4)'; c.textAlign = 'left';
-      c.fillText('S', f.x + f.w - 146, lampY + 4); c.fillText('B', f.x + f.w - 66, lampY + 4);
-    }
-  }
-  function drawRead(c, g) {
-    var r = g.read, cy = r.y + r.h / 2;
-    c.fillStyle = 'rgba(255,255,255,.04)'; A.rr(c, r.x, r.y, r.w, r.h, 14); c.fill();
-    c.strokeStyle = 'rgba(155,231,255,.18)'; c.lineWidth = 1.5; A.rr(c, r.x, r.y, r.w, r.h, 14); c.stroke();
-    c.textAlign = 'left'; c.textBaseline = 'middle';
-    if (res) {
-      var txt = (res.s || res.b) ? res.s + 'S ' + res.b + 'B' : 'OUT';
-      c.fillStyle = res.s ? '#ffd166' : res.b ? '#9be7ff' : 'rgba(255,255,255,.45)';
-      c.font = '700 30px "Chakra Petch",system-ui'; c.fillText(txt, r.x + 20, cy + 1);
-    } else {
-      c.fillStyle = 'rgba(255,255,255,.35)'; c.font = '600 15px "Pretendard Variable",system-ui';
-      c.fillText('숫자 ' + LEN + '개를 고르고 확인', r.x + 20, cy + 1);
-    }
-    c.textAlign = 'right'; c.font = '700 15px "Chakra Petch",system-ui';
-    c.fillStyle = 'rgba(255,255,255,.5)'; c.fillText('TRY ' + (tries + 1) + '/' + MAXT, r.x + r.w - 20, cy + 1);
-  }
-  function drawHistory(c, g) {
-    var h = g.hist, rows = log.slice(-h.max), n = rows.length, start = log.length - n;
-    c.textBaseline = 'middle';
-    for (var i = 0; i < n; i++) {
-      var r = rows[i], y = h.y + i * (h.rowH + 2), hh = h.rowH;
-      c.fillStyle = 'rgba(255,255,255,.045)'; A.rr(c, h.x, y, h.w, hh, 10); c.fill();
-      c.textAlign = 'left'; c.font = '600 13px "Chakra Petch",system-ui'; c.fillStyle = 'rgba(255,255,255,.35)';
-      c.fillText((start + i + 1) + '.', h.x + 14, y + hh / 2 + 1);
-      c.fillStyle = '#fff'; c.font = '700 20px "Chakra Petch",system-ui';
-      c.fillText(r.g.join(' '), h.x + 54, y + hh / 2 + 1);
-      c.textAlign = 'right';
-      var txt = r.s === LEN ? '정답' : (r.s || r.b) ? r.s + 'S ' + r.b + 'B' : 'OUT';
-      c.fillStyle = r.s === LEN ? '#ffd166' : r.s ? '#ffd166' : r.b ? '#9be7ff' : 'rgba(255,255,255,.42)';
-      c.font = '700 17px "Chakra Petch",system-ui';
-      c.fillText(txt, h.x + h.w - 16, y + hh / 2 + 1);
-    }
-    if (!n) {
-      c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,.3)'; c.font = '500 14px "Pretendard Variable",system-ui';
-      c.fillText('S = 숫자·자리 모두 맞음   B = 숫자만 맞음   OUT = 하나도 없음', h.x + h.w / 2, h.y + 22);
-    }
-  }
-  // 후보 숫자 보드: 0~9 칩에 후보(✓)·제외(✗)·OUT(✗)을 한눈에
-  function boardCells(g) {
-    var b = g.board, cols = 5, gap = 8, cw = (b.w - gap * (cols - 1)) / cols, ch = 34, r = [];
-    for (var n = 0; n < 10; n++) r.push({ n: n, x: b.x + (n % cols) * (cw + gap), y: b.y + 14 + Math.floor(n / cols) * (ch + 6), w: cw, h: ch });
-    return r;
-  }
-  function drawBoard(c, g) {
-    var out = outDigits();
-    c.textBaseline = 'middle'; c.textAlign = 'left';
-    c.font = '600 11px "Pretendard Variable",system-ui'; c.fillStyle = 'rgba(255,255,255,.4)';
-    c.fillText('후보 보드 — 칩을 누르면 ✓ / ✗', g.board.x + 2, g.board.y + 2);
-    if (!land) {
-      c.textAlign = 'right';
-      if (bestTries) { c.font = '700 12px "Pretendard Variable",system-ui'; c.fillStyle = rankColor(rankOf(bestTries)); c.fillText('최단 ' + bestTries + '번 · ' + rankOf(bestTries), g.board.x + g.board.w - 2, g.board.y + 2); }
-      else { c.font = '600 11px "Pretendard Variable",system-ui'; c.fillStyle = 'rgba(255,255,255,.35)'; c.fillText('최단 기록 -', g.board.x + g.board.w - 2, g.board.y + 2); }
-      c.textAlign = 'left';
-    }
-    boardCells(g).forEach(function (cell) {
-      var n = cell.n, gone = out[n], mk = memo[n] || 0, used = input.indexOf(n) >= 0;
-      c.fillStyle = gone ? 'rgba(255,77,109,.09)' : mk === 1 ? 'rgba(168,230,163,.14)' : mk === 2 ? 'rgba(255,77,109,.08)' : 'rgba(255,255,255,.035)';
-      A.rr(c, cell.x, cell.y, cell.w, cell.h, 9); c.fill();
-      c.strokeStyle = used ? 'rgba(155,231,255,.6)' : gone ? 'rgba(255,77,109,.3)' : mk === 1 ? 'rgba(168,230,163,.45)' : 'rgba(255,255,255,.07)';
-      c.lineWidth = used ? 1.8 : 1; A.rr(c, cell.x, cell.y, cell.w, cell.h, 9); c.stroke();
-      c.textAlign = 'left'; c.font = '700 17px "Chakra Petch",system-ui';
-      c.fillStyle = gone ? 'rgba(255,255,255,.28)' : '#fff';
-      c.fillText(String(n), cell.x + 11, cell.y + cell.h / 2 + 1);
-      c.textAlign = 'right'; c.font = '700 15px "Chakra Petch",system-ui';
-      if (mk === 1) { c.fillStyle = '#a8e6a3'; c.fillText('✓', cell.x + cell.w - 11, cell.y + cell.h / 2 + 1); }
-      else if (mk === 2) { c.fillStyle = '#ff8fa3'; c.fillText('✗', cell.x + cell.w - 11, cell.y + cell.h / 2 + 1); }
-      else if (gone) { c.fillStyle = 'rgba(255,143,163,.8)'; c.fillText('✗', cell.x + cell.w - 11, cell.y + cell.h / 2 + 1); }
-    });
-  }
-  function drawMemo(c, g) {
-    var m = g.memo;
-    c.textBaseline = 'middle'; c.textAlign = 'left';
-    c.fillStyle = memoOn ? '#ffd166' : 'rgba(255,255,255,.45)'; c.font = '600 13px "Pretendard Variable",system-ui';
-    c.fillText(memoOn ? '키패드 메모 켜짐 — 숫자를 눌러 ✓ / ✗ (Tab)' : '✓ 후보 · ✗ 제외 · 키패드 메모는 Tab', m.x + 4, m.y + m.h / 2 + 1);
-    c.textAlign = 'right'; c.font = '700 15px "Chakra Petch",system-ui'; c.fillStyle = '#9be7ff';
-    c.fillText('후보 ' + candCount() + '개', m.x + m.w - 4, m.y + m.h / 2 + 1);
-  }
-  function drawKeys(c, g) {
-    var out = outDigits();
-    keys().forEach(function (b) {
-      var k = b.k, isAct = k === 'ok' || k === 'del';
-      var used = k !== 'ok' && k !== 'del' && input.indexOf(+k) >= 0;
-      var gone = k !== 'ok' && k !== 'del' && out[+k];
-      c.save();
-      if (k === 'ok') {
-        var wg = c.createLinearGradient(b.x, b.y, b.x, b.y + b.h);
-        wg.addColorStop(0, '#9be7ff'); wg.addColorStop(1, '#5fc8e8');
-        c.fillStyle = wg; c.shadowColor = '#9be7ff'; c.shadowBlur = 22;
-      } else c.fillStyle = used ? 'rgba(155,231,255,.34)' : gone ? 'rgba(255,255,255,.03)' : 'rgba(255,255,255,.07)';
-      A.rr(c, b.x, b.y, b.w, b.h, 16); c.fill(); c.restore();
-      c.lineWidth = 1.5; c.strokeStyle = used ? 'rgba(155,231,255,.7)' : 'rgba(255,255,255,.09)';
-      A.rr(c, b.x, b.y, b.w, b.h, 16); c.stroke();
-      c.textAlign = 'center'; c.textBaseline = 'middle';
-      if (k === 'ok') { c.fillStyle = '#03141c'; c.font = '700 22px "Pretendard Variable",system-ui'; c.fillText('확인', b.x + b.w / 2, b.y + b.h / 2 + 1); }
-      else if (k === 'del') { c.fillStyle = 'rgba(255,255,255,.75)'; c.font = '700 19px "Pretendard Variable",system-ui'; c.fillText('지우기', b.x + b.w / 2, b.y + b.h / 2 + 1); }
-      else {
-        c.fillStyle = gone && !used ? 'rgba(255,255,255,.26)' : '#fff';
-        c.font = '700 ' + (land ? 40 : 32) + 'px "Chakra Petch",system-ui'; c.fillText(k, b.x + b.w / 2, b.y + b.h / 2 + 2);
-        // 자동 X (OUT 숫자)
-        if (gone) {
-          c.strokeStyle = 'rgba(255,77,109,.6)'; c.lineWidth = 2.4;
-          c.beginPath(); c.moveTo(b.x + b.w - 30, b.y + 14); c.lineTo(b.x + b.w - 14, b.y + 30); c.moveTo(b.x + b.w - 14, b.y + 14); c.lineTo(b.x + b.w - 30, b.y + 30); c.stroke();
-        }
-        // 메모 표시
-        var mk = memo[+k] || 0;
-        if (mk === 1) { c.fillStyle = '#a8e6a3'; c.font = '700 15px "Chakra Petch",system-ui'; c.textAlign = 'right'; c.fillText('✓', b.x + b.w - 10, b.y + 18); }
-        if (mk === 2) { c.fillStyle = '#ff8fa3'; c.font = '700 15px "Chakra Petch",system-ui'; c.textAlign = 'right'; c.fillText('✗', b.x + b.w - 10, b.y + 18); }
-      }
-    });
-
-  }
+  // 3D 장면에 넘기는 상태
+  var V = {};
+  function view() { if (!secret) newSecret(); var g = geo(), i, l = []; V.key = land + '|' + LEN; V.land = land; V.g = g; V.keys = keys(); for (i = 0; i < LEN; i++) l.push(slotXY(g, i)); V.slots = l; V.input = input; V.reveal = endMode; V.LEN = LEN; V.ev = ev; V.shake = shake; return V; }
+  function at3(x, y, z) { return on3() ? G3.mod.at(x, y, z) : { x: x, y: y }; }
   function render(c) {
-    var o = fx.offset(), t = S.time;
-    c.save(); c.translate(o[0] + (shake > 0 ? Math.sin(t * 60) * 6 : 0), o[1]);
-    var g = c.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#04121e'); g.addColorStop(0.55, '#071a2a'); g.addColorStop(1, '#03101a');
-    c.fillStyle = g; c.fillRect(-10, -10, W + 20, H + 20);
-    // 야간 조명
-    c.save(); c.globalCompositeOperation = 'lighter';
-    var lg = c.createRadialGradient(W * 0.2, -40, 0, W * 0.2, -40, 420);
-    lg.addColorStop(0, 'rgba(155,231,255,.16)'); lg.addColorStop(1, 'rgba(155,231,255,0)');
-    c.fillStyle = lg; c.fillRect(-10, -10, W + 20, 500);
-    var lg2 = c.createRadialGradient(W * 0.8, -60, 0, W * 0.8, -60, 460);
-    lg2.addColorStop(0, 'rgba(255,209,102,.1)'); lg2.addColorStop(1, 'rgba(255,209,102,0)');
-    c.fillStyle = lg2; c.fillRect(-10, -10, W + 20, 520); c.restore();
     if (!secret) newSecret();
-    var gg = geo();
-    drawSlots(c, gg); drawField(c, gg); drawRead(c, gg); drawHistory(c, gg); drawBoard(c, gg); drawMemo(c, gg); drawKeys(c, gg);
-    fx.draw(c); c.restore(); fx.drawFlash(c, W, H);
+    if (G3.draw(c, fx)) { ui(c); return; }
+    var o = fx.offset(), g = geo(), f = g.field, i, cx = f.x + f.w / 2;
+    c.save(); c.translate(o[0], o[1]);
+    for (i = 0; i < 24; i++) { c.fillStyle = i % 2 ? '#6fae55' : '#79b85d'; c.fillRect(-10, i * 44 - 10, W + 20, 44); }
+    var hx = cx, hy = f.y + f.h - 26, mx = cx, my = f.y + f.h * 0.42, r = f.h * 0.36;
+    c.fillStyle = '#c99763'; c.beginPath(); c.moveTo(hx, hy + 14); c.lineTo(hx + r * 1.7, my); c.lineTo(hx, f.y + 8); c.lineTo(hx - r * 1.7, my); c.closePath(); c.fill(); c.fillStyle = '#74b35a'; c.beginPath(); c.moveTo(hx, hy - 22); c.lineTo(hx + r * 1.3, my); c.lineTo(hx, f.y + 30); c.lineTo(hx - r * 1.3, my); c.closePath(); c.fill(); c.fillStyle = '#c99763'; c.beginPath(); c.arc(mx, my, 22, 0, 7); c.fill();
+    [[hx, hy], [hx + r * 1.5, my], [hx, f.y + 20], [hx - r * 1.5, my]].forEach(function (q) { c.save(); c.translate(q[0], q[1]); c.rotate(Math.PI / 4); c.fillStyle = '#fff'; c.fillRect(-8, -8, 16, 16); c.restore(); });
+    if (pitch) { var t = Math.min(1, pitchT / 0.42); c.fillStyle = '#fff'; c.beginPath(); c.arc(A.lerp(mx, hx, t), A.lerp(my, hy, t) - Math.sin(t * Math.PI) * 24, 9, 0, 7); c.fill(); c.strokeStyle = '#c8382a'; c.lineWidth = 1.5; c.stroke(); }
+    c.fillStyle = '#6d4526'; A.rr(c, g.hist.x - 8, g.hist.y - 6, g.hist.w + 16, 5 * (g.hist.rowH + 3) + 9, 12); c.fill(); c.fillStyle = '#23483a'; A.rr(c, g.hist.x - 2, g.hist.y, g.hist.w + 4, 5 * (g.hist.rowH + 3) - 3, 6); c.fill();
+    for (i = 0; i < LEN; i++) { var q = slotXY(g, i); c.fillStyle = 'rgba(20,40,14,.35)'; c.beginPath(); c.arc(q[0] + 2, q[1] + 5, g.slots.w / 2, 0, 7); c.fill(); c.fillStyle = input[i] != null || endMode ? '#fdfaf2' : 'rgba(253,250,242,.35)'; c.beginPath(); c.arc(q[0], q[1], g.slots.w / 2, 0, 7); c.fill(); c.strokeStyle = '#c8382a'; c.lineWidth = 2; [-1, 1].forEach(function (s) { c.beginPath(); c.arc(q[0] + s * g.slots.w * 0.68, q[1], g.slots.w * 0.42, s > 0 ? 2.2 : -0.94, s > 0 ? 4.08 : 0.94); c.stroke(); }); }
+    keys().forEach(function (b) { c.fillStyle = 'rgba(20,40,14,.4)'; A.rr(c, b.x, b.y + 5, b.w, b.h, 16); c.fill(); c.fillStyle = b.k === 'ok' ? '#c8442f' : b.k === 'del' ? '#8a6a4a' : '#f6e8cb'; A.rr(c, b.x, b.y, b.w, b.h, 16); c.fill(); });
+    fx.draw(c); c.restore(); fx.drawFlash(c, W, H); ui(c);
+  }
+  // 표시와 글자: 2D와 3D 위에 똑같이 그림
+  function ui(c) {
+    var g = geo(), out = outDigits(), i, FT = '"Pretendard Variable",system-ui', f = g.field, h = g.hist;
+    if (!land && A.topShade && S.state !== 'ready') A.topShade(c, W, '16,40,14');
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    // 던진 결과: S, B 등과 글자
+    if (res && S.state !== 'ready') { var wait = Math.min(1, Math.max(0, (resT - 0.75) * 4)), txt = res.s === LEN ? '삼진 아웃!' : res.s || res.b ? (res.s ? res.s + ' 스트라이크' : '') + (res.s && res.b ? ' ' : '') + (res.b ? res.b + ' 볼' : '') : '아웃 · 하나도 없음'; if (endMode === 'lose') txt = '홈런을 맞았어요 · 정답 ' + secret.join(' ');
+      if (wait > 0 && endMode !== 'win') { c.globalAlpha = wait; c.font = '800 24px ' + FT; var tw = c.measureText(txt).width + 40, ty = f.y + 26; c.fillStyle = 'rgba(16,40,30,.9)'; A.rr(c, f.x + f.w / 2 - tw / 2, ty - 21, tw, 42, 21); c.fill(); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2; c.stroke(); c.fillStyle = res.s ? '#ffe08a' : res.b ? '#a9e0ff' : '#ffd0c4'; c.fillText(txt, f.x + f.w / 2, ty + 1); c.globalAlpha = 1; } }
+    // 전광판 기록: 10번을 모두 보여 줌 (왼쪽 1~5, 오른쪽 6~10)
+    var cw = h.w / 2;
+    for (i = 0; i < MAXT; i++) { var x = h.x + (i > 4 ? cw : 0), y = h.y + (i % 5) * (h.rowH + 3) + h.rowH / 2, r = log && log[i], z = at3(x + cw / 2, y, 6), dx = z.x - x - cw / 2, dy = z.y - y; c.save(); c.translate(dx, dy);
+      c.textAlign = 'center'; c.font = '700 15px ' + FT; c.fillStyle = i === tries && !endT ? '#ffe08a' : 'rgba(226,240,224,.6)'; if (i < 5 || !log || log.length || S.state === 'ready') c.fillText(i + 1, x + 16, y + 1);
+      if (r) { c.fillStyle = '#fffdf2'; c.font = '800 22px ' + FT; for (var k = 0; k < r.g.length; k++) c.fillText(r.g[k], x + 44 + k * 21, y + 1); var lx = x + 44 + LEN * 21 + 6; c.textAlign = 'left'; c.font = '800 19px ' + FT;
+        if (r.s || r.b) { c.fillStyle = '#ffd65a'; c.fillText(r.s + 'S', lx, y + 1); c.fillStyle = '#8fd3ff'; c.fillText(r.b + 'B', lx + 36, y + 1); } else { c.fillStyle = '#ff9d8a'; c.fillText('아웃', lx + 8, y + 1); } }
+      else if (i < 5 || !log || log.length || S.state === 'ready') { c.fillStyle = 'rgba(226,240,224,.14)'; for (k = 0; k < LEN; k++) { A.rr(c, x + 36 + k * 21, y - 11, 16, 22, 4); c.fill(); } }
+      c.restore(); }
+    if (log && !log.length && S.state !== 'ready') { c.textAlign = 'center'; c.font = '700 15px ' + FT; var ls = ['S 스트라이크: 숫자와 자리가 맞음', 'B 볼: 숫자만 맞음', '아웃: 하나도 없음']; ls.forEach(function (t, n) { c.fillStyle = ['#ffd65a', '#8fd3ff', '#ff9d8a'][n]; c.fillText(t, h.x + cw * 1.5 - 4, h.y + 48 + n * 32); }); }
+    // 공 위의 숫자
+    var show = endMode === 'win' || endMode === 'lose'; for (i = 0; i < LEN; i++) { var q = slotXY(g, i), v = show ? secret[i] : input[i], p = at3(q[0], q[1], v != null ? g.slots.w * 0.46 : 2); if (v != null) { c.textAlign = 'center'; c.fillStyle = show ? '#b03a22' : '#23344a'; c.font = '800 ' + Math.round(g.slots.w * 0.56) + 'px ' + FT; c.fillText(v, p.x, p.y + 2); } else if (S.state !== 'ready') { c.strokeStyle = i === input.length ? '#ffe08a' : 'rgba(255,255,255,.5)'; c.lineWidth = i === input.length ? 4 : 2; c.beginPath(); c.arc(p.x, p.y, g.slots.w * 0.42, 0, 7); c.stroke(); } }
+    // 후보 칩
+    boardCells(g).forEach(function (b) { var n = b.n, gone = out[n], mk = memo[n] || 0, used = input.indexOf(n) >= 0, no = gone || mk === 2; c.fillStyle = no ? 'rgba(60,44,30,.88)' : mk === 1 ? 'rgba(38,110,60,.96)' : 'rgba(28,54,42,.92)'; A.rr(c, b.x, b.y, b.w, b.h, 10); c.fill(); c.strokeStyle = used ? '#ffe08a' : 'rgba(255,255,255,.35)'; c.lineWidth = used ? 3 : 1.5; c.stroke();
+      c.textAlign = 'center'; c.font = '800 20px ' + FT; c.fillStyle = no ? 'rgba(255,255,255,.42)' : '#fff'; c.fillText(n, b.x + b.w / 2 - (mk || gone ? 8 : 0), b.y + b.h / 2 + 1); if (mk || gone) { c.font = '800 15px ' + FT; c.fillStyle = no ? '#ff9d8a' : '#b8f0b8'; c.fillText(no ? '✕' : '✓', b.x + b.w / 2 + 11, b.y + b.h / 2 + 1); } });
+    if (g.tip) { c.font = '600 15px ' + FT; c.fillStyle = 'rgba(16,40,20,.85)'; A.rr(c, g.tip.x - 218, g.tip.y - 16, 436, 32, 16); c.fill(); c.fillStyle = '#eaf6df'; c.fillText(memoOn ? '메모 켜짐: 숫자를 눌러 ✓ / ✕ (Tab)' : '숫자 줄을 누르면 ✓ / ✕ 표시 · 남은 후보 ' + candCount() + '개' + (bestTries ? ' · 최단 ' + bestTries + '번' : ''), g.tip.x, g.tip.y + 1); }
+    // 숫자판 글자
+    keys().forEach(function (b) { var k = b.k, num = k !== 'ok' && k !== 'del', used = num && input.indexOf(+k) >= 0, gone = num && (out[+k] || memo[+k] === 2), p = at3(b.x + b.w / 2, b.y + b.h / 2, 12); c.textAlign = 'center'; c.globalAlpha = gone && !used ? 0.4 : used ? 0.55 : 1; c.fillStyle = k === 'ok' ? '#fff' : k === 'del' ? '#fff3df' : '#33251a'; c.font = '800 ' + (num ? (land ? 48 : 38) : 23) + 'px ' + FT; c.fillText(k === 'ok' ? '던지기' : k === 'del' ? '지우기' : k, p.x, p.y + 2); c.globalAlpha = 1; if (out[+k] && num) { c.strokeStyle = 'rgba(200,56,42,.75)'; c.lineWidth = 4; c.beginPath(); c.moveTo(p.x - 20, p.y + 18); c.lineTo(p.x + 20, p.y - 16); c.stroke(); } });
   }
 
   /* ---------- 점수판 ---------- */
@@ -470,7 +301,7 @@
   function pd() { dbtns.forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-diff') === diff); }); }
   dbtns.forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); diff = +b.getAttribute('data-diff'); A.set('neowa_baseball_diff', diff); A.sfx('click'); pd(); secret = null; }); }); pd();
 
-  S = new A.Shell({ id: 'baseball', W: W, H: H, land: [900, 600], onResize: function (sh) { land = !!sh.land; W = sh.W; H = sh.H; }, reset: reset, update: update, idle: function (dt) { fx.update(dt); }, render: render,
+  S = new A.Shell({ id: 'baseball', W: W, H: H, land: [900, 600], bloom: 0, onResize: function (sh) { land = !!sh.land; W = sh.W; H = sh.H; }, reset: reset, update: update, idle: function (dt) { fx.update(dt); }, render: render,
     keydown: function (e) {
       var k = e.key;
       if (/^[0-9]$/.test(k)) { press(+k); return; }
@@ -483,7 +314,7 @@
     var hudEl = document.querySelector('.g-hud'); if (!hudEl || !sh.panelSlot) return;
     hudEl.setAttribute('data-land-hide', '');
     var ids = ['hA', 'hB', 'hC'];
-    sh.panelSlot.innerHTML = '<div class="g-card gp-stats">' + ids.map(function (id) { return '<div><span id="p' + id + 'L"></span><b id="p' + id + '"></b>' + (id === 'hA' ? '<em id="phM" style="font-style:normal;font-size:12px;font-weight:700;color:#ffd166"></em>' : '') + '</div>'; }).join('') + '</div>' + (extra || '');
+    sh.panelSlot.innerHTML = '<div class="g-card gp-stats">' + ids.map(function (id) { return '<div><span id="p' + id + 'L"></span><b id="p' + id + '"></b>' + (id === 'hA' ? '<em id="phM" style="font-style:normal;font-size:12px;font-weight:700;color:var(--accent)"></em>' : '') + '</div>'; }).join('') + '</div>' + (extra || '');
     function sync() { var m = document.getElementById('hMult'); var pm = document.getElementById('phM'); if (pm) pm.textContent = m ? m.textContent : '';
       ids.forEach(function (id) { var v = document.getElementById(id), lb = v && v.parentNode.querySelector('.h-lb');
         var pv = document.getElementById('p' + id), pl = document.getElementById('p' + id + 'L');

@@ -417,7 +417,7 @@
   function boardCount() { var n = 0; for (var id in ptrs) n++; return n; }
   // 손의 작은 비틀림을 방향 전환으로 세지 않습니다. 세로 의도가 먼저 잡히면
   // 옆으로 쌓인 움직임을 버리고, 따로 옆으로 크게 민 경우에만 가로 판정으로 바꿉니다.
-  var DRAG_STEP = CS * 0.85, DIR_START = CS * 0.42, SIDE_TURN = CS * 1.5;
+  var DRAG_STEP = CS * 0.85, DIR_START = CS * 0.42, SIDE_TURN = CS * 1.5, VERT_TURN = CS * 0.75;
   function point(x, y, t) { return { x: x, y: y, t: t }; }
   function newGesture(p, t) {
     return { ax: p.x, ay: p.y, sx: p.x, sy: p.y, t: t, used: false, axis: '',
@@ -456,8 +456,8 @@
           q.ax = p.x;
           if (ty >= DIR_START && ty >= tx * 1.05) q.turn = point(p.x, p.y, t);
         }
-      } else if (ty >= DIR_START && ty >= tx * 1.35) {
-        // 한 손가락으로 열을 고른 뒤 아래로 밀 수 있도록 새 세로 구간의 거리와 시간을 사용합니다.
+      } else if (ty >= VERT_TURN && ty >= tx * 1.35) {
+        // 가로 이동 중 작은 세로 흔들림은 같은 열 이동으로 보고, 분명히 아래로 방향을 바꿀 때 새 구간을 사용합니다.
         verticalGesture(q, p, t, q.turn);
       } else if (tx >= DIR_START && tx >= ty * 0.9) {
         q.turn = point(p.x, p.y, t);

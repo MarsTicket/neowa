@@ -67,7 +67,7 @@ try:
        ui=pg.evaluate('() => ({classic:[...document.querySelectorAll(".sport-classic-best")].map(e=>getComputedStyle(e).display),local:[...document.querySelectorAll(".sport-private-best")].map(e=>[getComputedStyle(e).display,e.textContent]),share:getComputedStyle(document.querySelector("#ovOver .ov-share")).display,rank:getComputedStyle(document.querySelector("#rk")).display})')
        if active:ok(title,all(x=='none' for x in ui['classic']) and len(ui['local'])>=3 and all(x[0]!='none' and x[1].endswith(points) for x in ui['local']) and ui['share']=='none' and ui['rank']=='none')
        else:ok(title,all(x!='none' for x in ui['classic']) and all(x[0]=='none' for x in ui['local']) and ui['share']!='none')
-      def rankfixture():pg.evaluate("()=>{window.rankSeen=[];const d=document.createElement('div');d.id='rk';document.querySelector('#ovOver').appendChild(d);Arcade.Rank.onOver=(g,sc)=>rankSeen.push([g,sc]);}")
+      def rankfixture():pg.evaluate("()=>{window.rankSeen=[];if(!document.querySelector('#rk')){const d=document.createElement('div');d.id='rk';document.querySelector('#ovOver').appendChild(d);}Arcade.Rank.onOver=(g,sc)=>rankSeen.push([g,sc]);}")
       rankfixture();ok('render path',pg.evaluate('!!Arcade.G3D.on')==bool(gfx));ok('ready',v()['state']=='ready')
       post('[data-mode="1"]' if g=='archery' else '[data-cup]');ok('mode does not start',v()['state']=='ready');den='6' if g=='archery' else '4';privateui(True,'ready mode records','0/'+den);ok('mode buttons fit width',pg.evaluate("() => [...document.querySelectorAll('#ovStart .ov-mode button')].every(b=>{let r=b.getBoundingClientRect();return r.width>0&&r.left>=-.5&&r.right<=innerWidth+.5;})"));post('#ovStart [data-act=start]');ok('once',store('neowa_plays_'+g)=='1');ok('playing',v()['state']=='playing');privateui(True,'playing sidebar records','0/'+den)
       pg.keyboard.press('p');ok('pause',v()['state']=='paused');pg.keyboard.press('p');ok('resume',v()['state']=='playing')
@@ -98,7 +98,7 @@ try:
        ok('fresh cup',v()['round']==1 and v()['sCpu']==1)
        pg.evaluate("()=>{sportQA.contact(false);sportQA.contact(false);sportQA.tick(145);}")
       ok('loss end',v()['state']=='over' and '종료' in pg.locator('#ovScore').text_content());ok('loss preserves best',store(local)==('6' if g=='archery' else '4'));ok('still no ranking',pg.evaluate('rankSeen.length')==0)
-      pg.get_by_text('모드 선택',exact=True).click(force=True);pg.wait_for_function('!!window.sportQA');rankfixture();post('#ovStart [data-act=start]');
+      pg.evaluate('window.sportSamePage=1');pg.get_by_text('모드 선택',exact=True).click(force=True);ok('no reload on mode return',pg.evaluate("window.sportSamePage===1 && sportQA.view().state==='ready'"));rankfixture();post('#ovStart [data-act=start]');
       if g=='archery':
        ok('classic ten',not v()['relay'] and v()['arrows']==10);pg.evaluate('sportQA.contact(10);sportQA.step()');ok('classic center bonus',v()['arrows']==10);pg.evaluate('()=>{for(let i=0;i<10;i++){sportQA.contact(0);sportQA.step();}}')
       else:

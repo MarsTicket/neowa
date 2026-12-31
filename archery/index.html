@@ -509,7 +509,11 @@
       chip.nodeValue=relay?'6개 별자리 도전':oldChip;document.body.classList.toggle('sport-private',relay);syncPrivateRecords();
     }
     Array.prototype.forEach.call(buttons,function(b,i){b.addEventListener('click',function(e){e.stopPropagation();relay=i===1;paint();A.sfx('click');});});
-    var link=document.createElement('a');link.textContent='모드 선택';link.className='btn btn-g';link.href='./';document.querySelector('#ovOver .ov-col').appendChild(link);paint();
+    // 3D 장면과 음원을 다시 불러오지 않고 모드 선택 화면만 되돌립니다.
+    var back=document.createElement('button');back.type='button';back.className='btn btn-g';back.textContent='모드 선택';
+    back.addEventListener('keydown',function(e){if(e.key===' ')e.stopPropagation();});
+    back.addEventListener('click',function(e){e.stopPropagation();relay=false;S.setState('ready');document.body.classList.remove('won');var rank=document.getElementById('rk');if(rank)rank.hidden=true;paint();if(!document.body.classList.contains('touch'))document.querySelector('#ovStart .ov-mode .on').focus();});
+    document.querySelector('#ovOver .ov-col').appendChild(back);paint();
   }
   installRelayMenu();
   /* 3D 장면 켜기 */

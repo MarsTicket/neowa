@@ -263,12 +263,16 @@
       b.classList.toggle('on',cup);b.setAttribute('aria-pressed',String(cup));
       document.body.classList.toggle('duo',duo());desc.textContent=cup?'동점 개막전부터 두 골 뒤진 결승까지, 네 상대를 이겨 컵을 들어 올리세요. 컵 기록은 이 기기에만 남아요.':d0;
       document.body.classList.toggle('sport-private',cup);syncPrivateRecords();
-      if(cup){['컵 점수','나 : 상대','경기'].forEach(function(l,i){document.querySelector('#'+['hA','hB','hC'][i]).parentNode.querySelector('.h-lb').textContent=l;});}
+      (cup?['컵 점수','나 : 상대','경기']:duo()?['P1 : P2 승','P1 : P2','판']:['SCORE','나 : 상대','ROUND']).forEach(function(l,i){document.querySelector('#'+['hA','hB','hC'][i]).parentNode.querySelector('.h-lb').textContent=l;});
       last='';hud();
     }
     b.addEventListener('click',function(e){e.stopPropagation();cup=true;paint();A.sfx('click');});
     Array.prototype.forEach.call(ordinary,function(btn){btn.addEventListener('click',function(){cup=false;paint();});});
-    var l=document.createElement('a');l.textContent='모드 선택';l.className='btn btn-g';l.href='./';document.querySelector('#ovOver .ov-col').appendChild(l);paint();
+    // 3D 장면과 음원을 다시 불러오지 않고 모드 선택 화면만 되돌립니다.
+    var back=document.createElement('button');back.type='button';back.className='btn btn-g';back.textContent='모드 선택';
+    back.addEventListener('keydown',function(e){if(e.key===' ')e.stopPropagation();});
+    back.addEventListener('click',function(e){e.stopPropagation();cup=false;S.setState('ready');document.body.classList.remove('won');var rank=document.getElementById('rk');if(rank)rank.hidden=true;paint();if(!document.body.classList.contains('touch'))document.querySelector('#ovStart .ov-mode .on').focus();});
+    document.querySelector('#ovOver .ov-col').appendChild(back);paint();
   }
   installCupMenu();
   boot3D();

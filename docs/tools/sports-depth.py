@@ -50,7 +50,7 @@ try:
     for g in ['archery','hockey']:
      tag='%s-%d-%s'%(dev,gfx,g)
      if len(sys.argv)>1 and tag not in sys.argv[1:]:continue
-     ct=browser.new_context(viewport={'width':w,'height':h},is_mobile=dev in ('phone','small'),has_touch=touch,device_scale_factor=.68 if gfx else 1,service_workers='block',**({'user_agent':'Mozilla/5.0 Chrome/109.0 Safari/537.36 Tesla/2024.20'} if dev=='tesla' else {}))
+     ct=browser.new_context(viewport={'width':w,'height':h},is_mobile=dev in ('phone','small'),has_touch=touch,device_scale_factor=float(os.getenv('SPORT_DPR','.68')) if gfx else 1,service_workers='block',**({'user_agent':'Mozilla/5.0 Chrome/109.0 Safari/537.36 Tesla/2024.20'} if dev=='tesla' else {}))
      ct.route('**/*',lambda r:r.continue_() if urlsplit(r.request.url).hostname in ('127.0.0.1',None) else r.abort());pg=ct.new_page();pg.set_default_timeout(45000);err=[];pg.on('pageerror',lambda e:err.append(str(e)));start=checks
      try:
       key='neowa_hub_'+g+'_high';local='neowa_'+g+('_constellations_v1' if g=='archery' else '_comeback_v1')
@@ -60,7 +60,7 @@ try:
       v=lambda:pg.evaluate('sportQA.view()')
       def post(sel):
        btn=pg.locator(sel)
-       if touch:btn.tap(force=True)
+       if touch:btn.tap()
        else:btn.focus();pg.keyboard.press('Enter')
       def store(k):return pg.evaluate('k=>localStorage.getItem(k)',k)
       def privateui(active,title,points):
@@ -98,15 +98,15 @@ try:
        ok('fresh cup',v()['round']==1 and v()['sCpu']==1)
        pg.evaluate("()=>{sportQA.contact(false);sportQA.contact(false);sportQA.tick(145);}")
       ok('loss end',v()['state']=='over' and '종료' in pg.locator('#ovScore').text_content());ok('loss preserves best',store(local)==('6' if g=='archery' else '4'));ok('still no ranking',pg.evaluate('rankSeen.length')==0)
-      pg.evaluate('window.sportSamePage=1');pg.get_by_text('모드 선택',exact=True).click(force=True);ok('no reload on mode return',pg.evaluate("window.sportSamePage===1 && sportQA.view().state==='ready'"));rankfixture();post('#ovStart [data-act=start]');
+      pg.evaluate('window.sportSamePage=1');pg.get_by_text('모드 선택',exact=True).click();ok('no reload on mode return',pg.evaluate("window.sportSamePage===1 && sportQA.view().state==='ready'"));rankfixture();post('#ovStart [data-act=start]');
       if g=='archery':
-       ok('classic ten',not v()['relay'] and v()['arrows']==10);pg.evaluate('sportQA.contact(10);sportQA.step()');ok('classic center bonus',v()['arrows']==10);pg.evaluate('()=>{for(let i=0;i<10;i++){sportQA.contact(0);sportQA.step();}}')
+       startclassic=v();ok('classic ten '+str(startclassic),not startclassic['relay'] and startclassic['arrows']==10);pg.evaluate('sportQA.contact(10);sportQA.step()');ok('classic center bonus',v()['arrows']==10);pg.evaluate('()=>{for(let i=0;i<10;i++){sportQA.contact(0);sportQA.step();}}')
       else:
        ok('solo five from nil',v()['limit']==5 and v()['sCpu']==0 and v()['sMe']==0)
        pg.evaluate('()=>{for(let i=0;i<5;i++)sportQA.contact(false);sportQA.tick(145)}')
       privateui(False,'classic result / share restored','');ok('classic result',v()['state']=='over');ok('classic ranking path',pg.evaluate('rankSeen.length')==1)
       if g=='hockey':
-       pg.get_by_text('모드 선택',exact=True).click(force=True);pg.wait_for_function('!!window.sportQA');rankfixture();post('[data-mode="1"]');post('#ovStart [data-act=start]');ok('duo seven from nil',v()['two'] and v()['limit']==7 and v()['sCpu']==0);pg.evaluate('()=>{for(let i=0;i<7;i++)sportQA.contact(true);sportQA.tick(145)}');ok('duo winner',v()['state']=='over' and 'P1' in pg.locator('#ovScore').text_content());ok('duo no ranking',pg.evaluate('rankSeen.length')==0)
+       pg.get_by_text('모드 선택',exact=True).click();pg.wait_for_function('!!window.sportQA');rankfixture();post('[data-mode="1"]');post('#ovStart [data-act=start]');ok('duo seven from nil',v()['two'] and v()['limit']==7 and v()['sCpu']==0);pg.evaluate('()=>{for(let i=0;i<7;i++)sportQA.contact(true);sportQA.tick(145)}');ok('duo winner',v()['state']=='over' and 'P1' in pg.locator('#ovScore').text_content());ok('duo no ranking',pg.evaluate('rankSeen.length')==0)
       ok('no JS errors',not err)
      except Exception as e:fail.append([tag,str(e),err]);print('FAIL',fail[-1],flush=True)
      print('RESULT',tag,checks-start,flush=True);ct.close()

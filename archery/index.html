@@ -44,11 +44,12 @@
       </div>
       <div class="g-card"><h3>RULES</h3>
         <div class="g-keys">
-          <div>화살 10발, 바람이 화살을 밀어냄</div>
-          <div>정중앙(10점)이면 화살 +1</div>
+          <div>기본: 화살 10발, 바람이 화살을 밀어냄</div>
+          <div>기본: 정중앙(10점)이면 화살 +1</div>
           <div>3연속 명중이면 불화살, 점수 2배</div>
           <div>길목의 풍선은 +5, 바람개비는 화살을 막음</div>
-          <div>5발마다 하늘이 바뀌고 바람이 세집니다</div>
+          <div>기본: 5발마다 하늘이 바뀌고 바람이 세집니다</div>
+          <div>별자리: 별마다 정해진 화살 안에 명중·연속·정밀 목표를 달성하세요. 정중앙 추가 화살은 없습니다.</div>
         </div>
       </div>
     </aside>
@@ -82,14 +83,16 @@
             </div>
             <h4>RULES</h4>
             <div class="g-keys">
-              <div>화살 10발, 바람이 화살을 밀어냄</div>
-          <div>정중앙(10점)이면 화살 +1</div>
+              <div>기본: 화살 10발, 바람이 화살을 밀어냄</div>
+          <div>기본: 정중앙(10점)이면 화살 +1</div>
           <div>3연속 명중이면 불화살, 점수 2배</div>
           <div>길목의 풍선은 +5, 바람개비는 화살을 막음</div>
-          <div>5발마다 하늘이 바뀌고 바람이 세집니다</div>
+          <div>기본: 5발마다 하늘이 바뀌고 바람이 세집니다</div>
+          <div>별자리: 별마다 정해진 화살 안에 명중·연속·정밀 목표를 달성하세요. 정중앙 추가 화살은 없습니다.</div>
             </div>
           </div>
         </details>
+        <div class="ov-diff ov-mode" data-nostart role="group" aria-label="플레이 모드"><button type="button" data-mode="0">기본 10발</button><button type="button" data-mode="1">별자리 릴레이</button></div>
         
         <button class="btn btn-p ov-start-btn" data-act="start"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>시작하기</button>
         <p class="ov-best">최고기록<b data-best>0</b></p>
@@ -186,6 +189,38 @@
   function on3() { return !!(G3 && G3.on); }
   function ev(t, x, y, o) { if (!on3()) return; o = o || {}; o.t = t; o.x = x; o.y = y; if (EV.length < 60) EV.push(o); }
   var arrows, score, streak, wind, target, arrow, aim, pulling, dyingT, results, nextT, extra, stageN = 0, keysAim = { a: -0.5, p: 0.6 }, pops = [], mill = null, recoil = 0;
+  // 별자리 릴레이에서는 점수가 아닌 별자리 완성을 기록합니다. 기본 게임과 저장 키가 다릅니다.
+  var relay = false, leg = 0, marks = 0, chain = 0, cleared = 0, relayKey = 'neowa_archery_constellations_v1';
+  var LEGS = [
+    {n:'새벽별', label:'명중', kind:'count', min:1, need:2, shots:5, size:64, motion:0},
+    {n:'쌍둥이별', label:'연속 명중', kind:'chain', min:1, need:2, shots:6, size:61, motion:0},
+    {n:'떠돌이별', label:'이동 과녁 명중', kind:'count', min:1, need:3, shots:6, size:59, motion:1},
+    {n:'푸른 왕관', label:'5점 이상', kind:'count', min:5, need:2, shots:6, size:58, motion:0},
+    {n:'천칭자리', label:'연속 명중', kind:'chain', min:1, need:3, shots:7, size:56, motion:2},
+    {n:'북극성', label:'이동 과녁 5점 이상', kind:'count', min:5, need:3, shots:8, size:55, motion:1}
+  ];
+  function relayGoal() { return LEGS[leg].label + ' ' + marks + '/' + LEGS[leg].need; }
+  function relayStart() { var l=LEGS[leg]; marks=chain=streak=0; arrows=l.shots; stageN=leg%4; S.banner((leg+1)+'/6 · '+l.n, '화살 '+l.shots+' · '+l.label+' '+l.need+'회'); ev('stage',0,0); }
+  function relayTarget() {
+    var l=LEGS[leg], k=l.shots-arrows, mobile=S.W<=S.H, seq=[0,2,1,3,2,0,3,1], i=seq[(k+leg)%seq.length],
+      fly=l.motion===1 || (l.motion===2 && k%2===1), x=TX[0]+(TX[1]-TX[0])*([.25,.62,.42,.78][i]),
+      y=TYR[0]+(TYR[1]-TYR[0])*([.74,.6,.81,.48][i]);
+    target={x:x,y:y,base:y,r:l.size,vy:fly?((k%2?1:-1)*(28+5*leg)):0,lo:y-(mobile?44:34),hi:y+(mobile?44:34),kind:fly?'fly':'rock',born:0,hit:0,id:results.length};
+    wind=leg===0?0:(k%2?1:-1)*Math.min(5,.65+leg*.6); pops=[];mill=null;
+    ev('next',x,y);
+  }
+  function relayAdvance() {
+    if(marks>=LEGS[leg].need) {
+      cleared=leg+1; if(cleared>A.getInt(relayKey)) A.set(relayKey,cleared);
+      if(cleared===LEGS.length){dyingT=.65;ev('end',0,0);return;}
+      leg++; relayStart(); A.sfx('level');
+    } else if(!arrows){dyingT=.65;ev('end',0,0);return;}
+    newTarget();
+  }
+  function relayResult() {
+    var won=cleared===LEGS.length;
+    S.gameOver(0,[['완성',cleared+'/6'],['마지막 별자리',LEGS[leg].n],['이 기기 최고',A.getInt(relayKey)+'/6']],{win:won,noRecord:true,title:won?'별자리 완성!':'릴레이 종료',kick:'별자리 릴레이'});
+  }
   function groundY(x) { return GY + Math.sin(x * 0.02) * 14; }
   // 과녁 움직임 (tg.vy가 있으면 오르내림)
   function moveT(tg, dt) { if (!tg.vy) return; tg.y += tg.vy * dt; if (tg.y > tg.hi) { tg.y = tg.hi; tg.vy = -Math.abs(tg.vy); } if (tg.y < tg.lo) { tg.y = tg.lo; tg.vy = Math.abs(tg.vy); } }
@@ -200,6 +235,7 @@
     return 0;
   }
   function newTarget() {
+    if(relay){relayTarget();return;}
     var lv = Math.min(14, results.length), fly = lv >= 3 && (lv % 5 === 4 || Math.random() < 0.38);   // 쏜 화살 수만큼 어려워짐 (보너스 화살로 늘어나도 상한 있음)
     target = { x: A.rand(TX[0], TX[1]), y: A.rand(TYR[0], TYR[1]), r: 54 - lv * 1.1, vy: 0, kind: fly ? 'fly' : 'rock', born: 0, hit: 0, id: results.length };
     if (fly) { target.vy = A.rand(45, 60 + lv * 4) * (Math.random() < 0.5 ? -1 : 1); target.lo = Math.max(TYR[0] - 60, target.y - 120); target.hi = Math.min(GY - 110, target.y + 120); }
@@ -217,7 +253,7 @@
     }
     ev('next', target.x, target.y);
   }
-  function reset() { arrows = 10; score = 0; streak = 0; arrow = null; pulling = null; dyingT = 0; results = []; aim = null; nextT = 0; extra = 0; stageN = 0; EV.length = 0; ev('reset', 0, 0); newTarget(); fx.clear(); hud(); }
+  function reset() { arrows = 10; score = 0; streak = 0; arrow = null; pulling = null; dyingT = 0; results = []; aim = null; nextT = 0; extra = 0; stageN = 0; EV.length = 0; ev('reset', 0, 0); if(relay){leg=cleared=0;relayStart();} newTarget(); fx.clear(); hud(); }
   function nock(angle) { return [BX + BOWX + Math.cos(angle) * NOCK, BY - BOWY + Math.sin(angle) * NOCK]; }
   function shoot(angle, power) {
     if (S.state !== 'playing' || arrow || arrows <= 0 || dyingT > 0) return;
@@ -234,9 +270,13 @@
       A.sfx('hit', 0.8, pan(x)); A.sfx(pts >= 9 ? 'gold' : 'coin', 1 + Math.min(streak, 12) * 0.04, pan(x)); if (streak >= 3) A.sfx('combo', 1 + Math.min(streak, 10) * 0.05);
       fx.shake(pts >= 9 ? 10 : 4, 0.2); A.vibrate(pts >= 9 ? [20, 30, 40] : 20); ev('hit', x, y, { pts: pts, fire: arrow.fire });
       if (!on3()) fx.burst(x, y, pts >= 9 ? '#ffd166' : '#e8c890', 20, 260, 0.5, 3);
-      if (pts === 10) { arrows++; extra++; fx.text(x - 20, y - (f > 1 || arrow.pops ? 108 : 80), '화살 +1', '#a8ffb0', 20); A.sfx('power'); S.slow(0.3, 0.12); }
+      if (!relay && pts === 10) { arrows++; extra++; fx.text(x - 20, y - (f > 1 || arrow.pops ? 108 : 80), '화살 +1', '#a8ffb0', 20); A.sfx('power'); S.slow(0.3, 0.12); }
       if (streak === 3) S.banner('불화살!', '빗나갈 때까지 점수 2배');
     } else { if (streak >= 3) S.banner('불이 꺼졌어요', ''); streak = 0; fx.text(x, y - 30, '빗나감', '#ff9a8a', 24); A.sfx('wrong'); }
+    if (relay) {
+      var l=LEGS[leg]; chain=pts>=l.min?chain+1:0;
+      marks=l.kind==='chain'?chain:marks+(pts>=l.min?1:0);
+    }
     results.push(pts);
     nextT = pts === 10 ? 1.3 : pts > 0 ? 1.0 : 0.8;   // 잠시 뒤 다음 과녁 (게임 시간 기준이라 일시정지·다시 하기에도 안전)
     hud();
@@ -244,9 +284,9 @@
   function endMeta() { var tens = results.filter(function (r) { return r === 10; }).length; return [['정중앙', tens + '발'], ['명중', results.filter(function (r) { return r > 0; }).length + '/' + results.length], vsBest(score)]; }
   function update(dt) {
     fx.update(dt); recoil *= Math.exp(-dt * 9);
-    if (dyingT > 0) { dyingT -= dt; if (dyingT <= 0) { S.gameOver(score, endMeta()); return; } }
+    if (dyingT > 0) { dyingT -= dt; if (dyingT <= 0) { if(relay) relayResult(); else S.gameOver(score, endMeta()); return; } }
     if (target.born < 1) target.born = Math.min(1, target.born + dt * 2.6); if (target.hit > 0) target.hit = Math.max(0, target.hit - dt * 1.6);
-    if (nextT > 0) { nextT -= dt; if (nextT <= 0) { arrow = null; if (arrows <= 0) { dyingT = 0.6; ev('end', 0, 0); } else { newTarget(); var sn = Math.floor(results.length / 5); if (sn !== stageN) { stageN = sn; S.banner(STG[sn % 4], '바람이 더 세집니다'); A.sfx('level'); ev('stage', 0, 0); } else if (arrows === 1) S.banner('마지막 화살', '정중앙이면 한 발 더!'); } hud(); } }
+    if (nextT > 0) { nextT -= dt; if (nextT <= 0) { arrow = null; if(relay){relayAdvance();hud();return;} if (arrows <= 0) { dyingT = 0.6; ev('end', 0, 0); } else { newTarget(); var sn = Math.floor(results.length / 5); if (sn !== stageN) { stageN = sn; S.banner(STG[sn % 4], '바람이 더 세집니다'); A.sfx('level'); ev('stage', 0, 0); } else if (arrows === 1) S.banner('마지막 화살', '정중앙이면 한 발 더!'); } hud(); } }
     moveT(target, dt); if (mill) mill.a += mill.w * dt; pops.forEach(function (b) { b.t += dt; });
     if (keyMode.up) keysAim.a = Math.max(-1.3, keysAim.a - dt * 0.9); if (keyMode.down) keysAim.a = Math.min(0.2, keysAim.a + dt * 0.9);
     if (keyMode.left) keysAim.p = Math.max(0.05, keysAim.p - dt * 0.6); if (keyMode.right) keysAim.p = Math.min(1, keysAim.p + dt * 0.6);
@@ -407,7 +447,7 @@
     if (tut && S.state === 'playing' && results && !results.length && !arrow && !pulling && !keyMode.any) tutText(c, isTouch() ? '왼쪽 아래로 끌었다가 놓기' : '왼쪽 아래로 끌었다 놓기', isTouch() ? '많이 끌수록 세게 날아가요' : '또는 ↑↓ 각도 · ←→ 힘 · Space 발사', Math.min(H - 66, H - (H - GY) * 0.42));
   }
   function render(c) { if (!target) return; if (!(G3 && G3.draw(c, fx))) render2D(c); drawOver(c, S.time); }
-  function hud() { document.getElementById('hA').textContent = A.fmt(score); document.getElementById('hB').textContent = arrows; document.getElementById('hC').textContent = (wind > 0 ? '→' : wind < 0 ? '←' : '') + Math.abs(wind || 0).toFixed(1); document.getElementById('hMult').textContent = streak >= 3 ? '불화살 ×2' : streak === 2 ? '2연속 명중' : ''; }
+  function hud() { document.getElementById('hA').textContent = A.fmt(score); document.getElementById('hB').textContent = arrows; document.getElementById('hC').textContent = (wind > 0 ? '→' : wind < 0 ? '←' : '') + Math.abs(wind || 0).toFixed(1); document.getElementById('hMult').textContent = relay ? ((leg+1)+'/6 · '+relayGoal()) : streak >= 3 ? '불화살 ×2' : streak === 2 ? '2연속 명중' : ''; }
   var stage = document.getElementById('stage');
   stage.addEventListener('pointerdown', function (e) { if (S.state !== 'playing' || arrow) return; var p = S.toLocal(e); pulling = { sx: p.x, sy: p.y, x: p.x, y: p.y, id: e.pointerId }; try { stage.setPointerCapture(e.pointerId); } catch (er) {} });
   stage.addEventListener('pointermove', function (e) { if (!pulling || pulling.id !== e.pointerId) return; var p = S.toLocal(e); pulling.x = p.x; pulling.y = p.y; });
@@ -445,6 +485,20 @@
       if (k === 'ArrowLeft' || k === 'a') keyMode.left = true; if (k === 'ArrowRight' || k === 'd') keyMode.right = true;
       if ((k === ' ' || k === 'Enter') && !e.repeat) shoot(keysAim.a, keysAim.p); },
     keyup: function (e) { var k = e.key; if (k === 'ArrowUp' || k === 'w') keyMode.up = false; if (k === 'ArrowDown' || k === 's') keyMode.down = false; if (k === 'ArrowLeft' || k === 'a') keyMode.left = false; if (k === 'ArrowRight' || k === 'd') keyMode.right = false; } });
+  function installRelayMenu(){
+    var chip=document.querySelector('#ovStart .ov-ctrl span:last-child').lastChild, oldChip=chip.nodeValue;
+    var buttons=document.querySelectorAll('#ovStart [data-mode]'), desc=document.querySelector('#ovStart .ov-desc'), original=desc.textContent;
+    var best=document.querySelector('#ovStart .ov-best'), bestDefault=best.firstChild.nodeValue, stat=best.querySelector('b');
+    function paint(){
+      for(var i=0;i<buttons.length;i++){var yes=i===(relay?1:0);buttons[i].classList.toggle('on',yes);buttons[i].setAttribute('aria-pressed',String(yes));}
+      desc.textContent=relay?'여섯 별자리마다 다른 목표를 화살이 떨어지기 전에 달성하세요. 별자리 완성 수는 이 기기에만 남아요.':original;
+      chip.nodeValue=relay?'6개 별자리 도전':oldChip;best.firstChild.nodeValue=relay?'완성한 별자리':bestDefault;stat.textContent=relay?A.getInt(relayKey)+'/6':A.fmt(S.best);
+      document.querySelector('#ovOver .ov-best').hidden=relay;
+    }
+    Array.prototype.forEach.call(buttons,function(b,i){b.addEventListener('click',function(e){e.stopPropagation();relay=i===1;paint();A.sfx('click');});});
+    var link=document.createElement('a');link.textContent='모드 선택';link.className='btn btn-g';link.href='./';document.querySelector('#ovOver .ov-col').appendChild(link);paint();
+  }
+  installRelayMenu();
   /* 3D 장면 켜기 */
   function js(u, f) { var s = document.createElement('script'); s.src = u; s.onload = f; document.head.appendChild(s); }
   js('../assets/arcade/g3d.js?v=1', function () { js('../assets/arcade/3d/kit.js?v=1', function () {

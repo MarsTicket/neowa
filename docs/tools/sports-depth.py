@@ -45,12 +45,12 @@ try:
    global checks
    if not c:raise AssertionError(name)
    checks+=1
-  for dev,w,h,touch in [('phone',390,844,True),('desktop',1280,800,False),('tesla',1180,720,True)]:
+  for dev,w,h,touch in [('small',320,640,True),('phone',390,844,True),('desktop',1280,800,False),('tesla',1180,720,True)]:
    for gfx in [0,1]:
     for g in ['archery','hockey']:
      tag='%s-%d-%s'%(dev,gfx,g)
      if len(sys.argv)>1 and tag not in sys.argv[1:]:continue
-     ct=browser.new_context(viewport={'width':w,'height':h},is_mobile=dev=='phone',has_touch=touch,device_scale_factor=.68 if gfx else 1,service_workers='block',**({'user_agent':'Mozilla/5.0 Chrome/109.0 Safari/537.36 Tesla/2024.20'} if dev=='tesla' else {}))
+     ct=browser.new_context(viewport={'width':w,'height':h},is_mobile=dev in ('phone','small'),has_touch=touch,device_scale_factor=.68 if gfx else 1,service_workers='block',**({'user_agent':'Mozilla/5.0 Chrome/109.0 Safari/537.36 Tesla/2024.20'} if dev=='tesla' else {}))
      ct.route('**/*',lambda r:r.continue_() if urlsplit(r.request.url).hostname in ('127.0.0.1',None) else r.abort());pg=ct.new_page();pg.set_default_timeout(45000);err=[];pg.on('pageerror',lambda e:err.append(str(e)));start=checks
      try:
       key='neowa_hub_'+g+'_high';local='neowa_'+g+('_constellations_v1' if g=='archery' else '_comeback_v1')
@@ -63,9 +63,13 @@ try:
        if touch:btn.tap(force=True)
        else:btn.focus();pg.keyboard.press('Enter')
       def store(k):return pg.evaluate('k=>localStorage.getItem(k)',k)
-      def rankfixture():pg.evaluate("()=>{window.rankSeen=[];Arcade.Rank.onOver=(g,sc)=>rankSeen.push([g,sc]);}")
+      def privateui(active,title,points):
+       ui=pg.evaluate('() => ({classic:[...document.querySelectorAll(".sport-classic-best")].map(e=>getComputedStyle(e).display),local:[...document.querySelectorAll(".sport-private-best")].map(e=>[getComputedStyle(e).display,e.textContent]),share:getComputedStyle(document.querySelector("#ovOver .ov-share")).display,rank:getComputedStyle(document.querySelector("#rk")).display})')
+       if active:ok(title,all(x=='none' for x in ui['classic']) and len(ui['local'])>=3 and all(x[0]!='none' and x[1].endswith(points) for x in ui['local']) and ui['share']=='none' and ui['rank']=='none')
+       else:ok(title,all(x!='none' for x in ui['classic']) and all(x[0]=='none' for x in ui['local']) and ui['share']!='none')
+      def rankfixture():pg.evaluate("()=>{window.rankSeen=[];const d=document.createElement('div');d.id='rk';document.querySelector('#ovOver').appendChild(d);Arcade.Rank.onOver=(g,sc)=>rankSeen.push([g,sc]);}")
       rankfixture();ok('render path',pg.evaluate('!!Arcade.G3D.on')==bool(gfx));ok('ready',v()['state']=='ready')
-      post('[data-mode="1"]' if g=='archery' else '[data-cup]');ok('mode does not start',v()['state']=='ready');post('#ovStart [data-act=start]');ok('once',store('neowa_plays_'+g)=='1');ok('playing',v()['state']=='playing')
+      post('[data-mode="1"]' if g=='archery' else '[data-cup]');ok('mode does not start',v()['state']=='ready');den='6' if g=='archery' else '4';privateui(True,'ready mode records','0/'+den);ok('mode buttons fit width',pg.evaluate("() => [...document.querySelectorAll('#ovStart .ov-mode button')].every(b=>{let r=b.getBoundingClientRect();return r.width>0&&r.left>=-.5&&r.right<=innerWidth+.5;})"));post('#ovStart [data-act=start]');ok('once',store('neowa_plays_'+g)=='1');ok('playing',v()['state']=='playing');privateui(True,'playing sidebar records','0/'+den)
       pg.keyboard.press('p');ok('pause',v()['state']=='paused');pg.keyboard.press('p');ok('resume',v()['state']=='playing')
       box=pg.locator('#cv').bounding_box()
       if touch:
@@ -85,7 +89,8 @@ try:
        ok('six stages',seen[0]==list(range(6)));ok('different target types',set(seen[1])=={'rock','fly'});ok('win',v()['state']=='over' and '완성' in pg.locator('#ovScore').text_content());ok('complete local',store(local)=='6')
       else:
        seen=pg.evaluate("""()=>{const route=[];for(let j=0;j<4;j++){let v=sportQA.view();route.push([v.rival,v.sMe,v.sCpu,v.limit,v.item]);for(let i=v.sMe;i<v.limit;i++)sportQA.contact(true);sportQA.tick(145);}return route}""");ok('four match designs '+str(seen),seen==[['새싹',1,1,3,'big'],['벽치기',0,1,3,'guard'],['철벽',1,2,4,'big'],['회오리',1,3,5,'multi']]);ok('winner',v()['state']=='over' and '우승' in pg.locator('#ovScore').text_content());ok('cup local',store(local)=='4')
-      ok('classic best unchanged',store(key)=='9977');ok('no upload',pg.evaluate('rankSeen.length')==0);post('#ovOver [data-act=restart]')
+      privateui(True,'result no classic share / rank',den+'/'+den);ok('classic best unchanged',store(key)=='9977');ok('no upload',pg.evaluate('rankSeen.length')==0);post('#ovOver [data-act=restart]')
+      privateui(True,'retry sidebar keeps best',den+'/'+den)
       if g=='archery':
        ok('fresh first stage',v()['leg']==0 and v()['arrows']==5)
        pg.evaluate("()=>{for(let i=0;i<5;i++){sportQA.contact(0);sportQA.step();}}")
@@ -93,15 +98,15 @@ try:
        ok('fresh cup',v()['round']==1 and v()['sCpu']==1)
        pg.evaluate("()=>{sportQA.contact(false);sportQA.contact(false);sportQA.tick(145);}")
       ok('loss end',v()['state']=='over' and '종료' in pg.locator('#ovScore').text_content());ok('loss preserves best',store(local)==('6' if g=='archery' else '4'));ok('still no ranking',pg.evaluate('rankSeen.length')==0)
-      pg.get_by_text('모드 선택',exact=True).click();pg.wait_for_function('!!window.sportQA');rankfixture();post('#ovStart [data-act=start]');
+      pg.get_by_text('모드 선택',exact=True).click(force=True);pg.wait_for_function('!!window.sportQA');rankfixture();post('#ovStart [data-act=start]');
       if g=='archery':
        ok('classic ten',not v()['relay'] and v()['arrows']==10);pg.evaluate('sportQA.contact(10);sportQA.step()');ok('classic center bonus',v()['arrows']==10);pg.evaluate('()=>{for(let i=0;i<10;i++){sportQA.contact(0);sportQA.step();}}')
       else:
        ok('solo five from nil',v()['limit']==5 and v()['sCpu']==0 and v()['sMe']==0)
        pg.evaluate('()=>{for(let i=0;i<5;i++)sportQA.contact(false);sportQA.tick(145)}')
-      ok('classic result',v()['state']=='over');ok('classic ranking path',pg.evaluate('rankSeen.length')==1)
+      privateui(False,'classic result / share restored','');ok('classic result',v()['state']=='over');ok('classic ranking path',pg.evaluate('rankSeen.length')==1)
       if g=='hockey':
-       pg.get_by_text('모드 선택',exact=True).click();pg.wait_for_function('!!window.sportQA');rankfixture();post('[data-mode="1"]');post('#ovStart [data-act=start]');ok('duo seven from nil',v()['two'] and v()['limit']==7 and v()['sCpu']==0);pg.evaluate('()=>{for(let i=0;i<7;i++)sportQA.contact(true);sportQA.tick(145)}');ok('duo winner',v()['state']=='over' and 'P1' in pg.locator('#ovScore').text_content());ok('duo no ranking',pg.evaluate('rankSeen.length')==0)
+       pg.get_by_text('모드 선택',exact=True).click(force=True);pg.wait_for_function('!!window.sportQA');rankfixture();post('[data-mode="1"]');post('#ovStart [data-act=start]');ok('duo seven from nil',v()['two'] and v()['limit']==7 and v()['sCpu']==0);pg.evaluate('()=>{for(let i=0;i<7;i++)sportQA.contact(true);sportQA.tick(145)}');ok('duo winner',v()['state']=='over' and 'P1' in pg.locator('#ovScore').text_content());ok('duo no ranking',pg.evaluate('rankSeen.length')==0)
       ok('no JS errors',not err)
      except Exception as e:fail.append([tag,str(e),err]);print('FAIL',fail[-1],flush=True)
      print('RESULT',tag,checks-start,flush=True);ct.close()

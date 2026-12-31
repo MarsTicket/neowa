@@ -71,7 +71,7 @@
   }
   function relayAdvance() {
     if(marks>=LEGS[leg].need) {
-      cleared=leg+1; if(cleared>A.getInt(relayKey)) A.set(relayKey,cleared);
+      cleared=leg+1; if(cleared>A.getInt(relayKey)) A.set(relayKey,cleared);syncPrivateRecords();
       if(cleared===LEGS.length){dyingT=.65;ev('end',0,0);return;}
       leg++; relayStart(); A.sfx('level');
     } else if(!arrows){dyingT=.65;ev('end',0,0);return;}
@@ -345,15 +345,28 @@
       if (k === 'ArrowLeft' || k === 'a') keyMode.left = true; if (k === 'ArrowRight' || k === 'd') keyMode.right = true;
       if ((k === ' ' || k === 'Enter') && !e.repeat) shoot(keysAim.a, keysAim.p); },
     keyup: function (e) { var k = e.key; if (k === 'ArrowUp' || k === 'w') keyMode.up = false; if (k === 'ArrowDown' || k === 's') keyMode.down = false; if (k === 'ArrowLeft' || k === 'a') keyMode.left = false; if (k === 'ArrowRight' || k === 'd') keyMode.right = false; } });
+  // 공용 최고점수 DOM은 엔진이 시작/종료마다 갱신합니다. 별도 기록은 다른 DOM에 표시합니다.
+  function makePrivateRecords() {
+    var sheet=document.createElement('style');
+    sheet.textContent='.sport-private-best{display:none!important}body.sport-private .sport-private-best{display:flex!important}body.sport-private .sport-classic-best,body.sport-private #ovOver .ov-share,body.sport-private #ovOver #rk{display:none!important}';
+    document.head.appendChild(sheet);
+    document.querySelectorAll('[data-best]').forEach(function(value){
+      var row=value.closest('.g-stat,.ov-best');if(!row)return;
+      var copy=row.cloneNode(true),out=copy.querySelector('[data-best]');out.removeAttribute('data-best');
+      var title=copy.querySelector('span');if(title)title.textContent='완성한 별자리';else copy.firstChild.nodeValue='완성한 별자리';
+      row.classList.add('sport-classic-best');copy.classList.add('sport-private-best');
+      row.parentNode.insertBefore(copy,row.nextSibling);
+    });syncPrivateRecords();
+  }
+  function syncPrivateRecords(){document.querySelectorAll('.sport-private-best b').forEach(function(el){el.textContent=A.getInt(relayKey)+'/6';});}
   function installRelayMenu(){
+    makePrivateRecords();
     var chip=document.querySelector('#ovStart .ov-ctrl span:last-child').lastChild, oldChip=chip.nodeValue;
     var buttons=document.querySelectorAll('#ovStart [data-mode]'), desc=document.querySelector('#ovStart .ov-desc'), original=desc.textContent;
-    var best=document.querySelector('#ovStart .ov-best'), bestDefault=best.firstChild.nodeValue, stat=best.querySelector('b');
     function paint(){
       for(var i=0;i<buttons.length;i++){var yes=i===(relay?1:0);buttons[i].classList.toggle('on',yes);buttons[i].setAttribute('aria-pressed',String(yes));}
       desc.textContent=relay?'여섯 별자리마다 다른 목표를 화살이 떨어지기 전에 달성하세요. 별자리 완성 수는 이 기기에만 남아요.':original;
-      chip.nodeValue=relay?'6개 별자리 도전':oldChip;best.firstChild.nodeValue=relay?'완성한 별자리':bestDefault;stat.textContent=relay?A.getInt(relayKey)+'/6':A.fmt(S.best);
-      document.querySelector('#ovOver .ov-best').hidden=relay;
+      chip.nodeValue=relay?'6개 별자리 도전':oldChip;document.body.classList.toggle('sport-private',relay);syncPrivateRecords();
     }
     Array.prototype.forEach.call(buttons,function(b,i){b.addEventListener('click',function(e){e.stopPropagation();relay=i===1;paint();A.sfx('click');});});
     var link=document.createElement('a');link.textContent='모드 선택';link.className='btn btn-g';link.href='./';document.querySelector('#ovOver .ov-col').appendChild(link);paint();

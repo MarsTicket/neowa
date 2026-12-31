@@ -161,7 +161,7 @@
   function match(){return CUP[Math.min(CUP.length-1,Math.max(0,(round||1)-1))];}
   function win() { return cup ? match().limit : duo() ? 7 : 5; }
   function announceCup(){var m=match();S.banner(m.n+' · '+rival().n,m.me+':'+m.opp+' 출발 · '+win()+'점 먼저 · '+m.tip);}
-  function saveCup(){cupWins=round;if(cupWins>A.getInt(cupKey))A.set(cupKey,cupWins);}
+  function saveCup(){cupWins=round;if(cupWins>A.getInt(cupKey))A.set(cupKey,cupWins);syncPrivateRecords();}
   function cupResult(){var won=cupWins===CUP.length;S.gameOver(0,[['이긴 경기',cupWins+'/4'],['마지막 점수',sMe+' : '+sCpu],['이 기기 최고',A.getInt(cupKey)+'/4']],{title:won?'역전컵 우승!':'역전컵 종료',kick:'역전컵',win:won,noRecord:true});}
   var tut = A.get('neowa_hockey_tut', '') !== '1', tutD = 0;
   // 상대: sp 빠르기, err 겨냥 오차, agg 공격 성향, bank 벽으로 노리는 정도, curl 휘는 슛
@@ -377,16 +377,30 @@
   function kn(e) { return e.key.length === 1 ? e.key.toLowerCase() : e.key; }
   var S = null; S = new A.Shell({ id: 'hockey', W: W, H: H, bloom: 0, reset: reset, update: update, idle: function (dt) { fx.update(dt); }, render: render,
     keydown: function (e) { var k = kn(e); if (/^Arrow/.test(k) || (!duo() && 'wasd'.indexOf(k) >= 0)) target = null; else if ('wasd'.indexOf(k) >= 0) tTop = null; keys[k] = true; }, keyup: function (e) { keys[kn(e)] = false; } });
+  // 공용 최고점수 DOM은 엔진이 시작/종료마다 갱신합니다. 별도 기록은 다른 DOM에 표시합니다.
+  function makePrivateRecords() {
+    var sheet=document.createElement('style');
+    sheet.textContent='.sport-private-best{display:none!important}body.sport-private .sport-private-best{display:flex!important}body.sport-private .sport-classic-best,body.sport-private #ovOver .ov-share,body.sport-private #ovOver #rk{display:none!important}';
+    document.head.appendChild(sheet);
+    document.querySelectorAll('[data-best]').forEach(function(value){
+      var row=value.closest('.g-stat,.ov-best');if(!row)return;
+      var copy=row.cloneNode(true),out=copy.querySelector('[data-best]');out.removeAttribute('data-best');
+      var title=copy.querySelector('span');if(title)title.textContent='이긴 경기';else copy.firstChild.nodeValue='이긴 경기';
+      row.classList.add('sport-classic-best');copy.classList.add('sport-private-best');
+      row.parentNode.insertBefore(copy,row.nextSibling);
+    });syncPrivateRecords();
+  }
+  function syncPrivateRecords(){document.querySelectorAll('.sport-private-best b').forEach(function(el){el.textContent=A.getInt(cupKey)+'/4';});}
   function installCupMenu(){
+    makePrivateRecords();
     var host=document.querySelector('#ovStart .ov-mode'), b=document.createElement('button'), ordinary=host.querySelectorAll('[data-mode]'),
-      desc=document.querySelector('#ovStart .ov-desc'), d0=desc.textContent, best=document.querySelector('#ovStart .ov-best'), label=best.firstChild.nodeValue;
+      desc=document.querySelector('#ovStart .ov-desc'), d0=desc.textContent;
     b.type='button';b.textContent='역전컵';b.setAttribute('data-cup','');host.appendChild(b);
     function paint(){
       for(var i=0;i<ordinary.length;i++){var yes=!cup&&i===(isTwo()?1:0);ordinary[i].classList.toggle('on',yes);ordinary[i].setAttribute('aria-pressed',String(yes));}
       b.classList.toggle('on',cup);b.setAttribute('aria-pressed',String(cup));
       document.body.classList.toggle('duo',duo());desc.textContent=cup?'동점 개막전부터 두 골 뒤진 결승까지, 네 상대를 이겨 컵을 들어 올리세요. 컵 기록은 이 기기에만 남아요.':d0;
-      best.firstChild.nodeValue=cup?'이긴 경기':label;best.querySelector('b').textContent=cup?A.getInt(cupKey)+'/4':A.fmt(S.best);
-      document.querySelector('#ovOver .ov-best').hidden=cup;
+      document.body.classList.toggle('sport-private',cup);syncPrivateRecords();
       if(cup){['컵 점수','나 : 상대','경기'].forEach(function(l,i){document.querySelector('#'+['hA','hB','hC'][i]).parentNode.querySelector('.h-lb').textContent=l;});}
       last='';hud();
     }

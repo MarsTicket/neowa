@@ -81,6 +81,15 @@ snake:"() => ({dir:{...dir},queue:queue.map(x=>({...x})),head:snake[0]&&({...sna
       await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[q]});
       await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
       check('cancel releases touch',await p.evaluate(id=>id==='fall'?Object.keys(qaObserve().ptrs).length===0:!qaObserve().sw,id));
+      if(id==='snake'){
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[q]});
+        await p.waitForFunction(()=>!!qaObserve().sw);
+        // 이전 판이 끝난 순간 손가락이 아직 눌린 상태를 분리해 확인합니다.
+        await p.evaluate(()=>Arcade.current.gameOver(0));
+        await p.keyboard.press('r');await p.waitForFunction(()=>Arcade.current.state==='playing');
+        check('restart clears old gesture',await p.evaluate(()=>!qaObserve().sw&&localStorage.getItem('neowa_plays_snake')==='2'));
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      }
     }
     check('renderer',await p.evaluate(v=>v==='2d'?!Arcade.G3D?.on:Arcade.G3D?.on&&!!document.querySelector('canvas.g-3d')?.getBoundingClientRect().width,variant),variant);
     check('pageerror0',r.err.length===0,r.err);r.pass=true;

@@ -221,6 +221,7 @@ body.slim .g-top{background:linear-gradient(180deg,rgba(30,12,4,.75),rgba(30,12,
 
   /* ---------- 진행 ---------- */
   function reset() {
+    sw = null; // 다시 시작하면 이전 판의 손가락 입력을 버립니다.
     demo = false; addSounds();
     score = 0; stage = 1; total = 0; bestCombo = 0; near = 0; maxLen = 5; holes = 0; dying = false; stopT = 0; parts.length = 0; fx.clear();
     setStage(); trans = { k: 'open', t: 0 }; hud();

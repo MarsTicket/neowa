@@ -179,19 +179,20 @@
 
   // 기본 게임과 도전 기록은 섞지 않습니다. 선택은 이 탭 안에서만 유지합니다.
   var challenge = false, trialTitle = '원정 컵', trialKey = 'neowa_keeper_tour_v1';
-  function readMedal() { return Math.max(0, Math.min(99, A.getInt(trialKey))); }
+  function readMedal() { return Math.max(0, Math.min(8, A.getInt(trialKey))); }
   function keepMedal(n) { if (n > readMedal()) A.set(trialKey, n); }
   function installModeMenu() {
     var group = document.querySelector('#ovStart .ov-mode'), desc = document.querySelector('#ovStart .ov-desc'), original = desc.textContent;
     var btns = group.querySelectorAll('[data-mode]');
+    var chip = document.querySelector('#ovStart .ov-ctrl span:last-child').lastChild, originalChip = chip.nodeValue;
     function pick(i) {
-      challenge = i === 1;
+      challenge = i === 1; chip.nodeValue = challenge ? '8팀 원정 컵' : originalChip;
       for (var j = 0; j < btns.length; j++) { btns[j].classList.toggle('on', i === j); btns[j].setAttribute('aria-pressed', String(i === j)); }
       desc.textContent = challenge ? '여덟 팀의 전술을 읽어 보세요. 한 경기 세 실점이면 탈락하며 다음 경기에는 실점이 사라집니다' + ' · 이 기기 최고 ' + readMedal() + '판 통과' : original;
-      var labels = document.querySelectorAll('.ov-best'); for (j=0;j<labels.length;j++) labels[j].style.display = challenge ? 'none' : '';
       document.body.classList.toggle('localTrial', challenge);
     }
-    var css = document.createElement('style'); css.textContent = 'body.localTrial #rk{display:none!important}'; document.head.appendChild(css);
+    var recordLabels = document.querySelectorAll('[data-best]'); for (var j=0; j<recordLabels.length; j++) recordLabels[j].parentElement.classList.add('classicBest');
+    var css = document.createElement('style'); css.textContent = 'body.localTrial #rk,body.localTrial .classicBest,body.localTrial .ov-share,body.localTrial .ov-share-toast{display:none!important}'; document.head.appendChild(css);
     for (var i = 0; i < btns.length; i++) (function (n) { btns[n].addEventListener('click', function (e) { e.stopPropagation(); pick(n); }); })(i);
     // 재도전과 별개로 메뉴로 돌아갈 수 있습니다. 링크이므로 터치·Enter 모두 동일합니다.
     var back = document.createElement('a'); back.className='btn btn-g'; back.href='./'; back.textContent='모드 선택'; var box=document.querySelector('#ovOver .ov-col'); box.insertBefore(back,box.querySelector('.ov-next'));
@@ -212,7 +213,7 @@
   function team(){return teams[Math.min(teams.length-1,Math.max(0,round||0))];}
   function finishTour(win){
     var cleared=round+(win?1:0);keepMedal(cleared);
-    S.gameOver(0,[['통과',cleared+'/8'],['선방',saves+'번'],['기기 최고',readMedal()+'/8']],{win:win,noRecord:true,kick:trialTitle,title:win?'원정 우승':'원정 종료'});
+    S.gameOver(score,[['이번 점수',A.fmt(score)+'점'],['통과',cleared+'/8'],['선방',saves+'번'],['기기 최고',readMedal()+'/8']],{win:win,noRecord:true,kick:trialTitle,title:win?'원정 우승':'원정 종료'});
   }
   var glove, balls, saves, goals, streak, bestStreak = 0, score, waitT, dyingT, keys = {}, drag = null, kicks, round, left, big, conc, winT, perfN;
   var ROUND = ['조별 예선', '16강', '8강', '준결승', '결승'], KIND = { curve: '감아차기', fake: '페인트', power: '대포알', lob: '로빙', gold: '황금 공' };

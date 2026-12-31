@@ -46,7 +46,7 @@
           <div>안전모 두더지는 두 번, 별 두더지는 한꺼번에 모두 잡아요</div>
           <div>황금 두더지 = 3배 + 1초, 나오자마자 잡으면 빠르기 보너스</div>
           <div>폭탄은 -5초, 병아리는 누르면 안 돼요</div>
-          <div>30초쯤 대왕 두더지가 나와요. 마구 두드리세요</div>
+          <div>기본 60초 승부에서는 남은 30초쯤 대왕이, 순회에서는 마지막 텃밭에 대왕이 나와요</div>
           <div>5번 이어 잡을 때마다 배율 상승, 마지막 10초는 2배</div>
           <div>텃밭 순회는 판마다 목표가 달라요. 순회 기록은 이 기기에만 남아요.</div>
         </div>
@@ -84,7 +84,7 @@
               <div>안전모 두더지는 두 번, 별 두더지는 한꺼번에 모두 잡아요</div>
           <div>황금 두더지 = 3배 + 1초, 나오자마자 잡으면 빠르기 보너스</div>
           <div>폭탄은 -5초, 병아리는 누르면 안 돼요</div>
-          <div>30초쯤 대왕 두더지가 나와요. 마구 두드리세요</div>
+          <div>기본 60초 승부에서는 남은 30초쯤 대왕이, 순회에서는 마지막 텃밭에 대왕이 나와요</div>
           <div>5번 이어 잡을 때마다 배율 상승, 마지막 10초는 2배</div>
           <div>텃밭 순회는 판마다 목표가 달라요. 순회 기록은 이 기기에만 남아요.</div>
             </div>
@@ -197,19 +197,20 @@
 
   // 기본 게임과 도전 기록은 섞지 않습니다. 선택은 이 탭 안에서만 유지합니다.
   var challenge = false, trialTitle = '텃밭 순회', trialKey = 'neowa_whack_gardens_v1';
-  function readMedal() { return Math.max(0, Math.min(99, A.getInt(trialKey))); }
+  function readMedal() { return Math.max(0, Math.min(6, A.getInt(trialKey))); }
   function keepMedal(n) { if (n > readMedal()) A.set(trialKey, n); }
   function installModeMenu() {
     var group = document.querySelector('#ovStart .ov-mode'), desc = document.querySelector('#ovStart .ov-desc'), original = desc.textContent;
     var btns = group.querySelectorAll('[data-mode]');
+    var chip = document.querySelector('#ovStart .ov-ctrl span:last-child').lastChild, originalChip = chip.nodeValue;
     function pick(i) {
-      challenge = i === 1;
+      challenge = i === 1; chip.nodeValue = challenge ? '6개 텃밭 순회' : originalChip;
       for (var j = 0; j < btns.length; j++) { btns[j].classList.toggle('on', i === j); btns[j].setAttribute('aria-pressed', String(i === j)); }
       desc.textContent = challenge ? '여섯 텃밭의 수확 목표를 달성하세요. 안전모는 두 번, 병아리는 피하세요' + ' · 이 기기 최고 ' + readMedal() + '판 통과' : original;
-      var labels = document.querySelectorAll('.ov-best'); for (j=0;j<labels.length;j++) labels[j].style.display = challenge ? 'none' : '';
       document.body.classList.toggle('localTrial', challenge);
     }
-    var css = document.createElement('style'); css.textContent = 'body.localTrial #rk{display:none!important}'; document.head.appendChild(css);
+    var recordLabels = document.querySelectorAll('[data-best]'); for (var j=0; j<recordLabels.length; j++) recordLabels[j].parentElement.classList.add('classicBest');
+    var css = document.createElement('style'); css.textContent = 'body.localTrial #rk,body.localTrial .classicBest,body.localTrial .ov-share,body.localTrial .ov-share-toast{display:none!important}'; document.head.appendChild(css);
     for (var i = 0; i < btns.length; i++) (function (n) { btns[n].addEventListener('click', function (e) { e.stopPropagation(); pick(n); }); })(i);
     // 재도전과 별개로 메뉴로 돌아갈 수 있습니다. 링크이므로 터치·Enter 모두 동일합니다.
     var back = document.createElement('a'); back.className='btn btn-g'; back.href='./'; back.textContent='모드 선택'; var box=document.querySelector('#ovOver .ov-col'); box.insertBefore(back,box.querySelector('.ov-next'));
@@ -230,7 +231,7 @@
   }
   function finishField(win) {
     var cleared=garden+(win?1:0); keepMedal(cleared); over=true;
-    S.gameOver(0,[['통과',cleared+'/6'],['이번 수확',hits+'마리'],['기기 최고',readMedal()+'/6']],{noRecord:true,win:win,title:win?'순회 완주':'순회 종료',kick:trialTitle});
+    S.gameOver(score,[['이번 점수',A.fmt(score)+'점'],['통과',cleared+'/6'],['이번 수확',hits+'마리'],['기기 최고',readMedal()+'/6']],{noRecord:true,win:win,title:win?'순회 완주':'순회 종료',kick:trialTitle});
   }
   function quota() { var f=field();return picked>=f[3] && (f[2]!=='final' || bossDone && !boss && bossCleared); }
   var bossCleared=false;
@@ -259,7 +260,7 @@
     A.sfx(gold ? 'gold' : 'hit', 1 + Math.min(combo, 15) * 0.04, pan(h)); if (combo % 5 === 0) A.sfx('combo', 1 + Math.min(combo, 12) * 0.05); A.vibrate(14); fx.shake(gold ? 6 : 3.5, 0.09);
   }
   function whack(i) {
-    if (S.state !== 'playing' || over) return; var h = holes[i]; ev('swing', i);
+    if (S.state !== 'playing' || over || (challenge && (introT > 0 || settleT > 0 || quota()))) return; var h = holes[i]; ev('swing', i);
     if (boss) { hitBoss(); return; } if (h.hit > 0) return; // 이미 잡은 두더지를 한 번 더 눌러도 콤보는 그대로
     if (!h.kind) { if (combo > 0) fx.text(h.x, h.y - 60, '헛방!', '#ffb8a8', 20); combo = 0; A.sfx('whoosh', 1.2, pan(h)); ev('miss', i); hud(); return; }
     if (h.kind === 'bomb') { if(challenge && field()[2]==='clean') picked=Math.max(0,picked-2); h.hit = 0.3; time = Math.max(0, time - 5); combo = 0; ev('bomb', i); if (!on3()) fx.burst(h.x, h.y - 30, '#ff8a4d', 30, 360, 0.6, 4); fx.flashIt('#ff5533', 0.3); fx.shake(16, 0.4); fx.text(h.x, h.y - 80, '-5초', '#ff8a7a', 32); A.sfx('bigboom', 1, pan(h)); A.vibrate(140); }

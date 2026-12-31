@@ -690,15 +690,21 @@
       else if (act === 'mute') { A.setMuted(!A.isMuted()); if (!A.isMuted()) A.sfx('click'); }
       else if (act === 'fs') S.toggleFs();
     });
-    // 시작 화면은 어디를 눌러도 시작
+    // 빈 곳은 바로 시작하고, 버튼·링크·규칙은 각자의 클릭 처리에 맡깁니다.
+    // 시작 버튼 속 아이콘을 눌러도 위 data-act 처리와 겹치지 않습니다.
+    var startControl = 'a,button,input,select,textarea,summary,[data-act],[data-nostart]';
     var ovStart = document.getElementById('ovStart');
-    ovStart.addEventListener('click', function (e) { if (S.state === 'ready' && !e.target.closest('a,[data-nostart]')) S.start(); });
+    ovStart.addEventListener('click', function (e) {
+      if (S.state === 'ready' && !e.target.closest(startControl)) S.start();
+    });
 
     // 키보드
     window.addEventListener('keydown', function (e) {
       var k = e.key;
       if (e.target && e.target.tagName === 'INPUT') return; // 닉네임 입력 중에는 단축키 끔
       if (k === ' ' || k === 'Enter') {
+        // 시작 전에는 키보드로도 규칙을 펴고 난이도·모드를 고를 수 있어야 합니다.
+        if (S.state === 'ready' && e.target.closest && e.target.closest(startControl)) return;
         if (e.target.closest && e.target.closest('a,button') && k === 'Enter') return;
         if (e.target.closest && e.target.closest('.ov-share')) return; // 결과 카드 버튼은 Space 로도 눌리게
         if (S.state === 'ready') { e.preventDefault(); S.start(); return; }

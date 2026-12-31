@@ -10,9 +10,21 @@
   function boot3D() { put('g3d.js?v=2', function () { put('3d/realkit.js?v=3', function () { G3 = A.G3D.boot('hockey', state, { ver: 2 }); }); }); }
   function state() { return { me: me, cpu: cpu, pucks: pucks, items: items, fx: eff, sMe: sMe, sCpu: sCpu, duo: duo(), theme: theme(), rc: rival().c, heat: rally, ev: ev, state: S.state, gw: GW }; }
   // 둘이서 모드: 아래 파랑 = P1, 위 빨강 = P2 (화면 절반씩 손가락으로, 키보드는 P1 방향키 / P2 WASD)
-  var duo = A.duo('hockey', { solo: ['SCORE', '나 : 상대', 'ROUND'], duo: ['P1 : P2 승', 'P1 : P2', '판'] }, function () { if (S) hud(); }), tally = [0, 0], duoWin = 0, tTop = null;
+  var isTwo = A.duo('hockey', { solo: ['SCORE', '나 : 상대', 'ROUND'], duo: ['P1 : P2 승', 'P1 : P2', '판'] }, function () { if (S) hud(); }), tally = [0, 0], duoWin = 0, tTop = null;
   var me, cpu, pucks, items = [], eff = {}, sMe, sCpu, round, score, dyingT, target = null, keys = {}, rally = 0, streak = 0, itemT = 5, clock = 0, betweenT = 0;
-  function win() { return duo() ? 7 : 5; }
+  var cup=false, cupWins=0, cupKey='neowa_hockey_comeback_v1';
+  var CUP=[
+    {n:'개막전',cpu:0,me:1,opp:1,limit:3,item:'big',tip:'양쪽 골문을 살펴보세요'},
+    {n:'벽길 예선',cpu:2,me:0,opp:1,limit:3,item:'guard',tip:'벽을 타는 퍽을 지켜요'},
+    {n:'철벽 준결승',cpu:3,me:1,opp:2,limit:4,item:'big',tip:'큰 골문 아이템이 기회예요'},
+    {n:'회오리 결승',cpu:4,me:1,opp:3,limit:5,item:'multi',tip:'휘는 퍽과 두 번째 퍽을 살펴요'}
+  ];
+  function duo(){return !cup&&isTwo();}
+  function match(){return CUP[Math.min(CUP.length-1,Math.max(0,(round||1)-1))];}
+  function win() { return cup ? match().limit : duo() ? 7 : 5; }
+  function announceCup(){var m=match();S.banner(m.n+' · '+rival().n,m.me+':'+m.opp+' 출발 · '+win()+'점 먼저 · '+m.tip);}
+  function saveCup(){cupWins=round;if(cupWins>A.getInt(cupKey))A.set(cupKey,cupWins);syncPrivateRecords();}
+  function cupResult(){var won=cupWins===CUP.length;S.gameOver(0,[['이긴 경기',cupWins+'/4'],['마지막 점수',sMe+' : '+sCpu],['이 기기 최고',A.getInt(cupKey)+'/4']],{title:won?'역전컵 우승!':'역전컵 종료',kick:'역전컵',win:won,noRecord:true});}
   var tut = A.get('neowa_hockey_tut', '') !== '1', tutD = 0;
   // 상대: sp 빠르기, err 겨냥 오차, agg 공격 성향, bank 벽으로 노리는 정도, curl 휘는 슛
   var RIV = [
@@ -23,7 +35,7 @@
     { n: '회오리', say: '휘어 들어오는 슛을 조심해요', gd: 0.8, sp: 900, err: 22, agg: 0.62, bank: 0.35, curl: 1, c: '#2590ad' },
     { n: '챔피언', say: '모든 걸 다 잘해요', gd: 0.92, sp: 1150, err: 16, agg: 0.72, bank: 0.5, curl: 0.5, c: '#cf342b' }];
   var ITEM = { big: ['큰 골문', '#f0b429'], fire: ['불꽃 퍽', '#f2662a'], multi: ['퍽 2개', '#4f9f56'], slow: ['거북이', '#8456bd'], guard: ['방패', '#2f7fdc'] };
-  function rival() { return RIV[Math.min(5, (round || 1) - 1)]; }
+  function rival() { return RIV[cup ? match().cpu : Math.min(5, (round || 1) - 1)]; }
   function hard() { return Math.max(0, (round || 1) - 6); }
   function theme() { return (duo() ? tally[0] + tally[1] : (round || 1) - 1) % 5; }
   function pan(x) { return A.clamp(x / W * 2 - 1, -1, 1); }
@@ -36,10 +48,12 @@
   }
   // pause: 새 퍽이 나온 뒤 컴퓨터가 치지 않고 기다려 주는 시간. 사람은 바로 칠 수 있고, 치는 순간 끝남
   function serve(toMe) { pucks = [newPuck(toMe)]; rally = 0; ev.push({ t: 'serve', x: pucks[0].x, y: pucks[0].y }); }
-  function newRound() { me = { x: W / 2, y: BOT - 120, vx: 0, vy: 0, id: 1 }; cpu = { x: W / 2, y: TOP + 120, vx: 0, vy: 0, id: 2 }; sMe = 0; sCpu = 0; streak = 0; items = []; eff = { big: [0, 0, 0], slow: [0, 0, 0], guard: [0, 0, 0], fire: 0 }; itemT = 5; ai = { t: 0, ax: W / 2, bank: 0, hit: 0 }; serve(true); ev.push({ t: 'round' }); }
+  function newRound() { me = { x: W / 2, y: BOT - 120, vx: 0, vy: 0, id: 1 }; cpu = { x: W / 2, y: TOP + 120, vx: 0, vy: 0, id: 2 }; sMe = 0; sCpu = 0; streak = 0; items = []; eff = { big: [0, 0, 0], slow: [0, 0, 0], guard: [0, 0, 0], fire: 0 }; itemT = 5; ai = { t: 0, ax: W / 2, bank: 0, hit: 0 }; serve(true);
+    if(cup){var m=match();sMe=m.me;sCpu=m.opp;items.push({k:m.item,x:W/2,y:MID,t:11,age:0});}
+    ev.push({ t: 'round' }); }
   function reset() {
-    round = 1; score = 0; dyingT = 0; betweenT = 0; target = null; tTop = null; duoWin = 0; keys = {}; clock = 0; fx.clear(); ev.length = 0; newRound(); ev.push({ t: 'reset' });
-    if (duo()) S.banner('P1 대 P2', '먼저 7점을 내면 이겨요'); else setTimeout(function () { if (S.state === 'playing' && clock < 3) S.banner('첫 상대 · ' + RIV[0].n, RIV[0].say); }, 350); hud();
+    cupWins = 0; round = 1; score = 0; dyingT = 0; betweenT = 0; target = null; tTop = null; duoWin = 0; keys = {}; clock = 0; fx.clear(); ev.length = 0; newRound(); ev.push({ t: 'reset' });
+    if(cup) announceCup(); else if (duo()) S.banner('P1 대 P2', '먼저 7점을 내면 이겨요'); else setTimeout(function () { if (S.state === 'playing' && clock < 3) S.banner('첫 상대 · ' + RIV[0].n, RIV[0].say); }, 350); hud();
   }
   function gw(side) { return GW * (eff.big[side] > 0 ? 1.6 : 1); } // side 1 = 내(아래) 골문, 2 = 상대(위) 골문
 
@@ -84,7 +98,8 @@
     if (sMe >= win() || sCpu >= win()) {
       pucks = []; items = []; ev.push({ t: 'end', mine: sMe >= win() });
       if (two) { duoWin = sMe >= win() ? 1 : 2; tally[duoWin - 1]++; dyingT = 1.8; A.sfx('win'); }
-      else if (sMe >= win()) { score += 500 * round + (sCpu === 0 ? 500 * round : 0); betweenT = 2.1; fx.text(W / 2, MID, sCpu === 0 ? '완벽한 승리!' : '이겼어요!', '#ffffff', 44); fx.text(W / 2, MID + 52, '+' + A.fmt(500 * round * (sCpu === 0 ? 2 : 1)), '#ffe08a', 28); A.sfx('win'); }
+      else if(cup && sMe>=win() && round===CUP.length){saveCup();dyingT=1.6;A.sfx('win');}
+      else if (sMe >= win()) { if(cup) saveCup(); score += 500 * round + (sCpu === 0 ? 500 * round : 0); betweenT = 2.1; fx.text(W / 2, MID, sCpu === 0 ? '완벽한 승리!' : '이겼어요!', '#ffffff', 44); fx.text(W / 2, MID + 52, '+' + A.fmt(500 * round * (sCpu === 0 ? 2 : 1)), '#ffe08a', 28); A.sfx('win'); }
       else { dyingT = 1.6; A.sfx('drop'); }
     } else { if (!pucks.length) serve(!mine); if ((sMe === win() - 1 || sCpu === win() - 1) && A.music) A.music.intensity(2); }
     hud();
@@ -129,10 +144,10 @@
 
   function update(dt) {
     fx.update(dt); clock += dt; var two = duo(), i;
-    if (betweenT > 0) { betweenT -= dt; if (betweenT <= 0) { round++; newRound(); if (A.music) A.music.intensity(null); var R = rival(); S.banner(round + '라운드 · ' + R.n + (hard() ? ' ' + (hard() + 1) + '단' : ''), R.say); A.sfx('level'); hud(); } return; }
+    if (betweenT > 0) { betweenT -= dt; if (betweenT <= 0) { round++; newRound(); if (A.music) A.music.intensity(null); var R = rival(); if(cup) announceCup(); else S.banner(round + '라운드 · ' + R.n + (hard() ? ' ' + (hard() + 1) + '단' : ''), R.say); A.sfx('level'); hud(); } return; }
     if (dyingT > 0) {
       dyingT -= dt; if (dyingT > 0) return; if (A.music) A.music.intensity(null);
-      if (two) S.gameOver(0, [['P1 승', String(tally[0])], ['P2 승', String(tally[1])], ['점수', sMe + ' : ' + sCpu]], { title: 'P' + duoWin + ' 승리!', kick: '2인 대결', win: true, noRecord: true });
+      if(cup) cupResult(); else if (two) S.gameOver(0, [['P1 승', String(tally[0])], ['P2 승', String(tally[1])], ['점수', sMe + ' : ' + sCpu]], { title: 'P' + duoWin + ' 승리!', kick: '2인 대결', win: true, noRecord: true });
       else S.gameOver(score, [['라운드', String(round)], ['상대', rival().n], ['마지막 점수', sMe + ' : ' + sCpu]]); return;
     }
     [1, 2].forEach(function (s) { eff.big[s] -= dt; eff.slow[s] -= dt; eff.guard[s] -= dt; }); eff.fire -= dt;
@@ -201,7 +216,7 @@
     over(c);
   }
   var last = '', hA = document.getElementById('hA'), hB = document.getElementById('hB'), hC = document.getElementById('hC');
-  function hud() { var two = duo(), k = [two, score, sMe, sCpu, round, tally].join(); if (k === last) return; last = k; hA.textContent = two ? tally[0] + ' : ' + tally[1] : A.fmt(score || 0); hB.textContent = (sMe || 0) + ' : ' + (sCpu || 0); hC.textContent = two ? tally[0] + tally[1] + 1 : round || 1; }
+  function hud() { var two = duo(), k = [cup, two, score, sMe, sCpu, round, tally].join(); if (k === last) return; last = k; hA.textContent = two ? tally[0] + ' : ' + tally[1] : A.fmt(score || 0); hB.textContent = (sMe || 0) + ' : ' + (sCpu || 0); hC.textContent = cup ? (round||1)+'/4' : two ? tally[0] + tally[1] + 1 : round || 1; document.getElementById('hMult').textContent=cup ? rival().n+' · '+win()+'점 선취' : ''; }
 
   /* ---------- 조작 ---------- */
   // 가로 3D 화면에서는 판을 눕혀 보여 줌: 내가 왼쪽, 상대가 오른쪽
@@ -224,5 +239,43 @@
   function kn(e) { return e.key.length === 1 ? e.key.toLowerCase() : e.key; }
   var S = null; S = new A.Shell({ id: 'hockey', W: W, H: H, bloom: 0, reset: reset, update: update, idle: function (dt) { fx.update(dt); }, render: render,
     keydown: function (e) { var k = kn(e); if (/^Arrow/.test(k) || (!duo() && 'wasd'.indexOf(k) >= 0)) target = null; else if ('wasd'.indexOf(k) >= 0) tTop = null; keys[k] = true; }, keyup: function (e) { keys[kn(e)] = false; } });
+  // 공용 최고점수 DOM은 엔진이 시작/종료마다 갱신합니다. 별도 기록은 다른 DOM에 표시합니다.
+  function makePrivateRecords() {
+    var sheet=document.createElement('style');
+    sheet.textContent='.sport-private-best{display:none!important}body.sport-private .sport-private-best{display:flex!important}body.sport-private .sport-classic-best,body.sport-private #ovOver .ov-share,body.sport-private #ovOver #rk{display:none!important}';
+    document.head.appendChild(sheet);
+    document.querySelectorAll('[data-best]').forEach(function(value){
+      var row=value.closest('.g-stat,.ov-best');if(!row)return;
+      var copy=row.cloneNode(true),out=copy.querySelector('[data-best]');out.removeAttribute('data-best');
+      var title=copy.querySelector('span');if(title)title.textContent='이긴 경기';else copy.firstChild.nodeValue='이긴 경기';
+      row.classList.add('sport-classic-best');copy.classList.add('sport-private-best');
+      row.parentNode.insertBefore(copy,row.nextSibling);
+    });syncPrivateRecords();
+  }
+  function syncPrivateRecords(){document.querySelectorAll('.sport-private-best b').forEach(function(el){el.textContent=A.getInt(cupKey)+'/4';});}
+  function installCupMenu(){
+    makePrivateRecords();
+    var host=document.querySelector('#ovStart .ov-mode'), b=document.createElement('button'), ordinary=host.querySelectorAll('[data-mode]'),
+      desc=document.querySelector('#ovStart .ov-desc'), d0=desc.textContent;
+    b.type='button';b.textContent='역전컵';b.setAttribute('data-cup','');host.appendChild(b);
+    function paint(){
+      for(var i=0;i<ordinary.length;i++){var yes=!cup&&i===(isTwo()?1:0);ordinary[i].classList.toggle('on',yes);ordinary[i].setAttribute('aria-pressed',String(yes));}
+      b.classList.toggle('on',cup);b.setAttribute('aria-pressed',String(cup));
+      document.body.classList.toggle('duo',duo());desc.textContent=cup?'동점 개막전부터 두 골 뒤진 결승까지, 네 상대를 이겨 컵을 들어 올리세요. 컵 기록은 이 기기에만 남아요.':d0;
+      document.body.classList.toggle('sport-private',cup);syncPrivateRecords();
+      S.playsKey=cup?'neowa_hockey_comeback_plays_v1':'neowa_plays_hockey';
+      document.querySelectorAll('[data-plays]').forEach(function(n){n.textContent=A.fmt(A.getInt(S.playsKey));});
+      (cup?['컵 점수','나 : 상대','경기']:duo()?['P1 : P2 승','P1 : P2','판']:['SCORE','나 : 상대','ROUND']).forEach(function(l,i){document.querySelector('#'+['hA','hB','hC'][i]).parentNode.querySelector('.h-lb').textContent=l;});
+      last='';hud();
+    }
+    b.addEventListener('click',function(e){e.stopPropagation();cup=true;paint();A.sfx('click');});
+    Array.prototype.forEach.call(ordinary,function(btn){btn.addEventListener('click',function(){cup=false;paint();});});
+    // 3D 장면과 음원을 다시 불러오지 않고 모드 선택 화면만 되돌립니다.
+    var back=document.createElement('button');back.type='button';back.className='btn btn-g';back.textContent='모드 선택';
+    back.addEventListener('keydown',function(e){if(e.key===' ')e.stopPropagation();});
+    back.addEventListener('click',function(e){e.stopPropagation();cup=false;S.setState('ready');document.body.classList.remove('won');var rank=document.getElementById('rk');if(rank)rank.hidden=true;paint();if(!document.body.classList.contains('touch'))document.querySelector('#ovStart .ov-mode .on').focus();});
+    document.querySelector('#ovOver .ov-col').appendChild(back);paint();
+  }
+  installCupMenu();
   boot3D();
 })();

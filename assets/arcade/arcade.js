@@ -471,6 +471,7 @@
     S.ctx = S.canvas.getContext('2d');
     S.scale = 1;
     var body = document.body;
+    var overlays = [['ready', document.getElementById('ovStart')], ['paused', document.getElementById('ovPause')], ['over', document.getElementById('ovOver')]];
     // 터치 화면 판별: 휴대폰·태블릿·테슬라 차량 화면 (마우스가 없는 기기)
     var mm = function (q) { return window.matchMedia && matchMedia(q).matches; };
     var isTouch = mm('(pointer:coarse)') || mm('(any-pointer:coarse)') || (navigator.maxTouchPoints > 0 && !mm('(pointer:fine)')) || /Tesla\//.test(navigator.userAgent);
@@ -598,7 +599,16 @@
     // 종료 화면에 '결과 카드 저장/공유' 버튼 (모든 게임 공통)
     Share.mount(S);
 
-    function setState(st) { S.state = st; body.setAttribute('data-state', st); }
+    function setState(st) {
+      S.state = st; body.setAttribute('data-state', st);
+      // 사라지는 화면은 0.25초 동안 보이더라도 입력과 키보드 초점을 즉시 넘깁니다.
+      overlays.forEach(function (q) {
+        var el = q[1], active = q[0] === st; if (!el) return;
+        if (!active && el.contains(document.activeElement)) document.activeElement.blur();
+        if (active) { el.removeAttribute('inert'); el.removeAttribute('aria-hidden'); }
+        else { el.setAttribute('inert', ''); el.setAttribute('aria-hidden', 'true'); }
+      });
+    }
     S.setState = setState;
 
     S.toLocal = function (e) {
@@ -668,7 +678,7 @@
       })();
       if (window.gtag) try { gtag('event', 'game_over', { game_name: cfg.id, score: score }); } catch (e) {}
       if (A.Rank && !opts.noRecord) A.Rank.onOver(cfg.id, score);
-      if (!body.classList.contains('touch')) setTimeout(function () { var b = document.querySelector('#ovOver .btn-p'); if (b) b.focus({ preventScroll: true }); }, 400);
+      if (!body.classList.contains('touch')) setTimeout(function () { if (S.state !== 'over') return; var b = document.querySelector('#ovOver .btn-p'); if (b) b.focus({ preventScroll: true }); }, 400);
     };
 
     S.banner = function (big, small) {
@@ -684,7 +694,11 @@
     document.addEventListener('click', function (e) {
       var t = e.target.closest('[data-act]'); if (!t) return;
       var act = t.getAttribute('data-act');
-      if (act === 'start' || act === 'restart') { e.stopPropagation(); S.start(); }
+      if (act === 'start' || act === 'restart') {
+        e.stopPropagation();
+        // 이미 플레이 중인 판은 사라지는 시작/재시작 버튼에서 다시 시작하지 않습니다.
+        if ((act === 'start' && S.state === 'ready') || (act === 'restart' && (S.state === 'paused' || S.state === 'over'))) S.start();
+      }
       else if (act === 'resume') S.resume();
       else if (act === 'pause') S.pause();
       else if (act === 'mute') { A.setMuted(!A.isMuted()); if (!A.isMuted()) A.sfx('click'); }

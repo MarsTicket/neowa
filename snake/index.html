@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/arcade/arcade.css?v=15">
+<link rel="stylesheet" href="../assets/arcade/arcade.css?v=16">
 <style>:root{--accent:#ffbe55;--accent-ink:#2c1400;--ar:255,170,80;--bg:#1f0f07;--panel:rgba(58,30,14,.72);--sub:#e6cdb2;--mute:#b0937a}
 body.g{background:var(--bg)}body.g::before{background:none}
 .g-stage{box-shadow:none}.g-shell{touch-action:none}.g-panel,.g-ov{touch-action:auto}
@@ -49,7 +49,7 @@ body.slim .g-top{background:linear-gradient(180deg,rgba(30,12,4,.75),rgba(30,12,
         <div class="g-keys">
           <div class="k-only"><kbd>↑↓←→</kbd><kbd>WASD</kbd> 방향</div>
           <div class="t-only"><kbd>스와이프</kbd> 화면 어디든 밀어 방향 전환</div>
-          <div class="t-only"><kbd>▲</kbd> 방향 버튼도 사용 가능</div>
+
           <div class="k-only"><kbd>스와이프</kbd> 터치 조작</div>
           <div class="k-only"><kbd>P</kbd> 일시정지 <kbd>M</kbd> 소리 <kbd>F</kbd> 전체</div>
         </div>
@@ -88,7 +88,7 @@ body.slim .g-top{background:linear-gradient(180deg,rgba(30,12,4,.75),rgba(30,12,
             <div class="g-keys">
               <div class="k-only"><kbd>↑↓←→</kbd><kbd>WASD</kbd> 방향</div>
               <div class="t-only"><kbd>스와이프</kbd> 화면 어디든 밀어 방향 전환</div>
-              <div class="t-only"><kbd>▲</kbd> 방향 버튼도 사용 가능</div>
+
               <div class="k-only"><kbd>스와이프</kbd> 터치 조작</div>
               <div class="k-only"><kbd>P</kbd> 일시정지 <kbd>M</kbd> 소리 <kbd>F</kbd> 전체</div>
             </div>
@@ -141,17 +141,10 @@ body.slim .g-top{background:linear-gradient(180deg,rgba(30,12,4,.75),rgba(30,12,
     </aside>
   </main>
 
-  <div class="g-pad">
-    <div class="pad" aria-label="방향 버튼">
-      <button class="u" data-dir="0,-1" aria-label="위"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button>
-      <button class="l" data-dir="-1,0" aria-label="왼쪽"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
-      <button class="d" data-dir="0,1" aria-label="아래"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
-      <button class="r" data-dir="1,0" aria-label="오른쪽"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
-    </div>
-  </div>
+  <div></div>
 </div>
 
-<script src="../assets/arcade/arcade.js?v=10"></script>
+<script src="../assets/arcade/arcade.js?v=11"></script>
 <script>
 (function () {
   'use strict';
@@ -702,18 +695,19 @@ function blob(x, px, py, r, R, wob) { x.beginPath(); var P = [], i, n = 12; for 
   /* ---------- 입력: 세로 화면에서는 판 밖(위아래 빈 곳)에서 밀어도 됨 ---------- */
   var KEYMAP = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0], W: [0, -1], S: [0, 1], A: [-1, 0], D: [1, 0] };
   var pad = document.querySelector('.g-shell'), sw = null;
-  pad.addEventListener('pointerdown', function (e) { if (S.state !== 'playing' || e.target.closest('button,a')) return; sw = { id: e.pointerId, x: e.clientX, y: e.clientY, d: null }; try { pad.setPointerCapture(e.pointerId); } catch (er) {} });
+  pad.addEventListener('pointerdown', function (e) { if (S.state !== 'playing' || sw || e.target.closest('button,a')) return; sw = { id: e.pointerId, x: e.clientX, y: e.clientY, d: null }; try { pad.setPointerCapture(e.pointerId); } catch (er) {} });
   pad.addEventListener('pointermove', function (e) {
-    if (!sw || sw.id !== e.pointerId) return; var dx = e.clientX - sw.x, dy = e.clientY - sw.y, ax = Math.abs(dx), ay = Math.abs(dy), M = Math.max(ax, ay);
+    if (S.state !== 'playing' || !sw || sw.id !== e.pointerId) return; var dx = e.clientX - sw.x, dy = e.clientY - sw.y, ax = Math.abs(dx), ay = Math.abs(dy), M = Math.max(ax, ay);
     if (M < 16 || (M < 30 && Math.min(ax, ay) > M * 0.75)) return; // 비스듬한 밀기는 조금 더 보고 정함
     var d = ax > ay ? [dx > 0 ? 1 : -1, 0] : [0, dy > 0 ? 1 : -1]; if (!sw.d || sw.d[0] !== d[0] || sw.d[1] !== d[1]) turn(d[0], d[1]); sw.d = d; sw.x = e.clientX; sw.y = e.clientY;
   });
-  function endSw() { sw = null; } pad.addEventListener('pointerup', endSw); pad.addEventListener('pointercancel', endSw);
-  document.querySelectorAll('.pad [data-dir]').forEach(function (b) { b.addEventListener('pointerdown', function (e) { e.preventDefault(); if (S.state === 'ready' || S.state === 'over') { S.start(); return; } var d = b.getAttribute('data-dir').split(','); turn(+d[0], +d[1]); b.classList.add('hit'); setTimeout(function () { b.classList.remove('hit'); }, 120); }); });
+  function endSw(e) { if (sw && sw.id === e.pointerId) sw = null; } pad.addEventListener('pointerup', endSw); pad.addEventListener('pointercancel', endSw); pad.addEventListener('lostpointercapture', endSw);
 
   var pEl = {};
   S = new A.Shell({ id: 'snake', W: W, H: H, land: [840, 600], bloom: 0, onResize: geo, init: function () {}, reset: reset, update: update, idle: idle, render: render,
     keydown: function (e) { var m = KEYMAP[e.key]; if (m) { e.preventDefault(); turn(m[0], m[1]); } } });
+  var pause = S.pause; S.pause = function () { sw = null; pause(); };
+  window.addEventListener('blur', function () { sw = null; });
   startDemo();
   (function () { var s = document.createElement('script'); s.src = '../assets/arcade/g3d.js?v=4'; s.onload = function () { G3 = A.G3D.boot('snake', view, { pr: 2, soft: true, ver: 2 }); }; document.head.appendChild(s); })();
   document.querySelector('.g-hud').setAttribute('data-land-hide', '');

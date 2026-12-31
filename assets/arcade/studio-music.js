@@ -10,15 +10,16 @@
   var MAJOR=[0,2,4,5,7,9,11], MINOR=[0,2,3,5,7,8,10], HARMONIC_MINOR=[0,2,3,5,7,8,11];
   // 각 프로필: 속도, 조성, 8마디 화성, 리듬, 악기, 공간, 곡의 성격.
   var P = {
-    space:  { bpm:104, minor:1, chords:[0,5,2,4,0,3,5,4], groove:'half', lead:'violin', comp:'piano', bass:'cello', room:.30, title:'먼 별의 파도' },
+    space:  { bpm:120, minor:1, chords:[0,5,2,4,0,3,5,4], groove:'break', lead:'violin', comp:'piano', bass:'cello', room:.20, title:'먼 별의 파도' },
     drive:  { bpm:126, minor:1, chords:[0,3,5,4,0,2,3,4], groove:'drive', lead:'violin', comp:'piano', bass:'cello', room:.13, title:'달리는 수평선' },
     action: { bpm:115, minor:1, chords:[0,3,1,4,0,5,3,4], groove:'break', lead:'violin', comp:'piano', bass:'cello', room:.12, title:'도전의 불빛' },
     sunny:  { bpm:103, minor:0, chords:[0,4,5,2,3,0,1,4], groove:'pop', lead:'piano', comp:'piano', bass:'cello', room:.17, title:'맑은 바람' },
-    puzzle: { bpm:88, minor:0, chords:[0,2,5,3,0,5,1,4], groove:'lazy', lead:'piano', comp:'piano', bass:'cello', room:.22, title:'차분한 조각들' },
-    zen:    { bpm:72, minor:0, chords:[0,3,5,2,3,0,1,4], groove:'brush', lead:'piano', comp:'piano', bass:'cello', room:.33, title:'고요한 정원' },
-    casino: { bpm:96, minor:0, chords:[1,4,0,5,1,4,2,0], groove:'swing', lead:'piano', comp:'piano', bass:'cello', room:.16, title:'느긋한 한 수' },
+    puzzle: { bpm:100, minor:0, chords:[0,2,5,3,0,5,1,4], groove:'lift', lead:'piano', comp:'piano', bass:'cello', room:.22, title:'차분한 조각들' },
+    zen:    { bpm:94, minor:0, chords:[0,3,5,2,3,0,1,4], groove:'light', lead:'piano', comp:'piano', bass:'cello', room:.33, title:'고요한 정원' },
+    casino: { bpm:104, minor:0, chords:[1,4,0,5,1,4,2,0], groove:'swing', lead:'piano', comp:'piano', bass:'cello', room:.16, title:'느긋한 한 수' },
     brain:  { bpm:111, minor:0, chords:[0,5,3,4,0,2,1,4], groove:'pop', lead:'piano', comp:'piano', bass:'cello', room:.12, title:'반짝이는 아이디어' },
     sport:  { bpm:123, minor:0, chords:[0,3,5,4,0,2,3,4], groove:'drive', lead:'violin', comp:'piano', bass:'cello', room:.10, title:'경기의 열기' },
+    fall:   { bpm:132, minor:0, chords:[0,3,1,4,5,1,3,4], groove:'chamber', lead:'piano', comp:'piano', bass:'cello', room:.13, title:'기중기의 경쾌한 춤' },
     retro:  { bpm:108, minor:0, chords:[0,5,3,4,0,2,3,4], groove:'break', lead:'pulse', comp:'keys', bass:'round', room:.13, title:'작은 픽셀 여행' },
     modern: { bpm:116, minor:1, chords:[0,6,5,4,0,3,1,4], groove:'drive', lead:'violin', comp:'piano', bass:'cello', room:.18, title:'도시의 잔광' },
     chill:  { bpm:80, minor:0, chords:[0,2,5,3,1,5,3,4], groove:'lazy', lead:'piano', comp:'piano', bass:'cello', room:.30, title:'저녁 산책' }
@@ -27,15 +28,15 @@
   var GAME = {
     hub:'chill', shooting:'space', snake:'sunny', breakout:'modern', runner:'drive', tower:'sunny',
     orbit:'space', dodge:'action', blocks:'puzzle', sudoku:'zen', cave:'space',
-    ring:'brain', archery:'zen', lanes:'drive', rocks:'space', hockey:'sport',
+    ring:'brain', archery:'puzzle', lanes:'drive', rocks:'space', hockey:'sport',
     keeper:'sport', whack:'brain', racer:'drive', survivor:'action', artillery:'action',
     pinball:'sport', slide:'puzzle', sequence:'zen', pipes:'puzzle', bubbles:'sunny',
-    flood:'puzzle', pairs:'chill', dots:'zen', gomoku:'zen', reversi:'casino',
+    flood:'puzzle', pairs:'puzzle', dots:'zen', gomoku:'zen', reversi:'casino',
     solitaire:'casino', baseball:'casino', reaction:'brain', math:'brain', stroop:'brain',
-    aim:'action', oddcolor:'chill', schulte:'puzzle', baduk:'zen', fall:'puzzle',
-    marble:'sunny', flow:'chill', colorroll:'sunny'
+    aim:'action', oddcolor:'brain', schulte:'brain', baduk:'zen', fall:'fall',
+    marble:'sport', flow:'puzzle', colorroll:'sunny'
   };
-  var TITLES={hub:'저녁의 아케이드',shooting:'별빛 항로',snake:'비단길 산책',breakout:'빛나는 벽돌',runner:'옥상 너머',tower:'구름 위의 건축가',orbit:'작은 행성의 노래',dodge:'파도를 가르며',blocks:'나무 조각의 춤',sudoku:'생각의 여백',cave:'물방울 메아리',ring:'빛나는 순간',archery:'바람의 선율',lanes:'새벽 고속도로',rocks:'소행성 노을',hockey:'얼음 위의 질주',keeper:'골문 앞의 심장',whack:'정원 속 작은 발자국',racer:'장난감 서킷',survivor:'새벽을 기다리는 밤',artillery:'언덕 위의 긴장',pinball:'별사탕 기계',slide:'작은 숫자 여행',sequence:'반짝이는 연못',pipes:'분수의 흐름',bubbles:'물빛 거품',flood:'물감의 산책',pairs:'조각난 기억',dots:'꽃길의 모서리',gomoku:'검은 돌 흰 돌',reversi:'뒤집힌 오후',solitaire:'펠트 탁자의 밤',baseball:'숫자의 홈런',reaction:'순간의 반짝임',math:'계산의 발걸음',stroop:'색과 말의 춤',aim:'조준의 리듬',oddcolor:'작은 차이',schulte:'숫자 별자리',baduk:'한 수의 여백',fall:'별빛 기중기',marble:'구슬이 구르는 길',flow:'실타래 산책',colorroll:'색칠 여행'};
+  var TITLES={hub:'저녁의 아케이드',shooting:'별빛 항로',snake:'비단길 산책',breakout:'빛나는 벽돌',runner:'옥상 너머',tower:'구름 위의 건축가',orbit:'작은 행성의 노래',dodge:'파도를 가르며',blocks:'나무 조각의 춤',sudoku:'생각의 여백',cave:'물방울 메아리',ring:'빛나는 순간',archery:'바람의 선율',lanes:'새벽 고속도로',rocks:'소행성 노을',hockey:'얼음 위의 질주',keeper:'골문 앞의 심장',whack:'정원 속 작은 발자국',racer:'장난감 서킷',survivor:'새벽을 기다리는 밤',artillery:'언덕 위의 긴장',pinball:'별사탕 기계',slide:'작은 숫자 여행',sequence:'반짝이는 연못',pipes:'분수의 흐름',bubbles:'물빛 거품',flood:'물감의 산책',pairs:'조각난 기억',dots:'꽃길의 모서리',gomoku:'검은 돌 흰 돌',reversi:'뒤집힌 오후',solitaire:'펠트 탁자의 밤',baseball:'숫자의 홈런',reaction:'순간의 반짝임',math:'계산의 발걸음',stroop:'색과 말의 춤',aim:'조준의 리듬',oddcolor:'작은 차이',schulte:'숫자 별자리',baduk:'한 수의 여백',fall:'기중기의 경쾌한 춤',marble:'구슬이 구르는 길',flow:'실타래 산책',colorroll:'색칠 여행'};
   var ALIAS={synth:'action',chip:'retro',drive:'drive',space:'space',puzzle:'puzzle',zen:'zen',casino:'casino',brain:'brain',sport:'sport'};
   var MOTIFS=[
     [[0,0,1.6],[2,2,0.72],[3,1,1],[5,2,1.2],[7,0,0.8]],
@@ -433,8 +434,60 @@
       while(midi<57)midi+=12;while(midi>75)midi-=12;
       return midi;
     }
+    // 떨어지는 블록 전용 오리지널 실내악: 4개의 네 마디 문장을 A–B–A'–C로 편곡.
+    // [8분음표 위치, 화음에서의 온음계 도수, 길이(박)]. 길게 늘이는 기존 퍼즐 선율을 빠르게 돌리지 않고,
+    // 악센트가 다른 짧은 피아노 주제와 바이올린 응답, 말끔한 피치카토 저음으로 새 리듬을 만듭니다.
+    var FALL_PHRASES=[
+      [ [[0,2,.40],[1,4,.32],[2,2,.88],[4,0,.43],[5,1,.33],[6,2,.86]],
+        [[0,4,.38],[1,3,.32],[2,2,.82],[4,4,.33],[5,6,.34],[7,4,.42]],
+        [[0,0,.41],[1,2,.34],[3,4,.46],[4,3,.40],[5,2,.34],[6,0,.83]],
+        [[0,2,.82],[2,4,.36],[3,3,.32],[4,2,.40],[6,1,.33],[7,0,.44]] ],
+      [ [[0,4,1.29],[3,6,.44],[4,4,.79],[6,2,.84]],
+        [[0,2,.78],[2,3,.44],[3,4,.44],[4,6,1.22],[7,4,.42]],
+        [[0,4,1.03],[2,2,.87],[4,1,.42],[5,2,.42],[6,3,.78]],
+        [[0,6,.78],[2,4,.40],[3,2,.40],[4,4,1.60],[7,2,.45]] ],
+      [ [[0,0,.40],[1,2,.36],[2,4,.92],[4,3,.39],[5,4,.36],[6,2,.88]],
+        [[0,6,.38],[1,4,.34],[2,2,.82],[4,0,.40],[5,2,.34],[7,4,.43]],
+        [[0,4,.39],[2,3,.36],[3,2,.38],[4,0,.42],[5,1,.34],[6,2,.86]],
+        [[0,4,.82],[2,2,.36],[3,1,.34],[4,2,.42],[6,4,.35],[7,6,.42]] ],
+      [ [[0,2,.76],[2,4,.34],[3,2,.36],[4,0,.88],[6,2,.75]],
+        [[0,4,.80],[2,3,.38],[3,4,.40],[4,6,.81],[6,4,.76]],
+        [[0,2,.70],[2,1,.36],[3,2,.42],[4,4,.78],[6,2,.78]],
+        [[0,2,.40],[1,4,.34],[2,2,.76],[4,0,1.80]] ]
+    ];
+    function arrangeFall(b,t,st){
+      var section=Math.floor(b/8)%4,part=b%8,rr=rnd(seed+b*113+st*19);
+      var progression=section===1?[5,2,3,0,1,5,3,4]:section===3?[0,3,1,4,5,1,4,0]:profile.chords;
+      var c=progression[part],root=36+key+degree(MAJOR,c);while(root<43)root+=12;while(root>53)root-=12;
+      var fifth=degree(MAJOR,c+4)-degree(MAJOR,c),chord=voicing(c);
+      var energy=clamp((intensity==null?(section===1?2:1):clamp(intensity,0,2))+(mood==='boss'?1:mood==='danger'?.5:0)+boosts*.16,0,3);
+      var vol=(section===3?.92:1)*1.18,at=t+(st%2?beat*.015:0);
+      function play(k,n,len,amp,ch,offset){acousticVoice(k,n,at+(offset||0),beat*len,amp*vol*(.92+rr()*.12),ch);}
+      // 첼로 피치카토가 네 박을 명확하게 표시, 피아노 저음은 1·3박을 가볍게 강조합니다.
+      if(st%2===0){
+        var bn=st===0?root:st===2?root+fifth:st===4?root:root+(part%2===1?fifth:12);
+        play('celloPizz',bn,.46,st===0?.123:st===4?.106:.086,'bass',0);
+        if(st===0||st===4)play('piano',bn>50?bn-12:bn,.52,st===0?.095:.080,'bass',.014);
+      }else{
+        var seq=section===1?[1,3,2,1]:section===2?[2,0,3,1]:[0,2,1,3];
+        var n=seq[(st-1)/2];play('piano',chord[n],.42,st===3||st===7?.078:.064,'comp',0);
+        if(st===3||st===7)play('violinPizz',contour(c,st===3?2:4,70),.38,.049,'counter',.014);
+        if(section===1&&st===5)play('piano',chord[(n+1)%4],.31,.047,'comp',.022);
+      }
+      // A 피아노 주제, B 현악 응답, A' 두 악기 교대. C는 쉼표 뒤 장조 으뜸화음으로 돌아옵니다.
+      var phrase=FALL_PHRASES[section][(part%4+(part>=4&&section!==3?((seed>>>8)&1):0))%4];
+      var anchor=70+((seed>>>12)%3)+(section===1?1:0),leadKind=section===1||(section===2&&part%2===1)?'violin':'piano';
+      for(var j=0;j<phrase.length;j++)if(phrase[j][0]===st){
+        var d=phrase[j][1];if(section===3&&part===7&&st>=4)d=0;
+        var pitch=contour(c,d,anchor);play(leadKind,pitch,phrase[j][2],(leadKind==='piano'?.116:.110)*(st===0||st===4?1:.92),'lead',leadKind==='violin'?.012:0);
+        if(section===2&&part%2===0&&st===6)play('violin',contour(c,0,66),.85,.044,'counter',.026);
+      }
+      if((st===2||st===6)&&(section!==3||part%2===0))play('wood',60,.23,.032,'drum',.010);
+      if(energy>=2&&st===7&&part%2===1&&section!==3)play('celloPizz',root+fifth,.36,.045,'counter',.008);
+    }
     function arrange(b,t,stepIndex){
       if(style==='retro'){arrangeRetro(b,t,stepIndex);return;}
+      if(style==='fall'){arrangeFall(b,t,stepIndex);return;}
       var section=Math.floor(b/8)%4,part=b%8,st=stepIndex;
       // B로 넘어가면 장·단조의 가까운 조성에서 새로운 문장, C에서 딸림→으뜸 종지.
       var contrast=profile.minor?[2,6,3,0,5,3,1,4]:[5,2,3,0,5,2,1,4];
@@ -442,6 +495,7 @@
       var c=(section===1?contrast:section===3?ending:profile.chords)[part];
       scale=profile.minor?(c===4?HARMONIC_MINOR:MINOR):MAJOR;
       var groove=profile.groove,busy=groove==='drive'||groove==='break'||style==='sport',gentle=style==='zen'||style==='chill'||style==='puzzle';
+      var lift=groove==='lift',light=groove==='light';
       var energy=clamp((intensity==null?(section===1?2:1):clamp(intensity,0,2))+(mood==='boss'?1:mood==='danger'?.5:0)+boosts*.16,0,3);
       var rubato=(st%2?.035:0)+(groove==='swing'&&st%2?.08:0),at=t+beat*rubato,vol=section===3?.78:1;
       var chord=voicing(c),root=36+key+degree(scale,c);while(root<43)root+=12;while(root>53)root-=12;
@@ -457,7 +511,7 @@
         }
       }
       var seq=section===0?[0,1,2,3,1,2,3,1]:section===1?[1,3,2,1,3,2,1,2]:section===2?[0,2,1,3,2,3,1,2]:[0,2,1,2,0,1,2,1];
-      if(st===1||st===3||st===5||st===7||(!gentle&&st===2)||(busy&&st===6)){
+      if(st===1||st===3||st===5||st===7||(!gentle&&st===2)||(busy&&st===6)||(lift&&(st===2||st===6))){
         if(!(gentle&&section===3&&st===7&&part%2===1)){
           play('piano',chord[seq[st]],st===7?.9:.76,(st===3||st===5?.066:.053)+(busy?.009:0),'comp',.012);
           if(busy&&section!==3&&energy>=1.5&&(st===3||st===7))play('piano',chord[(seq[st]+1)%4]+12,.31,.039,'counter',beat*.23);
@@ -469,6 +523,9 @@
         play(cKind,cell,st===0?(gentle?3.70:1.72):1.55,gentle?.083:.10,'bass',.035);
       }
       if(busy&&energy>=2&&st===6)play('celloPizz',root+12,.56,.060,'bass',.008);
+      // 정적 퍼즐에는 가볍게 움직이는 실내악 박자를 더하지만 기억·전략 게임은 조용한 음량을 유지.
+      if((lift||light||groove==='swing')&&(st===2||st===6)&&(lift||st===6||part%2===0))
+        play('celloPizz',root+(st===6?fifth:0),.46,lift?.050:light?.038:.048,'counter',.012);
       // 2마디 질문과 응답, 전반은 주선율을 피아노/바이올린이 번갈아 부르고 B는 실내악 합주.
       var phraseIndex=(seed%3+Math.floor(part/4)+section)%3+(busy?3:0),motif=FLOW[phraseIndex][phrase],leadKind=profile.lead;
       var phraseGain=[.82,.96,1.07,.76][phrase];

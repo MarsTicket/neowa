@@ -842,7 +842,7 @@
   };
   // 자체 합성 음색·음악 → 단일 믹서 → 설정 UI → 게임 이벤트 순서로 읽습니다.
   (function () {
-    ['studio-music.js?v=1','studio-sfx.js?v=1','studio-mixer.js?v=1','radio.js?v=3','sound.js?v=4'].forEach(function (file) {
+    ['studio-music.js?v=2','studio-sfx.js?v=1','studio-mixer.js?v=1','radio.js?v=3','sound.js?v=4'].forEach(function (file) {
       var s=document.createElement('script'); s.src=BASE+file; s.async=false; document.head.appendChild(s);
     });
   })();

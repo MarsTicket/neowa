@@ -26,6 +26,7 @@ body.slim .g-top{background:linear-gradient(180deg,rgba(30,12,4,.75),rgba(30,12,
 .g-banner b{text-shadow:0 3px 0 rgba(60,20,0,.75),0 0 18px rgba(60,20,0,.6)}
 .g-banner span{color:#fff4d8;font-family:var(--f-body);font-weight:800;letter-spacing:0;font-size:15px;text-shadow:0 1px 4px rgba(50,18,0,.95),0 0 10px rgba(50,18,0,.8)}
 .h-v.sm{white-space:nowrap}
+body.depth-route .g-hud #hMul{font:800 clamp(12px,3.1vw,16px)/1.3 system-ui;color:#ffe7b0}body.depth-route .g-banner b{font-size:clamp(22px,7cqw,40px);letter-spacing:0;padding:0 8px;overflow-wrap:break-word}body.depth-route .g-banner span{font-size:12px;letter-spacing:0;padding:0 8px}body.depth-route #pkMul{font-size:18px}body.depth-route .g-hud #hScore{font-size:26px}body.depth-route .g-hud #hLevel{font-size:20px}
 @keyframes gfxGlow{50%{text-shadow:0 4px 0 rgba(60,20,0,.55)}}
 </style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-T386KYRRLK"></script>
@@ -101,6 +102,7 @@ body.slim .g-top{background:linear-gradient(180deg,rgba(30,12,4,.75),rgba(30,12,
             </div>
           </div>
         </details>
+        <div class="ov-diff ov-mode" data-nostart role="group" aria-label="플레이 모드"><button type="button" data-mode="0">자유 탐험</button><button type="button" data-mode="1">여섯 굴 원정</button></div>
         <button class="btn btn-p ov-start-btn" data-act="start"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>시작하기</button>
         <p class="ov-best">최고기록<b data-best>0</b></p>
         <p class="ov-hint"><span class="k-only" style="display:inline">스페이스 또는 </span>화면 아무 곳이나 탭</p>
@@ -159,6 +161,73 @@ body.slim .g-top{background:linear-gradient(180deg,rgba(30,12,4,.75),rgba(30,12,
   var acc = 0, interval = 0.158, grow = 0, bulges = [], headA = 0, mouth = 0, blinkT = 2, squash = 0;
   var score = 0, stage = 1, eaten = 0, total = 0, goal = 8, extra = 0, combo = 0, bestCombo = 0, comboT = 0, comboMax = 1, power = 0, grace = 0, near = 0, maxLen = 5, holes = 0;
   var dying = false, dieT = 0, dieI = 0, hitDir = { x: 1, y: 0 }, trans = null, stopT = 0, parts = [], groundKey = '', demo = true, stageT = 0, trailV = 0;
+
+  // 선택형 도전의 기록은 기존 무한판의 점수·플레이·공개 랭킹과 공유하지 않는다.
+  var expedition=false, leg=0, retryLeg=0, routeKey='neowa_snake_den_v1', legSelect, modeButtons, originalDesc, endBtn, startLabel, basePlays;
+  function routeLog() {
+    var b=[];try{b=JSON.parse(A.get(routeKey,'[]'));}catch(e){}if(!Array.isArray(b))b=[];
+    var out=[];for(var i=0;i<LEGS.length;i++){var n=b[i];if(typeof n!=='number'||!isFinite(n)||n<1||n>3600000)break;out.push(Math.floor(n));}return out;
+  }
+  function routeStamp(t){var b=routeLog(),ms=Math.max(1,Math.round(t*1000));if(leg===b.length||leg<b.length&&ms<b[leg]){b[leg]=ms;A.set(routeKey,JSON.stringify(b));}}
+  function routeTime(ms){return (ms/1000).toFixed(1)+'초';}
+  function routePrompt(){var i=+legSelect.value,ms=routeLog()[i];startLabel.textContent=LEGS[i].name+' · '+legHint(i)+(ms?' · 최고 '+routeTime(ms):'');}
+  function routeMode(v){
+    expedition=v;document.body.classList.toggle('depth-route',v);
+    modeButtons.forEach(function(btn,i){btn.classList.toggle('on',!!i===v);btn.setAttribute('aria-pressed',String(!!i===v));});
+    S.playsKey=v?routeKey+'_plays':basePlays;
+    if(!v){startLabel.textContent=originalDesc;return;}
+    var b=routeLog(),hi=Math.min(b.length,LEGS.length-1);
+    legSelect.innerHTML='';for(var i=0;i<=hi;i++){var o=document.createElement('option');o.value=i;o.textContent=(i+1)+' · '+LEGS[i].name;legSelect.appendChild(o);}
+    retryLeg=b.length===LEGS.length?0:hi;legSelect.value=retryLeg;legSelect.parentNode.hidden=hi===0;routePrompt();
+  }
+  function routeMenu(){
+    basePlays=S.playsKey;modeButtons=Array.from(document.querySelectorAll('#ovStart [data-mode]'));startLabel=document.querySelector('#ovStart .ov-desc');originalDesc=startLabel.textContent;
+    var label=document.createElement('label');label.className='depth-select';label.setAttribute('data-nostart','');label.textContent='출발점 ';
+    legSelect=document.createElement('select');legSelect.setAttribute('aria-label','이어 갈 단계');label.appendChild(legSelect);
+    document.querySelector('#ovStart .ov-mode').after(label);legSelect.onchange=function(){retryLeg=+legSelect.value;routePrompt();};
+    modeButtons.forEach(function(btn,i){btn.onclick=function(e){e.stopPropagation();routeMode(i===1);};});
+    Array.from(document.querySelectorAll('[data-best],[data-plays]')).forEach(function(el){el.parentNode.classList.add('depth-base-record');});
+    endBtn=document.querySelector('#ovOver [data-act="restart"]');
+    var a=document.createElement('a');a.href='./';a.className='btn btn-g depth-back';a.textContent='단계·모드 선택';endBtn.after(a);
+    var css=document.createElement('style');css.textContent='.depth-back,.depth-select{display:none}body.depth-route .depth-back{display:inline-flex}body.depth-route .depth-select:not([hidden]){display:block;font-size:12px;margin:0 0 7px}.depth-select select{color:#fff;background:#25303b;border:1px solid #87929e;border-radius:6px;padding:4px}body.depth-route .depth-base-record,body.depth-route #rk,body.depth-route .ov-share,body.depth-route .ov-share-toast{display:none!important}';document.head.appendChild(css);
+    routeMode(false);
+  }
+  function routeEnd(won,reason){
+    var b=routeLog(),i=leg;retryLeg=won?0:leg;endBtn.lastChild.nodeValue=won?'첫 단계부터 다시':'이 단계 재도전';
+    S.gameOver(0,[['이번 단계',(i+1)+'/'+LEGS.length],['판정',reason],['이 기기 완료',b.length+'/'+LEGS.length],['단계 최고',b[i]?routeTime(b[i]):'없음']],{noRecord:true,win:won,title:won?'원정 완료':'도전 종료',kick:'EXPEDITION'});
+  }
+
+  // 먹이만 늘리지 않고 안전한 길 찾기, 연속 먹기, 고추로 바위 부수기, 길이 욕심을 번갈아 요구한다.
+  var LEGS=[
+    {name:'모래 길목',food:6,rock:0,chain:0,bug:0,len:0},
+    {name:'바람 골짜기',food:8,rock:0,chain:3,bug:0,len:0},
+    {name:'붉은 바위숲',food:8,rock:2,chain:0,bug:0,len:0},
+    {name:'숲의 금빛 벌레',food:9,rock:0,chain:0,bug:1,len:0},
+    {name:'나무 미로',food:9,rock:0,chain:0,bug:0,len:18},
+    {name:'마지막 굴',food:12,rock:2,chain:4,bug:0,len:0}
+  ];
+  var denTime=0, broken=0, caught=0, legCombo=0, pepperWait=0, bugWait=0, denLast='';
+  function legHint(i){var l=LEGS[i];return ['먹이 '+l.food+'개',l.rock?'바위 '+l.rock+'개':'',l.chain?'연속 '+l.chain+'번':'',l.bug?'황금 벌레 '+l.bug+'마리':'',l.len?'길이 '+l.len+'칸':''].filter(Boolean).join(' · ')+' → 굴 통과';}
+  function extraTarget(){
+    var l=LEGS[leg];
+    if(broken<l.rock)return '바위 '+broken+'/'+l.rock;
+    if(caught<l.bug)return '벌레 '+caught+'/'+l.bug;
+    if(legCombo<l.chain)return '연속 '+legCombo+'/'+l.chain;
+    if(snake.length+grow<l.len)return '길이 '+(snake.length+grow)+'/'+l.len;
+    return eaten>=l.food?'목표 달성':'먹이 계속';
+  }
+  function denReady(){var l=LEGS[leg];return eaten>=l.food&&broken>=l.rock&&caught>=l.bug&&legCombo>=l.chain&&snake.length+grow>=l.len;}
+  function denGate(){if(expedition&&!hole&&denReady())openHole();}
+  function denAid(dt){
+    var l=LEGS[leg];if(hole)return;if(l.rock>broken&&eaten>=3&&!pepper&&power<=0&&(pepperWait-=dt)<=0){pepper=freeCell(3);if(pepper){pepper.t=15;pepperWait=4;A.sfx('ding',.8);}}
+    if(l.bug>caught&&eaten>=4&&!bug&&(bugWait-=dt)<=0){bug=freeCell(4);if(bug){bug.t=13;bug.mv=.65;bug.px=bug.x;bug.py=bug.y;bug.k=1;bug.a=0;bugWait=3;A.sfx('ding',1.2);}}
+  }
+  function beginDen(n){
+    leg=retryLeg=n;stage=n+1;denLast='';denTime=broken=caught=legCombo=0;pepperWait=bugWait=0;sw=null;stopT=0;parts.length=0;setStage();
+    trans={k:'open',t:0};hud();A.music.intensity(null);A.music.mood(null);
+    S.banner((n+1)+'/6 · '+LEGS[n].name,legHint(n));
+  }
+
   var MULT_MAX = 8, SCALE = [1, 1.125, 1.25, 1.5, 1.6875, 2, 2.25, 2.5];
 
   function cx(c) { return c * CELL + CELL / 2; }
@@ -168,7 +237,7 @@ body.slim .g-top{background:linear-gradient(180deg,rgba(30,12,4,.75),rgba(30,12,
   function cell(n) { return { x: n.x, y: n.y }; }
   function swapAll() {
     var f = function (o) { if (o) { var t = o.x; o.x = o.y; o.y = t; } };
-    snake.forEach(f); prev.forEach(f); queue.forEach(f); rocks.forEach(f); f(dir); f(food); f(bug); f(pepper); f(hole); f(hitDir);
+    snake.forEach(f); prev.forEach(f); queue.forEach(f); rocks.forEach(f); f(dir); f(food); f(bug); f(pepper); f(hole); f(hitDir); if(expedition){if(bug){var u=bug.px;bug.px=bug.py;bug.py=u;}if(trans&&trans.k!=='open')f(trans);}
     headA = Math.atan2(dir.y, dir.x); parts.length = 0;
   }
   function geo(sh) {
@@ -190,12 +259,13 @@ body.slim .g-top{background:linear-gradient(180deg,rgba(30,12,4,.75),rgba(30,12,
   function tod() { return (stage - 1) % 3; }
   function baseSpeed() { return Math.max(0.1, 0.158 - (stage - 1) * 0.009); }
   function setStage() {
-    look = Math.floor((stage - 1) / 3) % 3; stageT = S ? S.time : 0;
+    look = expedition ? Math.floor(leg / 2) : Math.floor((stage - 1) / 3) % 3; stageT = S ? S.time : 0;
     rocks = LAY[(stage - 1) % LAY.length].map(function (p, i) { return land ? { x: p[1], y: p[0], k: i } : { x: p[0], y: p[1], k: i }; });
     var L = 5, sx = land ? 6 : 5, sy = Math.floor(GR / 2);
     snake = []; for (var i = 0; i < L; i++) snake.push({ x: sx - i, y: sy });
+    if(expedition)rocks=rocks.filter(function(r){return !snake.some(function(t){return t.x===r.x&&t.y===r.y;})&&!(r.y===sy&&r.x>sx&&r.x<=sx+3);});
     prev = snake.map(cell); dir = { x: 1, y: 0 }; headA = 0; queue = []; acc = 0; grow = 0; bulges = [];
-    eaten = 0; extra = 0; goal = Math.min(14, 7 + stage); interval = baseSpeed(); hole = bug = pepper = null; food = null;
+    eaten = 0; extra = 0; goal = expedition ? LEGS[leg].food : Math.min(14, 7 + stage); interval = baseSpeed(); hole = bug = pepper = null; food = null;
     power = 0; combo = 0; comboT = 0; grace = 0; clearTrail(); newFood();
   }
   function occupied(c, r) {
@@ -224,7 +294,7 @@ body.slim .g-top{background:linear-gradient(180deg,rgba(30,12,4,.75),rgba(30,12,
     sw = null; // 다시 시작하면 이전 판의 손가락 입력을 버립니다.
     demo = false; addSounds();
     score = 0; stage = 1; total = 0; bestCombo = 0; near = 0; maxLen = 5; holes = 0; dying = false; stopT = 0; parts.length = 0; fx.clear();
-    setStage(); trans = { k: 'open', t: 0 }; hud();
+    if(expedition)beginDen(retryLeg);else{setStage();trans={k:'open',t:0};hud();}
   }
   function addSounds() {
     if (!A.sfx.add || addSounds.done) return; addSounds.done = 1;
@@ -235,7 +305,7 @@ body.slim .g-top{background:linear-gradient(180deg,rgba(30,12,4,.75),rgba(30,12,
     A.sfx.add('snOpen', [{ n: 1, ft: 'lowpass', f: 500, f2: 120, d: 0.5, v: 0.3 }, { w: 'triangle', f: 392, d: 0.12, v: 0.16, at: 0.1 }, { w: 'triangle', f: 587, d: 0.3, v: 0.16, at: 0.22 }]);
   }
   function turn(dx, dy) {
-    if (S.state !== 'playing' || dying || (trans && trans.k !== 'open')) return;
+    if (S.state !== 'playing' || dying || (trans && (expedition || trans.k !== 'open'))) return;
     var last = queue.length ? queue[queue.length - 1] : dir;
     if ((last.x === dx && last.y === dy) || (last.x === -dx && last.y === -dy) || queue.length >= 2) return;
     queue.push({ x: dx, y: dy }); A.sfx('turn'); tut = 0;
@@ -266,19 +336,20 @@ body.slim .g-top{background:linear-gradient(180deg,rgba(30,12,4,.75),rgba(30,12,
     if (bug && nx === bug.x && ny === bug.y) {
       var gp = 60 * stage + Math.ceil(bug.t) * 10 * stage; score += gp; grow += 2; bulges.push({ d: 0, s: 1.5 });
       bits(cx(nx), cy(ny), 22, ['#ffd45e', '#fff0b0', '#e09a1a'], 300); ringAt(cx(nx), cy(ny), '#ffd45e', 70); fx.text(cx(nx), cy(ny) - 30, '+' + gp, '#ffdf7a', 28);
-      stopT = 0.05; fx.shake(4, 0.18); A.sfx('gold', 1, pan(nx)); A.vibrate([15, 30, 15]); bug = null; hud();
+      stopT = 0.05; fx.shake(4, 0.18); A.sfx('gold', 1, pan(nx)); A.vibrate([15, 30, 15]); bug = null; if(expedition)caught++;hud();
     }
     if (pepper && nx === pepper.x && ny === pepper.y) {
       power = 5.5; pepper = null; stopT = 0.08; bulges.push({ d: 0, s: 1.3 }); interval = baseSpeed() * 0.78;
       bits(cx(nx), cy(ny), 20, ['#ff5a2a', '#ffb52e', '#ffe27a'], 340); ringAt(cx(nx), cy(ny), '#ff7a2a', 110); fx.shake(7, 0.25);
       S.banner('불같이 매운맛!', '바위를 부수세요'); A.sfx('snFire'); A.vibrate([20, 30, 40]);
     }
+    denGate();
     if (hole && nx === hole.x && ny === hole.y) enterHole();
     maxLen = Math.max(maxLen, snake.length + grow);
     return true;
   }
   function eatFood(nx, ny) {
-    eaten++; total++; grow++; combo = comboT > 0 ? combo + 1 : 1; bestCombo = Math.max(bestCombo, combo);
+    eaten++; total++; grow++; combo = comboT > 0 ? combo + 1 : 1; bestCombo = Math.max(bestCombo, combo); if(expedition)legCombo=Math.max(legCombo,combo);
     var m = Math.min(MULT_MAX, combo), pts = 10 * stage * m, X = cx(nx), Y = cy(ny); score += pts;
     bulges.push({ d: 0, s: 1 }); stopT = 0.028 + m * 0.003; squash = 1;
     juice(X, Y, 10 + m * 2); if (m >= 3) ringAt(X, Y, TH().hot, 34 + m * 7); if (m >= 5) fx.shake(1.5 + m * 0.4, 0.12);
@@ -288,17 +359,18 @@ body.slim .g-top{background:linear-gradient(180deg,rgba(30,12,4,.75),rgba(30,12,
     newFood();
     // 다음 먹이까지 이 시간 안에 먹으면 배율이 이어짐 (먹이 둘레의 고리가 닫히기 전)
     comboMax = comboT = food ? (wrapDist(snake[0], food) + 5) * interval + 0.7 : 3;
-    if (eaten === 4) { pepper = freeCell(4); if (pepper) { pepper.t = 11; A.sfx('ding', 0.8); } }
+    if (eaten === 4&&(!expedition||!pepper)) { pepper = freeCell(4); if (pepper) { pepper.t = 11; A.sfx('ding', 0.8); } }
     if (eaten % 6 === 0 && !bug) { bug = freeCell(5); if (bug) { bug.t = 8; bug.mv = 0.6; bug.px = bug.x; bug.py = bug.y; bug.k = 1; bug.a = 0; A.sfx('ding', 1.2); } }
-    if (eaten === goal) openHole();
+    if (!expedition&&eaten===goal)openHole();
     if (hole) { extra++; interval = Math.max(0.08, interval * 0.975); } else if (power <= 0) interval = Math.max(0.1, interval * 0.992);
     hud();
   }
   function openHole() {
     hole = freeCell(6); if (!hole) return; hole.t = 0; extra = 0;
-    bits(cx(hole.x), cy(hole.y), 26, TH().dust, 260); fx.shake(6, 0.35); S.banner('굴이 열렸다!', '들어가거나, 더 먹고 길이 보너스 키우기'); A.sfx('snOpen'); A.vibrate([20, 40, 20]);
+    bits(cx(hole.x), cy(hole.y), 26, TH().dust, 260); fx.shake(6, 0.35); S.banner('굴이 열렸다!', expedition?'목표 달성 · 굴로 탈출!':'들어가거나, 더 먹고 길이 보너스 키우기'); A.sfx('snOpen'); A.vibrate([20, 40, 20]);
   }
   function smash(r) {
+    if(expedition)broken++;
     var X = cx(r.x), Y = cy(r.y), p = 50 * stage; score += p; stopT = 0.06; bits(X, Y, 26, TH().rock, 420); puff(X, Y, 10); ringAt(X, Y, '#fff', 60);
     fx.shake(9, 0.25); fx.text(X, Y - 26, '와장창 +' + p, '#ffcf6a', 24); A.sfx('snCrack', 0.9 + Math.random() * 0.25, pan(r.x)); A.vibrate(35); hud();
   }
@@ -320,10 +392,11 @@ body.slim .g-top{background:linear-gradient(180deg,rgba(30,12,4,.75),rgba(30,12,
       // 길이가 얼마든 0.6초 안에 모두 사라짐
       var want = Math.min(snake.length, Math.ceil((dieT - 0.32) / 0.6 * snake.length));
       while (dieI < want) { var s = snake[dieI]; puff(cx(s.x), cy(s.y), 4); bits(cx(s.x), cy(s.y), 4, TH().body, 180); if (dieI % 3 === 0) A.sfx('pop', 1.4 - 0.8 * dieI / snake.length, pan(s.x)); dieI++; }
-      if (dieT > 1.25) S.gameOver(score, [['지나온 굴', String(holes)], ['최고 연속', '×' + Math.min(MULT_MAX, Math.max(1, bestCombo))], ['최대 길이', String(maxLen)]]);
+      if (dieT > 1.25) {if(expedition)routeEnd(false,'충돌');else S.gameOver(score, [['지나온 굴', String(holes)], ['최고 연속', '×' + Math.min(MULT_MAX, Math.max(1, bestCombo))], ['최대 길이', String(maxLen)]]);}
       return;
     }
     if (trans) { stepTrans(dt); if (trans) return; }
+    if(expedition){denTime+=dt;denAid(dt);denGate();hud();}
     if (hole) hole.t += dt;
     if (comboT > 0) { comboT -= dt; if (comboT <= 0) { if (combo > 2) A.sfx('pop', 0.6); combo = 0; hud(); } }
     if (power > 0) {
@@ -357,8 +430,9 @@ body.slim .g-top{background:linear-gradient(180deg,rgba(30,12,4,.75),rgba(30,12,
         ringAt(cx(tr.x), cy(tr.y), '#ffdf7a', 110); A.sfx('level'); A.vibrate([20, 30, 40]); trans = { k: 'close', t: 0, x: tr.x, y: tr.y };
       }
     } else if (tr.k === 'close') {
+      if(tr.t>1.15&&expedition){routeStamp(denTime);if(leg===LEGS.length-1){routeEnd(true,'굴 통과');return;}beginDen(leg+1);return;}
       if (tr.t > 1.15) { stage++; parts.length = 0; setStage(); hud(); trans = { k: 'open', t: 0 }; var nw = (stage - 1) % 3 === 0; S.banner(nw ? WORLD[look] : stage + '번째 굴', (nw ? stage + '번째 굴 · ' : TOD[tod()][0] + ' · ') + '먹이 ' + goal + '개'); }
-    } else if (tr.t > 0.55) trans = null;
+    } else if(tr.t>(expedition ? 0.9 : 0.55)){trans=null;if(expedition)sw=null;}
   }
   function anim(dt) {
     var want = Math.atan2(dir.y, dir.x), da = Math.atan2(Math.sin(want - headA), Math.cos(want - headA)); headA += da * Math.min(1, dt * 24);
@@ -534,7 +608,7 @@ function blob(x, px, py, r, R, wob) { x.beginPath(); var P = [], i, n = 12; for 
   // 들어오라는 화살표와 지금 받을 보너스
   function holeLabel(c, X, Y) {
     var by = Math.sin(S.time * 5) * 4, up = Y > TOP + 80 ? -1 : 1, ty = Y + up * 40; c.save(); c.fillStyle = '#fff6d8'; c.strokeStyle = 'rgba(60,25,0,.75)'; c.lineWidth = 4; c.lineJoin = 'round'; c.beginPath(); c.moveTo(X - 9, ty + by - up * 2); c.lineTo(X + 9, ty + by - up * 2); c.lineTo(X, ty + by - up * 14); c.closePath(); c.stroke(); c.fill();
-    var n = snake.length + grow; c.font = '800 17px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; var s = '+' + A.fmt(n * n * stage), tx = A.clamp(X, 34, W - 34); c.strokeText(s, tx, ty + up * 14); c.fillText(s, tx, ty + up * 14); c.restore();
+    var n = snake.length + grow; c.font = '800 17px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; var s = expedition?'탈출':'+' + A.fmt(n*n*stage),tx = A.clamp(X, 34, W - 34); c.strokeText(s, tx, ty + up * 14); c.fillText(s, tx, ty + up * 14); c.restore();
   }
 
   /* ---------- 뱀: 칸 길을 따라 부드럽게 휘는 몸통 ---------- */
@@ -689,6 +763,10 @@ function blob(x, px, py, r, R, wob) { x.beginPath(); var P = [], i, n = 12; for 
 
   function hud() {
     var g = Math.min(eaten, goal), txt = hole ? '굴 열림' : g + '/' + goal, m = combo > 1 ? '×' + Math.min(MULT_MAX, combo) : '×1';
+    if(expedition){var goalLabel=hole?'탈출':'먹이',v=hole?'굴 열림':g+'/'+goal,second=hole?'굴로 이동':extraTarget(),key=[leg,v,second].join('|');if(key===denLast)return;denLast=key;
+      $('hScore').textContent=(leg+1)+'/6';$('hLevel').textContent=v;$('hLb').textContent=goalLabel;$('hMul').textContent=second;$('hProg').style.width=g/goal*100+'%';
+      document.querySelector('.g-hud .h-box:first-child .h-lb').textContent='원정';document.querySelector('.g-hud .h-box.r .h-lb').textContent='목표';
+      if(pEl.score){pEl.score.textContent=(leg+1)+'/6';pEl.score.previousElementSibling.textContent='원정';pEl.level.textContent=v;pEl.lb.textContent=goalLabel;pEl.mul.textContent=second;pEl.mul.previousElementSibling.textContent='목표';}return;}
     $('hScore').textContent = A.fmt(score); $('hLevel').textContent = txt; $('hLb').textContent = '굴 ' + stage; $('hMul').textContent = m; $('hProg').style.width = g / goal * 100 + '%';
     if (pEl.score) { pEl.score.textContent = A.fmt(score); pEl.level.textContent = txt; pEl.lb.textContent = '굴 ' + stage; pEl.mul.textContent = m; }
   }
@@ -714,7 +792,7 @@ function blob(x, px, py, r, R, wob) { x.beginPath(); var P = [], i, n = 12; for 
   document.querySelector('.g-hud').setAttribute('data-land-hide', '');
   S.panelSlot.innerHTML = '<div class="g-card gp-stats"><div><span>SCORE</span><b id="pkScore">0</b></div><div><span id="pkLb">굴 1</span><b id="pkLevel">0/8</b></div><div><span>연속</span><b id="pkMul">×1</b></div></div>';
   pEl = { score: $('pkScore'), level: $('pkLevel'), mul: $('pkMul'), lb: $('pkLb') };
-  hud();
+  routeMenu();hud();
 })();
 </script>
 </body>

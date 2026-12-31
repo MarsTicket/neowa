@@ -1,297 +1,96 @@
-/* 너와 아케이드: 배경음악 라디오 (외부 무료 음원)
-   - 곡을 사이트에 담지 않고, 공개 무료 음원(incompetech.com, Kevin MacLeod)을 브라우저 <audio>로 그대로 흘려 듣습니다.
-     라이선스: Creative Commons Attribution 4.0 (CC BY 4.0) → 화면에 '음악: Kevin MacLeod · incompetech.com · CC BY 4.0' 을 늘 보여 줍니다.
-   - 테마: 90·00 레트로(신스팝·디스코) / 최신 일렉·팝(EDM·팝 비트) / 로파이·칠(잔잔한 전자음) / 오리지널(게임마다 즉석 작곡, sound.js)
-   - 외부 음원이 막히면(핫링크 차단·404·시간 초과) 다음 곡을 시도하고, 모두 안 되면 '오리지널'로 자동 전환합니다.
-   - 소리 크기·끄기는 게임과 같은 저장 키(neowa_mute, neowa_vol_bgm)를 따릅니다.
-   - 쓰는 곳: 게임 페이지는 sound.js 가, 메인 화면은 hub-music.js 가 부릅니다. */
-(function () {
+/* 배경음악 설정/표시. 라디오라는 기존 이름은 호환용이며, 지금은 모든 곡을
+   studio-music.js가 자체 합성합니다. 외부 URL·HTMLAudio·네트워크 요청은 없습니다. */
+(function (global) {
   'use strict';
-  if (window.NeowaRadio) return;
-
-  var BASE = 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/';
-  var CREDIT = '음악: Kevin MacLeod · incompetech.com · CC BY 4.0';
-  var KEY_THEME = 'neowa_bgm_theme', KEY_MUTE = 'neowa_mute', KEY_VOL = 'neowa_vol_bgm';
-
-  /* 곡 목록: t 제목 · f 파일 이름 · s 장르 한마디 · d 어떤 곡인지 */
-  var TRACKS = {
-    retro: [
-      { t: 'Newer Wave', f: 'Newer Wave', s: '신스팝', d: '80년대 갤럽 리듬의 신스팝' },
-      { t: 'Voltaic', f: 'Voltaic', s: '80년대 댄스', d: '80년대 댄스의 질주하는 베이스' },
-      { t: 'Laser Groove', f: 'Laser Groove', s: '레이저 그루브', d: '80년대 사운드를 현대적으로 다듬은 그루브' },
-      { t: 'Digital Lemonade', f: 'Digital Lemonade', s: '아날로그 신스', d: '아날로그 신스가 통통 튀는 경쾌한 곡' },
-      { t: 'Stringed Disco', f: 'Stringed Disco', s: '디스코', d: '와우 기타·스트링·디스코 비트' },
-      { t: 'Ouroboros', f: 'Ouroboros', s: '신스웨이브', d: '1980년대와 2010년대 사이의 두꺼운 신스' },
-      { t: 'Pinball Spring', f: 'Pinball Spring', s: '아케이드', d: '오락실 그루브, 밝고 신나는 곡' }
-    ],
-    modern: [
-      { t: 'Show Your Moves', f: 'Show Your Moves', s: '댄스 팝', d: '베이스 드럼이 통통 튀는 밝은 댄스' },
-      { t: 'Getting it Done', f: 'Getting it Done', s: '일렉트로 팝', d: '깔끔한 블립 신스의 가벼운 댄스' },
-      { t: 'Brain Dance', f: 'Brain Dance', s: '모던 일렉', d: '맥동하는 비트의 현대적인 전자음악' },
-      { t: 'Cloud Dancer', f: 'Cloud Dancer', s: 'EDM', d: '빠르고 밝은 EDM, 즐겁고 낙천적인 곡' },
-      { t: 'Dance Monster', f: 'Dance Monster', s: '클럽 댄스', d: '힘차게 밀고 나가는 클럽 사운드' },
-      { t: 'Aerosol of my Love', f: 'Aerosol of my Love', s: '팝', d: '밝고 편안한 현대 팝' }
-    ],
-    chill: [
-      { t: 'Hypnothis', f: 'Hypnothis', s: '칠 아웃', d: '달콤하게 가라앉는 칠 아웃 전자음' },
-      { t: 'One Sly Move', f: 'One Sly Move', s: '로파이', d: '전자피아노와 신스의 느긋한 곡' },
-      { t: 'Pamgaea', f: 'Pamgaea', s: '로파이', d: '배경으로 흐르기 좋은 편안한 연주' },
-      { t: 'Limit 70', f: 'Limit 70', s: '칠 그루브', d: '차분하게 굴러가는 그루브' },
-      { t: 'Deliberate Thought', f: 'Deliberate Thought', s: '앰비언트', d: '느린 전자음과 은은한 울림' }
-    ]
-  };
-
+  if (global.NeowaRadio || !global.NeowaAudio) return;
+  var M = global.NeowaAudio, KEY_THEME = 'neowa_bgm_theme', CREDIT = '너와 아케이드 · 오리지널 자체 합성';
   var THEMES = [
-    { id: 'retro', name: '90·00 레트로', short: '레트로', note: '신스팝 · 디스코' },
-    { id: 'modern', name: '최신 일렉·팝', short: '최신', note: 'EDM · 팝 비트' },
-    { id: 'chill', name: '로파이·칠', short: '로파이', note: '잔잔한 전자음' },
-    { id: 'original', name: '오리지널', short: '오리지널', note: '게임마다 즉석 작곡' }
+    { id: 'original', name: '게임별 테마', short: '게임별', note: '세계관에 맞춘 오리지널' },
+    { id: 'retro', name: '레트로', short: '레트로', note: '따뜻한 신스 · 오락실' },
+    { id: 'modern', name: '모던', short: '모던', note: '선명한 리듬 · 전자음' },
+    { id: 'chill', name: '로파이·칠', short: '로파이', note: '잔잔한 건반 · 공간감' }
   ];
   function themeInfo(id) { for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) return THEMES[i]; return THEMES[0]; }
-  function validTheme(id) { for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) return id; return null; }
-
+  function validTheme(id) { return THEMES.some(function (t) { return id === t.id; }) ? id : null; }
   function get(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
   function set(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
-  function curve(v) { return Math.pow(v / 100, 1.6); } // 게임 엔진과 같은 볼륨 곡선
-  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
-
-  var S = {
-    theme: null, idx: -1, playing: false, want: false, el: null,
-    level: null, low: 1, duckV: 1, ramp: 0, watch: 0, pauseT: 0,
-    dead: {}, order: {}, cursor: {}, fails: 0, uis: [], lastFail: 0
-  };
-  S.theme = validTheme(get(KEY_THEME, 'retro')) || 'retro';
-
-  function emit() {
-    for (var i = 0; i < S.uis.length; i++) { try { S.uis[i].update(); } catch (e) {} }
-  }
+  function gameId() { return global.Arcade && global.Arcade.cur && global.Arcade.cur.id || (location.pathname.split('/').filter(Boolean)[0] || 'hub').replace(/index\.html$/, 'hub'); }
+  var S = {theme:validTheme(get(KEY_THEME,'original')) || 'original', game:gameId(), scene:document.body && document.body.getAttribute('data-state') || 'ready',
+    style:null, mood:null, intensity:null, tempo:1, levels:0, key:null, preview:false, manualOff:false, uis:[], syncing:false};
+  function emit() { S.uis.slice().forEach(function (ui) { try { ui.update(); } catch (e) {} }); }
+  function key() { return [S.game, S.theme, S.style || ''].join('|'); }
   function track() {
-    var list = TRACKS[S.theme];
-    if (!list || S.idx < 0 || S.idx >= list.length) return null;
-    return list[S.idx];
-  }
-  function url(tr) { return BASE + encodeURIComponent(tr.f) + '.mp3'; }
-
-  /* ---------- 소리 크기 ---------- */
-  function baseLevel() {
-    if (get(KEY_MUTE, '0') === '1') return 0;
-    var v = parseInt(get(KEY_VOL, '50'), 10); if (isNaN(v)) v = 50;
-    if (v <= 0) return 0;
-    return 0.45 * curve(v) / curve(50);
-  }
-  function targetVol() {
-    var lv = S.level == null ? baseLevel() : S.level;
-    return clamp01(lv * S.low * S.duckV);
-  }
-  function applyVol(dur) {
-    if (!S.el) return;
-    var to = targetVol(), from = S.el.volume;
-    if (S.ramp) { clearInterval(S.ramp); S.ramp = 0; }
-    if (!dur || Math.abs(to - from) < 0.002) { S.el.volume = to; return; }
-    var t0 = Date.now();
-    S.ramp = setInterval(function () {
-      var k = Math.min(1, (Date.now() - t0) / dur);
-      try { S.el.volume = from + (to - from) * k; } catch (e) {}
-      if (k >= 1) { clearInterval(S.ramp); S.ramp = 0; }
-    }, 40);
-  }
-
-  /* ---------- 곡 고르기 ---------- */
-  function deck(t) {
-    var list = TRACKS[t] || [], n = list.length;
-    if (!S.order[t]) {
-      var arr = [], i, j, tmp;
-      for (i = 0; i < n; i++) arr.push(i);
-      for (i = n - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp; }
-      S.order[t] = arr; S.cursor[t] = -1;
+    var sc = M.peekScore();
+    if (sc && S.key === key() && sc.info) {
+      var t = sc.info(); return {t:t.title,s:t.style,d:t.description,theme:S.theme};
     }
-    return S.order[t];
+    var q=global.NeowaScore, style=S.theme === 'original' ? (S.style || q && q.games[S.game] || 'chill') : S.theme;
+    var p=q && q.profiles[style]; return p ? {t:p.title,s:style,d:themeInfo(S.theme).note,theme:S.theme} : null;
   }
-  function alive(t) {
-    var list = TRACKS[t] || [], n = 0;
-    for (var i = 0; i < list.length; i++) if (!S.dead[t + ':' + i]) n++;
-    return n;
+  function wanted() { return !S.manualOff && (S.scene === 'playing' || S.scene === 'paused' || S.scene === 'hub' || S.preview); }
+  function shouldHear() { return wanted() && (S.scene !== 'paused' || S.preview) && M.canMusic(); }
+  function applySettings(sc) {
+    sc.setMood(S.mood); sc.setIntensity(S.intensity); sc.setTempo(S.tempo);
+    for (var i=0; i<Math.min(3,S.levels); i++) sc.levelUp();
   }
-  function stepIdx(t, dir) {
-    var d = deck(t), n = d.length;
-    if (!n || S.cursor[t] == null) S.cursor[t] = -1;
-    for (var s = 1; s <= n; s++) {
-      var k = ((S.cursor[t] + dir * s) % n + n) % n, i = d[k];
-      if (!S.dead[t + ':' + i]) { S.cursor[t] = k; return i; }
-    }
-    return -1;
+  function reconcile(restart) {
+    if (S.syncing) return;
+    S.syncing = true;
+    try {
+      var sc = M.peekScore();
+      if (!wanted()) { if (sc && sc.playing()) sc.stop(.16); S.key = null; return; }
+      if (!shouldHear()) { if (sc && sc.playing()) sc.pause(true); return; }
+      sc = M.getScore(); if (!sc) return;
+      if (restart || !sc.playing() || S.key !== key()) {
+        sc.play(S.game, S.theme, {style:S.style, restart:!!restart});
+        if(sc.inspect().error){M.failScore(sc.inspect().error);S.key=null;return;}
+        S.key = key(); applySettings(sc);
+      } else sc.pause(false);
+    } catch(e) { M.failScore(e); S.key=null; } finally { S.syncing = false; emit(); }
   }
-
-  /* ---------- 재생 ---------- */
-  function el() {
-    if (S.el) return S.el;
-    var a = new Audio();
-    a.preload = 'none';
-    a.volume = 0;
-    a.setAttribute('data-neowa-bgm', '');
-    a.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
-    try { document.body.appendChild(a); } catch (e) {}
-    a.addEventListener('ended', function () { if (S.want) next(true); });
-    a.addEventListener('playing', function () {
-      S.playing = true; S.fails = 0; clearTimeout(S.watch); S.watch = 0;
-      applyVol(500);
-      var tr = track();
-      if (tr && S.announced !== tr.f) { // 곡이 바뀌었을 때만 곡명을 알려 줍니다
-        S.announced = tr.f;
-        // 게임 화면에서는 띄우지 않습니다. 첫 안내와 점수를 가리므로, 곡명은 음악 단추와 일시정지 화면에서 봅니다
-        if (!gameState()) toast('♪ ' + tr.t + ' · ' + themeInfo(S.theme).name);
-      }
-      emit();
-    });
-    a.addEventListener('pause', function () { S.playing = false; emit(); });
-    a.addEventListener('error', function () { if (!S.want) return; fail('error'); });
-    S.el = a;
-    return a;
+  function safeScore(fn){try{return fn();}catch(e){M.failScore(e);S.key=null;return null;}}
+  function setMusic(name, value) {
+    S[name] = value;
+    var sc = M.peekScore(); if (!sc || !sc.playing() || S.key !== key()) return;
+    safeScore(function(){if (name === 'mood') sc.setMood(value); else if (name === 'intensity') sc.setIntensity(value); else if (name === 'tempo') sc.setTempo(value);});
   }
-  function clearWatch() { if (S.watch) { clearTimeout(S.watch); S.watch = 0; } }
-  function watch() {
-    clearWatch();
-    S.watch = setTimeout(function () {
-      S.watch = 0;
-      if (S.want && !S.playing) fail('timeout');
-    }, 12000);
-  }
-  function load(i, autoplay) {
-    var tr = (TRACKS[S.theme] || [])[i];
-    if (!tr) return fail('none');
-    var a = el();
-    S.idx = i;
-    S.playing = false;
-    try { a.src = url(tr); } catch (e) { return fail('src'); }
-    emit();
-    if (autoplay !== false) start();
-  }
-  function start() {
-    if (!S.want || !track()) return;
-    if (targetVol() <= 0.0005) { S.playing = false; emit(); return; } // 소리를 꺼 둠 → 받지도 재생하지도 않음
-    var a = el();
-    a.volume = 0;
-    applyVol(700);
-    var p = a.play();
-    if (p && p.catch) p.catch(function (err) {
-      /* 화면을 옮기는 등으로 끊긴 것(AbortError)은 고장이 아닙니다. 자동재생 금지(NotAllowedError)도 곡 탓이 아닙니다. */
-      var nm = err && err.name;
-      if (nm === 'AbortError') return;
-      if (nm === 'NotAllowedError') { S.playing = false; emit(); return; }
-      fail('play');
-    });
-    watch();
-  }
-  function next(autoplay) {
-    if (!TRACKS[S.theme]) return fail('none');
-    var i = stepIdx(S.theme, 1);
-    if (i < 0) return fail('none');
-    load(i, autoplay !== false);
-  }
-  function prev() {
-    if (!TRACKS[S.theme]) return;
-    var i = stepIdx(S.theme, -1);
-    if (i < 0) return;
-    load(i, S.want);
-  }
-  function fail(reason) {
-    clearWatch();
-    S.playing = false;
-    if (S.bye || S.theme === 'original' || !S.want) { emit(); return; }
-    if (S.idx >= 0) S.dead[S.theme + ':' + S.idx] = 1;
-    S.fails++;
-    if (S.fails <= 3 && alive(S.theme) > 0) {
-      if (window.console && console.warn) console.warn('[neowa radio] 곡을 못 불러와 다음 곡으로 넘어갑니다 · ' + reason);
-      next(true); return;
-    }
-    /* 이 테마의 곡이 전부 안 됨 → 오리지널(즉석 작곡)로 */
-    S.theme = 'original'; set(KEY_THEME, 'original');
-    S.want = false; stop();
-    S.lastFail = Date.now();
-    emit();
-    if (S.onFallback) { try { S.onFallback(); } catch (e) {} }
-  }
-  function stop() {
-    clearWatch();
-    if (S.pauseT) { clearTimeout(S.pauseT); S.pauseT = 0; }
-    if (S.el) {
-      try { S.el.pause(); S.el.removeAttribute('src'); S.el.load(); } catch (e) {}
-    }
-    S.playing = false; S.idx = -1;
-    emit();
-  }
-
   var API = {
-    themes: THEMES, credit: CREDIT,
+    themes:THEMES, credit:CREDIT,
     theme: function () { return S.theme; },
-    track: function () { var tr = track(); return tr ? { title: tr.t, style: tr.s, note: tr.d, theme: S.theme, url: url(tr) } : null; },
-    active: function () { return S.theme !== 'original'; },
-    playing: function () { return !!(S.el && !S.el.paused && S.idx >= 0); },
-    wantPlay: function () { return S.want; },
-
+    track: function () { var t = track(); return t && {title:t.t,style:t.s,note:t.d,theme:t.theme}; },
+    active: function () { return true; },
+    playing: function () { var sc=M.peekScore(); return !!(shouldHear() && M.isRunning() && sc && sc.playing() && !sc.inspect().paused); },
+    wantPlay: wanted,
     setTheme: function (id) {
-      var v = validTheme(id); if (!v) return;
-      var before = S.theme;
-      S.theme = v; set(KEY_THEME, v);
-      S.dead = {}; S.fails = 0; S.cursor[v] = -1;
-      if (v === 'original') {
-        S.want = false; stop();
-        if (S.onTheme) { try { S.onTheme(v); } catch (e) {} }
-        emit();
-        return;
-      }
-      S.idx = -1;
-      if (S.want) next(true);
-      if (S.onTheme) { try { S.onTheme(v); } catch (e) {} }
-      emit();
+      var v=validTheme(id); if (!v || v === S.theme) return;
+      S.theme=v; set(KEY_THEME, v); reconcile(false);
     },
-    play: function () {
-      if (S.theme === 'original') return; // 오리지널은 게임 엔진(sound.js)이 직접 칩니다
-      S.want = true;
-      if (S.pauseT) { clearTimeout(S.pauseT); S.pauseT = 0; }
-      if (!S.el || S.idx < 0 || S.dead[S.theme + ':' + S.idx]) { next(true); return; }
-      if (S.el.paused) start(); else applyVol(200);
-      emit();
+    // 사용자가 명시적으로 재생을 누르면 일시정지/시작 화면에서도 음악만 미리 들어볼 수 있습니다.
+    play: function () { S.manualOff=false; S.preview=S.scene!=='playing' && S.scene!=='hub'; M.unlock(); reconcile(false); },
+    pause: function () { S.manualOff=true; S.preview=false; reconcile(false); },
+    stop: function (fade) { S.manualOff=true; S.preview=false; var sc=M.peekScore(); if (sc && sc.playing()) safeScore(function(){sc.stop(fade);}); S.key=null; emit(); },
+    toggle: function () { if (API.playing()) API.pause(); else API.play(); },
+    next: function () { API.play(); var sc=M.peekScore(); if (shouldHear() && sc && sc.playing()) safeScore(function(){sc.next();}); emit(); },
+    prev: function () { API.play(); var sc=M.peekScore(); if (shouldHear() && sc && sc.playing() && sc.prev) safeScore(function(){sc.prev();}); emit(); },
+    // 게임 시작/재시작은 reset() 직전과 직후에 한 번씩 연결합니다.
+    prepareRound: function (id) {
+      S.game=id || gameId(); S.mood=null; S.intensity=null; S.tempo=1; S.levels=0; S.preview=false;
+      var sc=M.peekScore(); if(sc && sc.playing()) safeScore(function(){sc.stop(.08);}); S.key=null;
     },
-    pause: function () {
-      S.want = false;
-      if (S.pauseT) { clearTimeout(S.pauseT); S.pauseT = 0; }
-      if (S.el && !S.el.paused) {
-        applyVol(220);
-        S.pauseT = setTimeout(function () { S.pauseT = 0; try { if (S.el && !S.want) S.el.pause(); } catch (e) {} }, 260);
-      }
-      emit();
+    startRound: function (id, style) { if(id) S.game=id; if(style) S.style=style; S.scene='playing'; S.preview=false; closePop(); reconcile(true); },
+    scene: function (id, state) {
+      if(id) S.game=id; if (state !== S.scene) { S.preview=false; closePop(); }
+      S.scene=state || 'ready'; reconcile(false);
     },
-    stop: function () { S.want = false; stop(); },
-    next: function () { S.want = true; next(true); },
-    prev: prev,
-    toggle: function () { if (S.playing || (S.el && !S.el.paused)) API.pause(); else API.play(); },
-
-    /* 크기: v 를 주면 그 값을 최종 크기로 씁니다(게임 엔진이 계산). v 를 빼면 저장된 설정을 다시 읽습니다. */
-    setLevel: function (v) {
-      S.level = (v == null ? null : clamp01(v));
-      applyVol(150);
-      if (S.level !== null && S.level <= 0.0001) { if (S.el && !S.el.paused) API.pause(); }
-      else if (S.want && S.el && S.el.paused) start();
-    },
-    setLow: function (v) { S.low = (v == null ? 1 : clamp01(v)); applyVol(250); },
-    duck: function (to, dur) {
-      if (!S.playing) return;
-      var t = to == null ? 0.4 : clamp01(to), d = dur == null ? 0.6 : dur;
-      S.duckId = (S.duckId || 0) + 1;
-      var my = S.duckId;
-      S.duckV = t; applyVol(60);
-      setTimeout(function () {
-        if (S.duckId !== my) return; // 그 사이 다른 소리가 또 줄였으면 그쪽에 맡깁니다
-        S.duckV = 1; applyVol(Math.max(200, d * 700));
-      }, Math.max(150, d * 1000));
-    },
-    refresh: function () { S.level = null; applyVol(150); if (baseLevel() <= 0.0001 && S.el && !S.el.paused) API.pause(); },
-
-    onTheme: null, onFallback: null,
-    _state: S
+    mood: function (m) { setMusic('mood',m === 'danger' || m === 'boss' ? m : null); },
+    intensity: function (n) { setMusic('intensity',n == null ? null : Math.max(0,Math.min(2,n|0))); },
+    tempo: function (x) { setMusic('tempo',Math.max(.7,Math.min(1.45,Number(x)||1))); },
+    style: function (sn) { S.style=sn || null; var sc=M.peekScore(); if (sc && sc.playing()) {safeScore(function(){sc.setStyle(S.style);S.key=key();});} emit(); },
+    levelUp: function () { S.levels=Math.min(3,S.levels+1); var sc=M.peekScore(); if(sc && sc.playing() && S.key===key()) safeScore(function(){sc.levelUp();}); },
+    duck: function (to,d) { var sc=M.peekScore(); if(sc && sc.playing()) safeScore(function(){sc.duck(to,d);}); },
+    refresh: function () { M.refresh(); },
+    inspect:function(){ var sc=M.peekScore(); return {scene:S.scene,theme:S.theme,game:S.game,manualOff:S.manualOff,preview:S.preview,playing:API.playing(),want:wanted(),score:sc?sc.inspect():null}; }
   };
-
   /* ---------- 화면(UI) ---------- */
   function css() {
     if (document.getElementById('nw-bgm-css')) return;
@@ -307,7 +106,7 @@
       '.nw-bgm.solo{padding:0;width:44px;justify-content:center}' +
       '.nw-bgm.solo .nw-t{display:none}' +
       '.touch .nw-bgm.solo{width:52px}' +
-      '.nw-pop{position:fixed;z-index:4000;width:284px;max-width:calc(100vw - 16px);padding:12px;border-radius:16px;background:#111528;border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 48px rgba(0,0,0,.6);color:#f4f5fb;font-size:13px;text-align:left}' +
+      '.nw-pop{position:fixed;z-index:4000;width:284px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;padding:12px;border-radius:16px;background:#111528;border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 48px rgba(0,0,0,.6);color:#f4f5fb;font-size:13px;text-align:left}' +
       '.nw-pop[hidden]{display:none}' +
       '.nw-h{display:flex;align-items:center;justify-content:space-between;font-family:var(--f-num,system-ui);font-size:11px;letter-spacing:2px;color:#8b93bd;margin-bottom:8px}' +
       '.nw-x{border:0;background:none;color:#8b93bd;font-size:16px;line-height:1;padding:2px 4px;cursor:pointer}' +
@@ -336,7 +135,8 @@
       '.nw-block .nw-tb small{display:none}' +
       '.nw-block .nw-now{margin-top:8px;padding-top:8px}' +
       '.nw-toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:4500;background:rgba(12,16,32,.94);border:1px solid rgba(255,255,255,.14);color:#f4f5fb;padding:9px 14px;border-radius:12px;font-size:12px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .25s}' +
-      '.nw-toast.on{opacity:1}';
+      '.nw-toast.on{opacity:1}' +
+      '.nw-settings{display:grid;gap:7px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)}.nw-settings label{display:grid;grid-template-columns:64px minmax(0,1fr) 24px;gap:5px;align-items:center;font-size:12px;color:#c8cdea}.nw-settings input{width:100%;min-width:0;accent-color:var(--accent,#5ee7ff)}.nw-settings b{text-align:right}.nw-global-mute{width:100%;font-size:12px;font-weight:800}';
     document.head.appendChild(st);
   }
 
@@ -386,28 +186,43 @@
     box.appendChild(now);
 
     var credit = document.createElement('div'); credit.className = 'nw-credit';
-    credit.innerHTML = CREDIT + ' <a href="https://incompetech.com/music/royalty-free/music.html" target="_blank" rel="noopener noreferrer">출처</a>';
+    credit.textContent = CREDIT;
     box.appendChild(credit);
+
+    // 홈에서도 볼륨과 음소거를 바꿀 수 있습니다. 게임의 설정 칸과 같은 저장 값을 사용합니다.
+    var homeSettings = null, muteButton = null;
+    if (where === 'pop' && gameState() == null) {
+      homeSettings = document.createElement('div'); homeSettings.className = 'nw-settings';
+      ['sfx', 'bgm'].forEach(function (kind) {
+        var label = document.createElement('label');
+        label.innerHTML = '<span>' + (kind === 'sfx' ? '효과음' : '배경음악') + '</span><input type="range" min="0" max="100" step="5" data-nw-volume="' + kind + '" aria-label="' + (kind === 'sfx' ? '효과음' : '배경음악') + ' 크기"><b></b>';
+        var input = label.querySelector('input');
+        input.addEventListener('input', function () { var v=+input.value; if (M.isMuted() && v > 0) M.setMuted(false); M.volume(kind, v); });
+        input.addEventListener('change', function () { if (kind === 'sfx') M.playEffect('select', 1, 0, 'hub'); });
+        homeSettings.appendChild(label);
+      });
+      muteButton = document.createElement('button'); muteButton.type = 'button'; muteButton.className = 'nw-sq nw-global-mute';
+      muteButton.addEventListener('click', function () { M.setMuted(!M.isMuted()); if (!M.isMuted()) M.playEffect('click', 1, 0, 'hub'); });
+      homeSettings.appendChild(muteButton); box.appendChild(homeSettings);
+    }
 
     var ui = {
       update: function () {
-        var cur = S.theme, tr = track(), info = themeInfo(cur);
+        var cur = S.theme, tr = track(), info = themeInfo(cur), live = API.playing();
         var tbs = themes.querySelectorAll('[data-nw-theme]');
-        for (var i = 0; i < tbs.length; i++) tbs[i].classList.toggle('on', tbs[i].getAttribute('data-nw-theme') === cur);
-        if (cur === 'original') {
-          b.textContent = '게임마다 즉석 작곡';
-          s.textContent = '지금 게임에 맞춰 새로 만든 곡';
-          pv.hidden = true; nx.hidden = true; pp.hidden = true;
-          pp.innerHTML = SVG_PLAY;
-          credit.hidden = true;
-        } else {
-          pv.hidden = false; nx.hidden = false; pp.hidden = false;
-          credit.hidden = false;
-          var live = S.playing || S.want; // 곡을 받아오는 동안에도 '재생 중'으로 보이게
-          b.textContent = tr ? (live ? '♪ ' : '❚❚ ') + tr.t : '준비 중…';
-          s.textContent = tr ? tr.s + ' · ' + info.name : info.note;
-          pp.innerHTML = live ? SVG_STOP : SVG_PLAY;
-          pp.setAttribute('aria-label', live ? '멈춤' : '재생');
+        for (var i = 0; i < tbs.length; i++) {
+          var on = tbs[i].getAttribute('data-nw-theme') === cur;
+          tbs[i].classList.toggle('on', on); tbs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+        }
+        b.textContent = tr ? (live ? '♪ ' : '') + tr.t : info.name;
+        s.textContent = M.isMuted() || M.volume('bgm') === 0 ? '소리 설정 꺼짐' : (live ? '재생 중 · ' + info.name : S.scene === 'paused' && !S.preview ? '일시정지 · 눌러 들어 보기' : '눌러 재생 · ' + info.note);
+        pp.innerHTML = live ? SVG_STOP : SVG_PLAY;
+        pp.setAttribute('aria-label', live ? '배경음악 멈춤' : '배경음악 재생');
+        pv.setAttribute('aria-label', '이전 편곡'); nx.setAttribute('aria-label', '다음 편곡');
+        if (homeSettings) {
+          homeSettings.querySelectorAll('input').forEach(function (input) { var v = M.volume(input.getAttribute('data-nw-volume')); input.value = v; input.nextSibling.textContent = v; });
+          muteButton.textContent = M.isMuted() ? '모든 소리 켜기' : '모든 소리 끄기';
+          muteButton.setAttribute('aria-pressed', M.isMuted() ? 'true' : 'false');
         }
       }
     };
@@ -433,13 +248,14 @@
       x.addEventListener('click', function (e) { e.stopPropagation(); closePop(); });
       pop.querySelector('.nw-h').appendChild(x);
       pop.addEventListener('click', function (e) { e.stopPropagation(); });
+      pop.addEventListener('keydown', function (e) { e.stopPropagation(); });
       document.body.appendChild(pop);
       document.addEventListener('pointerdown', function (e) {
         if (!pop || pop.hidden) return;
         if (pop.contains(e.target) || (popOwner && popOwner.contains(e.target))) return;
         closePop();
       }, true);
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePop(); }, true);
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pop && !pop.hidden) { var owner = popOwner; e.preventDefault(); e.stopPropagation(); closePop(); if (owner) owner.focus(); } }, true);
     }
     if (popOwner === btn && !pop.hidden) { closePop(); return; }
     closePop();
@@ -456,7 +272,7 @@
     var top = r.bottom + 8;
     if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 8);
     pop.style.left = Math.round(left) + 'px';
-    pop.style.top = Math.round(top) + 'px';
+    pop.style.top = Math.round(Math.max(8,Math.min(top,window.innerHeight-h-8))) + 'px';
   }
   window.addEventListener('resize', function () { if (pop && !pop.hidden && popOwner) positionPop(popOwner); });
 
@@ -473,19 +289,11 @@
     parent.appendChild(btn);
     var ui = {
       update: function () {
-        var tr = track(), on = S.playing || S.want;
-        btn.classList.toggle('on', on && S.theme !== 'original');
+        var tr = track(), on = API.playing(), info = themeInfo(S.theme);
+        btn.classList.toggle('on', on);
         var t = btn.querySelector('.nw-t');
-        if (S.theme === 'original') {
-          t.textContent = '오리지널';
-          btn.title = '배경음악: 게임마다 즉석 작곡';
-        } else if (tr) {
-          t.textContent = tr.t;
-          btn.title = '배경음악: ' + tr.t + ' · ' + themeInfo(S.theme).name;
-        } else {
-          t.textContent = themeInfo(S.theme).name;
-          btn.title = '배경음악: ' + themeInfo(S.theme).name + ' (' + themeInfo(S.theme).note + ')';
-        }
+        t.textContent = tr ? tr.t : info.name;
+        btn.title = '배경음악: ' + (tr ? tr.t : info.name) + (on ? ' · 재생 중' : ' · 설정');
       }
     };
     S.uis.push(ui); ui.update();
@@ -505,15 +313,11 @@
 
   API.toast = toast;
 
-  /* 화면이 가려지면 잠시 멈추고, 돌아오면 이어서 (데이터·배터리 절약) */
-  /* 화면을 떠나는 중에는 '못 불러옴'으로 세지 않습니다(이동 때문에 곡이 끊긴 것을 고장으로 오해하지 않게) */
-  window.addEventListener('pagehide', function () { S.bye = true; });
-  document.addEventListener('visibilitychange', function () {
-    if (!S.el || S.theme === 'original') return;
-    if (document.hidden) {
-      if (!S.el.paused) { try { S.el.pause(); } catch (e) {} }
-    } else if (S.want) { start(); }
+  M.subscribe(function () { reconcile(false); });
+  global.addEventListener('storage', function (e) {
+    if (e.key !== KEY_THEME && e.key != null) return;
+    var v = validTheme(get(KEY_THEME, 'original')) || 'original';
+    if (S.theme !== v) { S.theme = v; reconcile(false); }
   });
-
   window.NeowaRadio = API;
-})();
+})(window);

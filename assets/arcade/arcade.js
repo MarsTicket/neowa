@@ -13,8 +13,14 @@
      효과음·배경음악 엔진은 assets/arcade/sound.js 에 있고, 이 파일 맨 아래에서 불러옵니다.
      불러오기 전(또는 실패했을 때)에도 게임이 멈추지 않도록 빈 함수를 먼저 둡니다. */
   var muted = A.get('neowa_mute', '0') === '1';
+  A._audioRegistrations = []; A._audioMusic = {}; A._audioActivated = false;
+  function earlyGesture(e) { if (e.isTrusted !== false) A._audioActivated = true; }
+  ['pointerdown','touchend','keydown'].forEach(function (ev) { window.addEventListener(ev, earlyGesture, { capture:true, passive:true }); });
   A.sfx = function () {};
-  A.music = { play: function () {}, stop: function () {}, paused: function () {}, intensity: function () {}, tempo: function () {}, style: function () {}, mood: function () {}, isOn: function () { return false; } };
+  A.sfx.add = function (n, notes) { if (A._audioRegistrations.length < 32) A._audioRegistrations.push([n,notes]); };
+  A.sfx.list = function () { return []; };
+  A.music = { play: function () {}, stop: function () {}, paused: function () {}, prepareRound: function () {}, startRound: function () {}, levelUp: function () {},
+    intensity: function (x) { A._audioMusic.intensity=x; }, tempo: function (x) { A._audioMusic.tempo=x; }, style: function (x) { A._audioMusic.style=x; }, mood: function (x) { A._audioMusic.mood=x; }, isOn: function () { return false; } };
   A.isMuted = function () { return muted; };
   A.setMuted = function (m) { muted = !!m; A.set('neowa_mute', muted ? '1' : '0'); document.body.classList.toggle('muted', muted); };
   A.unlockAudio = function () {};
@@ -628,16 +634,18 @@
     S.start = function () {
       A.unlockAudio();
       S.overAt = 0;
+      A.music.prepareRound(cfg.id);
       cfg.reset();
       setState('playing');
+      A.music.startRound(cfg.id);
       A.sfx('start');
       A.set(S.playsKey, A.getInt(S.playsKey) + 1);
       A.set('neowa_last', cfg.id);
       paintBest();
       if (window.gtag) try { gtag('event', 'game_start', { game_name: cfg.id }); } catch (e) {}
     };
-    S.pause = function () { if (S.state !== 'playing') return; setState('paused'); A.sfx('click'); };
-    S.resume = function () { if (S.state !== 'paused') return; setState('playing'); A.sfx('click'); last = performance.now(); };
+    S.pause = function () { if (S.state !== 'playing') return; setState('paused'); A.music.paused(true); A.sfx('click'); };
+    S.resume = function () { if (S.state !== 'paused') return; setState('playing'); A.music.paused(false); A.sfx('click'); last = performance.now(); };
     S.togglePause = function () { if (S.state === 'playing') S.pause(); else if (S.state === 'paused') S.resume(); };
 
     // opts: { kick: 'CLEAR!', win: true }  → 퍼즐을 풀었을 때처럼 '승리' 종료 화면
@@ -667,7 +675,7 @@
           metaEl.appendChild(d);
         });
       }
-      A.sfx(isNew ? 'record' : 'over');
+      A.sfx(isNew ? 'record' : opts.win ? 'win' : 'over');
       el.classList.toggle('txt', !!opts.title);
       var t0 = performance.now(), dur = Math.min(1200, 300 + score / 20);
       if (opts.title) el.textContent = opts.title; // 점수 대신 '흑 승리!' 같은 결과 글자
@@ -832,13 +840,11 @@
       load(this.nick());
     }
   };
-  // 사운드 엔진 읽기 — 배경음악 라디오(radio.js)를 먼저 읽어야 sound.js 가 외부 음원을 씁니다.
+  // 자체 합성 음색·음악 → 단일 믹서 → 설정 UI → 게임 이벤트 순서로 읽습니다.
   (function () {
-    var r = document.createElement('script');
-    r.src = BASE + 'radio.js?v=2'; r.async = false;
-    var s = document.createElement('script');
-    s.src = BASE + 'sound.js?v=3'; s.async = false;
-    document.head.appendChild(r); document.head.appendChild(s);
+    ['studio-music.js?v=1','studio-sfx.js?v=1','studio-mixer.js?v=1','radio.js?v=3','sound.js?v=4'].forEach(function (file) {
+      var s=document.createElement('script'); s.src=BASE+file; s.async=false; document.head.appendChild(s);
+    });
   })();
   // 그래픽 보강(파티클·빛 번짐·화면 연출) 따로 불러오기. 없어도 게임은 그대로 돌아감
   (function () {

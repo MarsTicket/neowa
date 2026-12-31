@@ -60,8 +60,13 @@ try:
       v=lambda:pg.evaluate('sportQA.view()')
       def post(sel):
        btn=pg.locator(sel)
-       if touch:btn.tap()
+       if touch:
+        # 시작 버튼은 breathe로 계속 움직이므로 '안정' 판정 대신 실제 터치 지점을 확인합니다.
+        btn.evaluate("b=>b.scrollIntoView({block:'nearest',inline:'nearest'})")
+        pg.wait_for_function('s=>{let b=document.querySelector(s),r=b.getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return e&&b.contains(e)&&!b.closest("[inert]")}',arg=sel)
+        btn.tap(force=True)
        else:btn.focus();pg.keyboard.press('Enter')
+       if '[data-act=start]' in sel or '[data-act=restart]' in sel:pg.wait_for_function("sportQA.view().state==='playing'")
       def store(k):return pg.evaluate('k=>localStorage.getItem(k)',k)
       def privateui(active,title,points):
        ui=pg.evaluate('() => ({classic:[...document.querySelectorAll(".sport-classic-best")].map(e=>getComputedStyle(e).display),local:[...document.querySelectorAll(".sport-private-best")].map(e=>[getComputedStyle(e).display,e.textContent]),share:getComputedStyle(document.querySelector("#ovOver .ov-share")).display,rank:getComputedStyle(document.querySelector("#rk")).display})')

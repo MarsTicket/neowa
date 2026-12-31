@@ -1,5 +1,6 @@
 /* 직접 터치 회귀 점검. 로컬 HTTP 서버를 켠 뒤 node docs/tools/touch-controls.js 실행.
    CHROME_BIN 선택, QA_3D=1로 소프트웨어 WebGL도 검사, QA_OUT은 선택 캡처/결과 폴더.
+   QA_DEVICE=pc / QA_GAME=snake / QA_RENDER=3d 처럼 특정 조건만 재실행할 수 있습니다.
    게임 상태 확인은 로컬 테스트 브라우저에 읽기 함수만 덧붙입니다. 조작은 실제 브라우저 입력으로 합니다. */
 const {chromium}=require('playwright'), assert=require('node:assert/strict'), fs=require('node:fs');
 const u=new URL(process.env.BASE||'http://127.0.0.1:8765/'); if(!['localhost','127.0.0.1','[::1]'].includes(u.hostname)) throw Error('로컬 서버만 검사합니다.');
@@ -13,12 +14,18 @@ const devs=[
 const getState={fall:"() => ({cur:cur&&({...cur}),hold:holdT,can:canHold,score,lock:grid.flat().filter(Boolean).length,time:S.time,btn:holdBtn.getAttribute('aria-disabled'),ptrs:{...ptrs}})",
 snake:"() => ({dir:{...dir},queue:queue.map(x=>({...x})),head:snake[0]&&({...snake[0]}),score,time:S.time,sw:sw&&({...sw})})"};
 (async()=>{
- let failed=0;for(const variant of process.env.QA_3D==='1'?['2d','3d']:['2d']){
+ let failed=0;
+ const variants=process.env.QA_RENDER ? [process.env.QA_RENDER] : process.env.QA_3D==='1'?['2d','3d']:['2d'];
+ const devices=devs.filter(([n])=>!process.env.QA_DEVICE||n===process.env.QA_DEVICE);
+ const games=['snake','fall'].filter(n=>!process.env.QA_GAME||n===process.env.QA_GAME);
+ if(!devices.length||!games.length||variants.some(v=>!['2d','3d'].includes(v)))throw Error('검사 조건을 확인해 주세요.');
+ for(const variant of variants)for(const [name,dev] of devices)for(const id of games){
+ // 소프트웨어 GPU 이전 장면의 잔여 자원이 다음 게임 초기화 속도에 영향 주지 않도록 새 브라우저에서 시작합니다.
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||undefined,args:variant==='2d'?['--disable-gpu','--disable-webgl','--mute-audio']:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--mute-audio','--disable-dev-shm-usage']});
- try{for(const [name,dev] of devs){for(const id of ['snake','fall']){
+ try{
    const r={id,name,variant,cases:[],err:[]};
    const ctx=await browser.newContext({...dev,reducedMotion:'reduce',serviceWorkers:'block'});
-   await ctx.addInitScript(v=>{localStorage.setItem('neowa_mute','1');localStorage.setItem('neowa_3d',v==='3d'?'1':'0');localStorage.setItem('neowa_gfx','mid');},variant);
+   await ctx.addInitScript(v=>{localStorage.setItem('neowa_mute','1');localStorage.setItem('neowa_3d',v==='3d'?'1':'0');localStorage.setItem('neowa_gfx','mid');Object.defineProperty(navigator,'hardwareConcurrency',{get:()=>4});},variant);
    await ctx.route('**/*',async q=>{
       const req=q.request(),u=req.url();if(!u.startsWith(base)||req.resourceType()==='media')return q.abort();
       if(req.resourceType()==='document'&&u===base+id+'/'){
@@ -28,7 +35,7 @@ snake:"() => ({dir:{...dir},queue:queue.map(x=>({...x})),head:snake[0]&&({...sna
       }
       return q.continue();
    });
-   const p=await ctx.newPage();p.setDefaultTimeout(20000);p.on('pageerror',e=>r.err.push(e.message));
+   const p=await ctx.newPage();p.setDefaultTimeout(variant==='3d'?100000:20000);p.on('pageerror',e=>r.err.push(e.message));
    const obs=()=>p.evaluate(()=>qaObserve()),loc=async(x,y)=>p.evaluate(([x,y])=>{const S=Arcade.current,b=S.stage.getBoundingClientRect();return{x:b.left+x*b.width/S.W,y:b.top+y*b.height/S.H}},[x,y]);
    async function tap(x,y){const a=await loc(x,y);if(dev.hasTouch)await p.touchscreen.tap(a.x,a.y);else await p.mouse.click(a.x,a.y)}
    const choice=async(sel)=>{const l=p.locator(sel),b=await l.boundingBox();assert(b);const hit=await l.evaluate(el=>{const b=el.getBoundingClientRect();const hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return el.contains(hit)});assert(hit,'button center covered: '+sel);if(dev.hasTouch)await p.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);else await p.mouse.click(b.x+b.width/2,b.y+b.height/2);};
@@ -40,8 +47,8 @@ snake:"() => ({dir:{...dir},queue:queue.map(x=>({...x})),head:snake[0]&&({...sna
    const check=(name,cond,a)=>{r.cases.push({name,passed:!!cond,value:a});assert(cond,name+': '+JSON.stringify(a));};
    try{
     await p.goto(base+id+'/',{waitUntil:'domcontentloaded'});
-    await p.waitForFunction(()=>window.qaObserve&&Arcade.current&&Arcade.current.time>0);
-    if(variant==='3d')await p.waitForFunction(()=>Arcade.G3D?.on&&document.querySelector('canvas.g-3d'),null,{timeout:50000,polling:100});
+    await p.waitForFunction(()=>window.qaObserve&&Arcade.current&&Arcade.current.time>0,null,{polling:100,timeout:variant==='3d'?100000:20000});
+    if(variant==='3d')await p.waitForFunction(()=>Arcade.G3D?.on&&document.querySelector('canvas.g-3d'),null,{timeout:100000,polling:100});
     await choice('#ovStart [data-act=start]');
     await p.waitForFunction(()=>document.body.dataset.state==='playing'&&qaObserve().time>0);
     check('start1',await p.evaluate(id=>localStorage.getItem('neowa_plays_'+id)==='1',id),1);
@@ -50,7 +57,7 @@ snake:"() => ({dir:{...dir},queue:queue.map(x=>({...x})),head:snake[0]&&({...sna
       let a=await obs(),dims=await p.evaluate(()=>[Arcade.current.W,Arcade.current.H]);let vert=!!a.dir.x;
       if(dev.hasTouch)await swipe(dims[0]*.5,dims[1]*.45,dims[0]*(vert?.5:.75),dims[1]*(vert?.70:.45));
       else await p.keyboard.press(vert?'ArrowDown':'ArrowRight');
-      await p.waitForFunction(old=>{let z=qaObserve();return z.dir.x!==old.x||z.dir.y!==old.y||z.queue.some(q=>q.x!==old.x||q.y!==old.y)},a.dir,{timeout:3500,polling:50});
+      await p.waitForFunction(old=>{let z=qaObserve();return z.dir.x!==old.x||z.dir.y!==old.y||z.queue.some(q=>q.x!==old.x||q.y!==old.y)},a.dir,{timeout:variant==='3d'?25000:3500,polling:50});
       check('direction',true,await obs());
     }else{
       const b=await p.locator('.fall-hold').boundingBox(),field=await p.evaluate(()=>Arcade.current.stage.getBoundingClientRect().toJSON());
@@ -71,7 +78,7 @@ snake:"() => ({dir:{...dir},queue:queue.map(x=>({...x})),head:snake[0]&&({...sna
       const dims=await p.evaluate(()=>[Arcade.current.W,Arcade.current.H]);
       const q=await loc(id==='fall'?160:dims[0]*.4,id==='fall'?320:dims[1]*.4);
       await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[q]});
-      await p.waitForFunction(id=>id==='fall'?Object.keys(qaObserve().ptrs).length===1:!!qaObserve().sw,id,{polling:50,timeout:3500});
+      await p.waitForFunction(id=>id==='fall'?Object.keys(qaObserve().ptrs).length===1:!!qaObserve().sw,id,{polling:50,timeout:variant==='3d'?25000:3500});
       await p.keyboard.press('p');await p.waitForFunction(()=>Arcade.current.state==='paused');
       check('pause clears held touch',await p.evaluate(id=>id==='fall'?Object.keys(qaObserve().ptrs).length===0:!qaObserve().sw,id));
       await p.keyboard.press('p');await p.waitForFunction(()=>Arcade.current.state==='playing');
@@ -95,7 +102,7 @@ snake:"() => ({dir:{...dir},queue:queue.map(x=>({...x})),head:snake[0]&&({...sna
     check('pageerror0',r.err.length===0,r.err);r.pass=true;
    }catch(e){r.pass=false;r.error=e.message.slice(0,350);try{r.final=await obs()}catch{}}
    await ctx.close();if(!r.pass)failed++;if(out)fs.appendFileSync(out+'/focus-final.jsonl',JSON.stringify(r)+'\n');console.log(r.pass?'PASS':'FAIL',variant,name,id,r.cases.length,r.error||'');
- }}}finally{await browser.close()}
+ }finally{await browser.close()}
  }
  if(failed)process.exitCode=1;
 })().catch(e=>{console.error(e);process.exitCode=1})

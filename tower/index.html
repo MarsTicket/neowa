@@ -49,6 +49,8 @@
           <div>황금 층은 점수 세 배. 열 층마다 테라스로 넓어져요</div>
           <div>20층부터 바람이 불고, 20층마다 구조 밧줄이 한 번 살려 줘요</div>
           <div>열 층마다 건물 모습이, 높이마다 하늘이 바뀌어요. 끝에는 우주!</div>
+          <div>건축 계약에서는 크레인이 반대편에 닿을 때마다 납품 자재와 보강 자재가 교체돼요. 원하는 화물이 아래층을 지나갈 때 놓으세요.</div>
+          <div>수평·깊이 방향을 모두 짓는 다리, 폭을 지키는 온실과 등대까지 네 현장을 완공하세요.</div>
         </div>
       </div>
     </aside>
@@ -87,9 +89,12 @@
           <div>황금 층은 점수 세 배. 열 층마다 테라스로 넓어져요</div>
           <div>20층부터 바람이 불고, 20층마다 구조 밧줄이 한 번 살려 줘요</div>
           <div>열 층마다 건물 모습이, 높이마다 하늘이 바뀌어요. 끝에는 우주!</div>
+          <div>건축 계약에서는 크레인이 반대편에 닿을 때마다 납품 자재와 보강 자재가 교체돼요. 원하는 화물이 아래층을 지나갈 때 놓으세요.</div>
+          <div>수평·깊이 방향을 모두 짓는 다리, 폭을 지키는 온실과 등대까지 네 현장을 완공하세요.</div>
             </div>
           </div>
         </details>
+        <div class="ov-diff ov-mode" data-nostart role="group" aria-label="플레이 모드"><button type="button" data-mode="0">자유 쌓기</button><button type="button" data-mode="1">항구 건축 계약</button></div>
         
         <button class="btn btn-p ov-start-btn" data-act="start"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>시작하기</button>
         <p class="ov-best">최고기록<b data-best>0</b></p>
@@ -145,34 +150,76 @@
     '.tw-g{position:absolute;left:14px;right:14px;bottom:16px;pointer-events:none;z-index:3;max-width:420px;margin:0 auto;opacity:0;transition:opacity .2s;display:flex;align-items:center;gap:9px;padding:7px 13px;border-radius:999px;background:rgba(30,38,58,.62)}body[data-state="playing"] .tw-g,body[data-state="paused"] .tw-g{opacity:1}.tw-g span{font-size:12px;font-weight:800;color:#fff;white-space:nowrap}.tw-g i{flex:1;height:9px;display:flex;gap:4px}.tw-g b{flex:1;border-radius:9px;background:rgba(255,255,255,.22)}.tw-g b.on{background:#ffc93a}.tw-g.hot{background:rgba(200,120,20,.9)}.tw-g em{font-style:normal;font-size:12px;font-weight:800;color:#ffd9a8;opacity:.3}.tw-g em.on{opacity:1}'; document.head.appendChild(s); })();
   function put(src, ok) { var s = document.createElement('script'); s.src = '../assets/arcade/' + src; s.onload = ok; document.head.appendChild(s); }
   function boot3D() { put('g3d.js?v=2', function () { put('3d/realkit.js?v=3', function () { G3 = A.G3D.boot('tower', state, { ver: 2 }); }); }); }
-  function state() { return { stack: stack, cur: cur, chips: chips, floors: floors, wind: windAmp(), lucky: lucky, end: endT, bestF: bestF, ev: ev, BH: BH, top: TOPY, state: S.state }; }
+  function state() { return { stack: stack, cur: cur, chips: chips, floors: floors, wind: windAmp(), lucky: lucky, end: endT, bestF: contractMode ? 0 : bestF, ev: ev, BH: BH, top: TOPY, state: S.state }; }
 
   var stack = null, cur = null, chips = [], cam = 0, perfects = 0, combo = 0, maxCombo = 0, floors = 0, score = 0, windT = 0, lucky = 0, rope = 0, endT = 0, clock = 0, over1 = false, bestF = +A.get('neowa_tower_bestf', '0') || 0, passed = false, says = 0, sayT = -9, TOPY = 0.60;
   var TH = ['벽돌집', '알록달록 아파트', '유리 빌딩', '바닷가 호텔', '황금 장식 탑', '우주 기지'];
   var tut = A.get('neowa_tower_tut', '') !== '1';
+  // 항구의 네 건축 계약: 자재는 크레인이 끝에서 돌아설 때 바뀐다.
+  // 기본 점수·최고 층수·순위에는 닿지 않고 이 기기의 완공 수만 따로 보관한다.
+  var contracts = [
+    ['부두 창고','벽돌',8,4,'벽돌을 담고 여덟 층 올려요'],
+    ['항구 다리','강재',9,3,'가로와 세로에 강재를 세 번씩 놓아요'],
+    ['바다 온실','유리',10,5,'유리 다섯 개, 폭 125 이상으로 온실을 마감해요'],
+    ['야간 등대','등불',12,6,'등불 여섯 칸. 중앙에 놓으면 두 칸을 채워요']
+  ];
+  var contractMode=false, site=0, built=0, loadX=0, loadZ=0, charges=0, siteIntro=0;
+  var medalKey='neowa_tower_harbor_v1';
+  function medal(){return Math.max(0,Math.min(4,A.getInt(medalKey)));}
+  function stamp(n){if(n>medal())A.set(medalKey,n);}
+  function job(){return contracts[Math.min(site,3)];}
+  function isWide(b){return Math.min(b.w,b.d)>=125;}
+  function enough(b){var n=job()[3];return built>=job()[2] && (site===1 ? loadX>=n&&loadZ>=n : charges>=n) && (site!==2||isWide(b));}
+  function targetState(b){var j=job(); if(site===1)return '가로'+loadX+'·세로'+loadZ+'/'+j[3]; if(site===2)return '유리'+charges+'/'+j[3]+'·폭'+Math.floor(Math.min(b.w,b.d))+'/125';return j[1]+charges+'/'+j[3];}
+  function helpJob(){S.banner((site+1)+'/4 '+job()[0],job()[4]);}
+  function startSite(){built=loadX=loadZ=charges=0;siteIntro=1.45;helpJob();}
+  function finishSite(win){
+    var n=win?4:site;stamp(n);over1=true;cur=null;
+    S.gameOver(score,[['이번 점수',A.fmt(score)+'점'],['완공',n+'/4곳'],['쌓은 층',floors+'층'],['기기 최고',medal()+'/4곳']],{noRecord:true,win:win,kick:'항구 건축 계약',title:win?'등대 점등':'공사 종료'});
+  }
+  function applyCargo(block,perfect,axis,reinforce){
+    var j=job();built++;
+    if(reinforce){block.w=Math.min(MAXW,block.w+22);block.d=Math.min(MAXW,block.d+22);say('보강 +22','#bcffe0',19,29);}
+    else{charges=Math.min(j[3],charges+(site===3&&perfect?2:1));if(axis==='x')loadX=Math.min(j[3],loadX+1);else loadZ=Math.min(j[3],loadZ+1);say(j[1]+' 납품','#ffe8af',19,29);}
+    if(!enough(block))return false;
+    stamp(site+1);
+    if(site===3){finishSite(true);return true;}
+    site++;startSite();return false;
+  }
+  function installContract(){
+    var o=document.querySelector('#ovStart'),desc=o.querySelector('.ov-desc'),copy=desc.textContent,group=o.querySelector('.ov-mode');
+    var chip=o.querySelector('.ov-ctrl span:last-child').lastChild,oldChip=chip.nodeValue,btns=group.querySelectorAll('button');
+    document.querySelectorAll('[data-best]').forEach(function(b){b.parentElement.classList.add('towerClassicBest');});
+    var style=document.createElement('style');style.textContent='body.harborContract #rk,body.harborContract .towerClassicBest,body.harborContract .ov-share,body.harborContract .ov-share-toast,body.harborContract .tw-g i,body.harborContract .tw-g em{display:none!important}body.harborContract .tw-g{justify-content:center;padding:7px 8px;background:#182a39e8;text-align:center}body.harborContract .tw-g span{font-size:clamp(10px,2.8vw,13px);white-space:normal}';document.head.appendChild(style);
+    function pick(n){contractMode=n===1;document.body.classList.toggle('harborContract',contractMode);chip.nodeValue=contractMode?'4개 현장 완공':oldChip;
+      btns.forEach(function(b,k){b.setAttribute('aria-pressed',String(k===n));b.classList.toggle('on',k===n);});
+      desc.textContent=contractMode?'부두 창고부터 등대까지 쌓아 올려요. 크레인이 돌아서면 자재가 바뀝니다. 납품할지, 보강할지 골라 보세요. 기기 최고 '+medal()+'/4곳':copy;}
+    btns.forEach(function(b,k){b.addEventListener('click',function(e){e.stopPropagation();pick(k);});});pick(0);
+    var back=document.createElement('a'),box=document.querySelector('#ovOver .ov-col');back.href='./';back.className='btn btn-g';back.textContent='모드 선택';box.insertBefore(back,box.querySelector('.ov-next'));
+  }
   function theme(n) { return Math.floor(Math.max(0, n - 1) / 10) % 6; }
   function windAmp() { return floors < 20 ? 0 : Math.min(0.55, 0.22 + (floors - 20) * 0.01); }
   function cx() { return S.W / 2; }
   function ty() { return S.H * TOPY; } // 맨 위층이 화면에서 놓이는 높이
   function say(m, c, z, up) { if (clock - sayT < 0.5) says++; else says = 0; sayT = clock; fx.text(cx(), ty() - 232 - (up || 0) - says * 30, m, c || '#fff', z || 22); }
   function reset() {
-    stack = [{ x: 0, z: 0, w: 200, d: 200, n: 0, f: 0 }]; chips = []; perfects = 0; combo = 0; maxCombo = 0; floors = 0; score = 0; windT = 0; lucky = 0; rope = 0; endT = 0; clock = 0; over1 = false; passed = false; cam = 0; sayT = -9; ev.length = 0; ev.push({ t: 'reset' }); fx.clear(); spawn(); hud();
-    setTimeout(function () { if (S.state === 'playing' && clock < 3) S.banner('하늘까지 쌓아요', '아래층과 딱 겹칠 때 누르세요'); }, 350);
+    stack = [{ x: 0, z: 0, w: 200, d: 200, n: 0, f: 0 }]; chips = []; perfects = 0; combo = 0; maxCombo = 0; floors = 0; score = 0; windT = 0; lucky = 0; rope = 0; endT = 0; clock = 0; over1 = false; passed = false; cam = 0; sayT = -9; ev.length = 0; ev.push({ t: 'reset' }); fx.clear(); if(contractMode){site=0;startSite();}spawn(); hud();
+    setTimeout(function () { if (!contractMode && S.state === 'playing' && clock < 3) S.banner('하늘까지 쌓아요', '아래층과 딱 겹칠 때 누르세요'); }, 350);
   }
   function spawn() {
-    var l = stack[stack.length - 1], n = stack.length, ax = n % 2 ? 'x' : 'z'; cur = { w: l.w, d: l.d, n: n, ax: ax, p: -RANGE, dir: 1, gold: n > 6 && n % 7 === 0, x: l.x, z: l.z, f: 1 }; if (Math.floor(n / 2) % 2) { cur.p = RANGE; cur.dir = -1; } sync();
+    var l = stack[stack.length - 1], n = stack.length, ax = n % 2 ? 'x' : 'z'; cur = { w: l.w, d: l.d, n: n, ax: ax, p: -RANGE, dir: 1, gold: n > 6 && n % 7 === 0, x: l.x, z: l.z, f: 1 }; if (Math.floor(n / 2) % 2) { cur.p = RANGE; cur.dir = -1; } if(contractMode)cur.reinforce=(n%3===0);sync();
   }
   function sync() { var l = stack[stack.length - 1]; cur.x = l.x + (cur.ax === 'x' ? cur.p : 0); cur.z = l.z + (cur.ax === 'z' ? cur.p : 0); }
   function spd() { return Math.min(860, 205 + floors * 5.2); }
   function chip(x, z, w, d, n, vx, vz) { chips.push({ x: x, y: cur.n * BH, z: z, w: w, d: d, n: n, gold: cur.gold, vx: vx, vy: 30, vz: vz, a: 0, va: A.rand(1.2, 2.4), ax: cur.ax, s: Math.sign(vx + vz) || 1 }); if (chips.length > 14) chips.shift(); }
   function drop() {
-    if (S.state !== 'playing' || !stack) return; if (endT > 0) { if (endT < 2.4) endT = 0.01; return; } if (!cur || clock < 0.25) return;
+    if (S.state !== 'playing' || !stack || (contractMode && siteIntro>0)) return; if (endT > 0) { if (endT < 2.4) endT = 0.01; return; } if (!cur || clock < 0.25) return;
     var l = stack[stack.length - 1], X = cur.ax === 'x', size = X ? cur.w : cur.d, off = cur.p, tol = (8 + Math.min(5, spd() / 110)) * (lucky > 0 ? 2.4 : 1) * (cur.gold && !lucky ? 0.85 : 1), ab = Math.abs(off), m = cur.gold ? 3 : 1;
     if (ab >= size - 3) { // 완전히 빗나감
       if (rope > 0) { rope--; cur.p = off > 0 ? RANGE : -RANGE; cur.dir = off > 0 ? -1 : 1; sync(); combo = 0; ev.push({ t: 'saved' }); say('밧줄이 붙잡았어요!', '#ffe0b0', 24); A.sfx('steel'); A.sfx('whoosh', 0.8); A.vibrate(60); hud(); return; }
-      chip(cur.x, cur.z, cur.w, cur.d, cur.n, X ? cur.dir * 70 : 0, X ? 0 : cur.dir * 70); ev.push({ t: 'miss', x: cur.x, z: cur.z }); cur = null; combo = 0; endT = 3.6; A.sfx('drop'); A.sfx('hurt'); fx.shake(9, 0.4); A.vibrate(150); if (A.music) A.music.intensity(null); if (floors > bestF) { bestF = floors; A.set('neowa_tower_bestf', String(bestF)); } hud(); return;
+      chip(cur.x, cur.z, cur.w, cur.d, cur.n, X ? cur.dir * 70 : 0, X ? 0 : cur.dir * 70); ev.push({ t: 'miss', x: cur.x, z: cur.z }); cur = null; combo = 0; endT = 3.6; A.sfx('drop'); A.sfx('hurt'); fx.shake(9, 0.4); A.vibrate(150); if (A.music) A.music.intensity(null); if (!contractMode && floors > bestF) { bestF = floors; A.set('neowa_tower_bestf', String(bestF)); } hud(); return;
     }
-    var perfect = ab < tol, g; if (tut && floors > 1) { tut = false; A.set('neowa_tower_tut', '1'); }
+    var perfect = ab < tol, g; if (!contractMode && tut && floors > 1) { tut = false; A.set('neowa_tower_tut', '1'); }
     if (perfect) {
       cur.p = 0; sync(); combo++; perfects++; maxCombo = Math.max(maxCombo, combo); g = (10 + 5 * Math.min(combo, 10)) * m; score += g; if (combo >= 3) { cur.w = Math.min(MAXW, cur.w + 8); cur.d = Math.min(MAXW, cur.d + 8); }
       say((combo > 1 ? '완벽! 연속 ' + combo : '완벽!') + '  +' + g, cur.gold ? '#ffd23f' : '#ffffff', cur.gold ? 28 : 24); A.sfx('combo', 1 + Math.min(combo, 16) * 0.045); if (cur.gold) A.sfx('gold'); A.vibrate(18);
@@ -186,14 +233,15 @@
     if (floors % 10 === 0) { // 열 층마다 넓은 테라스: 다시 넓어질 기회
       var tw = Math.max(14, 40 - floors * 0.22); it.w = Math.min(MAXW, it.w + tw); it.d = Math.min(MAXW, it.d + tw); it.ter = true; score += 100; if (floors % 20 === 0 && !rope) { rope = 1; say('구조 밧줄을 얻었어요', '#ffe0b0', 20); } S.banner(floors + '층!', floors === 20 ? '이제 바람이 불어요 · 테라스로 넓어짐' : '테라스로 넓어짐 · 다음은 ' + TH[theme(floors + 1)]); A.sfx('level'); ev.push({ t: 'mile', x: it.x, z: it.z, n: it.n }); if (A.music) A.music.intensity(floors >= 40 ? 2 : floors >= 20 ? 1 : null);
     }
-    if (!passed && bestF >= 5 && floors > bestF) { passed = true; say('최고 층을 넘었어요!', '#ffe08a', 26); A.sfx('win'); ev.push({ t: 'best', x: it.x, z: it.z, n: it.n }); }
+    if (!contractMode && !passed && bestF >= 5 && floors > bestF) { passed = true; say('최고 층을 넘었어요!', '#ffe08a', 26); A.sfx('win'); ev.push({ t: 'best', x: it.x, z: it.z, n: it.n }); }
+    if(contractMode && applyCargo(it,perfect,cur.ax,cur.reinforce)){hud();return;}
     spawn(); hud();
   }
   function update(dt) {
-    fx.update(dt); clock += dt; var i, c; cam = A.lerp(cam, (stack.length - 1) * BH, Math.min(1, dt * 5)); for (i = Math.max(0, stack.length - 3); i < stack.length; i++) stack[i].f = Math.max(0, stack[i].f - dt * 5);
+    fx.update(dt); clock += dt; if(contractMode && siteIntro>0){siteIntro-=dt;return;} var i, c; cam = A.lerp(cam, (stack.length - 1) * BH, Math.min(1, dt * 5)); for (i = Math.max(0, stack.length - 3); i < stack.length; i++) stack[i].f = Math.max(0, stack[i].f - dt * 5);
     for (i = chips.length - 1; i >= 0; i--) { c = chips[i]; c.vy -= 1500 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt; c.a += c.va * dt; if (c.y < cam - 1500 || c.y < -60) { if (c.y < 0 && cam < 900) ev.push({ t: 'crash', x: c.x, z: c.z }); chips.splice(i, 1); } }
-    if (endT > 0) { endT -= dt; if (endT <= 0 && !over1) { over1 = true; S.gameOver(score, [['층수', String(floors)], ['완벽', String(perfects)], ['최고 연속', String(maxCombo)]]); } return; }
-    if (cur) { windT += dt; cur.p += cur.dir * spd() * (1 + Math.sin(windT * 2.3) * windAmp()) * dt; if (cur.p > RANGE) { cur.p = RANGE; cur.dir = -1; } if (cur.p < -RANGE) { cur.p = -RANGE; cur.dir = 1; } sync(); }
+    if (endT > 0) { endT -= dt; if (endT <= 0 && !over1) { over1 = true; if(contractMode){finishSite(false);return;}S.gameOver(score, [['층수', String(floors)], ['완벽', String(perfects)], ['최고 연속', String(maxCombo)]]); } return; }
+    if (cur) { windT += dt; cur.p += cur.dir * spd() * (1 + Math.sin(windT * 2.3) * windAmp()) * dt; if (cur.p > RANGE) { cur.p = RANGE; cur.dir = -1; if(contractMode){cur.reinforce=!cur.reinforce;hud();} } if (cur.p < -RANGE) { cur.p = -RANGE; cur.dir = 1; if(contractMode){cur.reinforce=!cur.reinforce;hud();} } sync(); }
   }
 
   /* ---------- 2D 그림(3D를 못 쓰는 기기) ---------- */
@@ -229,9 +277,10 @@
   }
   function render(c) { if (A.G3D && A.G3D.wide) A.G3D.wide(S, G3.on, 760); if (!G3.draw(c, fx)) { draw2D(c); ev.length = 0; } over(c); }
   var last = '', $ = function (i) { return document.getElementById(i); }, gBox = document.createElement('div'); gBox.className = 'tw-g'; gBox.innerHTML = '<em>밧줄</em><span></span><i><b></b><b></b><b></b><b></b><b></b></i>'; $('stage').appendChild(gBox); var gs = gBox.querySelectorAll('b'), gt = gBox.querySelector('span');
-  function hud() { var k = [score, floors, combo, lucky, rope].join(); if (k === last) return; last = k; $('hA').textContent = A.fmt(score); $('hB').textContent = floors; $('hC').textContent = combo; if ($('hMult')) $('hMult').textContent = ''; var n = lucky > 0 ? 5 : combo % 5; for (var i = 0; i < 5; i++) gs[i].className = i < n ? 'on' : ''; gt.textContent = lucky > 0 ? '행운의 크레인 ' + lucky + '층' : '완벽 다섯 번'; gBox.className = 'tw-g' + (lucky > 0 ? ' hot' : ''); gBox.firstChild.className = rope ? 'on' : ''; }
+  function hud() { var k = [score, floors, combo, lucky, rope,contractMode?site+'-'+built+'-'+(cur?cur.reinforce:0):''].join(); if (k === last) return; last = k; $('hA').textContent = A.fmt(score); $('hB').textContent = floors; $('hC').textContent = combo; if ($('hMult')) $('hMult').textContent = ''; var n = lucky > 0 ? 5 : combo % 5; for (var i = 0; i < 5; i++) gs[i].className = i < n ? 'on' : ''; gt.textContent = lucky > 0 ? '행운의 크레인 ' + lucky + '층' : '완벽 다섯 번'; gBox.className = 'tw-g' + (lucky > 0 ? ' hot' : ''); gBox.firstChild.className = rope ? 'on' : '';if(contractMode&&stack){var j=job(),top=stack[stack.length-1],cargo=(cur&&cur.reinforce)?'보강':j[1]+(site===1&&cur?' '+(cur.ax==='x'?'가로':'세로'):'');gt.textContent=(site+1)+'/4 '+j[0]+' · '+Math.min(built,j[2])+'/'+j[2]+'층 · '+targetState(top)+' · ↓ '+cargo;} }
   $('stage').addEventListener('pointerdown', function (e) { if (S.state === 'playing') { e.preventDefault(); drop(); } });
   var S = new A.Shell({ id: 'tower', W: W, H: H, bloom: 0, reset: reset, update: update, idle: function (dt) { fx.update(dt); }, render: render, keydown: function (e) { if ((e.key === ' ' || e.key === 'ArrowDown' || e.key === 'Enter') && !e.repeat) drop(); } });
+  installContract();
   boot3D();
 })();
 

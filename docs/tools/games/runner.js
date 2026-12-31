@@ -8,7 +8,7 @@
   (function () { var s = document.createElement('style'); s.textContent = '.g-banner b{color:#fff;text-shadow:0 3px 0 rgba(24,28,40,.45),0 0 16px rgba(24,28,40,.6)}.g-banner span{color:#fff;letter-spacing:1px;font-size:14px;font-weight:700;text-shadow:0 1px 5px rgba(24,28,40,.95)}'; document.head.appendChild(s); })();
   function put(src, ok) { var s = document.createElement('script'); s.src = '../assets/arcade/' + src; s.onload = ok; document.head.appendChild(s); }
   function boot3D() { put('g3d.js?v=2', function () { put('3d/realkit.js?v=1', function () { G3 = A.G3D.boot('runner', state, { ver: 2 }); }); }); }
-  function state() { return { P: P, obs: obs, coins: coins, items: items, dist: dist, speed: speed, dying: dyingT, rush: rushT, shield: shield, safe: safeT, zone: zone, zt: zoneT, ev: ev, state: S.state, bestM: bestM, G: G }; }
+  function state() { return { P: P, obs: obs, coins: coins, items: items, dist: dist, speed: speed, dying: dyingT, rush: rushT, shield: shield, safe: safeT, zone: zone, zt: zoneT, ev: ev, state: S.state, bestM: delivery ? 0 : bestM, G: G }; }
 
   var P, obs, coins, items, speed, dist = 0, coinN, score, nextX, holding, dyingT, runT;
   var coyote = 0, buffer = 0, coinPts = 0, chainN = 0, chainT = 0, nearN = 0, bonus = 0, nextMile = 500, zone = 0, zoneT = 0;
@@ -17,6 +17,71 @@
   var bestM = A.getInt('neowa_runner_bestm');
   var ZONES = [['맑은 옥상', '점프로 장애물을 넘어요'], ['드론 골목', '드론을 밟으면 다시 뛸 수 있어요'], ['노을 공사장', '톱날이 위아래로 움직여요'], ['달빛 도심', '이제부터 정말 빨라요'], ['새벽 하늘길', '끝까지 달려 봐요']];
   var ZLEN = 6000;                                         // 한 구역 = 600m
+
+  // 고정된 네 가지 배송 구역. 원래 무한 달리기의 진행·최고 기록은 건드리지 않는다.
+  var delivery = false, routeLeg = 0, routeEvent = 0, cargoLow = 0, cargoHigh = 0, delivered = 0, routeTotal = 0, routeFailure = '';
+  var routeKey = 'neowa_runner_delivery_v1', routeCountKey = 'neowa_runner_delivery_plays_v1';
+  // 각 구역의 길이(게임 m의 10배), 고정된 거리마다 나오는 옥상 모양, 낮은/높은 화물 기준.
+  // 모든 구역은 마지막 장애물 뒤에 빈 안전 구간이 있어 다음 배송지를 미리 안내한다.
+  var ROUTE = [
+    { name:'서쪽 우체국', length:6000, step:720, kinds:['street','roof','street','roof','street','roof','street'], low:14, high:0, hint:'낮은 소포를 챙기세요. 옥상 턱은 점프로 넘어요.' },
+    { name:'유리 전망대', length:6800, step:810, kinds:['roof','roof','tall','roof','tall','roof','roof'], low:0, high:20, hint:'높은 선반 소포를 챙기세요. 길게 누르면 높이 뛰어요.' },
+    { name:'강변 연락소', length:7300, step:875, kinds:['bridge','street','bridge','roof','bridge','street','bridge'], low:24, high:8, hint:'틈을 뛰어넘은 뒤 착지 화물을 챙겨요.' },
+    { name:'달빛 집결지', length:8800, step:930, kinds:['fork','tall','bridge','fork','roof','bridge','tall','street'], low:20, high:18, hint:'낮은 길과 높은 길을 번갈아 고르세요.' }
+  ];
+  var EVENTS=[], END=0;
+  ROUTE.forEach(function(r,i){r.from=END;r.kinds.forEach(function(k,n){EVENTS.push({at:END+660+n*r.step,kind:k,leg:i});});END+=r.length;r.to=END;});
+  function mission(){return ROUTE[Math.min(ROUTE.length-1,routeLeg)];}
+  function routeBest(){return Math.max(0,Math.min(ROUTE.length,A.getInt(routeKey)));}
+  function saveRoute(n){if(n>routeBest())A.set(routeKey,n);}
+  function routeTarget(){var r=mission(),a=[];if(r.low)a.push('낮은 '+Math.min(cargoLow,r.low)+'/'+r.low);if(r.high)a.push('높은 '+Math.min(cargoHigh,r.high)+'/'+r.high);return a.join(' · ');}
+  function shoutRoute(){S.banner((routeLeg+1)+'/'+ROUTE.length+' '+mission().name,mission().hint);}
+  function routeFinish(win){
+    if(A.music)A.music.intensity(null);saveRoute(delivered);
+    S.gameOver(score,[['이번 점수',A.fmt(score)+'점'],['배송 완료',delivered+'/'+ROUTE.length+'곳'],['수집 화물',routeTotal+'개'],['기기 최고',routeBest()+'/'+ROUTE.length+'곳']],{noRecord:true,win:win,kick:routeFailure||'옥상 배송',title:win?'배송 완주':'배송 종료'});
+  }
+  function routeGen(){
+    var e=EVENTS[routeEvent++];if(!e){nextX=END+2000-dist;return;}
+    var x=e.at-dist,i=coins.length;
+    function low(a,w){lineCoins(a,G-25,w);}
+    function high(a,y,w){lineCoins(a,G-y,w);}
+    // 공통 충돌·코인·3D 모델을 사용한다. 낮은 소포와 높은 소포는 실제 줍는 높이가 다르다.
+    if(e.kind==='street'){low(x,252);block(x+315,125,60,0);}
+    else if(e.kind==='roof'){block(x+175,240,90,1);high(x+182,116,236);}
+    else if(e.kind==='tall'){block(x+160,245,140,2);high(x+165,166,236);}
+    else if(e.kind==='bridge'){var w=170;obs.push({t:'pit',x:x+170,w:w});high(x+204,177,126);low(x+390,252);}
+    else if(e.kind==='fork'){low(x,252);high(x,255,252);saw(x+130,162,0);}
+    for(;i<coins.length;i++) {coins[i].deliveryLeg=e.leg;coins[i].highCargo=coins[i].y<G-80;}
+    nextX=routeEvent<EVENTS.length?EVENTS[routeEvent].at-dist:END+2000-dist;
+  }
+  function routeCollect(c){
+    if(c.deliveryLeg!==routeLeg)return;
+    routeTotal++;if(c.highCargo)cargoHigh++;else cargoLow++;
+  }
+  function routeCheck(){
+    var r=mission();if(dist<r.to)return false;
+    if(cargoLow<r.low||cargoHigh<r.high){routeFailure='소포 부족 ('+routeTarget()+')';routeFinish(false);return true;}
+    delivered++;saveRoute(delivered);A.sfx('win');ev.push({t:'goal'});
+    if(delivered===ROUTE.length){routeFinish(true);return true;}
+    routeLeg++;cargoLow=0;cargoHigh=0;zone=routeLeg;zoneT=0;ev.push({t:'zone'});shoutRoute();return false;
+  }
+  function installDelivery(){
+    var o=document.querySelector('#ovStart'),group=o.querySelector('.ov-mode'),desc=o.querySelector('.ov-desc'),original=desc.textContent;
+    var btns=group.querySelectorAll('[data-mode]'),basePlays=S.playsKey;
+    var chip=o.querySelector('.ov-ctrl span:last-child').lastChild,oldChip=chip.nodeValue;
+    var css=document.createElement('style');css.textContent='body.rooftopDelivery #rk,body.rooftopDelivery .classicBest,body.rooftopDelivery .ov-share,body.rooftopDelivery .ov-share-toast{display:none!important}';document.head.appendChild(css);
+    document.querySelectorAll('[data-best]').forEach(function(el){el.parentElement.classList.add('classicBest');});
+    function pick(n){
+      delivery=n===1;document.body.classList.toggle('rooftopDelivery',delivery);
+      S.playsKey=delivery?routeCountKey:basePlays;chip.nodeValue=delivery?'4개 구역 배송':oldChip;
+      document.querySelectorAll('[data-plays]').forEach(function(el){var label=el.parentElement.querySelector('span');if(label)label.textContent=delivery?'도전 횟수':'플레이 횟수';el.textContent=A.fmt(A.getInt(S.playsKey));});
+      for(var i=0;i<btns.length;i++){btns[i].classList.toggle('on',i===n);btns[i].setAttribute('aria-pressed',String(i===n));}
+      desc.textContent=delivery?'우체국부터 달빛 집결지까지 네 곳. 금빛 토큰을 소포로 모아 정해진 높이별 수를 채우고 도착하세요. 기기 최고 '+routeBest()+'/4곳':original;
+    }
+    for(var i=0;i<btns.length;i++)(function(n){btns[n].addEventListener('click',function(e){e.stopPropagation();pick(n);});})(i);
+    var back=document.createElement('a');back.className='btn btn-g';back.href='./';back.textContent='모드 선택';var box=document.querySelector('#ovOver .ov-col');box.insertBefore(back,box.querySelector('.ov-next'));
+    pick(0);
+  }
 
   /* 목표: 하나를 이루면 다음 목표로. 판이 끝나도 이어짐 */
   var GOALS = [['coin', 30, '코인 30개 줍기'], ['dist', 600, '600m 달리기'], ['stomp', 3, '드론 3번 밟기'], ['near', 4, '아슬아슬 4번'], ['smash', 8, '질주로 8개 부수기'], ['dist', 1500, '1,500m 달리기'], ['chain', 3, '드론 3번 이어 밟기'], ['coin', 120, '코인 120개 줍기'], ['stomp', 15, '드론 15번 밟기'], ['dist', 3000, '3,000m 달리기'], ['smash', 30, '질주로 30개 부수기'], ['near', 15, '아슬아슬 15번'], ['dist', 5000, '5,000m 달리기']];
@@ -30,7 +95,7 @@
 
   // 첫 판 안내: 한 번도 점프한 적 없으면 판 위에 짧은 안내 (neowa_runner_tut = 1 이면 안 보임)
   var tut = A.get('neowa_runner_tut', '') !== '1';
-  function tutDone() { if (tut) { tut = false; A.set('neowa_runner_tut', '1'); } }
+  function tutDone() { if (!delivery && tut) { tut = false; A.set('neowa_runner_tut', '1'); } }
   function pill(c, x, y, msg) {
     c.save(); c.font = '700 19px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
     var w = c.measureText(msg).width + 40; c.fillStyle = 'rgba(28,34,48,.86)'; A.rr(c, x - w / 2, y - 23, w, 46, 23); c.fill();
@@ -42,8 +107,9 @@
     obs = []; coins = []; items = []; speed = 340; dist = 0; coinN = 0; score = 0; nextX = 900; holding = false; dyingT = 0; runT = 0;
     coyote = 0; buffer = 0; coinPts = 0; chainN = 0; chainT = 0; nearN = 0; bonus = 0; zone = 0; zoneT = 0; goalDone = 0; bestChain = 0;
     gauge = 0; rushT = 0; safeT = 0; shield = false; airStomp = 0; stompN = 0; smashN = 0; lastPat = ''; sinceItem = 0; flagSeen = false; nextMile = ZLEN;
+    routeLeg=0;routeEvent=0;cargoLow=0;cargoHigh=0;delivered=0;routeTotal=0;routeFailure='';if(delivery)nextX=EVENTS[0].at;
     fx.clear(); ev.length = 0; ev.push({ t: 'reset' }); hud();
-    setTimeout(function () { if (S.state === 'playing' && runT < 3) S.banner(ZONES[0][0], '목표: ' + goalNow()[2]); }, 350);
+    setTimeout(function () { if (S.state === 'playing' && runT < 3) { if(delivery)shoutRoute();else S.banner(ZONES[0][0], '목표: ' + goalNow()[2]); } }, 350);
   }
   function puff(x, y, c, n, sp, l, r) { if (!G3.on) fx.burst(x, y, c, n, sp, l, r); }
 
@@ -84,6 +150,7 @@
     ['wall', 1300, 2, function (x) { block(x, 110, 150, 0); drone(x - 90, 58, 0); lineCoins(x + 6, G - 184, 100); return 110; }]
   ];
   function gen() {
+    if(delivery){routeGen();return;}
     var m = dist / 10, lv = Math.min(1, m / 2200), pool = [], sum = 0, i;
     for (i = 0; i < PAT.length; i++) if (m + 60 >= PAT[i][1] && PAT[i][0] !== lastPat) { pool.push(PAT[i]); sum += PAT[i][2]; }
     var r = Math.random() * sum, p = pool[0]; for (i = 0; i < pool.length; i++) { r -= pool[i][2]; if (r <= 0) { p = pool[i]; break; } }
@@ -117,11 +184,11 @@
     fx.update(dt); zoneT += dt;
     if (dyingT > 0) {
       dyingT -= dt; P.vy += 2600 * dt; P.y += P.vy * dt; if (P.y > G && !overPit(P.x)) { P.y = G; P.vy = 0; } speed *= Math.exp(-4 * dt); move(speed * dt);
-      if (dyingT <= 0) { var m = Math.floor(dist / 10); if (m > bestM) { bestM = m; A.set('neowa_runner_bestm', m); } if (A.music) A.music.intensity(null); S.gameOver(score, [['거리', A.fmt(m) + 'm'], ['코인', String(coinN)], goalDone ? ['목표 달성', goalDone + '개'] : ['다음 목표', goalNow()[2]]]); }
+      if (dyingT <= 0) { if(delivery){routeFailure='장애물·낙하';routeFinish(false);return;}var m = Math.floor(dist / 10); if (m > bestM) { bestM = m; A.set('neowa_runner_bestm', m); } if (A.music) A.music.intensity(null); S.gameOver(score, [['거리', A.fmt(m) + 'm'], ['코인', String(coinN)], goalDone ? ['목표 달성', goalDone + '개'] : ['다음 목표', goalNow()[2]]]); }
       return;
     }
     runT += dt;
-    var base = 340 + 430 * (1 - Math.exp(-runT / 78));
+    var base = delivery ? 340+routeLeg*48+Math.min(48,runT*.75) : 340 + 430 * (1 - Math.exp(-runT / 78));
     speed += ((rushT > 0 ? base * 1.45 : base) - speed) * Math.min(1, dt * 4);
     var dx = speed * dt, i, o; dist += dx; move(dx);
     if (rushT > 0) { rushT -= dt; if (rushT <= 0) { safeT = 1; ev.push({ t: 'rushEnd' }); if (A.music) A.music.intensity(null); } }
@@ -190,7 +257,7 @@
       var c = coins[i];
       if (rushT > 0 && Math.abs(c.x - P.x) < 260) { c.x += (P.x - c.x) * Math.min(1, dt * 11); c.y += (P.y - 22 - c.y) * Math.min(1, dt * 11); }
       if (Math.abs(c.x - P.x) < 32 && Math.abs(c.y - (P.y - 24)) < 38) {
-        coins.splice(i, 1); coinN++;
+        coins.splice(i, 1); coinN++;if(delivery)routeCollect(c);
         chainN = chainT > 0 ? chainN + 1 : 1; chainT = 0.8;
         var cm = Math.min(5, 1 + Math.floor(chainN / 5)); coinPts += 10 * cm; addGauge(1);
         if (cm > 1 && chainN % 5 === 0) fx.text(P.x + 50, P.y - 100, '코인 ×' + cm, '#ffd166', 20);
@@ -200,6 +267,7 @@
     for (i = items.length - 1; i >= 0; i--) if (Math.abs(items[i].x - P.x) < 40 && Math.abs(items[i].y - (P.y - 24)) < 60) { items.splice(i, 1); shield = true; A.sfx('power'); ev.push({ t: 'shield' }); fx.text(P.x + 40, P.y - 90, '방패!', '#ffffff', 22); }
     if (chainT > 0) { chainT -= dt; if (chainT <= 0) chainN = 0; }
     score = Math.floor(dist / 10) + coinPts + bonus;
+    if(delivery){if(!dyingT)routeCheck();hud();return;}
     if (bestM > 100 && !flagSeen && dist / 10 > bestM) { flagSeen = true; S.banner('최고 거리 돌파!', A.fmt(bestM) + 'm를 넘었어요'); A.sfx('record'); ev.push({ t: 'goal' }); }
     if (dist >= nextMile) { zone++; zoneT = 0; nextMile += ZLEN; var z = ZONES[zone % ZONES.length]; S.banner(z[0], z[1]); A.sfx('level'); ev.push({ t: 'zone' }); nextX += 200; }
     checkGoal(); hud();
@@ -264,7 +332,14 @@
     c.save(); c.fillStyle = 'rgba(20,26,38,.42)'; A.rr(c, x - 3, y - 3, w + 6, 16, 8); c.fill();
     if (k > 0.02) { c.fillStyle = rushT > 0 ? '#ff7a2e' : '#ffc53d'; A.rr(c, x, y, Math.max(10, w * k), 10, 5); c.fill(); c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(x + 5, y + 2, Math.max(0, w * k - 10), 2.5); }
     c.font = '700 13px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 3; c.strokeStyle = 'rgba(20,26,38,.55)'; var m = rushT > 0 ? '질주!' : '질주까지 ' + (FULL - gauge); c.strokeText(m, S.W / 2, y + 23); c.fillStyle = '#fff'; c.fillText(m, S.W / 2, y + 23); c.restore();
-    if (tut && S.state === 'playing' && dyingT <= 0) pill(c, S.W / 2, S.H * 0.36, document.body.classList.contains('touch') ? '화면을 탭하면 점프! 공중에서 한 번 더' : 'Space·↑ 점프! 공중에서 한 번 더');
+    if(delivery){
+      var r=mission(),cx=S.W/2,yy=y+48; c.save();
+      c.font='700 16px "Pretendard Variable",system-ui';c.textAlign='center';c.textBaseline='middle';
+      var msg=(Math.min(routeLeg+1,4))+'/4 '+r.name+' · '+Math.max(0,Math.ceil((r.to-dist)/10))+'m';
+      var lower=routeTarget();var pw=Math.max(c.measureText(msg).width,c.measureText(lower).width)+20;
+      c.fillStyle='rgba(20,30,43,.84)';A.rr(c,cx-pw/2,yy-12,pw,50,9);c.fill();c.fillStyle='#ffffff';c.fillText(msg,cx,yy+1);c.fillStyle='#ffe4a0';c.fillText(lower,cx,yy+23);c.restore();
+    }
+    if (!delivery && tut && S.state === 'playing' && dyingT <= 0) pill(c, S.W / 2, S.H * 0.36, document.body.classList.contains('touch') ? '화면을 탭하면 점프! 공중에서 한 번 더' : 'Space·↑ 점프! 공중에서 한 번 더');
   }
   function render(c) {
     if (A.G3D && A.G3D.wide) A.G3D.wide(S, G3.on, 760); // 3D는 가로 화면을 넓게 씀
@@ -288,5 +363,6 @@
     keydown: function (e) { if (isJump(e) && !e.repeat) jump(); },
     keyup: function (e) { if (isJump(e)) release(); }
   });
+  installDelivery();
   boot3D();
 })();

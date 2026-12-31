@@ -185,8 +185,16 @@
     var group = document.querySelector('#ovStart .ov-mode'), desc = document.querySelector('#ovStart .ov-desc'), original = desc.textContent;
     var btns = group.querySelectorAll('[data-mode]');
     var chip = document.querySelector('#ovStart .ov-ctrl span:last-child').lastChild, originalChip = chip.nodeValue;
+    var basePlays=S.playsKey;
+    function showPlays(active) {
+      S.playsKey=active?'neowa_keeper_tour_plays_v1':basePlays;
+      document.querySelectorAll('[data-plays]').forEach(function(el) {
+        var label=el.parentElement.querySelector('span');if(label)label.textContent=active?'도전 횟수':'플레이 횟수';
+        el.textContent=A.fmt(A.getInt(S.playsKey));
+      });
+    }
     function pick(i) {
-      challenge = i === 1; chip.nodeValue = challenge ? '8팀 원정 컵' : originalChip;
+      challenge = i === 1; showPlays(challenge); chip.nodeValue = challenge ? '8팀 원정 컵' : originalChip;
       for (var j = 0; j < btns.length; j++) { btns[j].classList.toggle('on', i === j); btns[j].setAttribute('aria-pressed', String(i === j)); }
       desc.textContent = challenge ? '여덟 팀의 전술을 읽어 보세요. 한 경기 세 실점이면 탈락하며 다음 경기에는 실점이 사라집니다' + ' · 이 기기 최고 ' + readMedal() + '판 통과' : original;
       document.body.classList.toggle('localTrial', challenge);

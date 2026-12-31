@@ -38,7 +38,8 @@ with sync_playwright() as pw:
      if not ok:raise AssertionError(name)
     try:
      high='neowa_hub_'+game+'_high'; k='neowa_'+game+'_'+('tour' if game=='keeper' else 'gardens')+'_v1'
-     pg.add_init_script("localStorage.setItem('neowa_3d','"+gfx+"');localStorage.setItem('neowa_gfx','mid');localStorage.setItem('neowa_mute','1');if(!localStorage.getItem('"+high+"'))localStorage.setItem('"+high+"','347');");pg.goto('http://127.0.0.1:%d/%s/'%(server.server_address[1],game),wait_until='domcontentloaded');pg.wait_for_function('!!window.qa && !!Arcade.G3D',timeout=60000)
+     plays='neowa_plays_'+game; alt='neowa_'+game+'_'+('tour' if game=='keeper' else 'gardens')+'_plays_v1'
+     pg.add_init_script("if(!localStorage.getItem('"+plays+"'))localStorage.setItem('"+plays+"','7');localStorage.setItem('neowa_3d','"+gfx+"');localStorage.setItem('neowa_gfx','mid');localStorage.setItem('neowa_mute','1');if(!localStorage.getItem('"+high+"'))localStorage.setItem('"+high+"','347');");pg.goto('http://127.0.0.1:%d/%s/'%(server.server_address[1],game),wait_until='domcontentloaded');pg.wait_for_function('!!window.qa && !!Arcade.G3D',timeout=60000)
      if gfx=='1': pg.wait_for_function('Arcade.G3D.on === true',timeout=85000)
      pg.evaluate('() => {window.rankCalls=0; Arcade.Rank.onOver=()=>{window.rankCalls++};}')
      ck('correct graphics path',pg.evaluate('!!Arcade.G3D.on')==(gfx=='1'))
@@ -50,7 +51,7 @@ with sync_playwright() as pw:
      ck('correct challenge badge',('8팀' if game=='keeper' else '6개') in pg.locator('#ovStart .ov-ctrl span').last.text_content());ck('mode choice does not start',pg.evaluate("qa.snap().state==='ready' && qa.snap().challenge"))
      if touch:start.tap(force=True)
      else:start.focus();pg.keyboard.press('Enter')
-     ck('starts once',get('neowa_plays_'+game)=='1')
+     ck('starts once without changing classic count',get(alt)=='1' and get(plays)=='7')
      pg.wait_for_timeout(100);pg.keyboard.press('p');ck('pause',pg.evaluate("qa.snap().state==='paused'"));pg.keyboard.press('p');ck('resume',pg.evaluate("qa.snap().state==='playing'"))
      # Real isolated browser UI input, followed by game-time simulation of all rounds.
      if game=='keeper':
@@ -70,7 +71,7 @@ with sync_playwright() as pw:
      if gfx=='1': pg.evaluate("() => {Arcade.shell.cfg.render=()=>{};}")
      sim=pg.evaluate('qa.step(22000,true)');expected=8 if game=='keeper' else 6;ck('all distinct rounds reached',len(sim['seen'])==expected);ck('challenge finish',sim['end']=='over' and ('우승' if game=='keeper' else '완주') in pg.locator('#ovScore').text_content());ck('result score shown',pg.evaluate("score=>document.querySelector('#ovMeta').textContent.includes(Arcade.fmt(score)+'점')",sim['s']));ck('no mixed sharing or best',pg.evaluate("()=>Array.from(document.querySelectorAll('.ov-share,[data-best]')).every(el=>!el.getClientRects().length)"));print('perfect run, simulated seconds',tag,sim['seconds'],flush=True);ck('local finish retained',get(k)==str(expected));ck('classic untouched',get(high)=='347');ck('no ranking after challenge',pg.evaluate('window.rankCalls')==0)
      pg.locator('#ovOver [data-act=restart]').click(force=True);ck('retry starts first round',pg.evaluate('qa.snap().g')==0);s=pg.evaluate('qa.step(16000,false)');ck('can lose',s['end']=='over' and '종료' in pg.locator('#ovScore').text_content());ck('loss keeps record',get(k)==str(expected))
-     pg.locator('#ovOver a',has_text='모드 선택').click(force=True);pg.wait_for_function('!!window.qa');ck('can return to classic',not pg.evaluate('qa.snap().challenge'));pg.locator('#ovStart [data-act=start]').click(force=True);ck('classic starts',pg.evaluate("qa.snap().state==='playing'"));ck('classical short mode',game=='keeper' or pg.evaluate('qa.snap().c') in (59,60));ck('clean runtime',not errors)
+     pg.locator('#ovOver a',has_text='모드 선택').click(force=True);pg.wait_for_function('!!window.qa');ck('can return to classic',not pg.evaluate('qa.snap().challenge'));pg.locator('#ovStart [data-act=start]').click(force=True);ck('classic starts',pg.evaluate("qa.snap().state==='playing'") and get(plays)=='8' and get(alt)=='2');ck('classical short mode',game=='keeper' or pg.evaluate('qa.snap().c') in (59,60));ck('clean runtime',not errors)
     except Exception as e:fail.append([tag,str(e),errors]);print('FAIL',fail[-1],flush=True)
     print(tag,sum(checks.values()),len(checks),flush=True);results.append([tag,checks]);ct.close()
  browser.close()

@@ -367,6 +367,8 @@
       for(var i=0;i<buttons.length;i++){var yes=i===(relay?1:0);buttons[i].classList.toggle('on',yes);buttons[i].setAttribute('aria-pressed',String(yes));}
       desc.textContent=relay?'여섯 별자리마다 다른 목표를 화살이 떨어지기 전에 달성하세요. 별자리 완성 수는 이 기기에만 남아요.':original;
       chip.nodeValue=relay?'6개 별자리 도전':oldChip;document.body.classList.toggle('sport-private',relay);syncPrivateRecords();
+      S.playsKey=relay?'neowa_archery_constellations_plays_v1':'neowa_plays_archery';
+      document.querySelectorAll('[data-plays]').forEach(function(n){n.textContent=A.fmt(A.getInt(S.playsKey));});
     }
     Array.prototype.forEach.call(buttons,function(b,i){b.addEventListener('click',function(e){e.stopPropagation();relay=i===1;paint();A.sfx('click');});});
     // 3D 장면과 음원을 다시 불러오지 않고 모드 선택 화면만 되돌립니다.

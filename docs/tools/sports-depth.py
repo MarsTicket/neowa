@@ -44,6 +44,7 @@ try:
   def ok(name,c):
    global checks
    if not c:raise AssertionError(name)
+   if os.getenv('SPORT_TRACE'):print('PASS',tag,name,flush=True)
    checks+=1
   for dev,w,h,touch in [('small',320,640,True),('phone',390,844,True),('desktop',1280,800,False),('tesla',1180,720,True)]:
    for gfx in [0,1]:
@@ -53,7 +54,7 @@ try:
      ct=browser.new_context(viewport={'width':w,'height':h},is_mobile=dev in ('phone','small'),has_touch=touch,device_scale_factor=float(os.getenv('SPORT_DPR','.68')) if gfx else 1,service_workers='block',**({'user_agent':'Mozilla/5.0 Chrome/109.0 Safari/537.36 Tesla/2024.20'} if dev=='tesla' else {}))
      ct.route('**/*',lambda r:r.continue_() if urlsplit(r.request.url).hostname in ('127.0.0.1',None) else r.abort());pg=ct.new_page();pg.set_default_timeout(45000);err=[];pg.on('pageerror',lambda e:err.append(str(e)));start=checks
      try:
-      key='neowa_hub_'+g+'_high';local='neowa_'+g+('_constellations_v1' if g=='archery' else '_comeback_v1')
+      key='neowa_hub_'+g+'_high';local='neowa_'+g+('_constellations_v1' if g=='archery' else '_comeback_v1');basePlays='neowa_plays_'+g;extraPlays=local.replace('_v1','_plays_v1')
       pg.add_init_script("localStorage.setItem('neowa_3d','%d');localStorage.setItem('neowa_mute','1');localStorage.setItem('neowa_gfx','low');if(!localStorage.getItem('%s'))localStorage.setItem('%s','9977');"%(gfx,key,key));pg.goto('http://127.0.0.1:%d/%s/'%(srv.server_port,g),wait_until='domcontentloaded')
       pg.wait_for_function('!!window.sportQA && !!Arcade.G3D',timeout=80000)
       if gfx:pg.wait_for_function('Arcade.G3D.on===true',timeout=90000)
@@ -74,7 +75,7 @@ try:
        else:ok(title,all(x!='none' for x in ui['classic']) and all(x[0]=='none' for x in ui['local']) and ui['share']!='none')
       def rankfixture():pg.evaluate("()=>{window.rankSeen=[];if(!document.querySelector('#rk')){const d=document.createElement('div');d.id='rk';document.querySelector('#ovOver').appendChild(d);}Arcade.Rank.onOver=(g,sc)=>rankSeen.push([g,sc]);}")
       rankfixture();ok('render path',pg.evaluate('!!Arcade.G3D.on')==bool(gfx));ok('ready',v()['state']=='ready')
-      post('[data-mode="1"]' if g=='archery' else '[data-cup]');ok('mode does not start',v()['state']=='ready');den='6' if g=='archery' else '4';privateui(True,'ready mode records','0/'+den);ok('mode buttons fit width',pg.evaluate("() => [...document.querySelectorAll('#ovStart .ov-mode button')].every(b=>{let r=b.getBoundingClientRect();return r.width>0&&r.left>=-.5&&r.right<=innerWidth+.5;})"));post('#ovStart [data-act=start]');ok('once',store('neowa_plays_'+g)=='1');ok('playing',v()['state']=='playing');privateui(True,'playing sidebar records','0/'+den)
+      post('[data-mode="1"]' if g=='archery' else '[data-cup]');ok('mode does not start',v()['state']=='ready');den='6' if g=='archery' else '4';privateui(True,'ready mode records','0/'+den);ok('mode buttons fit width',pg.evaluate("() => [...document.querySelectorAll('#ovStart .ov-mode button')].every(b=>{let r=b.getBoundingClientRect();return r.width>0&&r.left>=-.5&&r.right<=innerWidth+.5;})"));post('#ovStart [data-act=start]');ok('once',store(basePlays) is None and store(extraPlays)=='1' and pg.locator('[data-plays]').first.text_content()=='1');ok('playing',v()['state']=='playing');privateui(True,'playing sidebar records','0/'+den)
       pg.keyboard.press('p');ok('pause',v()['state']=='paused');pg.keyboard.press('p');ok('resume',v()['state']=='playing')
       box=pg.locator('#cv').bounding_box()
       if touch:
@@ -109,7 +110,7 @@ try:
       else:
        ok('solo five from nil',v()['limit']==5 and v()['sCpu']==0 and v()['sMe']==0)
        pg.evaluate('()=>{for(let i=0;i<5;i++)sportQA.contact(false);sportQA.tick(145)}')
-      privateui(False,'classic result / share restored','');ok('classic result',v()['state']=='over');ok('classic ranking path',pg.evaluate('rankSeen.length')==1)
+      privateui(False,'classic result / share restored','');ok('classic result',v()['state']=='over');ok('classic ranking path',pg.evaluate('rankSeen.length')==1);ok('mode play counts isolated',store(basePlays)=='1' and store(extraPlays)=='2' and pg.locator('[data-plays]').first.text_content()=='1')
       if g=='hockey':
        pg.get_by_text('모드 선택',exact=True).click();pg.wait_for_function('!!window.sportQA');rankfixture();post('[data-mode="1"]');post('#ovStart [data-act=start]');ok('duo seven from nil',v()['two'] and v()['limit']==7 and v()['sCpu']==0);pg.evaluate('()=>{for(let i=0;i<7;i++)sportQA.contact(true);sportQA.tick(145)}');ok('duo winner',v()['state']=='over' and 'P1' in pg.locator('#ovScore').text_content());ok('duo no ranking',pg.evaluate('rankSeen.length')==0)
       ok('no JS errors',not err)

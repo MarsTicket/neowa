@@ -263,6 +263,8 @@
       b.classList.toggle('on',cup);b.setAttribute('aria-pressed',String(cup));
       document.body.classList.toggle('duo',duo());desc.textContent=cup?'동점 개막전부터 두 골 뒤진 결승까지, 네 상대를 이겨 컵을 들어 올리세요. 컵 기록은 이 기기에만 남아요.':d0;
       document.body.classList.toggle('sport-private',cup);syncPrivateRecords();
+      S.playsKey=cup?'neowa_hockey_comeback_plays_v1':'neowa_plays_hockey';
+      document.querySelectorAll('[data-plays]').forEach(function(n){n.textContent=A.fmt(A.getInt(S.playsKey));});
       (cup?['컵 점수','나 : 상대','경기']:duo()?['P1 : P2 승','P1 : P2','판']:['SCORE','나 : 상대','ROUND']).forEach(function(l,i){document.querySelector('#'+['hA','hB','hC'][i]).parentNode.querySelector('.h-lb').textContent=l;});
       last='';hud();
     }

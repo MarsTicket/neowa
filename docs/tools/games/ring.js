@@ -89,8 +89,8 @@
   function startRepair() { finishedJobs=0; job=0; beginJob(); }
   function storedResult(win) {
     var b=saveRepair();
-    S.gameOver(score, [['완료한 의뢰',finishedJobs+'/'+jobs.length],['공방 최다 완료',b.jobs+'/'+jobs.length],['공방 최고 점수',A.fmt(b.score)+'점']],
-      {noRecord:true,win:win,kick:win?'수리 완료 · 시계 수리 공방':'영업 종료 · 시계 수리 공방'});
+    S.gameOver(score, [['이번 점수',A.fmt(score)+'점'],['의뢰 완료',finishedJobs+'/'+jobs.length],['최다 완료',b.jobs+'/'+jobs.length],['공방 최고',A.fmt(b.score)+'점']],
+      {noRecord:true,win:win,title:win?'수리 완료':'영업 종료',kick:'시계 수리 공방'});
   }
   function repairMiss(s) {
     lives--; fx.shake(6,.18); A.sfx('hurt'); A.vibrate(45); ev('miss',{a:ang,n:lives});
@@ -143,7 +143,7 @@
   }
 
   function installWorkshop() {
-    var group=document.querySelector('#ovStart .ov-mode'), buttons=group.querySelectorAll('[data-mode]'),
+    var classicPlays=S.playsKey, group=document.querySelector('#ovStart .ov-mode'), buttons=group.querySelectorAll('[data-mode]'),
         desc=document.querySelector('#ovStart .ov-desc'), oldDesc=desc.textContent,
         chips=document.querySelectorAll('#ovStart .ov-ctrl span'), oldChips=[chips[0].lastChild.nodeValue,chips[1].lastChild.nodeValue];
     var bench=document.createElement('div'); bench.id='repairBench'; hint=document.createElement('small'); note=document.createElement('strong');
@@ -159,6 +159,11 @@
     document.head.appendChild(css);
     function select(i) {
       workshop=i===1; document.body.classList.toggle('ringWork',workshop);
+      S.playsKey=workshop?'neowa_ring_atelier_plays_v1':classicPlays;
+      [].forEach.call(document.querySelectorAll('[data-plays]'),function(v){
+        var l=v.parentNode.querySelector('span'); if(l)l.textContent=workshop?'공방 영업 횟수':'플레이 횟수';
+        v.textContent=A.fmt(A.getInt(S.playsKey));
+      });
       var b=bestRepair();
       desc.textContent=workshop?'시계 여섯 대를 고쳐 보세요. 눈금에 맞춰 탭하거나, 태엽을 꾹 눌렀다 떼세요. 이 기기 최다 '+b.jobs+'/6 · 최고 '+A.fmt(b.score)+'점':oldDesc;
       chips[0].lastChild.nodeValue=workshop?'작업표대로 조작':oldChips[0]; chips[1].lastChild.nodeValue=workshop?'수리 의뢰 6건':oldChips[1];

@@ -49,7 +49,15 @@
     var chip=o.querySelector('.ov-ctrl span:last-child').lastChild,oldChip=chip.nodeValue,btns=group.querySelectorAll('button');
     document.querySelectorAll('[data-best]').forEach(function(b){b.parentElement.classList.add('towerClassicBest');});
     var style=document.createElement('style');style.textContent='body.harborContract #rk,body.harborContract .towerClassicBest,body.harborContract .ov-share,body.harborContract .ov-share-toast,body.harborContract .tw-g i,body.harborContract .tw-g em{display:none!important}body.harborContract .tw-g{justify-content:center;padding:7px 8px;background:#182a39e8;text-align:center}body.harborContract .tw-g span{font-size:clamp(10px,2.8vw,13px);white-space:normal}';document.head.appendChild(style);
-    function pick(n){contractMode=n===1;document.body.classList.toggle('harborContract',contractMode);chip.nodeValue=contractMode?'4개 현장 완공':oldChip;
+    var basePlays=S.playsKey;
+    function showPlays(active) {
+      S.playsKey=active?'neowa_tower_harbor_plays_v1':basePlays;
+      document.querySelectorAll('[data-plays]').forEach(function(el) {
+        var label=el.parentElement.querySelector('span');if(label)label.textContent=active?'도전 횟수':'플레이 횟수';
+        el.textContent=A.fmt(A.getInt(S.playsKey));
+      });
+    }
+    function pick(n){contractMode=n===1; showPlays(contractMode);document.body.classList.toggle('harborContract',contractMode);chip.nodeValue=contractMode?'4개 현장 완공':oldChip;
       btns.forEach(function(b,k){b.setAttribute('aria-pressed',String(k===n));b.classList.toggle('on',k===n);});
       desc.textContent=contractMode?'부두 창고부터 등대까지 쌓아 올려요. 크레인이 돌아서면 자재가 바뀝니다. 납품할지, 보강할지 골라 보세요. 기기 최고 '+medal()+'/4곳':copy;}
     btns.forEach(function(b,k){b.addEventListener('click',function(e){e.stopPropagation();pick(k);});});pick(0);

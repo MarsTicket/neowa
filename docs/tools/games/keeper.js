@@ -40,16 +40,56 @@
   })(fx);
   function on3() { return !!(G3 && G3.on); }
   function ev(t, x, y, o) { if (!on3()) return; o = o || {}; o.t = t; o.x = x; o.y = y; if (EV.length < 60) EV.push(o); }
+
+  // 기본 게임과 도전 기록은 섞지 않습니다. 선택은 이 탭 안에서만 유지합니다.
+  var challenge = false, trialTitle = '원정 컵', trialKey = 'neowa_keeper_tour_v1';
+  function readMedal() { return Math.max(0, Math.min(99, A.getInt(trialKey))); }
+  function keepMedal(n) { if (n > readMedal()) A.set(trialKey, n); }
+  function installModeMenu() {
+    var group = document.querySelector('#ovStart .ov-mode'), desc = document.querySelector('#ovStart .ov-desc'), original = desc.textContent;
+    var btns = group.querySelectorAll('[data-mode]');
+    function pick(i) {
+      challenge = i === 1;
+      for (var j = 0; j < btns.length; j++) { btns[j].classList.toggle('on', i === j); btns[j].setAttribute('aria-pressed', String(i === j)); }
+      desc.textContent = challenge ? '여덟 팀의 전술을 읽어 보세요. 한 경기 세 실점이면 탈락하며 다음 경기에는 실점이 사라집니다' + ' · 이 기기 최고 ' + readMedal() + '판 통과' : original;
+      var labels = document.querySelectorAll('.ov-best'); for (j=0;j<labels.length;j++) labels[j].style.display = challenge ? 'none' : '';
+      document.body.classList.toggle('localTrial', challenge);
+    }
+    var css = document.createElement('style'); css.textContent = 'body.localTrial #rk{display:none!important}'; document.head.appendChild(css);
+    for (var i = 0; i < btns.length; i++) (function (n) { btns[n].addEventListener('click', function (e) { e.stopPropagation(); pick(n); }); })(i);
+    // 재도전과 별개로 메뉴로 돌아갈 수 있습니다. 링크이므로 터치·Enter 모두 동일합니다.
+    var back = document.createElement('a'); back.className='btn btn-g'; back.href='./'; back.textContent='모드 선택'; var box=document.querySelector('#ovOver .ov-col'); box.insertBefore(back,box.querySelector('.ov-next'));
+    pick(0);
+  }
+
+  // [원정 팀, 슛 수, 슛 선택 순서, 안내, 두 공 간격을 둘 차례(0=없음)]
+  var teams=[
+    ['동네 클럽',5,['normal','normal','lob'],'높이 뜨는 공을 기다리세요',0],
+    ['언덕 유스',6,['lob','normal','lob'],'높은 쪽과 낮은 쪽을 번갈아 지켜요',0],
+    ['해안 클럽',7,['curve','normal','curve'],'휘어 들어오는 공을 끝까지 보세요',0],
+    ['가면 클럽',7,['normal','fake','lob','fake'],'첫 방향에 속지 마세요',0],
+    ['번개 유스',8,['power','lob','normal'],'빠른 공 다음 느린 공을 기다리세요',0],
+    ['쌍둥이 팀',8,['normal','curve','normal','lob'],'한 번 막고 두 번째 공을 찾아요',3],
+    ['고개 대표',9,['fake','power','lob','curve'],'속임수와 높낮이를 읽어요',4],
+    ['도시 올스타',10,['curve','power','fake','lob','normal'],'두 공과 변칙 슛이 번갈아 와요',3]
+  ];
+  function team(){return teams[Math.min(teams.length-1,Math.max(0,round||0))];}
+  function finishTour(win){
+    var cleared=round+(win?1:0);keepMedal(cleared);
+    S.gameOver(0,[['통과',cleared+'/8'],['선방',saves+'번'],['기기 최고',readMedal()+'/8']],{win:win,noRecord:true,kick:trialTitle,title:win?'원정 우승':'원정 종료'});
+  }
   var glove, balls, saves, goals, streak, bestStreak = 0, score, waitT, dyingT, keys = {}, drag = null, kicks, round, left, big, conc, winT, perfN;
   var ROUND = ['조별 예선', '16강', '8강', '준결승', '결승'], KIND = { curve: '감아차기', fake: '페인트', power: '대포알', lob: '로빙', gold: '황금 공' };
-  function shotsIn(r) { return r === 4 ? 10 : 8; }
-  function roundName(r) { return r < 5 ? ROUND[r] : '전설의 경기 ' + (r - 4); }
-  function reset() {  glove = { x: W / 2, y: (GY0 + GY1) / 2, vx: 0, vy: 0 }; balls = []; saves = 0; goals = 0; streak = 0; bestStreak = 0; score = 0; waitT = 1.6; dyingT = 0; kicks = 0; keys = {}; drag = null; round = 0; left = shotsIn(0); big = 0; conc = 0; winT = 0; perfN = 0; EV.length = 0; ev('reset', 0, 0); fx.clear(); hud(); }
+  function shotsIn(r) { if(challenge)return teams[Math.min(7,r)][1]; return r === 4 ? 10 : 8; }
+  function roundName(r) { if(challenge)return teams[Math.min(7,r)][0]; return r < 5 ? ROUND[r] : '전설의 경기 ' + (r - 4); }
+  function reset() {  glove = { x: W / 2, y: (GY0 + GY1) / 2, vx: 0, vy: 0 }; balls = []; saves = 0; goals = 0; streak = 0; bestStreak = 0; score = 0; waitT = 1.6; dyingT = 0; kicks = 0; keys = {}; drag = null; round = 0; left = shotsIn(0); big = 0; conc = 0; winT = 0; perfN = 0; EV.length = 0; ev('reset', 0, 0); fx.clear(); if(challenge)S.banner('1/8 '+team()[0],team()[3]); hud(); }
   function reach() { return REACH - Math.min(18, Math.max(0, round - 4) * 3) + (big > 0 ? 38 : 0); }
   function kick(delay) {
     kicks++; left--; var lv = Math.min(1, kicks / 44), r = Math.random(), kind = 'normal';
     if (kicks > 3) { if (r < 0.10 + lv * 0.10) kind = 'curve'; else if (r < 0.14 + lv * 0.26) kind = 'fake'; else if (r < 0.18 + lv * 0.42) kind = 'power'; else if (r < 0.28 + lv * 0.44) kind = 'lob'; }
+    if(challenge){ var plan=team()[2];kind=plan[(team()[1]-left-1)%plan.length]; }
     var gold = kicks > 4 && Math.random() < 0.09, tx = A.rand(GX0 + 34, GX1 - 34), ty = A.rand(GY0 + 34, GY1 - 24), leg = Math.min(1, Math.max(0, kicks - 42) / 60), dur = A.rand(1.3, 1.6) - lv * 0.55 - leg * 0.2;
+    if(challenge){dur=1.48-0.06*round; if(round===1 && kind==='normal')ty=GY1-58;}
     if (kind === 'power') dur *= 0.74; if (kind === 'lob') { dur *= 1.28; ty = A.rand(GY0 + 34, GY0 + (GY1 - GY0) * 0.6); }
     var so = A.rand(-60, 60), b = { so: so, sx: W / 2 + so, sy: H - 60, tx: tx, ty: ty, t: 0, dur: Math.max(0.5 - leg * 0.12, dur), curve: kind === 'curve' ? A.rand(110, 180) * (Math.random() < 0.5 ? -1 : 1) : 0, fake: kind === 'fake', fx: tx, kind: kind, gold: gold, wind: 0.5 + (delay || 0), spin: Math.random() * 6 };
     if (kind === 'fake') { b.fx = A.clamp(tx + (tx > W / 2 ? -1 : 1) * A.rand(150, 260), GX0 + 30, GX1 - 30); }
@@ -81,6 +121,10 @@
     hud();
   }
   function nextRound() {
+    if(challenge){keepMedal(round+1);if(round===7){finishTour(true);return;}
+      var shut=conc===0;round++;score+=shut?100:50;goals=0;conc=0;streak=0;big=0;left=shotsIn(round);winT=1.7;waitT=2.1;
+      S.banner((round+1)+'/8 '+team()[0],team()[3]);A.sfx('level');ev('clear',W/2,GY0);hud();return;
+    }
     var clean = conc === 0, bonus = 60 * (round + 1) + (clean ? 40 : 0); score += bonus; A.sfx('win'); winT = round === 4 ? 3.2 : 2.2;
     fx.text(W / 2, (GY0 + GY1) / 2, '+' + bonus + (clean ? ' 무실점' : ''), '#ffe066', 34); S.banner(round === 4 ? '우승!' : roundName(round) + ' 통과', round === 4 ? '이제 전설의 경기가 시작됩니다' : '다음은 ' + roundName(round + 1));
     ev(round === 4 ? 'champ' : 'clear', W / 2, GY0); round++; left = shotsIn(round); conc = 0; waitT = winT + 0.4; hud();
@@ -91,8 +135,8 @@
     clampG(glove.x + kx * sp * dt, glove.y + ky * sp * dt);
     glove.vx += ((glove.x - (glove.px == null ? ox : glove.px)) / Math.max(dt, 0.001) - glove.vx) * Math.min(1, dt * 14); glove.vy += ((glove.y - (glove.py == null ? oy : glove.py)) / Math.max(dt, 0.001) - glove.vy) * Math.min(1, dt * 14); glove.px = glove.x; glove.py = glove.y;
     if (big > 0) big = Math.max(0, big - dt); if (winT > 0) winT -= dt;
-    if (dyingT > 0) { dyingT -= dt; if (dyingT <= 0) S.gameOver(score, [['오른 곳', roundName(round)], ['선방', saves + '번'], ['최다 연속', String(bestStreak)]], { kick: '경기 종료' }); return; }
-    if (!balls.length) { if (left <= 0) { nextRound(); return; } waitT -= dt; if (waitT <= 0) { kick(0); if (round >= 1 && left > 0 && Math.random() < 0.12 + round * 0.06) kick(0.62 - Math.min(0.2, round * 0.04)); waitT = A.rand(0.45, 0.8); } return; }
+    if (dyingT > 0) { dyingT -= dt; if (dyingT <= 0 && challenge) finishTour(false); else if (dyingT <= 0) S.gameOver(score, [['오른 곳', roundName(round)], ['선방', saves + '번'], ['최다 연속', String(bestStreak)]], { kick: '경기 종료' }); return; }
+    if (!balls.length) { if (left <= 0) { nextRound(); return; } waitT -= dt; if (waitT <= 0) { kick(0); if(challenge){var pace=team()[4];if(pace && left>0 && (team()[1]-left)%pace===0)kick(0.95);}else if (round >= 1 && left > 0 && Math.random() < 0.12 + round * 0.06) kick(0.62 - Math.min(0.2, round * 0.04)); waitT = A.rand(0.45, 0.8); } return; }
     for (i = balls.length - 1; i >= 0; i--) {
       var b = balls[i]; if (b.wind > 0) { b.wind -= dt; if (b.wind <= 0) { A.sfx('puck', b.kind === 'power' ? 0.45 : 0.7); if (b.kind === 'power') A.sfx('boom', 1.3); ev('kick', b.so, 0, { kind: b.kind }); if (KIND[b.kind] || b.gold) fx.text(W / 2, GY0 - 34, b.gold ? KIND.gold : KIND[b.kind], b.gold ? '#ffe066' : '#ffffff', 26); } continue; }
       b.t += dt / b.dur; if (b.t >= 1) { balls.splice(i, 1); arrive(b); if (dyingT > 0) return; }
@@ -199,6 +243,7 @@
   function nk(e) { return e.key.length === 1 ? e.key.toLowerCase() : e.key; }
   var S = new A.Shell({ id: 'keeper', W: W, H: H, land: [900, 720], onResize: geo, reset: reset, update: update, idle: function (dt) { fx.update(dt); }, render: render,
     keydown: function (e) { keys[nk(e)] = true; }, keyup: function (e) { keys[nk(e)] = false; } });
+  installModeMenu();
   /* 가로 화면: 점수판을 오른쪽 패널로 */
   (function () {
     var hd = document.querySelector('.g-hud'); if (!hd || !S.panelSlot) return; hd.setAttribute('data-land-hide', '');

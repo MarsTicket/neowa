@@ -32,9 +32,85 @@
     gWrap.innerHTML = '<div class="rc-r bs"><span>부스터</span><i><b></b></i></div><div class="rc-r"><span>연료</span><i><b></b></i></div>'; stage.appendChild(gWrap); gB = gWrap.children[0]; gF = gWrap.children[1];
   })();
 
+
+  // 자유 주행과 별도인 거리표: 통과 구간과 구간별 개인 시간만 이 기기에 저장.
+  var tour=false, leg=0, retryLeg=0, legStart=0, legClock=0, seq=0, jumps=0, pads=0, stampKey='neowa_racer_rally_v1';
+  var tourLine, choices, startDesc, startCopy, endBtn, basePlayKey, tourMark, legSelect;
+  function logbook(){
+    var t=[]; try { t=JSON.parse(A.get(stampKey,'[]')); } catch(e){} if(!Array.isArray(t))t=[];
+    var good=[]; for(var i=0;i<STOPS.length;i++){var n=t[i]; if(typeof n!=='number'||!isFinite(n)||n<1||n>3600000)break; good.push(Math.floor(n));}return good;
+  }
+  function stamp(){var b=logbook(),ms=Math.max(1,Math.round(legClock*1000));if(leg===b.length||leg<b.length&&ms<b[leg]){b[leg]=ms;A.set(stampKey,JSON.stringify(b));}return ms;}
+  function showTime(ms){return (ms/1000).toFixed(1)+'초';}
+  function promptLeg(){var b=logbook(),n=+legSelect.value;startDesc.textContent=STOPS[n][0]+' · '+goalText(n)+(b[n]?' · 최고 '+showTime(b[n]):'');}
+  function choose(t){
+    tour=t;document.body.classList.toggle('road-tour',t);
+    choices.forEach(function(btn,i){btn.classList.toggle('on',!!i===t);btn.setAttribute('aria-pressed',String(!!i===t));});
+    S.playsKey=t?stampKey+'_plays':basePlayKey;
+    if(!t){startDesc.textContent=startCopy;return;}
+    var b=logbook(),hi=Math.min(b.length,STOPS.length-1);legSelect.textContent='';
+    for(var i=0;i<=hi;i++){var o=document.createElement('option');o.value=i;o.textContent=(i+1)+'구간 · '+STOPS[i][0];legSelect.appendChild(o);}
+    retryLeg=b.length===STOPS.length?0:hi;legSelect.value=retryLeg;tourMark.hidden=hi===0;promptLeg();
+  }
+  function menu(){
+    basePlayKey=S.playsKey;choices=Array.from(document.querySelectorAll('#ovStart [data-mode]'));startDesc=document.querySelector('#ovStart .ov-desc');startCopy=startDesc.textContent;
+    tourMark=document.createElement('label');tourMark.className='tour-select';tourMark.setAttribute('data-nostart','');tourMark.textContent='출발점 ';legSelect=document.createElement('select');legSelect.setAttribute('aria-label','이어 갈 구간');tourMark.appendChild(legSelect);
+    document.querySelector('#ovStart .ov-mode').after(tourMark);legSelect.onchange=function(){retryLeg=+legSelect.value;promptLeg();};
+    choices.forEach(function(btn,i){btn.onclick=function(e){e.stopPropagation();choose(i===1);};});
+    Array.from(document.querySelectorAll('[data-best],[data-plays]')).forEach(function(el){el.parentNode.classList.add('classic-drive-record');});
+    endBtn=document.querySelector('#ovOver [data-act="restart"]');
+    var a=document.createElement('a');a.href='./';a.className='btn btn-g road-menu';a.textContent='구간·모드 선택';endBtn.after(a);
+    var st=document.createElement('style');st.textContent='.road-menu,.tour-select,.tour-line{display:none}body.road-tour .road-menu{display:inline-flex}body.road-tour .tour-select:not([hidden]){display:block;font-size:12px;margin:2px 0 6px} .tour-select select{color:#fff;background:#202a35;border:1px solid #8198a0;border-radius:6px;padding:4px}body.road-tour .classic-drive-record,body.road-tour #rk,body.road-tour .ov-share,body.road-tour .ov-share-toast{display:none!important}body.road-tour .tour-line{display:block;text-align:center;background:#132328ed;color:#e2ffdc;border-radius:9px;padding:4px;font:700 12px/1.25 system-ui;white-space:normal;letter-spacing:0;order:-1}';document.head.appendChild(st);
+    tourLine=document.createElement('div');tourLine.className='tour-line';gWrap.insertBefore(tourLine,gWrap.firstChild);choose(false);
+  }
+  function beginLeg(n){
+    leg=retryLeg=n;legClock=0;seq=0;jumps=0;pads=0;legStart=n*ZLEN;dist=legStart;zone=n;last='';startLegRoad();trackHud();
+    S.banner((n+1)+'/5 · '+STOPS[n][0],goalText(n));
+  }
+  function trackHud(){
+    if(!tour||!tourLine)return;
+    var v=(leg+1)+'/5 '+STOPS[leg][0]+' · '+(Math.max(0,STOPS[leg][1]-(dist-legStart))/1000).toFixed(1)+'km 남음 · '+statusText();
+    if(tourLine.textContent!==v)tourLine.textContent=v;
+  }
+  function endTour(won,reason){
+    var b=logbook(),n=leg,k=won?0:n;retryLeg=k;
+    endBtn.lastChild.nodeValue=won?'첫 구간부터 다시':'이 구간 재도전';
+    S.gameOver(0,[['이번 구간',String(n+1)+'/5'],['판정',reason],['이 기기 통과',b.length+'/5'],['구간 최고',b[n]?showTime(b[n]):'기록 없음']],{noRecord:true,win:won,title:won?'전 구간 완주':'구간 종료',kick:'5구간 랠리'});
+  }
+  function checkpoint(dt){legClock+=dt;trackHud();if(dist-legStart<STOPS[leg][1])return;
+    if(!goalMet()){endTour(false,statusText());return;} stamp();A.sfx('level');
+    if(leg===STOPS.length-1){endTour(true,'목표 달성');return;}beginLeg(leg+1);
+  }
+
+  // 각 구간은 같은 코스를 다시 달릴 수 있게 표식·연료·추월차 배치를 고정한다.
+  // [이름, 길이, 추월, 남길 연료, 가속판, 출발 연료]. 이전 구간 보상이 없어도 재도전 가능.
+  var STOPS=[['농장 급유소',7600,0,30,0,90],['해안 추월선',8800,2,0,0,82],['협곡 절약전',9800,0,50,0,68],['도시 급행로',10800,2,0,2,78],['설원 결승선',12500,3,32,2,75]];
+  function goalText(n){var c=STOPS[n];return [c[2]?'추월 '+c[2]+'대':'',c[3]?'연료 '+c[3]+' 이상':'',c[4]?'가속판 '+c[4]+'개':''].filter(Boolean).join(' · ');}
+  function statusText(){var c=STOPS[leg];return [c[2]?'추월 '+Math.min(passN,c[2])+'/'+c[2]:'',c[3]?'연료 '+Math.max(0,Math.floor(fuel))+'/'+c[3]:'',c[4]?'가속판 '+Math.min(pads,c[4])+'/'+c[4]:''].filter(Boolean).join(' · ');}
+  function goalMet(){var c=STOPS[leg];return passN>=c[2]&&fuel>=c[3]&&pads>=c[4];}
+  function startLegRoad(){obs=[];car={x:cx(dist),vx:0,yaw:0};speed=base(dist);fuel=STOPS[leg][5];passN=coinN=0;gauge=padT=boostT=spinT=airT=airH=0;drifting=false;driftQ=driftP=0;drag=null;keys={};invT=0.8;lowMood=false;lowF=99;A.music.mood(null);A.music.intensity(null);chain=0;nextD=dist+800;fill();hud();}
+  function rallyFill(){
+    while(nextD<dist+AHEAD&&nextD-legStart<STOPS[leg][1]-200){
+      var d=nextD,i=seq++,side=i%2?1:-1,safe=side*(leg>2?68:52),t=i%4;
+      if(t===0||t===2){ // 노란 코인은 안전한 추월선, 바깥 파란 차는 움직이는 경쟁자.
+        if(leg===1||leg>=3)add({t:'r',d:d,off:-safe,c:(i+leg)%6,ph:i,v:base(d)*0.48,vx:0});
+        else heavy(d,-safe);
+        coinsLine(d-60,5,function(){return safe;});
+      }else if(t===1){ // 연료와 가속판을 같은 줄로 겹쳐 놓지 않는다.
+        add({t:'f',d:d,off:safe});if(leg>1)add({t:'b',d:d-60,off:-safe});
+        coinsLine(d-180,3,function(){return safe;});
+      }else {
+        add({t:leg>=3?'p':'f',d:d,off:safe});if(leg===2||leg===4)add({t:'l',d:d-100,off:-safe});
+        coinsLine(d+60,3,function(){return safe;});
+      }
+      nextD+=760+(i%3)*55;
+    }
+  }
+
   function reset() {
     car = { x: cx(0), vx: 0, yaw: 0 }; obs = []; dist = 0; speed = 430; fuel = 100; score = 0; boostT = 0; padT = 0; gauge = 0; dyingT = 0; airT = 0; airH = 0; spinT = 0; invT = 0; drifting = false; driftP = 0; driftQ = 0; keys = {}; drag = null;
     nextD = 900; canD = 2300; passN = 0; passT = 0; chain = 0; zone = 0; maxSp = 0; lowMood = false; lowF = 99; smashN = 0; clock = 0; coinN = 0; lastPat = ''; tutT = 0; fx.clear(); ev.length = 0; ev.push({ t: 'reset' });
+    if(tour){beginLeg(retryLeg);return;}
     fill(); hud(); setTimeout(function () { if (S.state === 'playing' && clock < 3) S.banner(ZN[0][0], ZN[0][1]); }, 350);
   }
 
@@ -56,6 +132,7 @@
     truck: function (d) { var s = A.pick([-1, 1]); add({ t: 'o', d: d + 700, off: s * 66, v: -260 }); coinsLine(d, 6, function () { return -s * 66; }); return 560; }
   };
   function fill() {
+    if(tour){rallyFill();return;}
     while (nextD < dist + AHEAD) {
       var km = nextD / 1000, z = Math.floor(nextD / ZLEN) % 5, bag = ['one', 'one', 'gate', 'pads', 'rivals', 'rivals'], p;
       if (nextD % ZLEN < 700) { nextD += 700 - nextD % ZLEN; continue; } // 문 앞뒤는 비움
@@ -83,7 +160,7 @@
     fx.update(dt); clock += dt;
     var i, o;
     if (dyingT > 0) {
-      dyingT -= dt; speed *= Math.exp(-1.9 * dt); dist += speed * dt; car.x += (cx(dist) - cx(dist - speed * dt)) * 0.9; car.vx *= Math.exp(-4 * dt); fill(); if (dyingT <= 0) S.gameOver(Math.floor(score), [['거리', (dist / 1000).toFixed(1) + 'km'], ['추월', passN + '대'], ['최고 대비', vsBest(score)]]);
+      dyingT -= dt; speed *= Math.exp(-1.9 * dt); dist += speed * dt; car.x += (cx(dist) - cx(dist - speed * dt)) * 0.9; car.vx *= Math.exp(-4 * dt); fill(); if(dyingT<=0&&tour){endTour(false,'연료 소진');return;} if (dyingT <= 0) S.gameOver(Math.floor(score), [['거리', (dist / 1000).toFixed(1) + 'km'], ['추월', passN + '대'], ['최고 대비', vsBest(score)]]);
       return;
     }
     if (invT > 0) invT -= dt; if (spinT > 0) spinT -= dt; if (padT > 0) padT -= dt; if (passT > 0) { passT -= dt; if (passT <= 0) chain = 0; }
@@ -91,7 +168,7 @@
     if (airT > 0) { airT -= dt; airH = Math.sin((1 - Math.max(0, airT) / AIR_T) * Math.PI); if (airT <= 0) { airH = 0; invT = Math.max(invT, 0.3); ev.push({ t: 'land' }); A.sfx('land'); fx.shake(8, 0.22); A.vibrate(40); } }
     // 조종: 길이 휘는 만큼은 차가 반쯤 따라가 주고, 나머지는 직접
     var kx = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0), z = Math.floor(dist / ZLEN) % 5, grip = z === 4 ? 6 : 10, step = speed * dt, sl = cx(dist + step) - cx(dist), want;
-    if (tut && (kx || (drag && Math.abs(drag.tx - relX()) > 15))) { tutT += dt; if (tutT > 0.7) { tut = false; A.set('neowa_racer_tut', '1'); } }
+    if (!tour && tut && (kx || (drag && Math.abs(drag.tx - relX()) > 15))) { tutT += dt; if (tutT > 0.7) { tut = false; A.set('neowa_racer_tut', '1'); } }
     if (drag) want = A.clamp((drag.tx - relX()) * 11, -720, 720); else want = kx * (390 + speed * 0.14);
     if (spinT > 0) want *= 0.25; if (airT > 0) want *= 0.6;
     car.vx += (want - car.vx) * Math.min(1, dt * (drag ? 16 : grip));
@@ -126,7 +203,7 @@
       if (o.t === 'c') { if (dx < 42 && Math.abs(y) < 52 && (o.h > 0 ? airH > 0.12 : !up)) { o.gone = true; coinN++; score += 20; addGauge(1.6); ev.push({ t: 'coin', off: o.off, h: o.h }); puff(PXx(), PY - 20, '#ffd166', 6, 150, 0.3, 2.5); A.sfx('coin', 1 + (coinN % 10) * 0.04, pan(o.off)); } continue; }
       if (o.t === 'f') { if (dx < 50 && Math.abs(y) < 56) { o.gone = true; fuel = Math.min(100, fuel + 24); score += 100; ev.push({ t: 'fuel', off: o.off }); puff(PXx(), PY - 20, '#7be08f', 14, 220, 0.4, 3); say('연료 +24', '#b8f2c4', 22); A.sfx('power'); } continue; }
       if (up) { if ((o.t === 'w' || o.t === 'r' || o.t === 'o' || o.t === 'm') && dx < 44 && Math.abs(y) < 50 && !o.over) { o.over = true; gain(80, '뛰어넘기', '#ffffff'); A.sfx('tick', 1.4); } continue; }
-      if (o.t === 'p') { if (dx < 46 && Math.abs(y) < 40 && !o.used) { o.used = true; padT = 1.3; score += 50; ev.push({ t: 'pad' }); A.sfx('charge', 1.2); A.sfx('whoosh'); } continue; }
+      if (o.t === 'p') { if (dx < 46 && Math.abs(y) < 40 && !o.used) { o.used = true; if(tour)pads++; padT = 1.3; score += 50; ev.push({ t: 'pad' }); A.sfx('charge', 1.2); A.sfx('whoosh'); } continue; }
       if (o.t === 'j') { if (dx < 48 && y < 26 && y > -40 && airT <= 0) { airT = AIR_T; airH = 0.01; score += 50; ev.push({ t: 'fly' }); A.sfx('jump', 0.8); A.sfx('whoosh', 0.9); say('점프!', '#ffffff', 26); } continue; }
       if (o.t === 'l') { if (dx < 40 && Math.abs(y) < 34 && !o.used && boostT <= 0) { o.used = true; spinT = 0.85; ev.push({ t: 'slip' }); A.sfx('slide', 0.6); say(z === 4 ? '빙판!' : '미끄덩!', '#ffffff', 22); A.vibrate(40); } continue; }
       if (o.t === 'b') { if (dx < 38 && Math.abs(y) < 44) { o.gone = true; ev.push({ t: 'cone', off: o.off, d: o.d, dir: o.off < rel ? -1 : 1 }); A.sfx('hit', 1.2, pan(o.off)); if (boostT <= 0) { speed *= 0.9; fuel -= 1.5; } else score += 30; } continue; }
@@ -145,7 +222,7 @@
     var fl = Math.floor(fuel / 6); if (fuel < 24 && fl !== lowF && fuel > 0) { lowF = fl; A.sfx('warn'); say('연료 부족!', '#ffb3a6', 20); } if (fuel > 30) lowF = 99;
     var low = fuel < 24; if (low !== lowMood) { lowMood = low; A.music.mood(low ? 'danger' : null); }
     if (fuel <= 0) { fuel = 0; dyingT = 1.7; boostT = 0; drifting = false; A.music.mood(null); A.music.intensity(null); lowMood = false; A.sfx('drop'); ev.push({ t: 'empty' }); say('연료가 떨어졌어요', '#ffffff', 26); }
-    hud();
+    hud(); if(tour&&dyingT<=0)checkpoint(dt);
   }
 
   /* ---------- 2D 그림(3D를 못 쓰는 기기) ---------- */
@@ -192,7 +269,7 @@
   function over(c) {
     if (S.state !== 'playing' && S.state !== 'paused') return;
     if (!S.land) { if (!shade) { shade = c.createLinearGradient(0, 0, 0, 120); shade.addColorStop(0, 'rgba(18,28,48,.5)'); shade.addColorStop(1, 'rgba(18,28,48,0)'); } c.fillStyle = shade; c.fillRect(0, 0, S.W, 120); }
-    if (tut && S.state === 'playing' && !(dyingT > 0)) { var m = document.body.classList.contains('touch') ? '좌우로 끌어 운전 · 초록 연료통을 먹어요' : '← → 로 운전 · 초록 연료통을 먹어요'; c.save(); c.font = '700 19px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; var w = c.measureText(m).width + 40; c.fillStyle = 'rgba(28,34,48,.86)'; A.rr(c, S.W / 2 - w / 2, S.H * 0.26 - 23, w, 46, 23); c.fill(); c.fillStyle = '#fff'; c.fillText(m, S.W / 2, S.H * 0.26 + 1); c.restore(); }
+    if (!tour && tut && S.state === 'playing' && !(dyingT > 0)) { var m = document.body.classList.contains('touch') ? '좌우로 끌어 운전 · 초록 연료통을 먹어요' : '← → 로 운전 · 초록 연료통을 먹어요'; c.save(); c.font = '700 19px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; var w = c.measureText(m).width + 40; c.fillStyle = 'rgba(28,34,48,.86)'; A.rr(c, S.W / 2 - w / 2, S.H * 0.26 - 23, w, 46, 23); c.fill(); c.fillStyle = '#fff'; c.fillText(m, S.W / 2, S.H * 0.26 + 1); c.restore(); }
   }
   function render(c) {
     if (A.G3D && A.G3D.wide) A.G3D.wide(S, G3.on, 760);
@@ -222,5 +299,6 @@
   function kn(e) { return e.key.length === 1 ? e.key.toLowerCase() : e.key; }
   var S = new A.Shell({ id: 'racer', W: W, H: H, bloom: 0, reset: reset, update: update, idle: function (dt) { fx.update(dt); }, render: render,
     keydown: function (e) { if (/^(Arrow(Left|Right)|[adAD])$/.test(e.key)) drag = null; keys[kn(e)] = true; }, keyup: function (e) { keys[kn(e)] = false; } });
+  menu();
   boot3D();
 })();

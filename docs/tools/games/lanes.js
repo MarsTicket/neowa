@@ -38,18 +38,89 @@
   function move(d) {
     if (S.state !== 'playing' || dyingT > 0) return;
     var n = A.clamp(lane + d, 0, 2);
-    if (n !== lane) { leftAt[lane] = clock; lane = n; A.sfx('whoosh', 1.3, pan(LX[lane])); ev.push({ t: 'turn', d: d }); if (tut) { tut = false; A.set('neowa_lanes_tut', '1'); } }
+    if (n !== lane) { leftAt[lane] = clock; lane = n; A.sfx('whoosh', 1.3, pan(LX[lane])); ev.push({ t: 'turn', d: d }); if (!tour && tut) { tut = false; A.set('neowa_lanes_tut', '1'); } }
     else ev.push({ t: 'edge', d: d });
   }
+
+  // 자유 주행과 별도인 거리표: 통과 구간과 구간별 개인 시간만 이 기기에 저장.
+  var tour=false, leg=0, retryLeg=0, legStart=0, legClock=0, seq=0, jumps=0, pads=0, stampKey='neowa_lanes_route_v1';
+  var tourLine, choices, startDesc, startCopy, endBtn, basePlayKey, tourMark, legSelect;
+  function logbook(){
+    var t=[]; try { t=JSON.parse(A.get(stampKey,'[]')); } catch(e){} if(!Array.isArray(t))t=[];
+    var good=[]; for(var i=0;i<STOPS.length;i++){var n=t[i]; if(typeof n!=='number'||!isFinite(n)||n<1||n>3600000)break; good.push(Math.floor(n));}return good;
+  }
+  function stamp(){var b=logbook(),ms=Math.max(1,Math.round(legClock*1000));if(leg===b.length||leg<b.length&&ms<b[leg]){b[leg]=ms;A.set(stampKey,JSON.stringify(b));}return ms;}
+  function showTime(ms){return (ms/1000).toFixed(1)+'초';}
+  function promptLeg(){var b=logbook(),n=+legSelect.value;startDesc.textContent=STOPS[n][0]+' · '+goalText(n)+(b[n]?' · 최고 '+showTime(b[n]):'');}
+  function choose(t){
+    tour=t;document.body.classList.toggle('road-tour',t);
+    choices.forEach(function(btn,i){btn.classList.toggle('on',!!i===t);btn.setAttribute('aria-pressed',String(!!i===t));});
+    S.playsKey=t?stampKey+'_plays':basePlayKey;
+    if(!t){startDesc.textContent=startCopy;return;}
+    var b=logbook(),hi=Math.min(b.length,STOPS.length-1);legSelect.textContent='';
+    for(var i=0;i<=hi;i++){var o=document.createElement('option');o.value=i;o.textContent=(i+1)+'구간 · '+STOPS[i][0];legSelect.appendChild(o);}
+    retryLeg=b.length===STOPS.length?0:hi;legSelect.value=retryLeg;tourMark.hidden=hi===0;promptLeg();
+  }
+  function menu(){
+    basePlayKey=S.playsKey;choices=Array.from(document.querySelectorAll('#ovStart [data-mode]'));startDesc=document.querySelector('#ovStart .ov-desc');startCopy=startDesc.textContent;
+    tourMark=document.createElement('label');tourMark.className='tour-select';tourMark.setAttribute('data-nostart','');tourMark.textContent='출발점 ';legSelect=document.createElement('select');legSelect.setAttribute('aria-label','이어 갈 구간');tourMark.appendChild(legSelect);
+    document.querySelector('#ovStart .ov-mode').after(tourMark);legSelect.onchange=function(){retryLeg=+legSelect.value;promptLeg();};
+    choices.forEach(function(btn,i){btn.onclick=function(e){e.stopPropagation();choose(i===1);};});
+    Array.from(document.querySelectorAll('[data-best],[data-plays]')).forEach(function(el){el.parentNode.classList.add('classic-drive-record');});
+    endBtn=document.querySelector('#ovOver [data-act="restart"]');
+    var a=document.createElement('a');a.href='./';a.className='btn btn-g road-menu';a.textContent='구간·모드 선택';endBtn.after(a);
+    var st=document.createElement('style');st.textContent='.road-menu,.tour-select,.tour-line{display:none}body.road-tour .road-menu{display:inline-flex}body.road-tour .tour-select:not([hidden]){display:block;font-size:12px;margin:2px 0 6px} .tour-select select{color:#fff;background:#202a35;border:1px solid #8198a0;border-radius:6px;padding:4px}body.road-tour .classic-drive-record,body.road-tour #rk,body.road-tour .ov-share,body.road-tour .ov-share-toast{display:none!important}body.road-tour .tour-line{display:block;text-align:center;background:#132328ed;color:#e2ffdc;border-radius:9px;padding:4px;font:700 12px/1.25 system-ui;white-space:normal;letter-spacing:0;order:-1}';document.head.appendChild(st);
+    tourLine=document.createElement('div');tourLine.className='tour-line';gWrap.insertBefore(tourLine,gWrap.firstChild);choose(false);
+  }
+  function beginLeg(n){
+    leg=retryLeg=n;legClock=0;seq=0;jumps=0;pads=0;legStart=n*ZLEN;dist=legStart;zone=n;last='';startLegRoad();trackHud();
+    S.banner((n+1)+'/5 · '+STOPS[n][0],goalText(n));
+  }
+  function trackHud(){
+    if(!tour||!tourLine)return;
+    var v=(leg+1)+'/5 '+STOPS[leg][0]+' · '+(Math.max(0,STOPS[leg][1]-(dist-legStart))/1000).toFixed(1)+'km 남음 · '+statusText();
+    if(tourLine.textContent!==v)tourLine.textContent=v;
+  }
+  function endTour(won,reason){
+    var b=logbook(),n=leg,k=won?0:n;retryLeg=k;
+    endBtn.lastChild.nodeValue=won?'첫 구간부터 다시':'이 구간 재도전';
+    S.gameOver(0,[['이번 구간',String(n+1)+'/5'],['판정',reason],['이 기기 통과',b.length+'/5'],['구간 최고',b[n]?showTime(b[n]):'기록 없음']],{noRecord:true,win:won,title:won?'전 구간 완주':'구간 종료',kick:'특송 체크포인트'});
+  }
+  function checkpoint(dt){legClock+=dt;trackHud();if(dist-legStart<STOPS[leg][1])return;
+    if(!goalMet()){endTour(false,statusText());return;} stamp();A.sfx('level');
+    if(leg===STOPS.length-1){endTour(true,'목표 달성');return;}beginLeg(leg+1);
+  }
+
+  // 안전한 길은 한 줄 사이 최대 한 칸만 옮겨진다. 경사 트럭의 앞뒤에는 충돌 줄이 없다.
+  // [이름, 거리, 코인, 점프, 허용 방패, 줄 간격]. 후반에는 두 갈래에서 보상을 고른다.
+  var STOPS=[['우편 항구',7800,6,0,1,535],['S자 요금소',9200,10,0,1,500],['고가 도로',10200,0,2,1,505],['야간 분기',11700,13,1,1,490],['설원 특송',13500,15,2,1,490]];
+  var paths=[[1,1,0,1,2,1],[0,1,2,1,0,1,2,1],[1,0,1,2,1,0],[2,1,0,1,2,1],[0,1,2,1,2,1,0,1]];
+  function goalText(n){var c=STOPS[n];return [c[2]?'코인 '+c[2]+'개':'',c[3]?'램프 점프 '+c[3]+'번':''].filter(Boolean).join(' · ');}
+  function statusText(){var c=STOPS[leg];return [c[2]?'코인 '+Math.min(coinN,c[2])+'/'+c[2]:'',c[3]?'점프 '+Math.min(jumps,c[3])+'/'+c[3]:''].filter(Boolean).join(' · ');}
+  function goalMet(){return coinN>=STOPS[leg][2]&&jumps>=STOPS[leg][3];}
+  function startLegRoad(){cars=[];coins=[];items=[];ramps=[];coinN=0;lane=1;px=LX[1];sw=null;speed=spdNow=480+leg*90;shield=STOPS[leg][4];invT=1;airH=airT=boostT=0;nitro=combo=comboT=chain=0;leftAt=[-9,-9,-9];rowY=30;while(rowY>FAR)row();hud();}
+  function waypointRow(){var c=STOPS[leg],p=paths[leg],i=seq++,free=p[i%p.length],y=rowY,k;
+    if(c[3]&&i%3===1){ // 점프를 놓쳐도 평평한 우회로가 열려 있다.
+      ramps.push({l:free,y:y});for(k=0;k<3;k++)coins.push({l:free,y:y-110-k*65,h:0.5,ph:k});
+    }else{
+      var tight=leg>0&&i%3!==0;
+      for(k=0;k<3;k++)if(k!==free&&(tight||k===(free+(i%2?1:2))%3))cars.push({l:k,x:LX[k],y:y,k:(i+k)%4,c:(i*3+k)%8,big:(i+k)%4===3,near:false});
+      for(k=0;k<4;k++)coins.push({l:free,y:y+40-k*58,h:0,ph:k});
+    }
+    rowY-=c[5]+(i%3)*19;
+  }
+
   function reset() {
     lane = 1; px = LX[1]; cars = []; coins = []; items = []; ramps = []; speed = 430; spdNow = 430; dist = 0; score = 0; coinN = 0; nearN = 0; smashN = 0;
     dyingT = 0; prevFree = [0, 1, 2]; leftAt = [-9, -9, -9]; clock = 0; chain = 0; lastNear = -9; zone = 0; topK = 0; rampIn = 6;
     nitro = 0; boostT = 0; shield = 0; invT = 0; combo = 0; comboT = 0; airT = 0; airH = 0; fx.clear(); ev.length = 0; ev.push({ t: 'reset' });
+    if(tour){beginLeg(retryLeg);return;}
     rowY = 120; while (rowY > FAR) row();
     hud(); setTimeout(function () { if (S.state === 'playing' && clock < 3) S.banner(ZN[0][0], ZN[0][1]); }, 350);
   }
   /* 한 줄 만들기: 차 1~2대 + 남는 칸에 코인·아이템. rowY는 다음 줄이 놓일 자리(멀수록 작은 값) */
   function row() {
+    if(tour){waypointRow();return;}
     var lv = Math.min(1, (dist - rowY / TRAFFIC) / 42000), free = [0, 1, 2], i, y = rowY, km = (dist - rowY / TRAFFIC) / 1000; if (lv < 0) lv = 0;
     if (--rampIn <= 0 && km > 6) { // 경사 트럭: 올라타면 날아올라 뒤의 차들을 넘음
       rampIn = A.irand(9, 14); var r = A.pick(prevFree); ramps.push({ l: r, y: y }); for (i = 0; i < 7; i++) coins.push({ l: r, y: y - 190 - i * 92, ph: i * 0.6, h: Math.sin((i + 1) / 8 * Math.PI) }); prevFree = [0, 1, 2]; rowY -= 250; return;
@@ -92,6 +163,7 @@
     fx.update(dt); px += (LX[lane] - px) * Math.min(1, dt * 15);
     if (dyingT > 0) {
       dyingT -= dt; spdNow *= Math.exp(-3.4 * dt); dist += spdNow * dt; flow(spdNow * TRAFFIC * dt);
+      if(dyingT<=0&&tour){endTour(false,"차량 충돌");return;}
       if (dyingT <= 0) S.gameOver(Math.floor(score), [['거리', (dist / 1000).toFixed(1) + 'km'], ['최고 속도', topK + 'km/h'], ['코인', String(coinN)]]);
       return;
     }
@@ -100,7 +172,7 @@
     if (comboT > 0) { comboT -= dt; if (comboT <= 0) combo = 0; }
     var boosting = boostT > 0, i, c;
     if (airT > 0) { airT -= dt; var t = 1 - Math.max(0, airT) / AIR_T; airH = Math.sin(t * Math.PI); if (airT <= 0) { airH = 0; invT = Math.max(invT, 0.45); A.sfx('land'); A.sfx('drop'); fx.shake(9, 0.25); A.vibrate(50); ev.push({ t: 'land' }); } }
-    speed = Math.min(1320, 430 + dist / 62);
+    speed = tour ? 480+leg*90 : Math.min(1320, 430 + dist / 62);
     spdNow += (speed * (boosting ? 1.55 : 1) - spdNow) * Math.min(1, dt * 5); var spd = spdNow;
     topK = Math.max(topK, Math.round(spd / 5)); dist += spd * dt; var rel = spd * TRAFFIC * dt;
     if (dist >= (zone + 1) * ZLEN) { zone++; var z = ZN[zone % ZN.length]; score += 500; if (shield < SHIELD_MAX) shield++; S.banner(z[0], '코스 통과 +500 · 방패 +1'); A.sfx('level'); ev.push({ t: 'zone' }); }
@@ -124,7 +196,7 @@
       }
     }
     for (i = ramps.length - 1; i >= 0; i--) if (!ramps[i].used && ramps[i].l === lane && Math.abs(LX[lane] - px) < 40 && ramps[i].y > PY - 20 && ramps[i].y < PY + 90 && airT <= 0) {
-      ramps[i].used = true; airT = AIR_T; score += 100; A.sfx('jump', 0.8); A.sfx('whoosh', 0.9); A.vibrate(30); ev.push({ t: 'fly' }); fx.text(px, PY - 120, '점프! +100', '#ffffff', 24);
+      ramps[i].used = true; if(tour) jumps++; airT = AIR_T; score += 100; A.sfx('jump', 0.8); A.sfx('whoosh', 0.9); A.vibrate(30); ev.push({ t: 'fly' }); fx.text(px, PY - 120, '점프! +100', '#ffffff', 24);
     }
     for (i = coins.length - 1; i >= 0; i--) {
       var o = coins[i]; o.ph += dt * 5; if (o.l !== lane || Math.abs(o.y - PY) > 62 || (o.h > 0 && airH < 0.15)) continue;
@@ -136,7 +208,7 @@
       if (it.k === 'n') { A.sfx('charge', 1.2); fx.text(LX[it.l], PY - 110, '니트로 +40', '#ffc93d', 20); addNitro(40); }
       else { A.sfx('gold'); if (shield < SHIELD_MAX) { shield++; fx.text(LX[it.l], PY - 110, '방패 +1', '#cfe8ff', 20); } else { score += 200; fx.text(LX[it.l], PY - 110, '+200', '#cfe8ff', 20); } }
     }
-    score += spd * dt / (boosting ? 20 : 40); hud();
+    score += spd * dt / (boosting ? 20 : 40); hud(); if(tour)checkpoint(dt);
   }
   function flow(rel) {
     var i; rowY += rel; while (rowY > FAR) row();
@@ -178,7 +250,7 @@
   function over(c) {
     if (S.state !== 'playing' && S.state !== 'paused') return;
     if (!S.land) { if (!shade) { shade = c.createLinearGradient(0, 0, 0, 120); shade.addColorStop(0, 'rgba(18,28,48,.5)'); shade.addColorStop(1, 'rgba(18,28,48,0)'); } c.fillStyle = shade; c.fillRect(0, 0, S.W, 120); }
-    if (tut && S.state === 'playing' && !(dyingT > 0)) { var m = document.body.classList.contains('touch') ? '왼쪽·오른쪽을 누르거나 밀어서 차선 바꾸기' : '← → 로 차선 바꾸기'; c.save(); c.font = '700 19px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; var w = c.measureText(m).width + 40; c.fillStyle = 'rgba(28,34,48,.86)'; A.rr(c, S.W / 2 - w / 2, S.H * 0.3 - 23, w, 46, 23); c.fill(); c.fillStyle = '#fff'; c.fillText(m, S.W / 2, S.H * 0.3 + 1); c.restore(); }
+    if (!tour && tut && S.state === 'playing' && !(dyingT > 0)) { var m = document.body.classList.contains('touch') ? '왼쪽·오른쪽을 누르거나 밀어서 차선 바꾸기' : '← → 로 차선 바꾸기'; c.save(); c.font = '700 19px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; var w = c.measureText(m).width + 40; c.fillStyle = 'rgba(28,34,48,.86)'; A.rr(c, S.W / 2 - w / 2, S.H * 0.3 - 23, w, 46, 23); c.fill(); c.fillStyle = '#fff'; c.fillText(m, S.W / 2, S.H * 0.3 + 1); c.restore(); }
   }
   function render(c) {
     if (A.G3D && A.G3D.wide) A.G3D.wide(S, G3.on, 760);
@@ -208,5 +280,6 @@
     keydown: function (e) { if (e.repeat) return; var k = e.key; if (k === 'ArrowLeft' || k === 'a' || k === 'A') move(-1); if (k === 'ArrowRight' || k === 'd' || k === 'D') move(1); } });
   // 점검 스크립트가 상태를 읽을 수 있게 (읽기 전용)
   A.lanesState = function () { return { lane: lane, px: px, cars: cars, coins: coins, items: items, speed: speed, nitro: nitro, boost: boostT, shield: shield, score: score, dying: dyingT, state: S.state }; };
+  menu();
   boot3D();
 })();

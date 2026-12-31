@@ -50,6 +50,7 @@ with sync_playwright() as pw:
     pg.add_init_script(f"""if(!sessionStorage.init){{localStorage.setItem('{high}','987');localStorage.setItem('{plays}','7');localStorage.setItem('neowa_cave_dist','716');sessionStorage.init='1';}}localStorage.setItem('neowa_3d','{gfx}');localStorage.setItem('neowa_mute','1');localStorage.setItem('neowa_gfx','mid');""")
     def ck(s,ok):
      assert ok,s;passed.append(s)
+     if os.getenv('EXP_TRACE'):print(tag,s,flush=True)
     def click(loc):
      if touch:
       # 시작 버튼은 계속 맥동한다. 중앙에서 실제로 이 요소에 닿는지 확인한 뒤 터치한다.
@@ -78,7 +79,8 @@ with sync_playwright() as pw:
      else:pg.keyboard.up('ArrowUp')
      pg.evaluate("q.step('"+('miss' if game=='orbit' else 'crash')+"',12000)")
      ck('loss',pg.evaluate('q.state()')=='over');ck('no completion on loss',not read(book));ck('loss rank blocked',pg.evaluate('rc')==0)
-     click(again);times=[]
+     pg.evaluate("()=>{Arcade.shell.overAt=performance.now()-1000;window.dispatchEvent(new KeyboardEvent('keydown',{key:' ',repeat:true,bubbles:true,cancelable:true}));}")
+     ck('held key does not skip result',pg.evaluate("q.state()==='over'"));click(again);times=[]
      for i in range(6):
       ck('stage '+str(i),pg.evaluate('q.where()')==i)
       if i==1 and gfx=='1' and name=='phone' and os.getenv('EXP_SHOTS'):

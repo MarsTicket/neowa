@@ -218,11 +218,18 @@
     if(leg===rows.length || mark>rows[leg]){ rows[leg]=mark; A.set(bookKey, JSON.stringify(rows)); }
   }
   function setupRoutes(){
+    // 누르고 있던 키의 자동 반복으로 결과 창이 저절로 넘어가지 않게 한다.
+    window.addEventListener('keydown', function(e){
+      if(expOn && e.repeat && (S.state==='over'||S.state==='paused') && /^( |Enter|r|R|p|P|Escape)$/.test(e.key)){
+        e.preventDefault(); e.stopImmediatePropagation();
+      }
+    },true);
     var start=document.getElementById('ovStart'), buttons=start.querySelectorAll('[data-mode]'), normalKey=S.playsKey;
     brief=start.querySelector('.ov-desc'); regularText=brief.textContent;
     retry=document.querySelector('#ovOver [data-act="restart"]');
     var label=document.createElement('label'); label.className='exp-route'; label.setAttribute('data-nostart','');label.textContent='출발지 ';
     selector=document.createElement('select');selector.setAttribute('aria-label','탐사 출발지');label.appendChild(selector);
+    selector.addEventListener('keydown',function(e){e.stopPropagation();});
     start.querySelector('.ov-mode').after(label);
     var a=document.createElement('a');a.href='./';a.textContent='항로·모드 선택';a.className='btn btn-g exp-return';retry.after(a);
     var st=document.createElement('style');st.textContent='.exp-route,.exp-return{display:none}body.expedition .exp-route{display:block;margin:4px 0;font:700 12px system-ui}body.expedition .exp-return{display:inline-flex}body.expedition .exp-classic,body.expedition #rk,body.expedition .ov-share,body.expedition .ov-share-toast{display:none!important}.exp-route select{font:inherit;max-width:90%;color:white;background:#242e40;border:1px solid #758aa1;border-radius:6px;padding:4px 6px}';document.head.appendChild(st);

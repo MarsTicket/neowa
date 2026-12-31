@@ -101,7 +101,7 @@
     routeMsg=take===2?'금빛 문 +2':take===1?'흰 문 +1':'문을 비껴갔어요';msgT=1.2;A.sfx(take===2?'gold':take?'coin':'tick',take===2?1.15:1);
     if(gateId===gates.length){endSurvey(lights>=ROUTES[leg][2]);return true;}return false;
   }
-  function endSurvey(win){finishRoute(win,lights,[['등불',lights+' / '+ROUTES[leg][2]],['금빛 문',String(brights)],['지난 문',gateId+' / '+gates.length]],'탐사 종료');}
+  function endSurvey(win,crash){hold=false;finishRoute(win,lights,[['등불',lights+' / '+ROUTES[leg][2]],['금빛 문',String(brights)],['지난 문',gateId+' / '+gates.length]],crash?'비행 종료':'등불 부족');}
   function gateArt(c){
     if(!expOn||!P||(S.state!=='playing'&&S.state!=='paused'))return;
     var g=gates[gateId];if(!g)return;var p=portal(g),x=g.x-dist;
@@ -124,11 +124,18 @@
     if(leg===rows.length || mark>rows[leg]){ rows[leg]=mark; A.set(bookKey, JSON.stringify(rows)); }
   }
   function setupRoutes(){
+    // 누르고 있던 키의 자동 반복으로 결과 창이 저절로 넘어가지 않게 한다.
+    window.addEventListener('keydown', function(e){
+      if(expOn && e.repeat && (S.state==='over'||S.state==='paused') && /^( |Enter|r|R|p|P|Escape)$/.test(e.key)){
+        e.preventDefault(); e.stopImmediatePropagation();
+      }
+    },true);
     var start=document.getElementById('ovStart'), buttons=start.querySelectorAll('[data-mode]'), normalKey=S.playsKey;
     brief=start.querySelector('.ov-desc'); regularText=brief.textContent;
     retry=document.querySelector('#ovOver [data-act="restart"]');
     var label=document.createElement('label'); label.className='exp-route'; label.setAttribute('data-nostart','');label.textContent='출발지 ';
     selector=document.createElement('select');selector.setAttribute('aria-label','탐사 출발지');label.appendChild(selector);
+    selector.addEventListener('keydown',function(e){e.stopPropagation();});
     start.querySelector('.ov-mode').after(label);
     var a=document.createElement('a');a.href='./';a.textContent='항로·모드 선택';a.className='btn btn-g exp-return';retry.after(a);
     var st=document.createElement('style');st.textContent='.exp-route,.exp-return{display:none}body.expedition .exp-route{display:block;margin:4px 0;font:700 12px system-ui}body.expedition .exp-return{display:inline-flex}body.expedition .exp-classic,body.expedition #rk,body.expedition .ov-share,body.expedition .ov-share-toast{display:none!important}.exp-route select{font:inherit;max-width:90%;color:white;background:#242e40;border:1px solid #758aa1;border-radius:6px;padding:4px 6px}';document.head.appendChild(st);
@@ -181,7 +188,7 @@
   function near(o) { nearN++; nearC = nearT > 0 ? Math.min(5, nearC + 1) : 1; nearT = 5; var p = 30 * nearC; bonus += p; ev('near', P.x, P.y, { n: nearC }); fx.text(P.x + 30, P.y - 40, '아슬아슬 +' + p + (nearC > 1 ? ' ×' + nearC : ''), '#ffd0a0', 20 + nearC * 2); A.sfx('tick', 1.1 + nearC * 0.12); S.slow(0.45, 0.10); A.vibrate(12); }
   function update(dt) {
     fx.update(dt);
-    if (dyingT > 0) { dyingT -= dt; P.vy += 900 * dt; if(dyingT<=0&&expOn){endSurvey(false);return;} if (dyingT <= 0) S.gameOver(score, [['거리', Math.floor(dist / 10) + 'm'], ['도착한 곳', zoneName(zone)], ['아슬아슬', String(nearN)], vsBest(score)]); return; }
+    if (dyingT > 0) { dyingT -= dt; P.vy += 900 * dt; if(dyingT<=0&&expOn){endSurvey(false,true);return;} if (dyingT <= 0) S.gameOver(score, [['거리', Math.floor(dist / 10) + 'm'], ['도착한 곳', zoneName(zone)], ['아슬아슬', String(nearN)], vsBest(score)]); return; }
     speed = expOn ? 280+leg*12 : Math.min(600, 300 + dist / 95); var v = speed * (dash > 0 ? 1.75 : 1), dx = v * dt; dist += dx; dash = Math.max(0, dash - dt); if (dash === 0 && P.was) { P.was = false; inv = 0.9; ev('dashend', P.x, P.y); } inv = Math.max(0, inv - dt); nearT = Math.max(0, nearT - dt);
     while (walls.length && walls[1].wx < dist - BACK) walls.shift(); grow();
     var keep = function (o) { return !o.dead && o.wx > dist - 260; }; if (obs.length && !keep(obs[0])) obs = obs.filter(keep); if (gems.length && gems[0].wx < dist - 60) gems = gems.filter(function (g) { return g.wx > dist - 60; }); items = items.filter(function (g) { return !g.dead && g.wx > dist - 60; });

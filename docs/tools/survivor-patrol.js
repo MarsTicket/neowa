@@ -26,4 +26,11 @@ for(const order of [[0,0,0],[1,0,0],[0,1,1],[1,1,1]]){const {c,writes,storage}=s
  c.time=160;c.updPatrol(.01,false);ok(c.patrol.run.id===2,'마지막 초소');for(let i=0;i<3;i++)choose(c,1);ok(c.patrol.grades.join()==='2,0,2','초소별 기록');c.time=320;c.updPatrol(.1,false);ok(!c.patrol.run,'초소 무한 생성 없음');}
 {const {c}=stage();for(let n=0;n<180;n++){c.P.x=Math.sin(3.98*n)*n*37;c.P.y=Math.cos(12.14*n)*n*43;
    const r={id:n%3,step:n%3,heading:n*1.82};c.placeLeg(r);for(const p of r.points){let o=c.near4(p.x,p.y);ok(!o||!o.r||Math.hypot(p.x-o.x,p.y-o.y)>o.r*o.s+20,'고체 내부가 아닌 표식');}}}
-console.log('순찰 회귀 검사 '+count+'/'+count+' 통과');
+{const v=vm.createContext({P:{x:0,y:0,hp:3},score:54321,dyingT:0,winT:0,cam:{x:0,y:0},fx:{text(){},ring(){}},A:{clamp:(x,l,h)=>Math.max(l,Math.min(h,x)),sfx(){}}});
+  vm.runInContext(between('  var precision=','  function pan('),v);const arm=()=>{v.evade={left:.15,x:10,y:0};v.P.x=70;v.P.y=0;};
+  arm();v.crossEvade(-10,0,30,0,12);ok(v.precision===1&&!v.evade,'원위치를 지난 적탄 회피');v.crossEvade(-10,0,30,0,12);ok(v.precision===1,'구르기당 최대 한 번');
+  arm();v.crossEvade(-10,44,30,44,12);ok(v.precision===1,'빗나가는 공격 제외');v.P.x=18;v.crossEvade(-10,0,30,0,12);ok(v.precision===1,'이동하지 않으면 회피 아님');
+  arm();v.evade.left=0;v.crossEvade(-10,0,30,0,12);ok(v.precision===1,'늦게 지난 공격 제외');arm();v.crossEvade(10,0,10,0,30);ok(v.precision===1,'멈춘 적 제외');
+  arm();v.dyingT=.5;v.crossEvade(-10,0,30,0,30);ok(v.precision===1,'종료 중 회피 없음');v.dyingT=0;v.crossEvade(-10,24,30,24,30);ok(v.precision===2,'돌진 실루엣 회피');ok(v.P.hp===3&&v.score===54321,'회피에 전투 보상 없음');
+}
+console.log('순찰·회피 회귀 검사 '+count+'/'+count+' 통과');

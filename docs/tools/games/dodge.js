@@ -24,6 +24,59 @@
   var P = null, foes = [], shots = [], lanes = [], bolts = [], stars = [], hearts = [], rings = [], splash = [], pend = [], whale = null;
   var time = 0, score = 0, sea = 0, seaT = 0, lap = 0, mode = 'calm', boss = null, dirT = 0, last = '', starT = 0, starN = 0, stock = 0, graze = 0, heat = 0, heatT = 0, dyingT = 0, finT = 0, slo = 0, scroll = 0, mixT = 1, was = 0, reach = 0, lastP = '', flash3 = 0, dodged = 0;
   var keys = {}, drag = null, touchUI = false;
+  // 구조 항해는 원래 생존 항해의 다섯 바다에 별도 목표를 겹칩니다.
+  // 10차례 신호에서 가까운 한 명과 바깥쪽 두 명 중 한 곳만 구조.
+  var rescue=false, rescueCrew=0, rescueCalls=0, rescueMissed=0, rescueDone=[], signal=null, rescueHit=-1;
+  var rescueKey='neowa_dodge_rescue_v1', rescueVoyages='neowa_dodge_rescue_voyages_v1';
+  var RESCUE=[
+    {name:'첫 조난 신호',hold:[.65,1.25],duration:12,drift:0},
+    {name:'산호 표류선',hold:[.9,1.55],duration:11,drift:18},
+    {name:'안개 속 수색',hold:[1.3,2.05],duration:12,drift:0},
+    {name:'폭풍 속 구명정',hold:[1.05,1.85],duration:9,drift:26},
+    {name:'등대 마지막 구조',hold:[1.3,2.25],duration:11,drift:14}
+  ];
+  var signalTimes=[8,23];
+  function rescueStations(){
+    var q=RESCUE[sea], second=signal.slot===1, flip=(sea+signal.slot)%2===1, p=[{x:flip ? .73 : .27,y:second ? .74 : .67},{x:flip ? .24 : .76,y:second ? .37 : .40}];
+    return p.map(function(g,i){return {
+      x:A.clamp(W*g.x+Math.sin((seaT-signal.start)*.84+i*1.7)*q.drift,40,W-40),
+      y:TOP+(H-TOP)*g.y, radius:i===0?35:39, hold:q.hold[i],crew:i+1
+    };});
+  }
+  function rescueIn(){rescueDone=[false,false];signal=null;}
+  function rescueTick(dt){
+    if(!rescue||finT>0||dyingT>0||mode==='fin'||P.hp<=0)return;
+    var q=RESCUE[sea],slot=-1;
+    for(var i=0;i<signalTimes.length;i++){
+      if(rescueDone[i]||seaT<signalTimes[i])continue;
+      if(seaT>=signalTimes[i]+q.duration){
+        rescueDone[i]=true;rescueMissed++;signal=null;fx.text(W/2,H*.55,'신호를 놓쳤어요','#c5e3e8',20);continue;
+      }
+      slot=i;break;
+    }
+    if(slot<0)return;
+    if(!signal||signal.slot!==slot){signal={slot:slot,start:signalTimes[slot],until:signalTimes[slot]+q.duration,choice:-1,hold:0};A.sfx('warn');}
+    var stations=rescueStations(), choice=-1;
+    for(i=0;i<stations.length;i++){var a=stations[i];if(Math.hypot(P.x-a.x,P.y-a.y)<=a.radius){choice=i;break;}}
+    if(choice!==signal.choice||rescueHit===time){signal.choice=choice;signal.hold=0;}
+    if(choice<0||rescueHit===time)return;
+    signal.hold+=dt;
+    var pick=stations[choice];
+    if(signal.hold>=pick.hold){
+      rescueDone[slot]=true;rescueCalls++;rescueCrew+=pick.crew;signal=null;
+      fx.ring(pick.x,pick.y,'#c0f4fd',100,.55);fx.text(pick.x,pick.y-45,pick.crew+'명 구조!','#fff4b0',24);fx.burst(pick.x,pick.y,'#c4fff0',12,165,.42,3);
+      A.sfx('power');A.vibrate(24);
+    }
+  }
+  function rescueRecord(){
+    if(rescueCrew>A.getInt(rescueKey))A.set(rescueKey,rescueCrew);
+    A.set(rescueVoyages,A.getInt(rescueVoyages)+1);syncRescueRecords();
+  }
+  function rescueResult(arrived){
+    var title=!arrived?'구조 항해 종료':rescueCrew>=16?'황금 등대 훈장!':rescueCrew>=10?'구조 성공!':'등대 도착 · 구조 부족';
+    S.gameOver(0,[['구조한 선원',rescueCrew+'/20'],['성공 신호',rescueCalls+'/10'],['항해한 시간',fmtT(time)],['등대 도착 최고',A.getInt(rescueKey)+'/20']],
+      {noRecord:true,kick:'등대 구조 항해',title:title,win:arrived&&rescueCrew>=10});
+  }
   // 바다 다섯 곳: 나오는 것(pat)과 끝에 나오는 우두머리(boss)
   var SEA = [
     { n: '아침 바다', s: '해적 쪽배를 조심하세요', d: 36, pat: ['ship', 'rain', 'barrel', 'fort', 'ship'] },
@@ -40,6 +93,7 @@
     P = { x: W / 2, y: H * 0.7, r: 9, hp: 3, inv: 1.5, vx: 0, vy: 0, a: -Math.PI / 2, t: 0, sink: 0 };
     foes = []; shots = []; lanes = []; bolts = []; stars = []; hearts = []; rings = []; splash = []; pend = []; whale = null; boss = null;
     time = 0; score = 0; sea = 0; seaT = 0; lap = 0; mode = 'calm'; dirT = 0; starT = 0.3; starN = 0; stock = 1; graze = 0; heat = 0; heatT = 0; dyingT = 0; finT = 0; slo = 0; scroll = 0; mixT = 1; was = 0; reach = 0; lastP = ''; flash3 = 0; dodged = 0;
+    rescueCrew=rescueCalls=rescueMissed=0;rescueDone=[false,false];signal=null;rescueHit=-1;last='';
     keys = {}; drag = null; tutMove = 0; A.music.tempo(1); fx.clear(); addSounds(); hud(); seaIn();
   }
   function addSounds() {
@@ -57,10 +111,10 @@
 
   /* ---------- 바다 바뀜 ---------- */
   function seaIn() {
-    var q = SEA[sea]; seaT = 0; mode = 'calm'; dirT = sea || lap ? 4.2 : 2.6; starT = 0.2; was = sea ? sea - 1 : lap ? 4 : 0; mixT = 0; S && S.banner((lap ? lap + 1 + '바퀴째 · ' : '') + q.n, q.s); if (time > 1) A.sfx('dgBell'); reach = Math.max(reach, lap * 5 + sea);
+    var q = SEA[sea]; seaT = 0; mode = 'calm'; dirT = sea || lap ? 4.2 : 2.6; starT = 0.2; was = sea ? sea - 1 : lap ? 4 : 0; mixT = 0; rescueIn(); S && S.banner(rescue?(sea+1)+'/5 · '+q.n:(lap ? lap + 1 + '바퀴째 · ' : '') + q.n, rescue?RESCUE[sea].name+' · 두 곳 중 한 곳씩 두 차례 구조':q.s); if (time > 1) A.sfx('dgBell'); reach = Math.max(reach, lap * 5 + sea);
     if (sea === 2 || sea === 4) hearts.push({ x: W * A.rand(0.3, 0.7), y: TOP + 40, t: 0 }); A.music.tempo(1 + Math.min(0.16, sea * 0.03 + lap * 0.05));
   }
-  function seaOut() { score += 2000 * (sea + 1) * (lap + 1); fx.text(W / 2, H * 0.42, '+' + A.fmt(2000 * (sea + 1) * (lap + 1)), '#ffe08a', 26); if (sea === 4) { finT = 6; lap++; sea = 0; mode = 'fin'; clearSea(true); P.hp = 3; P.inv = 6.5; score += 10000 * lap; S.banner('등대에 닿았어요!', '+' + A.fmt(10000 * lap) + ' · 배를 고쳤습니다'); A.sfx('win'); A.vibrate([40, 40, 40, 40, 120]); } else { sea++; seaIn(); } }
+  function seaOut() { score += 2000 * (sea + 1) * (lap + 1); fx.text(W / 2, H * 0.42, '+' + A.fmt(2000 * (sea + 1) * (lap + 1)), '#ffe08a', 26); if (sea === 4) { finT = 6; lap++; sea = 0; mode = 'fin'; clearSea(true); P.hp = 3; P.inv = 6.5; score += 10000 * lap; if(rescue){signal=null;rescueRecord();S.banner('등대 도착',rescueCrew+'명 구조 · 10명 이상이면 성공');}else S.banner('등대에 닿았어요!', '+' + A.fmt(10000 * lap) + ' · 배를 고쳤습니다'); A.sfx('win'); A.vibrate([40, 40, 40, 40, 120]); } else { sea++; seaIn(); } }
   function clearSea(give) { shots.forEach(function (s) { if (splash.length < 60) splash.push({ x: s.x, y: s.y, t: 0, r: 12 }); if (give && Math.random() < 0.25 && stars.length < 26) stars.push({ x: A.clamp(s.x, 20, W - 20), y: A.clamp(s.y, TOP + 20, H - 20), t: 0, fly: 0.5 }); }); shots = []; pend = []; lanes = []; bolts = []; foes.forEach(function (f) { if (f.tp !== 'galleon' && f.tp !== 'kraken') sinkFoe(f, give); }); }
   function sinkFoe(f, give) { if (f.dead) return; f.dead = 0.01; f.dvx = (f.x - P.x) * 1.6; f.dvy = (f.y - P.y) * 1.6; if (give) for (var i = 0; i < 2; i++) stars.push({ x: A.clamp(f.x + A.rand(-20, 20), 20, W - 20), y: A.clamp(f.y + A.rand(-20, 20), TOP + 20, H - 20), t: 0, fly: 0.5 }); }
 
@@ -124,7 +178,7 @@
 
   /* ---------- 맞음 ---------- */
   function hurt() {
-    if (P.inv > 0 || dyingT > 0 || finT > 0) return; P.hp--; heat = 0; heatT = 0; P.inv = 2.2; slo = 0.5; flash3 = 0.8; fx.shake(12, 0.45); fx.flashIt('#ff3a2a', 0.4); A.sfx('hurt'); A.vibrate(120); for (var j = 0; j < 6; j++) splash.push({ x: P.x + A.rand(-30, 30), y: P.y + A.rand(-20, 20), t: -j * 0.03, r: 18 });
+    if (P.inv > 0 || dyingT > 0 || finT > 0) return; P.hp--; if(rescue){rescueHit=time;if(signal){signal.hold=0;signal.choice=-1;}} heat = 0; heatT = 0; P.inv = 2.2; slo = 0.5; flash3 = 0.8; fx.shake(12, 0.45); fx.flashIt('#ff3a2a', 0.4); A.sfx('hurt'); A.vibrate(120); for (var j = 0; j < 6; j++) splash.push({ x: P.x + A.rand(-30, 30), y: P.y + A.rand(-20, 20), t: -j * 0.03, r: 18 });
     shots = shots.filter(function (s) { return Math.hypot(s.x - P.x, s.y - P.y) > 150; }); if (P.hp <= 0) { dyingT = 1.9; A.sfx('over'); A.vibrate([100, 60, 200]); } else fx.text(P.x, P.y - 46, P.hp === 1 ? '돛이 하나 남았어요!' : '쿵!', '#ffb0a0', 20); hud();
   }
 
@@ -138,10 +192,10 @@
     foes.forEach(function (f) { if (f.tp === 'whirl' && !f.dead && f.t > 0.8) { var dx = f.x - P.x, dy = f.y - P.y, d = Math.hypot(dx, dy) || 1; if (d < 230) { P.x += dx / d * (1 - d / 230) * 120 * dt; P.y += dy / d * (1 - d / 230) * 120 * dt; } } });
     P.x = A.clamp(P.x, 18, W - 18); P.y = A.clamp(P.y, TOP + 26, H - 26); var vx = (P.x - ox) / dt, vy = (P.y - oy) / dt, q = Math.min(1, dt * 14); P.vx += (vx - P.vx) * q; P.vy += (vy - P.vy) * q; var sp = Math.hypot(P.vx, P.vy), ta = sp > 60 ? Math.atan2(P.vy, P.vx) : -Math.PI / 2, da = ((ta - P.a + Math.PI * 3) % TAU) - Math.PI; P.a += da * Math.min(1, dt * (sp > 60 ? 9 : 3)); tutMove += Math.hypot(P.x - ox, P.y - oy); if (tut && tutMove > 140) { tut = 0; A.set('neowa_dodge_tut', '1'); }
     if (P.inv > 0) P.inv -= dt; score += dt * 10 * mul(); if (heatT > 0) heatT -= dt; else heat = Math.max(0, heat - dt * 5);
-    if (finT > 0) { finT -= dt; if (Math.random() < dt * 3) { fx.burst(A.rand(40, W - 40), A.rand(TOP + 30, H * 0.45), A.pick(['#ffd45a', '#ff8a6a', '#8ae0d8', '#ffffff']), 26, 260, 0.9, 3.5); A.sfx('burst', A.rand(0.9, 1.3)); } if (finT <= 0) seaIn(); }
+    if (finT > 0) { finT -= dt; if (Math.random() < dt * 3) { fx.burst(A.rand(40, W - 40), A.rand(TOP + 30, H * 0.45), A.pick(['#ffd45a', '#ff8a6a', '#8ae0d8', '#ffffff']), 26, 260, 0.9, 3.5); A.sfx('burst', A.rand(0.9, 1.3)); } if(finT<=0){if(rescue){rescueResult(true);return;}seaIn();} }
     else { seaT += dt; if (mode === 'calm') { dirT -= dt; if (dirT <= 0) { mode = 'go'; dirT = 0.1; } } else if (mode === 'go') { dirT -= dt; if (seaT > SEA[sea].d + 4) { if (!foes.some(function (f) { return f.tp !== 'fort' && f.y > TOP && f.y < H && f.t < 9; }) && shots.length < 14 || seaT > SEA[sea].d + 9) { if (SEA[sea].boss) bossIn(); else { clearSea(true); seaOut(); } } } else if (dirT <= 0) director(); } }
     starT -= dt; if (starT <= 0 && stars.length < 14) { o = spot(40); stars.push({ x: o.x, y: Math.min(o.y, H - 80), t: 0 }); starT = finT > 0 || mode === 'calm' ? 0.6 : boss ? 2.4 : A.rand(2.2, 3.4); }
-    pending(dt); move(dt); updWhale(dt); collide(dt); hud();
+    pending(dt); move(dt); updWhale(dt); collide(dt); rescueTick(dt); hud();
   }
   function move(dt) {
     var i, s, f, L; for (i = shots.length - 1; i >= 0; i--) { s = shots[i]; if (s.delay > 0) { s.delay -= dt; continue; } s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; if (s.x < -60 || s.x > W + 60 || s.y < TOP - 80 || s.y > H + 50) { shots.splice(i, 1); dodged++; } }
@@ -167,9 +221,14 @@
   }
   function grz(s, x, y) { if (s) s.gz = 1; var m = mul(); graze++; heat = Math.min(63, heat + 1); heatT = 3; score += 10 * m; A.sfx('dgGraze', 1 + Math.min(30, heat) * 0.015); var i; for (i = 0; i < 3; i++) fx.spark((x + P.x) / 2, (y + P.y) / 2, '#ffffff', (P.x - x) * 3 + A.rand(-60, 60), (P.y - y) * 3 + A.rand(-60, 60), 0.28, 2.4); if (mul() > m) { fx.text(P.x, P.y - 46, '점수 ×' + mul(), '#fff2b0', 22); A.sfx('level', 1.1); A.vibrate(15); } }
   function left() { var s = 0, i; for (i = sea; i < 5; i++) s += SEA[i].d + (SEA[i].boss ? 27 : 0); return Math.max(0, s - Math.min(seaT, SEA[sea].d)); }
-  function over() { var q = SEA[reach % 5].n; S.gameOver(Math.floor(score), [['항해한 시간', fmtT(time)], ['가장 멀리', (lap ? lap + 1 + '바퀴째 ' : '') + q], ['아슬아슬', graze + '번'], ['별 조각', String(starN)]], lap ? { kick: '등대에 ' + lap + '번 닿았어요!', win: true } : { kick: '등대까지 ' + fmtT(left()) + ' 남았어요' }); }
+  function over() { if(rescue){rescueResult(false);return;} var q = SEA[reach % 5].n; S.gameOver(Math.floor(score), [['항해한 시간', fmtT(time)], ['가장 멀리', (lap ? lap + 1 + '바퀴째 ' : '') + q], ['아슬아슬', graze + '번'], ['별 조각', String(starN)]], lap ? { kick: '등대에 ' + lap + '번 닿았어요!', win: true } : { kick: '등대까지 ' + fmtT(left()) + ' 남았어요' }); }
   function fmtT(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
-  function hud() { var k = [score | 0, sea, lap, mul(), finT > 0].join(); if (k === last) return; last = k; $('hA').textContent = A.fmt(score); $('hB').textContent = finT > 0 ? '등대' : SEA[sea].n; $('hC').textContent = '×' + mul(); $('hMult').textContent = lap ? lap + 1 + '바퀴째' : ''; }
+  function hud() {
+    if(rescue){
+      var timer=signal?Math.ceil(signal.until-seaT):0, text=finT>0?'완료':signal?timer+'초':'신호 대기', key=[rescueCrew,sea,lap,text].join(':');if(key===last)return;last=key;
+      $('hA').textContent=rescueCrew+'/20';$('hB').textContent=finT>0?'5/5':(sea+1)+'/5';$('hC').textContent=text;$('hMult').textContent='';return;
+    }
+    var k = [score | 0, sea, lap, mul(), finT > 0].join(); if (k === last) return; last = k; $('hA').textContent = A.fmt(score); $('hB').textContent = finT > 0 ? '등대' : SEA[sea].n; $('hC').textContent = '×' + mul(); $('hMult').textContent = lap ? lap + 1 + '바퀴째' : ''; }
   /* ---------- 그림 도구 ---------- */
   function cv(w, h, f) { var c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; }
   var FT = '"Pretendard Variable",system-ui', DC = {};
@@ -211,6 +270,22 @@
   }
 
   function pill(c, m, x, y, z) { c.font = '700 ' + z + 'px ' + FT; c.textAlign = 'center'; c.textBaseline = 'middle'; var w = c.measureText(m).width + z * 2; c.fillStyle = 'rgba(12,38,58,.86)'; A.rr(c, x - w / 2, y - z * 1.1, w, z * 2.2, z * 1.1); c.fill(); c.strokeStyle = 'rgba(255,226,150,.75)'; c.lineWidth = 1.6; c.stroke(); c.fillStyle = '#fffbe8'; c.fillText(m, x, y + 1); }
+  function drawRescue(c){
+    var stations=rescueStations(), timer=Math.max(0,Math.ceil(signal.until-seaT));
+    stations.forEach(function(p,i){
+      var hue=i?'#ffe1a0':'#bdfbf0', frac=signal.choice===i?A.clamp(signal.hold/p.hold,0,1):0;
+      c.save();c.fillStyle=i?'rgba(195,119,15,.22)':'rgba(28,200,171,.18)';c.beginPath();c.arc(p.x,p.y,p.radius,0,TAU);c.fill();
+      c.strokeStyle='#123e48';c.lineWidth=8;c.stroke();c.strokeStyle=hue;c.lineWidth=3;c.stroke();
+      c.strokeStyle=hue;c.lineWidth=6;c.beginPath();c.arc(p.x,p.y,p.radius-6,-Math.PI/2+TAU*frac,-Math.PI/2+TAU);c.globalAlpha=.32;c.stroke();c.globalAlpha=1;
+      c.beginPath();c.arc(p.x,p.y,p.radius-6,-Math.PI/2,-Math.PI/2+TAU*frac);c.stroke();
+      c.fillStyle='#123e48';c.beginPath();c.arc(p.x,p.y-3,15,0,TAU);c.fill();c.strokeStyle=hue;c.lineWidth=2.5;c.stroke();
+      c.beginPath();c.arc(p.x,p.y-3,6,0,TAU);c.stroke();
+      for(var k=0;k<4;k++){var a=k*Math.PI/2;c.beginPath();c.moveTo(p.x+Math.cos(a)*7,p.y-3+Math.sin(a)*7);c.lineTo(p.x+Math.cos(a)*14,p.y-3+Math.sin(a)*14);c.stroke();}
+      pill(c,p.crew+'명 · '+p.hold.toFixed(1)+'초',A.clamp(p.x,67,W-67),p.y+p.radius+17,14);
+      c.restore();
+    });
+    pill(c,'구명 부표 '+timer+'초 · 한 곳에 머무르기',W/2,TOP+36,16);
+  }
   function render(c) {
     var o = fx.offset(), t = S.time, on3 = G3.draw(c, fx), i, b, k, q; c.save(); c.translate(o[0] * (on3 ? 0.5 : 1), o[1] * (on3 ? 0.5 : 1)); if (!on3) draw2D(c);
     // 안개와 비
@@ -222,6 +297,8 @@
     for (i = 0; i < bolts.length; i++) { b = bolts[i]; if (b.warn > 0) { k = 1 - b.warn / b.w0; c.fillStyle = b.k === 'bolt' ? 'rgba(255,230,90,' + (0.16 + 0.2 * k) + ')' : 'rgba(255,74,50,' + (0.18 + 0.2 * k) + ')'; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fill(); c.strokeStyle = b.k === 'bolt' ? '#fff2a0' : '#ffd8c8'; c.lineWidth = 3; c.stroke(); c.lineWidth = 5; c.beginPath(); c.arc(b.x, b.y, b.r * (1.7 - 0.7 * k), 0, TAU); c.globalAlpha = 0.8; c.stroke(); c.globalAlpha = 1; } else if (b.k === 'bolt') { k = b.on / 0.26; for (var p = 0; p < 2; p++) { c.strokeStyle = p ? 'rgba(255,255,255,' + k + ')' : 'rgba(170,200,255,' + 0.75 * k + ')'; c.lineWidth = p ? 4 : 15; c.lineJoin = 'round'; c.beginPath(); c.moveTo(b.x + 60, -20); for (var j = 1; j <= 9; j++) c.lineTo(A.lerp(b.x + 60, b.x, j / 9) + (j === 9 ? 0 : Math.sin(j * 37.7 + b.s * 90 + Math.floor(b.on * 30)) * 26), A.lerp(-20, b.y, j / 9)); c.stroke(); } c.drawImage(dot('#fff6c0'), b.x - 90 * k, b.y - 90 * k, 180 * k, 180 * k); } }
     // 포탄 테두리: 바다 색이 바뀌어도 잘 보이게
     for (i = 0; i < shots.length; i++) { b = shots[i]; if (b.delay > 0 || b.k === 4) continue; if (b.k === 1 && on3) { c.globalAlpha = 0.7; c.drawImage(dot('#ff9a3a'), b.x - b.r * 2.2, b.y - 8 - b.r * 2.2, b.r * 4.4, b.r * 4.4); c.globalAlpha = 1; } c.strokeStyle = b.k === 3 ? 'rgba(230,214,255,.95)' : b.k === 1 ? 'rgba(255,244,190,.95)' : 'rgba(255,255,255,.85)'; c.lineWidth = 2; c.beginPath(); c.arc(b.x, b.y - 8, b.r + 1, 0, TAU); c.stroke(); }
+    // 3D/2D 모두 같은 구조 범위와 실제 진행률을 그립니다.
+    if(rescue && signal && S.state==='playing' && !dyingT)drawRescue(c);
     // 배의 맞는 자리와 무적 표시
     if (P && S.state === 'playing' && dyingT <= 0) { if (P.inv > 0) { c.strokeStyle = 'rgba(180,240,255,' + (0.4 + 0.4 * Math.sin(t * 16)) + ')'; c.lineWidth = 3; c.beginPath(); c.arc(P.x, P.y - 4, 32, 0, TAU); c.stroke(); } c.fillStyle = '#ffffff'; c.beginPath(); c.arc(P.x, P.y - 5, 5.6, 0, TAU); c.fill(); c.fillStyle = '#ff4a2e'; c.beginPath(); c.arc(P.x, P.y - 5, 3.7, 0, TAU); c.fill(); if (mul() > 1) { k = heatT > 0 ? heatT / 3 : 0; c.strokeStyle = 'rgba(255,236,150,.9)'; c.lineWidth = 3; c.beginPath(); c.arc(P.x, P.y - 5, 11, -Math.PI / 2, -Math.PI / 2 + TAU * k); c.stroke(); } }
     if (flash3 > 0.02 && !on3) { c.fillStyle = 'rgba(255,255,255,' + flash3 * 0.35 + ')'; c.fillRect(-20, -20, W + 40, H + 40); }
@@ -239,13 +316,13 @@
     // 항로: 다섯 바다와 등대
     var rw = Math.min(W - 300, 420), rx = (W - rw) / 2 - (W < 560 ? 8 : 0), ry = H - 30, k = finT > 0 ? 5 : sea + Math.min(1, seaT / (SEA[sea].d + (SEA[sea].boss ? 30 : 6))); if (rw > 120) { c.fillStyle = 'rgba(8,28,44,.6)'; A.rr(c, rx - 10, ry - 13, rw + 34, 26, 13); c.fill(); for (i = 0; i < 5; i++) { c.fillStyle = 'rgba(255,255,255,.22)'; A.rr(c, rx + i * rw / 5 + 2, ry - 3, rw / 5 - 4, 6, 3); c.fill(); var kk = A.clamp(k - i, 0, 1); if (kk > 0) { c.fillStyle = '#9fe8f0'; A.rr(c, rx + i * rw / 5 + 2, ry - 3, Math.max(6, (rw / 5 - 4) * kk), 6, 3); c.fill(); } } x = rx + rw * k / 5; c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x, ry - 13); c.lineTo(x + 9, ry - 1); c.lineTo(x, ry - 1); c.fill(); c.fillStyle = '#ff8a4a'; c.beginPath(); c.moveTo(x - 9, ry); c.lineTo(x + 10, ry); c.lineTo(x + 5, ry + 7); c.lineTo(x - 5, ry + 7); c.fill(); c.fillStyle = '#fff6e0'; c.fillRect(rx + rw + 9, ry - 8, 6, 15); c.fillStyle = '#ff5a3a'; c.fillRect(rx + rw + 9, ry - 2, 6, 4); c.fillStyle = '#ffe06a'; c.fillRect(rx + rw + 8, ry - 12, 8, 4); }
     if (P.hp <= 1 && dyingT <= 0) { var g = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.42, W / 2, H / 2, Math.max(W, H) * 0.62); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(210,40,20,' + (0.24 + Math.sin(t * 5) * 0.08) + ')'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
-    if (tut) pill(c, touchUI ? '화면 아무 데나 끌면 배가 움직입니다' : '방향키나 마우스 끌기로 움직이기', W / 2, H * 0.36, 18); else if (sea === 0 && !lap && time > 12 && time < 18 && stock > 0) pill(c, touchUI ? '위험하면 고래 단추나 둘째 손가락' : '위험하면 스페이스로 고래 부르기', W / 2, H * 0.36, 18);
+    if (tut && (!rescue||!signal)) pill(c, touchUI ? '화면 아무 데나 끌면 배가 움직입니다' : '방향키나 마우스 끌기로 움직이기', W / 2, H * 0.36, 18); else if (!rescue && sea === 0 && !lap && time > 12 && time < 18 && stock > 0) pill(c, touchUI ? '위험하면 고래 단추나 둘째 손가락' : '위험하면 스페이스로 고래 부르기', W / 2, H * 0.36, 18);
   }
   function k5(c, b, n) { for (var i = 0; i < 5; i++) { var a = -Math.PI / 2 + (i - 2) * 0.5; c.fillStyle = i < n ? '#ffd45a' : 'rgba(255,255,255,.25)'; star5(c, b.x + Math.cos(a) * (b.r + 12), b.y + Math.sin(a) * (b.r + 12), 7); } }
 
   /* ---------- 시작 화면: 잔잔한 바다를 도는 배 ---------- */
   function demo() { P = { x: W / 2, y: H * 0.62, r: 9, hp: 3, inv: 0, vx: 0, vy: 0, a: -Math.PI / 2, t: 0, sink: 0 }; foes = []; [['fort', 0.2, 0.2], ['fort', 0.84, 0.34], ['mine', 0.14, 0.62], ['ship', 0.62, 0.13], ['shark', 0.85, 0.75]].forEach(function (q, i) { foes.push({ tp: q[0], x: W * q[1], y: H * q[2], vx: 0, vy: 0, r: 26, t: i * 2 + 1, a: i === 4 ? Math.PI * 1.1 : 0, seed: i * 0.23, life: 9 }); }); stars = [[0.3, 0.42], [0.72, 0.56], [0.24, 0.8], [0.56, 0.84]].map(function (q) { return { x: W * q[0], y: H * q[1], t: 0 }; }); }
-  function idle(dt) { fx.update(dt); scroll += dt * 20; if (S.state === 'ready') { var t = S.time * 0.5; P.t += dt; P.x = W / 2 + Math.sin(t) * W * 0.16; P.y = H * 0.6 + Math.sin(t * 2) * H * 0.05; P.vx = Math.cos(t) * 40; P.a = -Math.PI / 2 + Math.cos(t) * 0.5; foes.forEach(function (f, i) { f.t += dt; if (f.tp === 'ship') { f.x += dt * 18; if (f.x > W + 60) f.x = -60; } if (f.tp === 'shark') { f.a += dt * 0.5; f.x += Math.cos(f.a) * 34 * dt; f.y += Math.sin(f.a) * 34 * dt; } }); } else if (S.state === 'over') P.sink = 1; }
+  function idle(dt) { fx.update(dt); scroll += dt * 20; if (S.state === 'ready') { var t = S.time * 0.5; P.t += dt; P.x = W / 2 + Math.sin(t) * W * 0.16; P.y = H * 0.6 + Math.sin(t * 2) * H * 0.05; P.vx = Math.cos(t) * 40; P.a = -Math.PI / 2 + Math.cos(t) * 0.5; foes.forEach(function (f, i) { f.t += dt; if (f.tp === 'ship') { f.x += dt * 18; if (f.x > W + 60) f.x = -60; } if (f.tp === 'shark') { f.a += dt * 0.5; f.x += Math.cos(f.a) * 34 * dt; f.y += Math.sin(f.a) * 34 * dt; } }); } else if (S.state === 'over') P.sink = rescue&&lap>0?0:1; }
   /* ---------- 입력: 어디를 끌어도 배가 같은 만큼 움직임 ---------- */
   var stage = $('stage');
   function btn() { return { x: W - 58, y: H - 62, r: 42 }; }
@@ -267,4 +344,30 @@
     var hudEl = document.querySelector('.g-hud'); if (!hudEl || !S.panelSlot) return; hudEl.setAttribute('data-land-hide', ''); var lbs = hudEl.querySelectorAll('.h-lb'), ids = ['hA', 'hB', 'hC'], html = '<div class="g-card gp-stats">'; for (var i = 0; i < 3; i++) html += '<div><span>' + lbs[i].textContent + '</span><b id="p' + ids[i] + '"></b></div>'; S.panelSlot.innerHTML = html + '</div>';
     ids.forEach(function (id) { var a = $(id), b = $('p' + id); if (!a || !b) return; function cp() { b.textContent = a.textContent; } cp(); new MutationObserver(cp).observe(a, { childList: true, characterData: true, subtree: true }); });
   })();
+  function syncRescueRecords(){
+    document.querySelectorAll('.rescue-private-best b').forEach(function(el){el.textContent=A.getInt(rescueKey)+'/20';});
+  }
+  function installRescueMenu(){
+    var sheet=document.createElement('style');sheet.textContent='.rescue-private-best{display:none!important}body.rescue-private .rescue-private-best{display:flex!important}body.rescue-private .rescue-classic-best,body.rescue-private #ovOver .ov-share,body.rescue-private #ovOver #rk{display:none!important}';document.head.appendChild(sheet);
+    document.querySelectorAll('[data-best]').forEach(function(value){
+      var row=value.closest('.g-stat,.ov-best');if(!row)return;var copy=row.cloneNode(true),out=copy.querySelector('[data-best]');out.removeAttribute('data-best');var title=copy.querySelector('span');if(title)title.textContent='등대 도착 최고';else copy.firstChild.nodeValue='등대 도착 최고';row.classList.add('rescue-classic-best');copy.classList.add('rescue-private-best');row.parentNode.insertBefore(copy,row.nextSibling);
+    });
+    var buttons=document.querySelectorAll('#ovStart [data-mode]'), desc=document.querySelector('#ovStart .ov-desc'), original=desc.textContent,
+      chip=document.querySelector('#ovStart .ov-ctrl span:last-child').lastChild, oldChip=chip.nodeValue,
+      label=document.querySelectorAll('.g-hud .h-lb'), side=S.panelSlot?S.panelSlot.querySelectorAll('.gp-stats span'):[];
+    function paint(){
+      Array.prototype.forEach.call(buttons,function(b,i){var yes=i===(rescue?1:0);b.classList.toggle('on',yes);b.setAttribute('aria-pressed',String(yes));});
+      desc.textContent=rescue?'다섯 바다의 열 번 조난 신호에서 구명 부표 한 곳에 머물러 구조하세요. 10명 이상을 함께 등대까지 데려가면 성공, 16명 이상은 금훈장입니다.':original;
+      chip.nodeValue=rescue?'10명 구조 목표':oldChip;document.body.classList.toggle('rescue-private',rescue);syncRescueRecords();
+      S.playsKey=rescue?'neowa_dodge_rescue_plays_v1':'neowa_plays_dodge';document.querySelectorAll('[data-plays]').forEach(function(n){n.textContent=A.fmt(A.getInt(S.playsKey));});
+      label[0].textContent=rescue?'구조':'SCORE';label[2].textContent=rescue?'조난 신호':'배율';
+      if(side.length===3){side[0].textContent=label[0].textContent;side[2].textContent=label[2].textContent;}
+      last='';$('hA').textContent=rescue?'0/20':'0';$('hB').textContent=rescue?'1/5':SEA[0].n;$('hC').textContent=rescue?'신호 대기':'×1';$('hMult').textContent='';
+    }
+    Array.prototype.forEach.call(buttons,function(b,i){b.addEventListener('click',function(e){e.stopPropagation();rescue=i===1;paint();A.sfx('click');});});
+    var back=document.createElement('button');back.type='button';back.className='btn btn-g';back.textContent='모드 선택';
+    back.addEventListener('keydown',function(e){if(e.key===' ')e.stopPropagation();});back.addEventListener('click',function(e){e.stopPropagation();rescue=false;signal=null;shots=[];lanes=[];bolts=[];hearts=[];rings=[];splash=[];pend=[];whale=null;boss=null;sea=lap=finT=dyingT=0;was=0;mixT=1;flash3=0;demo();S.setState('ready');document.body.classList.remove('won');var rk=$('rk');if(rk)rk.hidden=true;paint();if(!document.body.classList.contains('touch'))document.querySelector('#ovStart .ov-mode .on').focus();});
+    document.querySelector('#ovOver .ov-col').appendChild(back);paint();
+  }
+  installRescueMenu();
 })();

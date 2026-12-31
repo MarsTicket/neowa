@@ -69,17 +69,16 @@ Arcade.G3D.define('fall', function (X) {
   var trolley = K.mesh(K.merge([[K.rbox(58, 16, 40, 3, 1), '#d9482f', 0, 0, 0], [new T.CylinderGeometry(7, 7, 6, 14).rotateX(Math.PI / 2), '#33404f', -18, 7, 21], [new T.CylinderGeometry(7, 7, 6, 14).rotateX(Math.PI / 2), '#33404f', 18, 7, 21]]), steel, 200, GY - 22, 14, { cast: true });
   var rope = K.pool(new T.CylinderGeometry(1.5, 1.5, 1, 6), K.mat({ color: 0x2c333c, r: 0.6, m: 0.3 }), 4), hook = K.pool(K.rbox(30, 6, 12, 2.4, 1), K.mat({ color: 0xe9a72c, r: 0.4, m: 0.4 }), 1);
 
-  /* 오른쪽 안내판과 아래 단추 */
+  /* 오른쪽 안내판 */
   var SX = GX + BW + 14, SW = 540 - SX - 14, plate = K.mat({ vertexColors: true, r: 0.6, m: 0.1, env: 0.5 });
   function sign(y, h) { var L = [[K.rbox(SW, h, 12, 8, 2), '#f3ead8', 0, 0, 0], [K.rbox(SW - 12, h - 34, 6, 6, 2), '#33475c', 0, -11, 6]]; [[-1, 1], [1, 1]].forEach(function (q) { L.push([K.disc(3.2, 3, 1, 10), '#a88a52', q[0] * (SW / 2 - 9), q[1] * (h / 2 - 9), 5]); }); K.mesh(K.merge(L), plate, SX + SW / 2, y + h / 2, -8, { cast: true }); }
   sign(GY, 116); sign(GY + 130, 290); sign(GY + 434, 112);
-  var keys = K.pool(K.rbox(76, 118, 24, 13, 3), K.mat({ r: 0.5, env: 0.6 }), 6);
   // 부두 바닥: 나무 갑판
   K.mesh((function () { var g = new T.PlaneGeometry(700, 170), u = g.attributes.uv, i; for (i = 0; i < u.count; i++) u.setXY(i, u.getY(i) * 170 / 420, u.getX(i) * 700 / 420); return g; })(), K.mat({ s: K.surf.wood({ a: '#a98a68', b: '#7c6148', planks: 8, rings: 4, gap: '#32231a', seed: 5 }), r: 0.85, env: 0.3, bump: 2 }), 270, 888, -24);
   // 부두 난간 말뚝과 밧줄
   (function () { var L = []; [430, 500].forEach(function (x, i) { L.push([K.lathe([[0, 0], [13, 0], [11, 6], [10, 26], [16, 32], [15, 38], [0, 40]], 20).rotateX(-Math.PI / 2), '#4a5563', x, -812, -6]); }); K.mesh(K.merge(L), steel, 0, 0, 0, { cast: true }); })();
 
-  var fly = [], vis = { x: null, y: 0 }, ck = { y: 0 }, lv = 0, tc = new T.Color(), pr = {}, grey = '#6f7780';
+  var fly = [], vis = { x: null, y: 0 }, ck = { y: 0 }, lv = 0, tc = new T.Color(), grey = '#6f7780';
   function colOf(st, v) { return v % 10 === 9 ? grey : v >= 10 ? '#ffffff' : st.COL[v - 1]; }
   function box(x, y, z, v, st, q) { q = q || {}; crate.add(x, y, z, { s: q.s, sx: q.sx, sy: q.sy, sz: q.sz, rx: q.rx, ry: q.ry, rz: q.rz, c: q.c || colOf(st, v), t: v >= 10 ? 7 : v % 10 === 9 ? 8 : v - 1 }); }
   function mini(st, t, x, y, s, dim) { var cs = st.ROT[t][0], a = 9, b = -9, c = 9, d = -9; cs.forEach(function (p) { a = Math.min(a, p[0]); b = Math.max(b, p[0]); c = Math.min(c, p[1]); d = Math.max(d, p[1]); }); cs.forEach(function (p) { box(x + (p[0] - (a + b) / 2) * s, y + (p[1] - (c + d) / 2) * s, 8, t + 1, st, { s: s / CS, c: dim ? tc.set(st.COL[t]).lerp(K.color('#33475c'), 0.62) : null }); }); }
@@ -125,7 +124,6 @@ Arcade.G3D.define('fall', function (X) {
     // 안내판
     if (st.holdT >= 0) mini(st, st.holdT, SX + SW / 2, GY + 70, 23, !st.canHold);
     if (st.queue) for (i = 0; i < 3; i++) mini(st, st.queue[i], SX + SW / 2, GY + 130 + 80 + i * 78, i ? 21 : 27, false);
-    for (i = 0; i < 6; i++) { var on = st.btn[i]; pr[i] = (pr[i] || 0) + ((on ? 1 : 0) - (pr[i] || 0)) * Math.min(1, dt * 26); keys.add(GX + i * 86 + 39, 884, -4 - pr[i] * 12, { c: i === 4 ? '#e2573f' : i === 5 ? '#4c8fae' : '#f0e4cc' }); }
   }
   function event(e, st) {
     var i;

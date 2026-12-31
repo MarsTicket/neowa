@@ -116,7 +116,7 @@ neowa/
    - `rules`: 왼쪽 패널 규칙 3줄
    - `hud`: `[["SCORE"], ["가운데 라벨","처음 값"], ["오른쪽 라벨","처음 값"]]` → 게임 코드에서 `hA`, `hB`, `hC`, `hMult` id로 채움
    - `diff`(선택): `["쉬움","보통","어려움"]` 넣으면 시작 화면에 난이도 버튼 생성 (`data-diff` 0,1,2)
-   - `pad`(선택): `true`면 방향 패드 포함
+   - `pad`(예외용): 직접 터치 제스처로 대체할 수 없을 때만 `true`로 방향 패드 포함
    - 시작 버튼 글자는 모든 게임이 "시작하기"로 같습니다
 3. `docs/tools/games/jump.js` 작성 — 게임 코드. 비슷한 기존 게임을 참고하세요 (12장 표). 구조는 견본과 같습니다(`new A.Shell({...})`).
 4. 한 번에 다시 만들기:
@@ -203,18 +203,18 @@ ready (시작 화면) ──시작──▶ playing ──P/Esc/버튼──▶ 
 ### 3-5. 시작 화면에 버튼(난이도 등) 넣기
 시작 화면은 아무 데나 누르면 게임이 시작됩니다. 그 안에 다른 버튼을 넣으려면 감싸는 요소에 **`data-nostart`** 를 붙이세요. 그래야 눌러도 게임이 시작되지 않습니다. 난이도 칩은 `<div class="ov-diff" data-nostart>` 안에 `<button data-diff="0">` 식으로 넣고, 고른 값은 `A.set('neowa_<id>_diff', 값)`으로 저장합니다 (`sudoku.js` 참고).
 
-### 3-6. 방향 패드가 필요한 게임
+### 3-6. 직접 터치 조작 (휴대폰·테슬라)
 
-스네이크처럼 상하좌우 버튼이 필요하면 `snake/index.html`의 `<div class="g-pad">...</div>` 블록을 그대로 복사해 견본의 맨 아래 빈 `<div></div>` 자리에 넣으세요.
-- 세로 화면: 게임판 아래에 버튼 4개. 휴대폰(폭 600px 이하)에서는 높이 46px 한 줄로 낮게 나옵니다. 밀어서 하는 조작이 기본이고 버튼은 보조입니다
-- 가로 터치 화면(테슬라 등): 엔진이 자동으로 오른쪽 패널 안에 큰 십자 모양으로 옮깁니다(4-7 참고).
-- 버튼 눌림 처리는 `snake/index.html`의 `.pad [data-dir]` 부분 코드를 참고하세요.
+화면을 직접 탭하거나 밀거나 끌어 조작합니다. 스네이크의 화면 스와이프, 떨어지는 블록의 판 스와이프·탭을 참고하세요. 같은 동작을 하는 방향·회전·낙하 가상 키를 또 그려서 게임판을 줄이거나 가리지 않습니다.
+- 숫자 입력, 보관, 힌트, 무르기, 특수 능력처럼 터치만으로 플레이할 때 필요한 독립적인 기능은 유지합니다. 예: 떨어지는 블록의 기존 보관 칸 자체를 누릅니다.
+- PC 키보드 조작은 그대로 제공하고 마우스로도 직접 판을 조작할 수 있게 합니다.
+- `pad` 생성 옵션과 공통 패드 배치는 제스처로 대신할 수 없는 예외용입니다. 기본으로 넣지 않습니다.
 
 ---
 
 ## 4. 공통 엔진 `arcade.js` 사용법
 
-페이지에서 `<script src="../assets/arcade/arcade.js?v=4"></script>`로 불러오면 `window.Arcade`(보통 `var A = Arcade;`)가 생깁니다.
+페이지에서 `<script src="../assets/arcade/arcade.js?v=11"></script>`로 불러오면 `window.Arcade`(보통 `var A = Arcade;`)가 생깁니다.
 
 ### 4-1. Shell: 게임의 틀
 
@@ -566,7 +566,7 @@ var fx = new A.FX();
 1. 게임 페이지에 **애드센스 광고 스크립트를 넣지 말 것.** 자동 광고가 게임판 위에 떠서 조작을 방해합니다. 광고는 메인·문서 페이지에만 있습니다. (구글 애널리틱스 `gtag`는 게임 페이지에도 넣음)
 2. 저장 키 이름(4-6) 바꾸지 말 것. 사용자 기록이 사라집니다.
 3. `story/`와 스토리 전용 파일(`assets/engine.js`, `scenario.js`, `style.css`, `i18n/`, `images/`)은 이 작업과 무관합니다. 건드리지 말 것.
-4. 공통 엔진(`arcade.js`, `arcade.css`)을 고칠 때는 **기존 게임 10개가 다 정상인지** 점검 스크립트로 확인할 것. 고친 뒤에는 버전 번호를 올려야 방문자 브라우저가 옛 파일을 계속 쓰지 않습니다. 지금은 `arcade.css?v=10`, `arcade.js?v=9`. 올릴 때: 손으로 쓴 게임과 `_template`은 직접 고치고, 생성기 게임은 `make_game_page.py` 안의 번호를 고친 뒤 전체 재생성.
+4. 공통 엔진(`arcade.js`, `arcade.css`)을 고칠 때는 **현재 카탈로그에 있는 아케이드 게임 전체**의 영향을 확인할 것. 기본 점검은 대표 9종과 별도 스토리만 열므로 10장의 전체 목록 실행법과 구분합니다. 고친 뒤에는 버전 번호를 올려야 방문자 브라우저가 옛 파일을 계속 쓰지 않습니다. 지금은 `arcade.css?v=16`, `arcade.js?v=11`. 올릴 때: 손으로 쓴 게임과 `_template`은 직접 고치고, 생성기 게임은 `make_game_page.py` 안의 번호를 고친 뒤 전체 재생성.
 7. 생성된 `runner/index.html` 같은 파일을 직접 고치지 말 것. 다음 재생성 때 사라집니다. `docs/tools/games/<id>.js`를 고치세요.
 5. 외부 라이브러리나 빌드 도구를 새로 들이지 말 것. 지금 구조(HTML 한 파일 + 공통 엔진)를 유지합니다. (예외: 저장소에 이미 있는 `assets/three.module.js`(r187)는 3D 게임에서만 4-8 방식으로 씀)
 6. `main` 브랜치에 직접 올리거나 PR을 직접 병합하지 말 것. 병합은 사이트 주인이 결정합니다. (예외: 사이트 주인이 "바로 올려줘"처럼 바로 반영을 요청한 경우에는 점검 통과 후 PR을 만들어 곧바로 병합)
@@ -587,11 +587,17 @@ var fx = new A.FX();
 ### 자동 점검
 저장소 맨 위 폴더에서:
 ```bash
-python3 -m http.server 8765          # 터미널 1: 내 컴퓨터에 임시 서버 켜기
-node docs/tools/smoke.js jump         # 터미널 2: 새 게임 점검 (이름 생략하면 기존 3개)
-node docs/tools/smoke.js shooting snake breakout jump   # 전체
+python3 -m http.server 8765 --bind 127.0.0.1    # 터미널 1: 내 컴퓨터에만 임시 서버 열기
+node docs/tools/smoke.js                         # 터미널 2: 기본(대표 게임 9종 + 스토리 + 홈)
+node docs/tools/smoke.js tower sudoku            # 지정한 두 게임과 홈
+node docs/tools/smoke.js $(node -p "require('./docs/tools/catalog.json').map(g => g.id).join(' ')")   # 현재 43종과 홈 (Bash)
+node docs/tools/start-input.js                   # 공통 시작 입력 20가지 집중 점검 (로컬 전용)
+node docs/tools/overlay-input.js                 # 이전 화면이 빠른 터치/키보드를 가로채지 않는지 6가지 점검
+node docs/tools/touch-controls.js                # 스네이크·떨어지는 블록 직접 조작과 보관 점검
+QA_3D=1 node docs/tools/touch-controls.js         # 소프트웨어 WebGL에서도 직접 조작 점검 (Bash)
 ```
 - 메인과 각 게임을 **휴대폰(390x844) / PC(1440x900) / 테슬라(1180x720, 터치)** 로 열어 시작·조작해 보고, 오류가 있으면 `✗`로 알려 줍니다.
+- 기본 스모크는 세 화면 모두 스페이스로 시작합니다. 화면 크기만으로 실제 터치나 3D 출력을 확인했다고 보지 마세요. 집중 점검은 임시 기록으로 버튼·아이콘·배경을 실제 클릭/탭하고, 각 시작의 초기화·판수·시작 이벤트가 한 번뿐인지 확인합니다. 실제 기기 성능과 게임 완주는 별도입니다.
 - 스크린샷은 `docs/tools/shots/`에 저장됩니다(git에 올리지 않음). **사진을 직접 열어 화면이 깨지지 않았는지 꼭 눈으로 확인하세요.**
 - Playwright가 없으면: `npm i -D playwright && npx playwright install chromium` (저장소에 node_modules를 올리지 말 것)
 

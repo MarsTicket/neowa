@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/arcade/arcade.css?v=15">
+<link rel="stylesheet" href="../assets/arcade/arcade.css?v=16">
 <style>:root{--accent:#ffb84a;--accent-ink:#2a1600;--ar:255,184,74}</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-T386KYRRLK"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-T386KYRRLK');</script>
@@ -40,7 +40,8 @@
           <div class="k-only"><kbd>↑</kbd><kbd>X</kbd> 회전 · <kbd>Z</kbd> 반대 회전</div>
           <div class="k-only"><kbd>Space</kbd> 바로 놓기 · <kbd>C</kbd> 보관</div>
           <div class="t-only"><kbd>밀기</kbd> 이동 · <kbd>탭</kbd> 회전 (판 왼쪽 탭은 반대로)</div>
-          <div class="t-only"><kbd>아래로 튕기기</kbd> 바로 놓기 · 아래 버튼도 OK</div>
+          <div class="t-only"><kbd>아래로 밀기</kbd> 천천히 내리기 · 빠르게 밀어 놓기</div>
+          <div class="t-only"><kbd>보관</kbd> 오른쪽 보관 칸 탭 (또는 둘째 손가락)</div>
           <div class="k-only"><kbd>P</kbd> 일시정지 <kbd>M</kbd> 소리 <kbd>F</kbd> 전체</div>
         </div>
       </div>
@@ -80,7 +81,8 @@
           <div class="k-only"><kbd>↑</kbd><kbd>X</kbd> 회전 · <kbd>Z</kbd> 반대 회전</div>
           <div class="k-only"><kbd>Space</kbd> 바로 놓기 · <kbd>C</kbd> 보관</div>
           <div class="t-only"><kbd>밀기</kbd> 이동 · <kbd>탭</kbd> 회전 (판 왼쪽 탭은 반대로)</div>
-          <div class="t-only"><kbd>아래로 튕기기</kbd> 바로 놓기 · 아래 버튼도 OK</div>
+          <div class="t-only"><kbd>아래로 밀기</kbd> 천천히 내리기 · 빠르게 밀어 놓기</div>
+          <div class="t-only"><kbd>보관</kbd> 오른쪽 보관 칸 탭 (또는 둘째 손가락)</div>
               <div class="k-only"><kbd>P</kbd> 일시정지 <kbd>M</kbd> 소리 <kbd>F</kbd> 전체</div>
             </div>
             <h4>RULES</h4>
@@ -135,7 +137,7 @@
   <div></div>
 </div>
 
-<script src="../assets/arcade/arcade.js?v=9"></script>
+<script src="../assets/arcade/arcade.js?v=11"></script>
 <script>
 (function () {
   'use strict';
@@ -144,8 +146,9 @@
   var COLS = 10, ROWS = 22, HID = 2;            // 위 2줄은 숨은 줄(블록이 나오는 자리)
   var CS = 36, GX = 16, GY = 90;                 // 칸 크기, 판 위치 (보이는 20줄 = 720px)
   var SX = GX + COLS * CS + 14, SW = W - SX - 14; // 오른쪽 정보 칸
-  var BY = 824, BH = 120, BW = 78, BG = 8;       // 아래 버튼 6개
   var fx = new A.FX();
+  // 보관 칸에만 접근 가능한 실제 버튼을 겹칩니다. 표시는 판 크기에 따라 함께 움직입니다.
+  (function () { var s = document.createElement('style'); s.textContent = ".fall-hold{position:absolute;z-index:3;display:none;border:0;padding:0;min-height:44px;min-width:44px;border-radius:8px;background:none;color:#33475c;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45);font-size:11px}.fall-hold b,.fall-hold small{position:absolute;left:0;right:0;display:grid;place-items:center;font-size:inherit;line-height:1;font-weight:800}.fall-hold b{top:2%;height:21%;color:#33475c}.fall-hold small{bottom:2%;height:20%;color:#fff;text-shadow:0 1px 2px #223344}.fall-hold[aria-disabled=true] small{color:#d8dce1}.fall-hold:active[aria-disabled=false]{box-shadow:inset 0 0 0 3px #ffd45e}.fall-hold:focus-visible{outline:3px solid #ffd45e;outline-offset:1px}body[data-state=playing] .fall-hold{display:block}@supports(font-size:1cqw){.fall-hold{font-size:clamp(9px,2.65cqw,15px)}}"; document.head.appendChild(s); })();
   // 시작 레벨 선택 (시작 화면 버튼, neowa_fall_diff = 0/1/2 → 레벨 1/5/10)
   var START = [1, 5, 10], diff = +A.get('neowa_fall_diff', '0') || 0, startLv = 1;
   // 첫 판 안내: 블록 3개를 놓을 때까지 조작법 말풍선 (본 뒤 neowa_fall_tut = 1)
@@ -178,13 +181,13 @@
   var ev = [], chests = 0, chestSum = 0, sinceChest = 0, dropT = 0, dropY = 0, dropN = 0;
   // 3D 그림 (assets/arcade/3d/fall.js). 켜지지 않으면 아래 2D 그림으로 그대로 할 수 있음
   var G3 = { draw: function () { return false; } };
-  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=6'; s.onload = function () { A.popText(fx); A.table3D('fall', view, function (h) { G3 = h; }, 1); }; document.head.appendChild(s); })();
+  (function () { var s = document.createElement('script'); s.src = '../assets/arcade/3d/tablekit.js?v=6'; s.onload = function () { A.popText(fx); A.table3D('fall', view, function (h) { G3 = h; }, 2); }; document.head.appendChild(s); })();
   function on3() { return !!G3.on; }
   function colorOf(v) { return v % 10 === 9 ? '#6f7780' : COL[v % 10 - 1]; }
   var grid, cur, bag, queue, holdT, canHold, score, lines, level, combo, maxCombo, b2b, quads;
   var fallT, lockT, lockResets, clearRows, clearT, dyingT, dieRow, pops, lastHud;
-  var heldDir = 0, dasT = 0, arrT = 0, keySoft = false, btnSoft = false, keyL = false, keyR = false;
-  var ptrs = {}, btnDown = {};
+  var heldDir = 0, dasT = 0, arrT = 0, keySoft = false, keyL = false, keyR = false;
+  var ptrs = {};
 
   function emptyRow() { var r = []; for (var x = 0; x < COLS; x++) r.push(0); return r; }
   function newGrid() { var g = []; for (var y = 0; y < ROWS; y++) g.push(emptyRow()); return g; }
@@ -355,7 +358,7 @@
     startLv = START[diff] || 1; tutT = 0; ev = [{ k: 'reset' }]; chests = 0; chestSum = 0; sinceChest = 0; dropT = 0;
     holdT = -1; canHold = true; score = 0; lines = 0; level = startLv; combo = 0; maxCombo = 0; b2b = false; quads = 0;
     clearRows = []; clearT = 0; dyingT = 0; pops = []; lastHud = '';
-    heldDir = 0; dasT = 0; arrT = 0; keySoft = false; btnSoft = false; keyL = keyR = false; ptrs = {}; btnDown = {};
+    heldDir = 0; dasT = 0; arrT = 0; keySoft = false; keyL = keyR = false; ptrs = {};
     fx.clear(); spawnNext(); hud();
   }
 
@@ -381,7 +384,7 @@
       dasT += dt;
       if (dasT > 0.17) { arrT += dt; while (arrT > 0.045) { arrT -= 0.045; if (!move(heldDir)) { arrT = 0; break; } } }
     }
-    var soft = keySoft || btnSoft, g = soft ? Math.min(gravity(), 0.035) : gravity();
+    var soft = keySoft, g = soft ? Math.min(gravity(), 0.035) : gravity();
     // 더 아래로 내려가면 고정 대기 횟수를 다시 채워 줌 (같은 높이에서 회전으로 위로 튕기며 끝없이 버티기 방지)
     if (cur.y > cur.low) { cur.low = cur.y; lockResets = 0; }
     if (grounded()) {
@@ -426,31 +429,15 @@
     c.fillStyle = '#f3ead8'; A.rr(c, x, y, w, h, 10); c.fill();
     c.fillStyle = '#33475c'; A.rr(c, x + 6, y + 28, w - 12, h - 34, 7); c.fill();
   }
-  var BTN = [
-    { k: 'L', lb: '왼쪽' }, { k: 'R', lb: '오른쪽' }, { k: 'ROT', lb: '회전' },
-    { k: 'D', lb: '내리기' }, { k: 'DROP', lb: '바로 놓기' }, { k: 'HOLD', lb: '보관' }
-  ];
-  function btnX(i) { return GX + i * (BW + BG); }
-  function drawIcon(c, k, x, y, col) {
-    c.strokeStyle = col || '#fff'; c.lineWidth = 4.5; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath();
-    if (k === 'L') { c.moveTo(x + 7, y - 13); c.lineTo(x - 7, y); c.lineTo(x + 7, y + 13); }
-    else if (k === 'R') { c.moveTo(x - 7, y - 13); c.lineTo(x + 7, y); c.lineTo(x - 7, y + 13); }
-    else if (k === 'D') { c.moveTo(x - 13, y - 6); c.lineTo(x, y + 7); c.lineTo(x + 13, y - 6); }
-    else if (k === 'DROP') { c.moveTo(x - 12, y - 14); c.lineTo(x, y - 3); c.lineTo(x + 12, y - 14); c.moveTo(x - 12, y - 3); c.lineTo(x, y + 8); c.lineTo(x + 12, y - 3); c.moveTo(x - 13, y + 15); c.lineTo(x + 13, y + 15); }
-    else if (k === 'ROT') { c.arc(x, y, 13, -Math.PI * 0.85, Math.PI * 0.6); c.stroke(); c.beginPath(); c.moveTo(x - 4, y + 18); c.lineTo(x - 7, y + 10); c.lineTo(x + 2, y + 8); }
-    else if (k === 'HOLD') { A.rr(c, x - 13, y - 13, 26, 26, 5); c.moveTo(x - 5, y - 5); c.lineTo(x + 5, y - 5); c.moveTo(x - 5, y + 2); c.lineTo(x + 5, y + 2); }
-    c.stroke();
-  }
-
-  function btnOn() { return BTN.map(function (b) { return !!btnDown[b.k]; }); }
   // 3D 장면에 넘기는 상태
   var V = { COL: COL, ROT: ROT, N: SIZE };
   function view() {
     V.grid = grid; V.cur = cur; V.gy = cur ? ghostY() : 0; V.pops = pops || []; V.clearRows = clearRows || []; V.clearT = clearT || 0; V.lockT = lockT || 0; V.ev = ev; V.level = level || 1;
-    V.holdT = holdT == null ? -1 : holdT; V.canHold = canHold; V.queue = queue; V.btn = btnOn(); V.fallT = dropT; V.fallY = dropY; V.fallN = dropN;
+    V.holdT = holdT == null ? -1 : holdT; V.canHold = canHold; V.queue = queue; V.fallT = dropT; V.fallY = dropY; V.fallN = dropN;
     return V;
   }
   function render(c) {
+    paintHold();
     if (G3.draw(c, fx)) { ui(c); if (fx.pop) fx.pop(c, S); return; }
     var o = fx.offset();
     c.save(); c.translate(o[0], o[1]);
@@ -499,7 +486,6 @@
     box(c, SX, GY, SW, 116); box(c, SX, GY + 130, SW, 290); box(c, SX, GY + 434, SW, 112);
     if (holdT >= 0) drawMini(c, holdT, SX + SW / 2, GY + 70, 22, canHold ? 1 : 0.35);
     if (queue) for (var qi = 0; qi < 3; qi++) drawMini(c, queue[qi], SX + SW / 2, GY + 210 + qi * 78, qi === 0 ? 26 : 20, 1);
-    for (var b = 0; b < BTN.length; b++) { c.fillStyle = b === 4 ? '#e2573f' : b === 5 ? '#4c8fae' : '#f0e4cc'; c.globalAlpha = btnDown[BTN[b].k] ? 0.7 : 1; A.rr(c, btnX(b), BY, BW, BH, 14); c.fill(); c.globalAlpha = 1; }
     fx.draw(c);
     c.restore(); fx.drawFlash(c, W, H); ui(c); if (fx.pop) fx.pop(c, S);
   }
@@ -509,7 +495,7 @@
     if (S.state === 'ready') return;
     var t = S.time, p, b; if (A.topShade) A.topShade(c, W, '10,24,40', 96);
     c.save(); c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-    [[GY, '보관'], [GY + 130, '다음'], [GY + 434, '다음 레벨']].forEach(function (q) { p = at(SX + SW / 2, q[0] + 20, 0); c.fillStyle = '#33475c'; c.font = '800 15px "Pretendard Variable",system-ui'; c.fillText(q[1], p.x, p.y); });
+    [[GY + 130, '다음'], [GY + 434, '다음 레벨']].forEach(function (q) { p = at(SX + SW / 2, q[0] + 20, 0); c.fillStyle = '#33475c'; c.font = '800 15px "Pretendard Variable",system-ui'; c.fillText(q[1], p.x, p.y); });
     var sy = GY + 434, into = (lines || 0) % 10; p = at(SX + SW / 2, sy + 72, 4);
     c.fillStyle = '#fff'; c.font = '700 30px "Chakra Petch",system-ui'; c.fillText((10 - into) + '줄', p.x, p.y);
     c.fillStyle = 'rgba(255,255,255,.18)'; A.rr(c, p.x - SW / 2 + 16, p.y + 14, SW - 32, 8, 4); c.fill();
@@ -520,11 +506,6 @@
     for (b = 0; b < 3; b++) { c.globalAlpha = b < chests ? 1 : 0.28; c.drawImage(cellSpr(11, 24), SX + SW / 2 - 44 + b * 32, my + 12, 24, 24); } c.globalAlpha = 1;
     if (combo > 1 && S.state === 'playing') { c.fillStyle = '#ffd45e'; c.strokeStyle = 'rgba(16,32,48,.7)'; c.lineWidth = 5; c.lineJoin = 'round'; c.font = '700 22px "Chakra Petch","Pretendard Variable",system-ui'; c.strokeText('콤보 ×' + combo, SX + SW / 2, my + 78); c.fillText('콤보 ×' + combo, SX + SW / 2, my + 78); }
     if (b2b && S.state === 'playing') { c.fillStyle = '#fff'; c.strokeStyle = 'rgba(16,32,48,.7)'; c.lineWidth = 4; c.font = '700 14px "Pretendard Variable",system-ui'; c.strokeText('다음 4줄 ×1.5', SX + SW / 2, my + 100); c.fillText('다음 4줄 ×1.5', SX + SW / 2, my + 100); }
-    for (b = 0; b < BTN.length; b++) {
-      var on = btnDown[BTN[b].k]; p = at(btnX(b) + BW / 2, BY + BH / 2, on ? -4 : 8); var dark = b < 4;
-      drawIcon(c, BTN[b].k, p.x, p.y - 12, dark ? '#33475c' : '#fff');
-      c.fillStyle = dark ? '#33475c' : '#fff'; c.font = '700 14px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.fillText(BTN[b].lb, p.x, p.y + 40);
-    }
     c.restore();
     if (tut && cur && S.state === 'playing') drawTut(c);
   }
@@ -533,8 +514,8 @@
     tutT += 1 / 60;
     var touch = document.body.classList.contains('touch');
     var l1 = touch ? '좌우로 밀어서 이동 · 탭하면 회전' : '←→ 이동 · ↑ 회전 · ↓ 빨리 내리기';
-    var l2 = touch ? '아래로 휙 튕기면 바로 놓기 (아래 버튼도 OK)' : 'Space 바로 놓기 · C 보관';
-    var bw = COLS * CS - 16, bx = GX + 8, by = GY + 300, a = Math.min(1, tutT * 3);
+    var l2 = touch ? '아래로 빠르게 밀면 놓기 · 보관 칸 탭' : 'Space 바로 놓기 · C 보관';
+    var bw = W - 32, bx = 16, by = 840, a = Math.min(1, tutT * 3);
     c.globalAlpha = a * 0.9; c.fillStyle = '#16293a'; A.rr(c, bx, by, bw, 88, 16); c.fill(); c.strokeStyle = '#ffd45e'; c.lineWidth = 2; c.stroke(); c.globalAlpha = a;
     c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillStyle = '#ffd45e'; c.font = '800 18px "Pretendard Variable",system-ui'; c.fillText(l1, bx + bw / 2, by + 30);
@@ -553,43 +534,44 @@
   // ---------- 입력 ----------
   function pressDir(d) { heldDir = d; dasT = 0; arrT = 0; move(d); }
   function releaseDir(d) { if (heldDir === d) heldDir = 0; }
-  function btnAt(p) {
-    if (p.y < BY - 6 || p.y > BY + BH + 10) return null;
-    for (var i = 0; i < BTN.length; i++) { var x = btnX(i); if (p.x >= x - BG / 2 && p.x <= x + BW + BG / 2) return BTN[i].k; }
-    return null;
-  }
-  function btnPress(k) {
-    btnDown[k] = true;
-    if (k === 'L') pressDir(-1); else if (k === 'R') pressDir(1);
-    else if (k === 'ROT') rotate(1);
-    else if (k === 'D') { btnSoft = true; if (cur && clearT <= 0 && dyingT <= 0) softStep(); }
-    else if (k === 'DROP') hardDrop();
-    else if (k === 'HOLD') doHold();
-    A.vibrate(8);
-  }
-  function btnRelease(k) {
-    btnDown[k] = false;
-    if (k === 'L') releaseDir(-1); else if (k === 'R') releaseDir(1); else if (k === 'D') btnSoft = false;
-  }
-  function boardCount() { var n = 0; for (var id in ptrs) if (ptrs[id].kind === 'board') n++; return n; }
-
   var stage = document.getElementById('stage');
-  stage.addEventListener('pointerdown', function (e) {
+  // 판 자체를 밀고 누릅니다. 보관 칸만 한 손으로 누를 수 있는 실제 버튼을 둡니다.
+  var holdBtn = document.createElement('button'); holdBtn.type = 'button'; holdBtn.className = 'fall-hold';
+  holdBtn.style.left = SX / W * 100 + '%'; holdBtn.style.top = GY / H * 100 + '%';
+  holdBtn.style.width = SW / W * 100 + '%'; holdBtn.style.height = 116 / H * 100 + '%';
+  holdBtn.innerHTML = '<b>보관</b><small></small>'; stage.appendChild(holdBtn);
+  var holdNote = holdBtn.querySelector('small'), holdState = null;
+  function paintHold() {
+    var ok = !!(cur && canHold && clearT <= 0 && dyingT <= 0);
+    if (holdState === ok) return;
+    holdState = ok; holdBtn.setAttribute('aria-disabled', ok ? 'false' : 'true');
+    holdBtn.setAttribute('aria-label', ok ? '블록 보관 또는 교체' : '다음 블록부터 보관 가능');
+    holdNote.textContent = ok ? '눌러 보관' : '다음부터';
+  }
+  holdBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+  holdBtn.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') e.stopPropagation(); });
+  holdBtn.addEventListener('click', function (e) {
     if (S.state !== 'playing') return;
-    var p = S.toLocal(e), k = btnAt(p);
+    for (var id in ptrs) ptrs[id].held = true;
+    doHold(); paintHold(); if (e.detail > 0) holdBtn.blur();
+  });
+  function boardCount() { var n = 0; for (var id in ptrs) n++; return n; }
+  stage.addEventListener('pointerdown', function (e) {
+    if (S.state !== 'playing' || e.target.closest('.fall-hold') || (e.button != null && e.button !== 0)) return;
+    var p = S.toLocal(e);
+    // 안내판과 아래 부두 장식은 움직임/회전 입력으로 쓰지 않습니다.
+    if (p.x < GX - 10 || p.x > GX + COLS * CS + 10 || p.y < GY - 10 || p.y > GY + (ROWS - HID) * CS + 10) return;
     try { stage.setPointerCapture(e.pointerId); } catch (er) {}
-    if (k) { ptrs[e.pointerId] = { kind: 'btn', k: k }; btnPress(k); return; }
-    if (p.y > BY - 6) return;
-    // 두 번째 손가락이 판을 누르면 보관
+    // 두 번째 손가락이 판을 누르면 기존처럼 보관합니다. 보관 직후 손 떼기는 회전/낙하로 처리하지 않습니다.
     if (boardCount() >= 1) {
-      for (var id in ptrs) if (ptrs[id].kind === 'board') ptrs[id].used = true;
-      ptrs[e.pointerId] = { kind: 'board', used: true, ax: p.x, ay: p.y, sx: p.x, sy: p.y, t: S.time };
-      doHold(); return;
+      for (var id in ptrs) { ptrs[id].used = true; ptrs[id].held = true; }
+      ptrs[e.pointerId] = { held: true, used: true, ax: p.x, ay: p.y, sx: p.x, sy: p.y, t: e.timeStamp };
+      doHold(); paintHold(); return;
     }
-    ptrs[e.pointerId] = { kind: 'board', ax: p.x, ay: p.y, sx: p.x, sy: p.y, t: S.time, used: false };
+    ptrs[e.pointerId] = { ax: p.x, ay: p.y, sx: p.x, sy: p.y, t: e.timeStamp, used: false };
   });
   stage.addEventListener('pointermove', function (e) {
-    var q = ptrs[e.pointerId]; if (!q || q.kind !== 'board' || S.state !== 'playing') return;
+    var q = ptrs[e.pointerId]; if (!q || q.held || S.state !== 'playing') return;
     var p = S.toLocal(e), step = CS * 0.85;
     if (Math.abs(p.x - q.sx) > 12 || Math.abs(p.y - q.sy) > 12) q.used = true;
     while (p.x - q.ax >= step) { q.ax += step; move(1); }
@@ -601,12 +583,11 @@
   function endPtr(e) {
     var q = ptrs[e.pointerId]; if (!q) return;
     delete ptrs[e.pointerId];
-    if (q.kind === 'btn') { btnRelease(q.k); return; }
-    if (S.state !== 'playing' || e.type === 'pointercancel') return;
-    var p = S.toLocal(e), dt = S.time - q.t, dx = p.x - q.sx, dy = p.y - q.sy;
-    if (!q.used && dt < 0.35) { rotate(p.x < GX + COLS * CS * 0.33 ? -1 : 1); return; }
-    // 아래로 빠르게 튕기면 바로 놓기
-    if (dy > 70 && dy > Math.abs(dx) * 1.6 && dy / Math.max(dt, 0.01) > 900) hardDrop();
+    if (q.held || S.state !== 'playing' || e.type === 'pointercancel') return;
+    var p = S.toLocal(e), dt = (e.timeStamp - q.t) / 1000, dx = p.x - q.sx, dy = p.y - q.sy;
+    // 브라우저가 받은 입력 시각으로 판단해 렌더링 지연과 실제 손가락 속도를 구분합니다.
+    if (dy > 70 && dy > Math.abs(dx) * 1.6 && dy / Math.max(dt, 0.01) > 900) { hardDrop(); return; }
+    if (!q.used && Math.abs(dx) <= 12 && Math.abs(dy) <= 12 && dt < 0.35) rotate(p.x < GX + COLS * CS * 0.33 ? -1 : 1);
   }
   stage.addEventListener('pointerup', endPtr);
   stage.addEventListener('pointercancel', endPtr);
@@ -643,8 +624,12 @@
       else if (k === 'ArrowDown' || k === 's') keySoft = false;
     }
   });
-  // 일시정지·탭 이동 때 눌린 상태 풀기 (다시 시작했을 때 혼자 움직이지 않게)
-  window.addEventListener('blur', function () { heldDir = 0; keyL = keyR = false; keySoft = false; btnSoft = false; btnDown = {}; ptrs = {}; });
+  // 일시정지·탭 이동·포인터 캡처 해제 때 이전 입력을 버립니다.
+  function clearInput() { heldDir = 0; keyL = keyR = false; keySoft = false; ptrs = {}; }
+  stage.addEventListener('lostpointercapture', function (e) { delete ptrs[e.pointerId]; });
+  var pause = S.pause;
+  S.pause = function () { clearInput(); pause(); };
+  window.addEventListener('blur', clearInput);
   // 시작 레벨 버튼
   var dbtns = document.querySelectorAll('[data-diff]');
   function paintDiff() { dbtns.forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-diff') === diff); }); }

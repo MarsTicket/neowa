@@ -1,6 +1,6 @@
 {
- "meta": "설치 없이 바로 하는 3D 생존 게임. 등불을 들고 새벽까지 8분을 버티세요. 움직이면 화살은 저절로 나갑니다. 무기를 키워 진화시키고, 모닥불을 찾아 불을 붙이세요.",
- "og": "밤 숲에서 새벽까지 버티기. 무기를 진화시키고 세 거인을 쓰러뜨리세요.",
+ "meta": "잿빛 숲에서 무기를 진화시키고 세 우두머리를 상대하는 8분 생존전. 가까운 길과 깊은 신호 중 고르며 밤의 순찰 기록을 복원하세요.",
+ "og": "잿빛 숲의 야간 순찰. 등불을 들고 새벽까지 버티세요.",
  "chips": [
   [
    "drag",
@@ -8,7 +8,7 @@
   ],
   [
    "star",
-   "무기 진화 5가지"
+   "순찰 기록 3장"
   ]
  ],
  "keys": [
@@ -30,11 +30,12 @@
   ]
  ],
  "rules": [
-  "8분 뒤 나오는 <kbd>숲의 주인</kbd>을 이기면 새벽",
+  "세 번째 우두머리 <kbd>백골 사슴왕</kbd>을 쓰러뜨리면 새벽",
   "<kbd>별씨</kbd>를 모으면 레벨이 오르고 강화를 고름",
   "무기 5단계 + 짝이 되는 능력 = <kbd>진화</kbd>",
   "<kbd>모닥불</kbd>에 불을 붙이면 체력과 보물 상자",
-  "나무와 바위는 날아오는 씨앗을 막아 줌"
+  "나무와 바위는 날아오는 씨앗을 막아 줌",
+  "<kbd>순찰</kbd> 표식 3곳을 연결하세요. 깊은 신호 1곳은 단편, 3곳은 원본. 순찰을 건너뛰어도 점수 손실은 없습니다."
  ],
  "hud": [
   [
@@ -49,9 +50,9 @@
    "8:00"
   ]
  ],
- "desc": "등불을 들고 새벽까지 8분을 버티세요. 움직이면 화살은 저절로 나갑니다. 무기를 키워 진화시키고, 모닥불을 찾아 불을 붙이세요.",
- "accent": "#ffc46a",
- "ink": "#2a1802",
- "rgb": "255,196,106",
- "css": "--bg:#14182a;--panel:rgba(32,38,64,.72);--sub:#d8d4e6;--mute:#9a9ab8}body.g{background:var(--bg)}body.g::before{background:none}.g-stage{box-shadow:none}.ov-title{text-shadow:0 4px 0 rgba(20,20,48,.6)!important}.ov-score,.h-v{text-shadow:0 2px 0 rgba(10,12,30,.6)!important}body[data-state=\"ready\"] #ovStart{background:radial-gradient(70% 46% at 50% 50%,rgba(16,20,42,.84),rgba(16,20,42,.55) 62%,rgba(16,20,42,.1) 100%)}.g-ov{background:radial-gradient(80% 60% at 50% 50%,rgba(16,20,42,.72),rgba(10,12,28,.92))}body.slim .g-top{background:linear-gradient(180deg,rgba(14,18,36,.8),rgba(14,18,36,0))}.g-banner b{text-shadow:0 3px 0 rgba(16,18,40,.75),0 0 18px rgba(16,18,40,.6)}.g-banner span{color:#fff4d8;font-family:var(--f-body);font-weight:800;letter-spacing:0;font-size:15px;text-shadow:0 1px 4px rgba(10,12,30,.95),0 0 10px rgba(10,12,30,.8)}@keyframes gfxGlow{50%{text-shadow:0 4px 0 rgba(20,20,48,.6)}"
+ "desc": "잿빛 숲을 가로질러 새벽까지 살아남으세요. 순찰 표식을 따라가면 사라진 초소의 기록을 찾을 수 있습니다.",
+ "accent": "#e6bd80",
+ "ink": "#1a1915",
+ "rgb": "230,189,128",
+ "css": "--bg:#131a1c;--panel:rgba(31,43,44,.72);--sub:#cfd9d5;--mute:#adbdb7}body.g{background:var(--bg)}body.g::before{background:none}.g-stage{box-shadow:none}.ov-title{text-shadow:0 4px 0 rgba(20,20,48,.6)!important}.ov-score,.h-v{text-shadow:0 2px 0 rgba(10,12,30,.6)!important}body[data-state=\"ready\"] #ovStart{background:radial-gradient(70% 46% at 50% 50%,rgba(12,22,26,.84),rgba(12,22,26,.55) 62%,rgba(12,22,26,.1) 100%)}.g-ov{background:radial-gradient(80% 60% at 50% 50%,rgba(12,22,26,.72),rgba(10,17,20,.92))}body.slim .g-top{background:linear-gradient(180deg,rgba(14,22,23,.8),rgba(14,22,23,0))}.g-banner b{text-shadow:0 3px 0 rgba(16,18,40,.75),0 0 18px rgba(16,18,40,.6)}.g-banner span{color:#fff4d8;font-family:var(--f-body);font-weight:800;letter-spacing:0;font-size:15px;text-shadow:0 1px 4px rgba(10,12,30,.95),0 0 10px rgba(10,12,30,.8)}#ovStart .ov-title{font-family:system-ui,sans-serif;letter-spacing:-.07em;font-weight:950;color:#e5e7dc}#ovStart .ov-kick{color:#b7ccc4;letter-spacing:.18em}#ovStart .ov-kick::after{content:\" / ASH WATCH\";color:#e6bd80}#ovStart .ov-desc{max-width:34em}#ovStart .g-btn,#ovOver .g-btn{border-radius:5px}#ovStart .ov-chips span{border-radius:4px}@keyframes gfxGlow{50%{text-shadow:0 4px 0 rgba(20,20,48,.6)}"
 }

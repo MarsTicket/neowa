@@ -56,29 +56,85 @@
   }
   // 종료 화면용: 개인 최고 기록과 비교
   function vsBest(sc) { sc = Math.floor(sc); return !S.best ? '첫 기록' : sc > S.best ? '+' + A.fmt(sc - S.best) + ' 신기록' : sc === S.best ? '타이' : '-' + A.fmt(S.best - sc); }
+
+  // 기본 게임과 도전 기록은 섞지 않습니다. 선택은 이 탭 안에서만 유지합니다.
+  var challenge = false, trialTitle = '텃밭 순회', trialKey = 'neowa_whack_gardens_v1';
+  function readMedal() { return Math.max(0, Math.min(6, A.getInt(trialKey))); }
+  function keepMedal(n) { if (n > readMedal()) A.set(trialKey, n); }
+  function installModeMenu() {
+    var group = document.querySelector('#ovStart .ov-mode'), desc = document.querySelector('#ovStart .ov-desc'), original = desc.textContent;
+    var btns = group.querySelectorAll('[data-mode]');
+    var chip = document.querySelector('#ovStart .ov-ctrl span:last-child').lastChild, originalChip = chip.nodeValue;
+    var basePlays=S.playsKey;
+    function showPlays(active) {
+      S.playsKey=active?'neowa_whack_gardens_plays_v1':basePlays;
+      document.querySelectorAll('[data-plays]').forEach(function(el) {
+        var label=el.parentElement.querySelector('span');if(label)label.textContent=active?'도전 횟수':'플레이 횟수';
+        el.textContent=A.fmt(A.getInt(S.playsKey));
+      });
+    }
+    function pick(i) {
+      challenge = i === 1; showPlays(challenge); chip.nodeValue = challenge ? '6개 텃밭 순회' : originalChip;
+      for (var j = 0; j < btns.length; j++) { btns[j].classList.toggle('on', i === j); btns[j].setAttribute('aria-pressed', String(i === j)); }
+      desc.textContent = challenge ? '여섯 텃밭의 수확 목표를 달성하세요. 안전모는 두 번, 병아리는 피하세요' + ' · 이 기기 최고 ' + readMedal() + '판 통과' : original;
+      document.body.classList.toggle('localTrial', challenge);
+    }
+    var recordLabels = document.querySelectorAll('[data-best]'); for (var j=0; j<recordLabels.length; j++) recordLabels[j].parentElement.classList.add('classicBest');
+    var css = document.createElement('style'); css.textContent = 'body.localTrial #rk,body.localTrial .classicBest,body.localTrial .ov-share,body.localTrial .ov-share-toast{display:none!important}'; document.head.appendChild(css);
+    for (var i = 0; i < btns.length; i++) (function (n) { btns[n].addEventListener('click', function (e) { e.stopPropagation(); pick(n); }); })(i);
+    // 재도전과 별개로 메뉴로 돌아갈 수 있습니다. 링크이므로 터치·Enter 모두 동일합니다.
+    var back = document.createElement('a'); back.className='btn btn-g'; back.href='./'; back.textContent='모드 선택'; var box=document.querySelector('#ovOver .ov-col'); box.insertBefore(back,box.querySelector('.ov-next'));
+    pick(0);
+  }
+
+  // [이름, 시간, 목표 대상, 필요한 수, 지정 등장 주기]
+  var gardens = [
+    ['새싹밭',28,'any',9,0], ['안전모밭',30,'hard',5,3], ['황금밭',30,'gold',6,3],
+    ['보호구역',30,'clean',12,4], ['별빛밭',29,'star',5,4], ['왕의 텃밭',32,'final',17,4]
+  ], garden=0, picked=0, spawned=0, settleT=0, introT=0;
+  var tasks={any:'두더지 잡기',hard:'안전모 잡기',gold:'황금 잡기',clean:'안전하게 잡기',star:'별 잡기',final:'수확하고 대왕 잡기'};
+  function field() { return gardens[garden]; }
+  function beginField() {
+    var f=field(); time=f[1]; picked=0; spawned=0; settleT=0; introT=1.75; boss=null; bossDone=false; el=0; combo=0; spawnT=0.3; feverShown=false;
+    holes.forEach(function(h){h.kind=null;h.hit=0;h.up=0;}); A.music.mood(null); lastKind=''; var labs=document.querySelectorAll('.g-hud .h-lb'); var text=['수확','안전모','황금','보호 수확','별','수확+대왕'][garden]; if(labs.length===3){labs[2].textContent=text;labs[0].textContent=(garden+1)+'/6 텃밭';} var panelLabs=S.panelSlot && S.panelSlot.querySelectorAll('.gp-stats span');if(panelLabs && panelLabs[2]){panelLabs[2].textContent=text;panelLabs[0].textContent=(garden+1)+'/6 텃밭';}
+    S.banner((garden+1)+'/6 '+f[0], tasks[f[2]]+' '+f[3]+'마리'); hud();
+  }
+  function finishField(win) {
+    var cleared=garden+(win?1:0); keepMedal(cleared); over=true;
+    S.gameOver(score,[['이번 점수',A.fmt(score)+'점'],['통과',cleared+'/6'],['이번 수확',hits+'마리'],['기기 최고',readMedal()+'/6']],{noRecord:true,win:win,title:win?'순회 완주':'순회 종료',kick:trialTitle});
+  }
+  function quota() { var f=field();return picked>=f[3] && (f[2]!=='final' || bossDone && !boss && bossCleared); }
+  var bossCleared=false;
+  function adjustGardenKind(k) {
+    spawned++; var f=field(), n=f[4]; if(f[2]==='clean' && spawned%4===0) return spawned%8===0?'bomb':'chick';
+    if (n && spawned%n===0 && (f[2]==='hard'||f[2]==='gold'||f[2]==='star')) return f[2];
+    if(garden>=3 && spawned%7===0) return 'hard';
+    return k;
+  }
   var holes, time, score, combo, bestCombo, hits, spawnT, over, el, feverShown, boss = null, bossDone = false, fastN = 0, lastKind = '';
-  function reset() { holes = []; for (var i = 0; i < 9; i++) holes.push({ x: CX[i % 3], y: CY[Math.floor(i / 3)], up: 0, kind: null, life: 0, hit: 0, hp: 1, age: 0 }); time = 60; boss = null; bossDone = false; fastN = 0; EV.length = 0; ev('reset', 0); score = 0; combo = 0; bestCombo = 0; hits = 0; spawnT = 0.5; over = false; el = 0; feverShown = false; A.music.mood(null); fx.clear(); hud(); }
+  function reset() { holes = []; for (var i = 0; i < 9; i++) holes.push({ x: CX[i % 3], y: CY[Math.floor(i / 3)], up: 0, kind: null, life: 0, hit: 0, hp: 1, age: 0 }); time = 60; boss = null; bossDone = false; fastN = 0; EV.length = 0; ev('reset', 0); score = 0; combo = 0; bestCombo = 0; hits = 0; spawnT = 0.5; over = false; el = 0; feverShown = false; A.music.mood(null); fx.clear(); if(challenge){garden=0;bossCleared=false;beginField();} else hud(); }
   function pan(h) { return A.clamp(h.x / W * 2 - 1, -1, 1); }
   function mult() { return Math.min(5, 1 + Math.floor(combo / 5)) * (fever() ? 2 : 1); }
   function spawn() {
-    var lv = Math.min(1, el / 55), free = holes.filter(function (h) { return !h.kind; }); if (free.length < 2) { spawnT = 0.15; return; }
+    var lv = challenge ? Math.min(1, garden*0.14+el/110) : Math.min(1, el / 55), free = holes.filter(function (h) { return !h.kind; }); if (free.length < 2) { spawnT = 0.15; return; }
     var h = A.pick(free), r = Math.random(), k = 'mole', b0 = el < 6 ? 0 : 0.09 + lv * 0.08; if (r < 0.09) k = 'gold'; else if (r < 0.09 + b0) k = 'bomb'; else if (el > 12 && r < 0.09 + b0 + 0.07) k = 'chick'; else if (el > 9 && r < 0.09 + b0 + 0.07 + 0.10 + lv * 0.08) k = 'hard'; else if (el > 16 && r > 0.955) k = 'star';
-    if (k !== 'mole' && k === lastKind && k !== 'hard') k = 'mole'; lastKind = k; h.kind = k; h.hp = k === 'hard' ? 2 : 1; h.life = A.rand(0.95, 1.35) - lv * 0.45 + (k === 'hard' ? 0.45 : 0); h.up = 0; h.hit = 0; h.age = 0; ev('up', holes.indexOf(h), { k: k });
+    if (k !== 'mole' && k === lastKind && k !== 'hard') k = 'mole'; if(challenge) k=adjustGardenKind(k); lastKind = k; h.kind = k; h.hp = k === 'hard' ? 2 : 1; h.life = A.rand(0.95, 1.35) - lv * 0.45 + (k === 'hard' ? 0.45 : 0); h.up = 0; h.hit = 0; h.age = 0; ev('up', holes.indexOf(h), { k: k });
     A.sfx(k === 'gold' || k === 'star' ? 'chip' : 'slide', k === 'bomb' ? 0.6 : k === 'chick' ? 1.7 : 1.2, pan(h)); spawnT = Math.max(0.26, 0.72 - lv * 0.42) * A.rand(0.7, 1.2) * (fever() ? 0.75 : 1);
   }
   function hitMole(i, chain) { // 두더지 하나 잡기
-    var h = holes[i], gold = h.kind === 'gold', fast = !chain && h.age < 0.42; h.hit = 0.32; combo++; hits++; bestCombo = Math.max(bestCombo, combo); var pts = ((gold ? 30 : h.kind === 'hard' ? 20 : 10) + (fast ? 5 : 0)) * mult(); score += pts;
+    var h=holes[i]; if(challenge){var task=field()[2]; if(task==='any'||task==='clean'||task==='final'||task===h.kind) picked=Math.min(field()[3],picked+1);}
+    var gold = h.kind === 'gold', fast = !chain && h.age < 0.42; h.hit = 0.32; combo++; hits++; bestCombo = Math.max(bestCombo, combo); var pts = ((gold ? 30 : h.kind === 'hard' ? 20 : 10) + (fast ? 5 : 0)) * mult(); score += pts;
     if (gold) { time = Math.min(99, time + 1); fx.text(h.x, h.y - 128, '+1초', '#b8ffb0', 22); } if (fast) { fastN++; fx.text(h.x, h.y - 122, '빠르다!', '#cfeaff', 19); }
     fx.text(h.x, h.y - 92, '+' + pts, gold ? '#ffe066' : '#ffffff', 22 + Math.min(12, combo * 0.5)); ev('hit', i, { k: h.kind, c: combo }); if (!on3()) fx.burst(h.x, h.y - 30, gold ? '#ffd166' : '#ffb547', 16, 260, 0.45, 3);
     if (combo % 10 === 0) { fx.text(W / 2, Math.round(H * 0.21), combo + ' 콤보!', '#ffd166', 38); A.sfx('level'); ev('combo', i); }
     A.sfx(gold ? 'gold' : 'hit', 1 + Math.min(combo, 15) * 0.04, pan(h)); if (combo % 5 === 0) A.sfx('combo', 1 + Math.min(combo, 12) * 0.05); A.vibrate(14); fx.shake(gold ? 6 : 3.5, 0.09);
   }
   function whack(i) {
-    if (S.state !== 'playing' || over) return; var h = holes[i]; ev('swing', i);
+    if (S.state !== 'playing' || over || (challenge && (introT > 0 || settleT > 0 || quota()))) return; var h = holes[i]; ev('swing', i);
     if (boss) { hitBoss(); return; } if (h.hit > 0) return; // 이미 잡은 두더지를 한 번 더 눌러도 콤보는 그대로
     if (!h.kind) { if (combo > 0) fx.text(h.x, h.y - 60, '헛방!', '#ffb8a8', 20); combo = 0; A.sfx('whoosh', 1.2, pan(h)); ev('miss', i); hud(); return; }
-    if (h.kind === 'bomb') { h.hit = 0.3; time = Math.max(0, time - 5); combo = 0; ev('bomb', i); if (!on3()) fx.burst(h.x, h.y - 30, '#ff8a4d', 30, 360, 0.6, 4); fx.flashIt('#ff5533', 0.3); fx.shake(16, 0.4); fx.text(h.x, h.y - 80, '-5초', '#ff8a7a', 32); A.sfx('bigboom', 1, pan(h)); A.vibrate(140); }
-    else if (h.kind === 'chick') { h.hit = 0.3; combo = 0; score = Math.max(0, score - 20); ev('chick', i); fx.text(h.x, h.y - 80, '병아리는 안 돼요 -20', '#ffe9a0', 20); A.sfx('wrong', 1.3, pan(h)); A.vibrate(60); }
+    if (h.kind === 'bomb') { if(challenge && field()[2]==='clean') picked=Math.max(0,picked-2); h.hit = 0.3; time = Math.max(0, time - 5); combo = 0; ev('bomb', i); if (!on3()) fx.burst(h.x, h.y - 30, '#ff8a4d', 30, 360, 0.6, 4); fx.flashIt('#ff5533', 0.3); fx.shake(16, 0.4); fx.text(h.x, h.y - 80, '-5초', '#ff8a7a', 32); A.sfx('bigboom', 1, pan(h)); A.vibrate(140); }
+    else if (h.kind === 'chick') { if(challenge && field()[2]==='clean') picked=Math.max(0,picked-2); h.hit = 0.3; combo = 0; score = Math.max(0, score - 20); ev('chick', i); fx.text(h.x, h.y - 80, '병아리는 안 돼요 -20', '#ffe9a0', 20); A.sfx('wrong', 1.3, pan(h)); A.vibrate(60); }
     else if (h.kind === 'hard' && h.hp > 1) { h.hp--; h.life = Math.max(h.life, 0.55); ev('clang', i); fx.text(h.x, h.y - 100, '한 번 더!', '#ffe9a0', 20); A.sfx('puck', 1.3, pan(h)); fx.shake(3, 0.08); A.vibrate(20); tutDone(); }
     else if (h.kind === 'star') { tutDone(); ev('star', i); A.sfx('power'); fx.shake(12, 0.3); S.slow(0.4, 0.2); hitMole(i); holes.forEach(function (o, n) { if (n !== i && o.kind && !(o.hit > 0) && o.kind !== 'chick') { if (o.kind === 'bomb') { o.hit = 0.3; ev('puff', n); } else hitMole(n, true); } }); }
     else { tutDone(); hitMole(i); }
@@ -88,16 +144,21 @@
   function startBoss() { bossDone = true; holes.forEach(function (h) { h.kind = null; h.up = 0; h.hit = 0; }); boss = { hp: 14, max: 14, t: 6.5, up: 0, hit: 0, out: 0 }; S.banner('대왕 두더지!', '가라앉기 전에 마구 두드리세요'); A.sfx('warn'); A.sfx('bigboom', 0.7); fx.shake(10, 0.6); ev('boss', 4); }
   function hitBoss() {
     if (boss.up < 0.5 || boss.out) return; boss.hp--; boss.hit = 0.16; var pts = 10 * mult(); score += pts; hits += 0; fx.text(holes[4].x + A.rand(-60, 60), holes[4].y - 190, '+' + pts, '#ffffff', 24); ev('bossHit', 4, { hp: boss.hp }); A.sfx('hit', 0.7 + (boss.max - boss.hp) * 0.05); fx.shake(6, 0.1); A.vibrate(20);
-    if (boss.hp <= 0) { boss.out = 1; boss.win = true; combo += 5; bestCombo = Math.max(bestCombo, combo); score += 300; time = Math.min(99, time + 3); fx.text(W / 2, holes[4].y - 230, '대왕 두더지 +300', '#ffe066', 36); fx.text(W / 2, holes[4].y - 190, '+3초', '#b8ffb0', 26); A.sfx('win'); A.sfx('bigboom'); fx.shake(18, 0.5); S.slow(0.3, 0.5); A.vibrate([60, 40, 100]); ev('bossWin', 4); } hud();
+    if (boss.hp <= 0) { boss.out = 1; boss.win = true; if(challenge) bossCleared=true; combo += 5; bestCombo = Math.max(bestCombo, combo); score += 300; time = Math.min(99, time + 3); fx.text(W / 2, holes[4].y - 230, '대왕 두더지 +300', '#ffe066', 36); fx.text(W / 2, holes[4].y - 190, '+3초', '#b8ffb0', 26); A.sfx('win'); A.sfx('bigboom'); fx.shake(18, 0.5); S.slow(0.3, 0.5); A.vibrate([60, 40, 100]); ev('bossWin', 4); } hud();
   }
   function fever() { return time <= 10 && time > 0; }
   function update(dt) {
     fx.update(dt); if (over) return;
+    if(challenge) {
+      if(introT>0){introT-=dt; return;}
+      if(settleT>0){settleT-=dt;if(settleT<=0){if(garden===5){finishField(true);return;}garden++;beginField();}return;}
+      if(quota()){ settleT=1.1;keepMedal(garden+1);S.banner(field()[0]+' 통과',garden===5?'여섯 텃밭 완주':'다음 텃밭으로');A.sfx('level');return;}
+    }
     if (boss) { // 대왕이 나온 동안 시간은 멈춤
-      boss.hit = Math.max(0, boss.hit - dt); if (boss.out) { boss.out += dt; boss.up = Math.max(0, boss.up - dt * (boss.win ? 1.4 : 2.5)); if (boss.out > 2) { boss = null; spawnT = 0.4; } } else { boss.up = Math.min(1, boss.up + dt * 2.4); boss.t -= dt; if (boss.t <= 0) { boss.out = 1; fx.text(W / 2, holes[4].y - 190, '달아났어요', '#ffd8c8', 28); A.sfx('drop'); ev('bossGone', 4); } } hud(); return; }
-    var pt = Math.ceil(time); time -= dt; el += dt; if (!bossDone && time <= 31) { startBoss(); return; }
+      boss.hit = Math.max(0, boss.hit - dt); if (boss.out) { boss.out += dt; boss.up = Math.max(0, boss.up - dt * (boss.win ? 1.4 : 2.5)); if (boss.out > 2) { if(challenge && garden===5 && !boss.win){boss=null;finishField(false);return;} boss = null; spawnT = 0.4; } } else { boss.up = Math.min(1, boss.up + dt * 2.4); boss.t -= dt; if (boss.t <= 0) { boss.out = 1; fx.text(W / 2, holes[4].y - 190, '달아났어요', '#ffd8c8', 28); A.sfx('drop'); ev('bossGone', 4); } } hud(); return; }
+    var pt = Math.ceil(time); time -= dt; el += dt; if (!bossDone && (challenge ? garden===5 && el>=12 : time <= 31)) { startBoss(); return; }
     if (!feverShown && time <= 10) { feverShown = true; S.banner('피버 타임!', '마지막 10초 점수 2배'); A.sfx('level'); A.music.mood('danger'); ev('fever', 4); }
-    if (pt !== Math.ceil(time) && pt <= 5 && time > 0) A.sfx('warn'); if (time <= 0) { time = 0; over = true; hud(); ev('over', 4); S.gameOver(score, [['잡은 두더지', String(hits)], ['최대 콤보', String(bestCombo)], ['최고 대비', vsBest(score)]], { kick: 'TIME UP', win: true }); return; }
+    if (pt !== Math.ceil(time) && pt <= 5 && time > 0) A.sfx('warn'); if (time <= 0) { if(challenge){time=0;hud();finishField(false);return;} time = 0; over = true; hud(); ev('over', 4); S.gameOver(score, [['잡은 두더지', String(hits)], ['최대 콤보', String(bestCombo)], ['최고 대비', vsBest(score)]], { kick: 'TIME UP', win: true }); return; }
     spawnT -= dt; if (spawnT <= 0) spawn();
     holes.forEach(function (h, i) {
       if (!h.kind) return; h.age += dt;
@@ -209,15 +270,16 @@
   function render(c) { var d3 = !!(G3 && G3.draw(c, fx)); if (!d3) render2D(c); drawOver(c, S.time, d3); }  // 3D일 때 fx는 G3.draw가 그림
   function state3() { return { ev: EV, state: S.state, W: W, H: H, CX: CX, CY: CY, holes: holes, boss: boss, fever: !!holes && fever() && S.state === 'playing', el: el || 0, time: time, combo: combo || 0, over: over }; }
   var last = '';
-  function hud() { var k = score + '|' + Math.ceil(time) + '|' + combo + '|' + fever(); if (k === last) return; last = k; document.getElementById('hA').textContent = A.fmt(score); document.getElementById('hB').textContent = Math.ceil(time); document.getElementById('hC').textContent = combo; var tt = document.getElementById('hB'); tt.style.color = time <= 10 ? '#ff4d6d' : ''; var m = mult(); document.getElementById('hMult').textContent = m > 1 ? '×' + m : ''; }
+  function hud() { var k = score + '|' + Math.ceil(time) + '|' + combo + '|' + fever(); if(challenge) k += '|'+garden+'|'+picked; if (k === last) return; last = k; document.getElementById('hA').textContent = A.fmt(score); document.getElementById('hB').textContent = Math.ceil(time); document.getElementById('hC').textContent = challenge ? picked+'/'+field()[3] : combo; var tt = document.getElementById('hB'); tt.style.color = time <= 10 ? '#ff4d6d' : ''; var m = mult(); document.getElementById('hMult').textContent = m > 1 ? '×' + m : ''; }
   document.getElementById('stage').addEventListener('pointerdown', function (e) {
-    if (S.state !== 'playing') return; var p = S.toLocal(e), best = -1, bd = 1e9;
+    if (S.state !== 'playing' || challenge && (introT>0||settleT>0)) return; var p = S.toLocal(e), best = -1, bd = 1e9;
     holes.forEach(function (h, i) { var d = Math.hypot(p.x - h.x, (p.y - (h.y - 40)) * 0.8); if (d < bd) { bd = d; best = i; } });
     if (boss && Math.hypot(p.x - holes[4].x, p.y - (holes[4].y - 110)) < 210) { whack(4); return; } if (bd < 104) whack(best);
   });
   var KEYPAD = { '7': 0, '8': 1, '9': 2, '4': 3, '5': 4, '6': 5, '1': 6, '2': 7, '3': 8 };
   var S = new A.Shell({ id: 'whack', W: W, H: H, land: [720, 720], onResize: geo, reset: reset, update: update, idle: function (dt) { fx.update(dt); }, render: render,
-    keydown: function (e) { if (KEYPAD[e.key] != null && !e.repeat) whack(KEYPAD[e.key]); else if (boss && e.key === ' ' && !e.repeat) whack(4); } });
+    keydown: function (e) { if(challenge && (introT>0||settleT>0))return; if (KEYPAD[e.key] != null && !e.repeat) whack(KEYPAD[e.key]); else if (boss && e.key === ' ' && !e.repeat) whack(4); } });
+  installModeMenu();
   function js(u, f) { var s = document.createElement('script'); s.src = u; s.onload = f; document.head.appendChild(s); }
   js('../assets/arcade/g3d.js?v=1', function () { js('../assets/arcade/3d/kit.js?v=1', function () { G3 = A.G3D.boot('whack', state3, { ver: 1, pr: 1.75, soft: true }); }); });
   // 가로 화면: 점수판을 오른쪽 패널로 옮김 (게임판 위 점수판은 가로에서 숨김)

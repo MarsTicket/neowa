@@ -7,21 +7,21 @@
   function clamp(x, a, b) { return Math.min(b, Math.max(a, x)); }
   function hash(s) { var h = 2166136261; for (var i=0;i<s.length;i++) { h ^= s.charCodeAt(i); h = (h * 16777619) >>> 0; } return h; }
   function rnd(seed) { var n=seed>>>0; return function(){ n=(1664525*n+1013904223)>>>0; return n/4294967296; }; }
-  var MAJOR=[0,2,4,5,7,9,11], MINOR=[0,2,3,5,7,8,10];
+  var MAJOR=[0,2,4,5,7,9,11], MINOR=[0,2,3,5,7,8,10], HARMONIC_MINOR=[0,2,3,5,7,8,11];
   // 각 프로필: 속도, 조성, 8마디 화성, 리듬, 악기, 공간, 곡의 성격.
   var P = {
-    space:  { bpm:104, minor:1, chords:[0,5,2,6,0,3,5,6], groove:'half', lead:'air', comp:'silk', bass:'round', room:.30, title:'먼 별의 파도' },
-    drive:  { bpm:126, minor:1, chords:[0,5,2,6,0,5,3,6], groove:'drive', lead:'reed', comp:'rhodes', bass:'round', room:.13, title:'달리는 수평선' },
-    action: { bpm:115, minor:1, chords:[0,3,5,6,0,2,5,4], groove:'break', lead:'reed', comp:'silk', bass:'round', room:.12, title:'도전의 불빛' },
-    sunny:  { bpm:103, minor:0, chords:[0,4,5,3,0,2,3,4], groove:'pop', lead:'felt', comp:'rhodes', bass:'round', room:.17, title:'맑은 바람' },
-    puzzle: { bpm:88, minor:0, chords:[0,2,5,3,0,5,1,4], groove:'lazy', lead:'rhodes', comp:'felt', bass:'round', room:.22, title:'차분한 조각들' },
-    zen:    { bpm:72, minor:0, chords:[0,3,5,2,3,0,1,4], groove:'brush', lead:'air', comp:'silk', bass:'round', room:.33, title:'고요한 정원' },
-    casino: { bpm:96, minor:0, chords:[1,4,0,5,1,4,2,0], groove:'swing', lead:'rhodes', comp:'felt', bass:'wood', room:.16, title:'느긋한 한 수' },
-    brain:  { bpm:111, minor:0, chords:[0,5,3,4,0,2,1,4], groove:'pop', lead:'felt', comp:'rhodes', bass:'wood', room:.12, title:'반짝이는 아이디어' },
-    sport:  { bpm:123, minor:0, chords:[0,3,5,4,0,2,3,4], groove:'drive', lead:'reed', comp:'rhodes', bass:'round', room:.10, title:'경기의 열기' },
+    space:  { bpm:104, minor:1, chords:[0,5,2,4,0,3,5,4], groove:'half', lead:'violin', comp:'piano', bass:'cello', room:.30, title:'먼 별의 파도' },
+    drive:  { bpm:126, minor:1, chords:[0,3,5,4,0,2,3,4], groove:'drive', lead:'violin', comp:'piano', bass:'cello', room:.13, title:'달리는 수평선' },
+    action: { bpm:115, minor:1, chords:[0,3,1,4,0,5,3,4], groove:'break', lead:'violin', comp:'piano', bass:'cello', room:.12, title:'도전의 불빛' },
+    sunny:  { bpm:103, minor:0, chords:[0,4,5,2,3,0,1,4], groove:'pop', lead:'piano', comp:'piano', bass:'cello', room:.17, title:'맑은 바람' },
+    puzzle: { bpm:88, minor:0, chords:[0,2,5,3,0,5,1,4], groove:'lazy', lead:'piano', comp:'piano', bass:'cello', room:.22, title:'차분한 조각들' },
+    zen:    { bpm:72, minor:0, chords:[0,3,5,2,3,0,1,4], groove:'brush', lead:'piano', comp:'piano', bass:'cello', room:.33, title:'고요한 정원' },
+    casino: { bpm:96, minor:0, chords:[1,4,0,5,1,4,2,0], groove:'swing', lead:'piano', comp:'piano', bass:'cello', room:.16, title:'느긋한 한 수' },
+    brain:  { bpm:111, minor:0, chords:[0,5,3,4,0,2,1,4], groove:'pop', lead:'piano', comp:'piano', bass:'cello', room:.12, title:'반짝이는 아이디어' },
+    sport:  { bpm:123, minor:0, chords:[0,3,5,4,0,2,3,4], groove:'drive', lead:'violin', comp:'piano', bass:'cello', room:.10, title:'경기의 열기' },
     retro:  { bpm:108, minor:0, chords:[0,5,3,4,0,2,3,4], groove:'break', lead:'pulse', comp:'keys', bass:'round', room:.13, title:'작은 픽셀 여행' },
-    modern: { bpm:116, minor:1, chords:[0,6,5,6,0,3,5,4], groove:'drive', lead:'reed', comp:'silk', bass:'round', room:.18, title:'도시의 잔광' },
-    chill:  { bpm:80, minor:0, chords:[0,2,5,3,1,5,3,4], groove:'lazy', lead:'rhodes', comp:'felt', bass:'wood', room:.30, title:'저녁 산책' }
+    modern: { bpm:116, minor:1, chords:[0,6,5,4,0,3,1,4], groove:'drive', lead:'violin', comp:'piano', bass:'cello', room:.18, title:'도시의 잔광' },
+    chill:  { bpm:80, minor:0, chords:[0,2,5,3,1,5,3,4], groove:'lazy', lead:'piano', comp:'piano', bass:'cello', room:.30, title:'저녁 산책' }
   };
   // 43게임과 홈. 같은 음악 장르라도 게임 ID로 키/모티프와 변주가 고정됩니다.
   var GAME = {
@@ -47,7 +47,7 @@
   ];
   function degree(scale,d){return scale[((d%7)+7)%7]+12*Math.floor(d/7);}
   // 실제 악기 샘플 없이, 주기 경계가 정확히 맞는 고조파 합성 테이블.
-  function bank(ctx) {
+  function* bankSteps(ctx) {
     var out={}, sr=Math.min(ctx.sampleRate,16000);
     var harmonics={
       glass:[1,.10,.21,.015,.06,.008,.024],
@@ -64,8 +64,8 @@
     for(type in harmonics) if(Object.prototype.hasOwnProperty.call(harmonics,type)){
       var h=harmonics[type], N=Math.round(sr/261.625565*32), buf=ctx.createBuffer(1,N,sr);
       data=buf.getChannelData(0); peak=0;
-      for(i=0;i<N;i++){a=TAU*32*i/N;v=0;for(j=0;j<h.length;j++)v+=h[j]*Math.sin(a*(j+1)+(j%2?-.28:.12)*j);data[i]=v;peak=Math.max(peak,Math.abs(v));}
-      for(i=0;i<N;i++)data[i]*=.84/peak;
+      for(i=0;i<N;i++){a=TAU*32*i/N;v=0;for(j=0;j<h.length;j++)v+=h[j]*Math.sin(a*(j+1)+(j%2?-.28:.12)*j);data[i]=v;peak=Math.max(peak,Math.abs(v));if((i&511)===511)yield;}
+      for(i=0;i<N;i++){data[i]*=.84/peak;if((i&511)===511)yield;}
       out[type]={buf:buf,base:sr*32/N};
     }
     // 저음역과 고음역에 서로 다른 배음이 실린, 직접 합성한 전기/펠트 피아노.
@@ -86,9 +86,9 @@
           v=.76*Math.sin(pp+bend)*Math.exp(-sec*.63)+.055*Math.sin(pp*3.01)*Math.exp(-sec*2.7)+.085*Math.sin(pp*.998)*Math.exp(-sec*.85);
           v*=.95+.05*Math.sin(TAU*3.5*sec);
         }
-        d2[i]=v*attack*fade;pk=Math.max(pk,Math.abs(d2[i]));
+        d2[i]=v*attack*fade;pk=Math.max(pk,Math.abs(d2[i]));if((i&511)===511)yield;
       }
-      for(i=0;i<N2;i++)d2[i]*=.83/Math.max(.1,pk);
+      for(i=0;i<N2;i++){d2[i]*=.83/Math.max(.1,pk);if((i&511)===511)yield;}
       out[type]={buf:sample,base:base,natural:true};
     }
     // 긴 루프 전체가 정수 주기: 스테레오 현·목관형 음색의 느린 비팅을 파형 위에 합성.
@@ -110,9 +110,9 @@
             v=.79*Math.sin(ph)+.20*Math.sin(ph*2+.2)+.19*Math.sin(ph*3-.12)+.055*Math.sin(ph*4)+.028*Math.sin(ph*5);
             v+=.085*Math.sin(q*(cyc+(side?1:-1))+phaseSide);
           }
-          d3[i]=v;pk3=Math.max(pk3,Math.abs(v));
+          d3[i]=v;pk3=Math.max(pk3,Math.abs(v));if((i&511)===511)yield;
         }
-        for(i=0;i<N3;i++)d3[i]*=.78/Math.max(.1,pk3);
+        for(i=0;i<N3;i++){d3[i]*=.78/Math.max(.1,pk3);if((i&511)===511)yield;}
       }
       out[type]={buf:stereo,base:base3};
     }
@@ -125,17 +125,149 @@
         else if(type==='hat')a=(v-prev)*.25*Math.exp(-t*51);
         else if(type==='brush')a=(v-lp)*.23*Math.exp(-t*24);
         else a=(Math.sin(TAU*940*t)*.48+Math.sin(TAU*1537*t)*.18+v*.13)*Math.exp(-t*48);
-        data[i]=a*Math.min(1,t*1300)*Math.min(1,(length-i)/100);prev=v;
+        data[i]=a*Math.min(1,t*1300)*Math.min(1,(length-i)/100);prev=v;if((i&511)===511)yield;
       }
       out[type]={buf:b,drum:true};
     }
     return out;
   }
+  function bank(ctx){var iter=bankSteps(ctx),part;do{part=iter.next();}while(!part.done);return part.value;}
+  // 동일 코드의 worker가 Float32 샘플만 전달. 음 생성 연산·순서는 오프라인 렌더와 완전히 같습니다.
+  var doc=global.document, workerURL=doc&&doc.currentScript&&doc.currentScript.src;
+  if(!doc&&typeof global.postMessage==='function'&&typeof global.addEventListener==='function'){
+    global.addEventListener('message',function(e){
+      if(!e.data||e.data.kind!=='neowa-score-bank')return;
+      try{
+        var fake={sampleRate:e.data.rate,createBuffer:function(ch,n,sr){var channels=[];for(var i=0;i<ch;i++)channels.push(new Float32Array(n));return {channels:channels,rate:sr,getChannelData:function(j){return channels[j];}};}};
+        var ready=bank(fake), packed={}, transfer=[];
+        for(var k in ready)if(Object.prototype.hasOwnProperty.call(ready,k)){var item=ready[k],chs=item.buf.channels;packed[k]={channels:chs,rate:item.buf.rate,base:item.base,natural:item.natural,drum:item.drum};for(var j=0;j<chs.length;j++)transfer.push(chs[j].buffer);}
+        global.postMessage({kind:'neowa-score-bank-ready',items:packed},transfer);
+      }catch(err){global.postMessage({kind:'neowa-score-bank-error'});}
+    });
+    return;
+  }
   var banks=typeof WeakMap!=='undefined'?new WeakMap():null;
-  function cached(ctx){var b=banks&&banks.get(ctx);if(!b){b=bank(ctx);if(banks)banks.set(ctx,b);}return b;}
+  function bankRecord(ctx){var b=banks&&banks.get(ctx);if(!b){b={value:null,subscribers:[],job:null};if(banks)banks.set(ctx,b);}return b;}
+  function synchronous(ctx){return !doc||typeof ctx.startRendering==='function';}
+  function requestBank(ctx,done,failed){
+    var rec=bankRecord(ctx);
+    if(rec.value){done(rec.value);return function(){};}
+    if(synchronous(ctx)){try{rec.value=bank(ctx);done(rec.value);}catch(e){failed(e);}return function(){};}
+    var sub={done:done,failed:failed};rec.subscribers.push(sub);
+    function cancel(){
+      var i=rec.subscribers.indexOf(sub);if(i>=0)rec.subscribers.splice(i,1);
+      if(!rec.subscribers.length&&rec.job){rec.job.cancel();rec.job=null;}
+    }
+    if(rec.job)return cancel;
+    var job={worker:null,task:null,timeout:null,dead:false,fallbackStarted:false,cancel:function(){
+      this.dead=true;if(this.worker){try{this.worker.terminate();}catch(e){}this.worker=null;}
+      if(this.task!=null)global.clearTimeout(this.task);if(this.timeout!=null)global.clearTimeout(this.timeout);
+    }};rec.job=job;
+    function finish(value,error){
+      if(job.dead||rec.job!==job)return;
+      job.cancel();rec.job=null;rec.value=value||null;
+      var listeners=rec.subscribers.slice();rec.subscribers.length=0;
+      listeners.forEach(function(s){if(value)s.done(value);else s.failed(error);});
+    }
+    function fallback(){
+      if(job.dead||rec.job!==job||job.fallbackStarted)return;job.fallbackStarted=true;
+      if(job.worker){try{job.worker.terminate();}catch(e){}job.worker=null;}
+      if(job.timeout!=null){global.clearTimeout(job.timeout);job.timeout=null;}
+      var iter=bankSteps(ctx);
+      function slice(){
+        if(job.dead)return;job.task=null;
+        try{
+          var start=global.performance&&global.performance.now?global.performance.now():Date.now(),p,n=0;
+          do{p=iter.next();if(p.done){finish(p.value,null);return;}n++;}
+          while(n<16&&(global.performance&&global.performance.now?global.performance.now():Date.now())-start<5);
+          job.task=global.setTimeout(slice,0);
+        }catch(e){finish(null,e);}
+      }
+      job.task=global.setTimeout(slice,0);
+    }
+    try{
+      if(!workerURL||!global.Worker||new URL(workerURL,doc.baseURI).origin!==global.location.origin){fallback();return cancel;}
+      job.worker=new global.Worker(workerURL);
+      job.worker.onmessage=function(e){
+        if(job.dead||!job.worker)return;
+        if(!e.data||e.data.kind!=='neowa-score-bank-ready'){fallback();return;}
+        try{
+          var packed=e.data.items, value={}, kinds=['glass','keys','plucky','analog','pulse','soft','pad','round','wood','rhodes','felt','silk','air','reed','kick','snare','hat','brush','rim'];
+          for(var i=0;i<kinds.length;i++){
+            var k=kinds[i],item=packed[k],chs=item.channels;
+            if(!chs.length||chs.length>2||!chs[0].length||chs[0].length>57600||item.rate!==Math.min(ctx.sampleRate,16000))throw Error('score sample bank');
+            var buf=ctx.createBuffer(chs.length,chs[0].length,item.rate);
+            for(var j=0;j<chs.length;j++){if(chs[j].length!==chs[0].length)throw Error('score sample channel');if(buf.copyToChannel)buf.copyToChannel(chs[j],j);else buf.getChannelData(j).set(chs[j]);}
+            value[k]={buf:buf,base:item.base,natural:item.natural,drum:item.drum};
+          }
+          finish(value,null);
+        }catch(err){fallback();}
+      };
+      job.worker.onerror=function(e){if(e&&e.preventDefault)e.preventDefault();fallback();};
+      job.timeout=global.setTimeout(fallback,12000);
+      job.worker.postMessage({kind:'neowa-score-bank',rate:ctx.sampleRate});
+    }catch(e){fallback();}
+    return cancel;
+  }
+  // 공식 CC0 독립 악기 단음 샘플. 음악 자체를 가져오는 것이 아니라 연주할 악기의 음색만 로드한다.
+  // 악기별 mono AudioBuffer를 공유하고 offset/length/loop로 각 음을 읽는다.
+  var acousticBanks=typeof WeakMap!=='undefined'?new WeakMap():null;
+  function acousticRecord(ctx){var rec=acousticBanks&&acousticBanks.get(ctx);if(!rec){rec={value:null,job:null,subscribers:[],unavailable:false};if(acousticBanks)acousticBanks.set(ctx,rec);}return rec;}
+  function installAcousticBank(ctx,decoded,manifest){
+    if(!ctx||!decoded||!manifest||!Array.isArray(manifest.samples)||manifest.channels!==1||manifest.sampleRate!==24000)throw Error('acoustic bank format');
+    var set={acoustic:true,instruments:{},sampleRate:manifest.sampleRate},rate=manifest.sampleRate;
+    var known=['piano','violin','cello','violinPizz','celloPizz','wood'];
+    for(var j=0;j<manifest.samples.length;j++){
+      var e=manifest.samples[j],root=Number(e.root),start=Number(e.offsetFrames),frames=Number(e.frames);
+      var source=e.file?decoded[e.file]:decoded;if(!source||source.numberOfChannels!==1)throw Error('acoustic source');var range=source.duration*rate;
+      if(known.indexOf(e.instrument)<0||!isFinite(root)||root<0||root>127||start<0||frames<1||start+frames>range+2||!isFinite(start)||!isFinite(frames))throw Error('acoustic sample range');
+      var loop=e.loopStart!=null&&e.loopEnd!=null,ls=Number(e.loopStart),le=Number(e.loopEnd);
+      if(loop&&(!isFinite(ls)||!isFinite(le)||ls<0||le<=ls||le>frames))throw Error('acoustic loop range');
+      var targets={piano:.19,violin:.16,cello:.14,violinPizz:.10,celloPizz:.10,wood:.075};
+      var rms=Number(e.rms),peak=Number(e.peak),calibration=rms>0&&peak>0?Math.min(9,targets[e.instrument]/rms,.94/peak):1;
+      var item={buf:source,root:root,offset:start/rate,duration:frames/rate,gain:calibration,loop:loop,ls:loop?(start+ls)/rate:0,le:loop?(start+le)/rate:0};
+      (set.instruments[e.instrument]||(set.instruments[e.instrument]=[])).push(item);
+    }
+    for(var i=0;i<known.length;i++){var list=set.instruments[known[i]];if(!list||!list.length)throw Error('acoustic instrument missing: '+known[i]);list.sort(function(a,b){return a.root-b.root;});}
+    var rec=acousticRecord(ctx);rec.value=set;rec.unavailable=false;return set;
+  }
+  function decodeBank(ctx,bytes){
+    return new Promise(function(ok,fail){try{var p=ctx.decodeAudioData(bytes,ok,fail);if(p&&p.then)p.then(ok,fail);}catch(e){fail(e);}});
+  }
+  function requestAcoustic(ctx,done,failed){
+    var rec=acousticRecord(ctx),cancelFallback=null,stopped=false;
+    function fallback(){if(!stopped)cancelFallback=requestBank(ctx,done,failed);}
+    if(rec.value){done(rec.value);return function(){};}
+    // 정적 데모는 같은 실제 샘플 AudioBuffer를 먼저 installAcousticBank로 주입한다.
+    // 오프라인/시험 mock에는 네트워크 요청을 추가하지 않는다. 미주입이면 자체 펠트 피아노만.
+    if(synchronous(ctx)||rec.unavailable||!global.fetch||!workerURL){fallback();return function(){stopped=true;if(cancelFallback)cancelFallback();};}
+    var sub={done:done,failed:fallback};rec.subscribers.push(sub);
+    function cancel(){stopped=true;if(cancelFallback)cancelFallback();var i=rec.subscribers.indexOf(sub);if(i>=0)rec.subscribers.splice(i,1);if(!rec.subscribers.length&&rec.job){rec.job.cancel();rec.job=null;}}
+    if(rec.job)return cancel;
+    var ctrl=global.AbortController?new global.AbortController():null;
+    var job={dead:false,timer:null,cancel:function(){this.dead=true;if(this.timer!=null)global.clearTimeout(this.timer);if(ctrl)try{ctrl.abort();}catch(e){}}};rec.job=job;
+    function finish(set){if(job.dead||rec.job!==job)return;job.cancel();rec.job=null;if(!set)rec.unavailable=true;var listeners=rec.subscribers.slice();rec.subscribers.length=0;listeners.forEach(function(x){if(set)x.done(set);else x.failed();});}
+    try{
+      var json=new URL('acoustic-bank.json?v=1',workerURL);
+      if(json.origin!==global.location.origin){finish(null);return cancel;}
+      var params={credentials:'same-origin'};if(ctrl)params.signal=ctrl.signal;
+      job.timer=global.setTimeout(function(){finish(null);},10000);
+      global.fetch(json.href,params).then(function(r){if(!r.ok)throw Error('acoustic metadata');return r.json();}).then(function(manifest){
+        if(job.dead||rec.job!==job)return;
+        if(!Array.isArray(manifest.files)||manifest.files.length<1||manifest.files.length>12)throw Error('acoustic files');
+        var decoded={};
+        return Promise.all(manifest.files.map(function(item){
+          if(typeof item.file!=='string'||!/^acoustic-[a-zA-Z0-9-]+\.wav$/.test(item.file))throw Error('acoustic file name');
+          var url=new URL(item.file+'?v=1',workerURL);if(url.origin!==global.location.origin)throw Error('acoustic origin');
+          return global.fetch(url.href,params).then(function(r){if(!r.ok)throw Error('acoustic samples');return r.arrayBuffer();}).then(function(bytes){if(job.dead)throw Error('acoustic cancelled');return decodeBank(ctx,bytes);}).then(function(buffer){decoded[item.file]=buffer;});
+        })).then(function(){if(job.dead||rec.job!==job)return;finish(installAcousticBank(ctx,decoded,manifest));});
+      }).catch(function(){finish(null);});
+    }catch(e){finish(null);}
+    return cancel;
+  }
   function create(ctx,output){
     if(!ctx||!output)throw new Error('NeowaScore.create(ctx, output)');
-    var samples=null, enabled=false, paused=false, timer=null, dead=false, error=null, voices=[], maxVoices=48, maxUsed=0, scheduled=0, skipped=0;
+    var samples=null, sampleMode=null, acousticVoices={}, preparing=false, cancelPreparation=null, enabled=false, paused=false, timer=null, dead=false, error=null, voices=[], maxVoices=48, maxUsed=0, scheduled=0, skipped=0;
     var root=ctx.createGain(), levelNode=ctx.createGain(), duckNode=ctx.createGain(), pauseNode=ctx.createGain(), comp=ctx.createDynamicsCompressor(), room=ctx.createGain(), wet=ctx.createGain(), delay=ctx.createDelay(.6), feedback=ctx.createGain(), roomTone=ctx.createBiquadFilter();
     var master=1, duck=1, mood=null, intensity=null, tempo=1, boosts=0, variation=0, gameId='hub', theme='original', chosenStyle=null, style='chill', profile=P.chill;
     var seed=0, scale=MAJOR, key=0, bar=0, nextTime=0, beat=60/80, late=0, generation=0, stylePending=false;
@@ -157,7 +289,7 @@
     function cancelVoices(at){voices.slice().forEach(function(v){try{if(v.start>at){v.source.stop(at);}else{v.env.gain.cancelScheduledValues(at);v.env.gain.setTargetAtTime(.0001,at,.020);v.source.stop(at+.10);}}catch(e){disposeVoice(v);}});}
     function voice(type,midi,t,len,amp,ch){
       if(voices.length>=maxVoices){skipped++;return;}
-      if(!samples)samples=cached(ctx);var item=samples[type];if(!item)return;
+      if(!samples)return;var item=samples[type];if(!item)return;
       var x=ctx.createBufferSource(),env=ctx.createGain();x.buffer=item.buf;
       var now=ctx.currentTime;t=Math.max(t,now+.006);var v={source:x,env:env,start:t,finished:false};
       x.connect(env);env.connect(channels[ch].input);
@@ -174,6 +306,33 @@
       voices.push(v);maxUsed=Math.max(maxUsed,voices.length);scheduled++;
       x.onended=function(){disposeVoice(v);};
       try{x.start(t);if(!item.drum)x.stop(Math.max(t+a+.008,end)+rel+.025);}catch(e){disposeVoice(v);}
+    }
+    function acousticVoice(kind,midi,t,len,amp,ch){
+      if(!samples)return;
+      if(!samples.acoustic){
+        // 미지원·오프라인의 조용한 피아노 환원 편곡. 전자 패드/리드/베이스로 돌아가지 않는다.
+        if(kind==='wood')return;
+        voice('felt',midi,t,kind==='violin'||kind==='cello'?Math.min(len,1.1):len,amp*(kind==='piano'?.85:kind==='cello'?.80:.60),ch);
+        acousticVoices.felt=(acousticVoices.felt||0)+1;return;
+      }
+      if(voices.length>=maxVoices){skipped++;return;}
+      var options=samples.instruments[kind];if(!options||!options.length)return;
+      var item=options[0];for(var i=1;i<options.length;i++)if(Math.abs(options[i].root-midi)<Math.abs(item.root-midi))item=options[i];
+      var x=ctx.createBufferSource(),env=ctx.createGain(),now=ctx.currentTime;t=Math.max(t,now+.006);x.buffer=item.buf;
+      var factor=kind==='wood'?1:Math.pow(2,(midi-item.root)/12);x.playbackRate.value=factor;
+      amp*=item.gain*2.1; // 실제 악기 녹음의 낮은 평균 음량 보정. 공용 믹서/리미터는 그대로.
+      var legato=kind==='violin'||kind==='cello',pizz=kind==='violinPizz'||kind==='celloPizz';
+      x.loop=item.loop&&legato;if(x.loop){x.loopStart=item.ls;x.loopEnd=item.le;}
+      var attack=legato?.060:kind==='wood'?.003:.008,rel=legato?.22:kind==='piano'?.24:pizz?.10:.04;
+      var avail=item.duration/factor-.004,hold=Math.max(.022,len),end=t+hold;
+      if(!x.loop){hold=Math.min(hold,Math.max(.02,avail-rel));end=t+hold;rel=Math.min(rel,Math.max(.008,avail-hold));}
+      var v={source:x,env:env,start:t,finished:false};x.connect(env);env.connect(channels[ch].input);
+      var g=env.gain;g.setValueAtTime(.0001,t);g.exponentialRampToValueAtTime(Math.max(.0001,amp),t+Math.min(attack,hold*.65));
+      g.exponentialRampToValueAtTime(Math.max(.0001,amp*(legato?.94:kind==='piano'?.84:.70)),end);
+      g.exponentialRampToValueAtTime(.0001,end+rel);
+      voices.push(v);maxUsed=Math.max(maxUsed,voices.length);scheduled++;acousticVoices[kind]=(acousticVoices[kind]||0)+1;
+      x.onended=function(){disposeVoice(v);};
+      try{if(x.loop)x.start(t,item.offset);else x.start(t,item.offset,item.duration);x.stop(end+rel+.003);}catch(e){disposeVoice(v);}
     }
     function setup(){
       style=(theme==='original'?(chosenStyle||GAME[gameId]||'sunny'):theme);
@@ -227,13 +386,33 @@
       }
     }
     // 현대적인 2마디 멜로디. 긴 숨과 여백을 만들고, 화음 쪽으로 부드럽게 움직이는 음형.
+    // 네 마디 문장: 질문의 상승, 숨을 고르는 길게 지속된 음, 응답, 여린 종지.
+    // 세 가지 빠른 현악 동기와 세 가지 서정적인 피아노 동기를 따로 묶는다.
     var FLOW=[
-      [[0,4,2.7],[3,2,1.55],[5,1,1.3],[7,0,1.5]],
-      [[1,0,1.8],[3,2,3.4],[7,4,1.7]],
-      [[0,2,3.5],[4,4,1.45],[6,3,1.9]],
-      [[0,4,1.7],[2,6,2.7],[5,4,2.3]],
-      [[0,2,3.1],[4,0,3.8]],
-      [[1,4,1.8],[3,2,1.5],[5,0,2.8]]
+      [
+        [[0,0,2.9],[3,2,1.5],[5,4,2.7]],[[0,2,4.6],[6,0,1.8]],
+        [[1,2,1.7],[3,4,1.8],[5,6,2.5]],[[0,4,3.6],[5,0,2.6]]
+      ],
+      [
+        [[0,2,3.3],[4,4,2.65]],[[1,2,2.6],[4,0,3.5]],
+        [[0,4,2.1],[3,6,1.4],[5,4,2.3]],[[0,2,5.7]]
+      ],
+      [
+        [[1,2,2.7],[4,4,3.0]],[[0,0,5.6]],
+        [[0,2,2.6],[3,4,1.8],[5,2,2.4]],[[0,0,5.2]]
+      ],
+      [
+        [[0,2,2.15],[3,0,1.5],[5,4,2.4]],[[0,2,2.6],[3,4,2.6],[6,6,1.65]],
+        [[0,4,2.8],[4,2,2.4],[7,4,.9]],[[0,2,2.5],[3,0,3.7]]
+      ],
+      [
+        [[0,0,1.8],[2,2,1.7],[4,4,1.8],[6,6,1.4]],[[0,4,2.9],[3,2,1.8],[6,4,1.5]],
+        [[0,2,1.75],[2,4,1.8],[5,6,2.5]],[[0,4,2.9],[4,0,3.0]]
+      ],
+      [
+        [[0,4,2.35],[3,2,1.8],[5,0,2.4]],[[0,2,2.65],[4,4,3.15]],
+        [[1,4,1.8],[3,6,2.3],[6,4,1.45]],[[0,2,3.1],[4,0,3.5]]
+      ]
     ];
     // 3도와 7도를 중심으로 넓게 펼친 4음 화음; 단2도 9th는 피하고 루트를 베이스에 남긴다.
     function voicing(c){
@@ -256,70 +435,73 @@
     }
     function arrange(b,t,stepIndex){
       if(style==='retro'){arrangeRetro(b,t,stepIndex);return;}
-      var section=Math.floor(b/8)%4, c=profile.chords[b%8], part=b%8, st=stepIndex;
-      var groove=profile.groove, busy=groove==='drive'||groove==='break'||style==='sport';
+      var section=Math.floor(b/8)%4,part=b%8,st=stepIndex;
+      // B로 넘어가면 장·단조의 가까운 조성에서 새로운 문장, C에서 딸림→으뜸 종지.
+      var contrast=profile.minor?[2,6,3,0,5,3,1,4]:[5,2,3,0,5,2,1,4];
+      var ending=profile.minor?[0,5,3,4,0,3,4,0]:[0,3,1,4,0,3,4,0];
+      var c=(section===1?contrast:section===3?ending:profile.chords)[part];
+      scale=profile.minor?(c===4?HARMONIC_MINOR:MINOR):MAJOR;
+      var groove=profile.groove,busy=groove==='drive'||groove==='break'||style==='sport',gentle=style==='zen'||style==='chill'||style==='puzzle';
       var energy=clamp((intensity==null?(section===1?2:1):clamp(intensity,0,2))+(mood==='boss'?1:mood==='danger'?.5:0)+boosts*.16,0,3);
-      var swing=(groove==='swing'?.14:groove==='lazy'?.08:.023),at=t+(st%2?beat*swing:0),vol=section===3?.77:1;
-      var chord=voicing(c),bassMidi=36+key+degree(scale,c);while(bassMidi>48)bassMidi-=12;
-      var chordTone=profile.comp==='silk'?'rhodes':profile.comp, nt=(st===0||st===4);
-      // 길게 이어진 배경 현 3음 + 중역의 느슨한 건반 아르페지오. 공격적인 장르도 코드가 베이스 위에 흐른다.
-      if(st===0){
-        var bed=[chord[0],chord[1],chord[2]];
-        for(var j=0;j<bed.length;j++)voice('silk',bed[j],at+j*.035,beat*3.95,.054*vol*(energy===0?.82:1),'bed');
-        if(section!==3||part%2===0)voice(chordTone,chord[3],at+.055,beat*2.65,.066*vol,'comp');
-      }
-      if(st===1||st===3||st===5||st===7){
-        var ar=[1,2,3,2],ix=ar[(st-1)/2];if(section===2)ix=3-ix;
-        if(!(section===3&&st===7)&&!(groove==='brush'&&part%2===1&&st===3)){
-          voice(chordTone,chord[ix],at+.02,beat*(st===5?1.8:1.35),(.075+(st===5?.012:0))*vol*(energy===0?.82:1),'comp');
+      var rubato=(st%2?.035:0)+(groove==='swing'&&st%2?.08:0),at=t+beat*rubato,vol=section===3?.78:1;
+      var chord=voicing(c),root=36+key+degree(scale,c);while(root<43)root+=12;while(root>53)root-=12;
+      var fifth=degree(scale,c+4)-degree(scale,c), phrase=part%4, rr=rnd(seed+b*83+st*17);
+      function play(k,n,len,a,ch,offset){acousticVoice(k,n,at+(offset||0),beat*len,a*vol*(.92+rr()*.13),ch);}
+      // 피아노 왼손: 근음과 5도, 오른손은 펼친 3도/7도/9도. 강박의 미세한 아르페지오와 여린 끝음.
+      if(st===0||st===4&&(!gentle||section!==3)){
+        var bass=st===0?root:root+fifth;
+        play('piano',bass-((bass>50)?12:0),st===0?1.8:1.35,gentle?.13:.11,'bass',0);
+        if(st===0){
+          play('piano',chord[0],1.55,.072,'comp',.018);
+          if(!gentle||section===1)play('piano',chord[2],1.7,.061,'comp',.052);
         }
       }
-      if(st===4&&(busy||section===1)&&energy>=1){
-        voice(chordTone,chord[1],at+.025,beat*1.55,.051*vol,'comp');
-        voice(chordTone,chord[3],at+.055,beat*1.45,.043*vol,'counter');
+      var seq=section===0?[0,1,2,3,1,2,3,1]:section===1?[1,3,2,1,3,2,1,2]:section===2?[0,2,1,3,2,3,1,2]:[0,2,1,2,0,1,2,1];
+      if(st===1||st===3||st===5||st===7||(!gentle&&st===2)||(busy&&st===6)){
+        if(!(gentle&&section===3&&st===7&&part%2===1)){
+          play('piano',chord[seq[st]],st===7?.9:.76,(st===3||st===5?.066:.053)+(busy?.009:0),'comp',.012);
+          if(busy&&section!==3&&energy>=1.5&&(st===3||st===7))play('piano',chord[(seq[st]+1)%4]+12,.31,.039,'counter',beat*.23);
+        }
       }
-      // 따뜻한 베이스, 근음/5도와 다음 화음으로 이동하는 8분음표. 저음은 항상 중앙.
-      if(st===0||st===4||(busy&&st===6)||(energy>=2&&st===3)){
-        var fifth=degree(scale,c+4)-degree(scale,c),bn=st===4?bassMidi+fifth:st===6?bassMidi+12:bassMidi;
-        voice(profile.bass,bn,at,beat*(st===0?1.85:st===4?1.35:.65),(.14+(busy?.018:0))*vol,'bass');
+      // 첼로가 프레이즈의 저음을 낸다. 액션은 짧은 보잉/피치카토, 퍼즐은 길게 숨 쉬는 독주.
+      if(st===0||(!gentle&&st===4)){
+        var cell=root+(st===4?fifth:0),cKind=(busy&&section===1)||style==='brain'||style==='sport'?'celloPizz':'cello';
+        play(cKind,cell,st===0?(gentle?3.70:1.72):1.55,gentle?.083:.10,'bass',.035);
       }
-      if(st===7&&part%2===1&&busy&&energy>=1){
-        var nextC=profile.chords[(part+1)%8],an=36+key+degree(scale,nextC);while(an>48)an-=12;
-        voice('round',an,at+beat*.13,beat*.38,.065*vol,'bass');
-      }
-      // 반복해도 부담 없는 보컬 같은 멜로디: 두 마디마다 질문·응답, B에서 성부 추가, C에서 여백.
-      var motifIndex=(seed%FLOW.length+Math.floor(part/2)+section*2)%FLOW.length,motif=FLOW[motifIndex];
+      if(busy&&energy>=2&&st===6)play('celloPizz',root+12,.56,.060,'bass',.008);
+      // 2마디 질문과 응답, 전반은 주선율을 피아노/바이올린이 번갈아 부르고 B는 실내악 합주.
+      var phraseIndex=(seed%3+Math.floor(part/4)+section)%3+(busy?3:0),motif=FLOW[phraseIndex][phrase],leadKind=profile.lead;
+      var phraseGain=[.82,.96,1.07,.76][phrase];
+      if(section===1||section===2&&part%2===1)leadKind='violin';
+      if(section===3&&gentle)leadKind='piano';
+      var anchor=67+((seed>>>10)%4)+(section===1?2:0);
       if(section!==3||part%2===0||energy>=2){
-        for(var mi=0;mi<motif.length;mi++)if(motif[mi][0]===st){
-          var nd=motif[mi][1],anchor=64+((seed>>>10)%5)+(section===1?2:0);
-          if(part%2===1&&st>3)nd=nd===6?4:nd===4?2:0;
-          if(part===7&&st>=4){var targetMidi=contour(0,0,anchor);voice(profile.lead,targetMidi,at,beat*.85,.066*vol,'lead');}
-          else{var pitch=contour(c,nd,anchor);var len=beat*motif[mi][2]*.47;
-            voice(profile.lead,pitch,at,len,(busy?.079:.082)*vol*(energy===0?.70:1),'lead');
-          }
+        for(var m=0;m<motif.length;m++)if(motif[m][0]===st){
+          var d=motif[m][1];
+          var pitch=part===7&&st>=4?contour(0,0,anchor):contour(c,d,anchor);
+          var len=motif[m][2]*.51;
+          play(leadKind,pitch,len,(leadKind==='piano'?.106:busy?.108:.099)*phraseGain,'lead',leadKind==='violin'?.018:0);
         }
       }
-      if((section===1||section===2)&&(st===2||st===6)&&part%2===1&&energy>=1){
-        voice('air',contour(c,st===2?2:4,61),at+.04,beat*1.45,.037*vol,'counter');
+      // 피치카토 음은 피아노와 겹치지 않는 사이사이에, 부드러운 대선율은 B/A'에서 한정.
+      if((busy||style==='sunny'||style==='brain')&&(st===2||st===6)&&part%2===0&&section!==3){
+        play('violinPizz',contour(c,st===2?2:4,69),.56,.050,'counter',.018);
+        if(energy>=2&&st===6)play('celloPizz',root+fifth,.57,.046,'counter',.028);
+      }else if((section===1||section===2)&&(st===2||st===6)&&part%2===1&&energy>=1){
+        play('violin',contour(c,st===2?2:4,65),1.40,.040,'counter',.022);
       }
-      // 적당한 킥, 짧은 브러시, 아주 작고 부드러운 하이햇. 액션의 추진력은 드럼+싱코페이션으로 만든다.
-      if(groove==='brush'){
-        if(st===2||st===6)voice('brush',0,at,.19,.080*vol,'drum');
-        if(st===0&&energy>=1)voice('kick',0,at,.25,.084*vol,'drum');
-      }else{
-        if(st===0||st===4||(busy&&st===2)||(busy&&st===5&&part%2===1)||(groove==='half'&&st===5))voice('kick',0,at,.26,(busy?.20:style==='space'?.15:.13)*vol,'drum');
-        if(st===2||st===6)voice(busy?'snare':'brush',0,at,.19,(busy?.12:.090)*vol*(.85+energy*.07),'drum');
-        if((busy||energy>=1)&&(st===3||st===7||(busy&&st%2===1)))voice('hat',0,at,.08,(busy?.029:.018)*vol,'drum');
-      }
+      // 나무 타악 한두 번으로 박자만 받쳐 준다. 전자 킥/스네어/하이햇은 명시적 retro 전용.
+      if((busy||style==='brain'||style==='sunny')&&(st===2||st===6)&&(section!==3||part%2===0))play('wood',60,.37,busy?.044:.023,'drum',.012);
+      if(busy&&energy>=2&&st===7&&part%2===1)play('wood',60,.20,.027,'drum',beat*.19);
     }
     var step=0;
     function tick(){
-      if(!enabled||dead||paused||ctx.state==='suspended'||ctx.state==='closed')return;
+      if(!enabled||dead||paused||!samples||ctx.state==='suspended'||ctx.state==='closed')return;
       var now=ctx.currentTime;
       if(nextTime<now-.10){late++;nextTime=now+.05;}
       var guard=0;
       try{while(nextTime<now+.17&&guard++<8){
-        if(step===0){if(stylePending){stylePending=false;setup();}beat=calcBeat();}
+        if(step===0){if(stylePending){stylePending=false;setup();if(sampleMode!==(style==='retro'?'retro':'acoustic')){cancelVoices(ctx.currentTime);cancelPending();samples=null;sampleMode=null;stopTimer();activate();return;}}beat=calcBeat();}
         arrange(bar,nextTime,step);
         nextTime+=beat/2;step++;
         if(step===8){step=0;bar=(bar+1)%32;if(boosts>0)boosts=Math.max(0,boosts-.25);}
@@ -328,6 +510,23 @@
     function resetClock(){bar=0;step=0;beat=calcBeat();nextTime=ctx.currentTime+.065;}
     function startTimer(){if(!timer)timer=global.setInterval(tick,30);}
     function stopTimer(){if(timer){global.clearInterval(timer);timer=null;}}
+    function cancelPending(){if(cancelPreparation){cancelPreparation();cancelPreparation=null;}preparing=false;}
+    function activate(){
+      if(!enabled||dead||paused||master<=0)return;
+      var wanted=style==='retro'?'retro':'acoustic';
+      if(sampleMode&&sampleMode!==wanted){cancelPending();samples=null;sampleMode=null;stopTimer();}
+      if(samples){startTimer();tick();return;}
+      if(preparing)return;preparing=true;sampleMode=wanted;
+      var request=wanted==='retro'?requestBank:requestAcoustic;
+      var cancel=request(ctx,function(value){
+        preparing=false;cancelPreparation=null;samples=value;
+        if(!enabled||dead||paused||master<=0)return;
+        resetClock();startTimer();tick();
+      },function(e){preparing=false;cancelPreparation=null;sampleMode=null;error=e;api.stop(.04);});
+      if(preparing)cancelPreparation=cancel;
+    }
+    function hide(){if(enabled)api.pause(true);else cancelPending();}
+    if(doc&&global.addEventListener)global.addEventListener('pagehide',hide);
     var api={
       play:function(id,themeKey,opts){
         if(dead)return false;error=null;
@@ -335,25 +534,25 @@
         opts=opts||{};var newStyle=opts.style||null;
         if(enabled&&id===gameId&&themeKey===theme&&newStyle===chosenStyle&&!opts.restart){api.pause(false);return true;}
         if(opts.restart){mood=null;intensity=null;tempo=1;duck=1;boosts=0;ramp(duckNode.gain,1,.05);}
-        generation++;cancelVoices(ctx.currentTime);gameId=id;theme=themeKey;chosenStyle=newStyle;stylePending=false;variation=0;boosts=0;enabled=true;paused=false;setup();resetClock();ramp(root.gain,.85,.18);ramp(pauseNode.gain,1,.15);startTimer();tick();return true;
+        generation++;cancelVoices(ctx.currentTime);gameId=id;theme=themeKey;chosenStyle=newStyle;stylePending=false;variation=0;boosts=0;enabled=true;paused=false;setup();resetClock();ramp(root.gain,.85,.18);ramp(pauseNode.gain,1,.15);activate();return true;
       },
-      stop:function(fade){if(!enabled)return;enabled=false;paused=false;stopTimer();ramp(root.gain,0,fade==null?.18:Math.max(.04,fade));cancelVoices(ctx.currentTime+Math.min(.3,Math.max(.01,fade||.10)));},
-      pause:function(p){p=!!p;if(!enabled||p===paused)return;paused=p;if(p){ramp(pauseNode.gain,0,.12);cancelVoices(ctx.currentTime+.03);stopTimer();}else{nextTime=ctx.currentTime+.055;step=0;ramp(pauseNode.gain,1,.18);startTimer();tick();}},
-      setLevel:function(v){master=clamp(isFinite(v)?v:0,0,1.5);ramp(levelNode.gain,master,.08);},
+      stop:function(fade){if(!enabled)return;enabled=false;paused=false;cancelPending();stopTimer();ramp(root.gain,0,fade==null?.18:Math.max(.04,fade));cancelVoices(ctx.currentTime+Math.min(.3,Math.max(.01,fade||.10)));},
+      pause:function(p){p=!!p;if(!enabled||p===paused)return;paused=p;if(p){ramp(pauseNode.gain,0,.12);cancelVoices(ctx.currentTime+.03);cancelPending();stopTimer();}else{nextTime=ctx.currentTime+.055;step=0;ramp(pauseNode.gain,1,.18);activate();}},
+      setLevel:function(v){master=clamp(isFinite(v)?v:0,0,1.5);ramp(levelNode.gain,master,.08);if(!samples){if(master<=0)cancelPending();else activate();}},
       setMood:function(m){mood=(m==='boss'||m==='danger')?m:null;},
       setIntensity:function(n){intensity=n==null?null:clamp(Number(n)||0,0,2);},
       setTempo:function(x){tempo=clamp(Number(x)||1,.7,1.45);},
       levelUp:function(){boosts=Math.min(3,boosts+1);},
       setStyle:function(s){chosenStyle=s||null;if(enabled&&theme==='original'){stylePending=true;}},
-      next:function(){if(!enabled)return;variation=(variation+1)%4;stylePending=false;cancelVoices(ctx.currentTime);setup();resetClock();tick();},
-      prev:function(){if(!enabled)return;variation=(variation+3)%4;stylePending=false;cancelVoices(ctx.currentTime);setup();resetClock();tick();},
-      info:function(){return {title:(theme==='original'?(TITLES[gameId]||profile.title):profile.title+' / '+(TITLES[gameId]||gameId))+' · '+(variation+1)+'악장',style:style,description:'너와 아케이드 오리지널 · 풍성한 32마디 실시간 편곡',credit:'너와 아케이드 · 자체 합성',theme:theme,gameId:gameId};},
+      next:function(){if(!enabled)return;variation=(variation+1)%4;stylePending=false;cancelVoices(ctx.currentTime);setup();resetClock();activate();},
+      prev:function(){if(!enabled)return;variation=(variation+3)%4;stylePending=false;cancelVoices(ctx.currentTime);setup();resetClock();activate();},
+      info:function(){return {title:(theme==='original'?(TITLES[gameId]||profile.title):profile.title+' / '+(TITLES[gameId]||gameId))+' · '+(variation+1)+'악장',style:style,description:style==='retro'?'너와 아케이드 · 레트로 합성 음악':'너와 아케이드 오리지널 · 피아노와 현악 32마디 편곡',credit:style==='retro'||samples&&!samples.acoustic?'너와 아케이드 · 자체 합성':'너와 아케이드 · Versilian Studios CC0 단음 악기',theme:theme,gameId:gameId};},
       playing:function(){return enabled;},
       duck:function(to,dur){duck=clamp(Number(to)||0,0,1);var t=ctx.currentTime;ramp(duckNode.gain,duck,.025);if(dur>0){duckNode.gain.setTargetAtTime(1,t+dur,.09);duck=1;}},
-      inspect:function(){return {playing:enabled,paused:paused,id:gameId,theme:theme,style:style,bpm:60/calcBeat(),bar:bar,step:step,voices:voices.length,maxVoices:maxVoices,peakVoices:maxUsed,scheduled:scheduled,skipped:skipped,late:late,variation:variation,level:master,mood:mood,intensity:intensity,error:error?String(error.message||error):null};},
-      destroy:function(){if(dead)return;api.stop(.04);dead=true;stopTimer();cancelVoices(ctx.currentTime);try{[root,room,delay,feedback,roomTone,wet,levelNode,duckNode,pauseNode,comp].forEach(function(n){n.disconnect();});for(var k in channels){if(Object.prototype.hasOwnProperty.call(channels,k)){var ch=channels[k];ch.input.disconnect();ch.send.disconnect();if(ch.pan)ch.pan.disconnect();}}}catch(e){}}
+      inspect:function(){return {playing:enabled,paused:paused,id:gameId,theme:theme,style:style,bpm:60/calcBeat(),bar:bar,step:step,voices:voices.length,maxVoices:maxVoices,peakVoices:maxUsed,preparing:preparing,bankReady:!!samples,bankKind:samples?(samples.acoustic?'acoustic':sampleMode==='retro'?'retro':'felt-fallback'):null,acousticVoices:acousticVoices,scheduled:scheduled,skipped:skipped,late:late,variation:variation,level:master,mood:mood,intensity:intensity,error:error?String(error.message||error):null};},
+      destroy:function(){if(dead)return;api.stop(.04);dead=true;cancelPending();if(doc&&global.removeEventListener)global.removeEventListener('pagehide',hide);stopTimer();cancelVoices(ctx.currentTime);try{[root,room,delay,feedback,roomTone,wet,levelNode,duckNode,pauseNode,comp].forEach(function(n){n.disconnect();});for(var k in channels){if(Object.prototype.hasOwnProperty.call(channels,k)){var ch=channels[k];ch.input.disconnect();ch.send.disconnect();if(ch.pan)ch.pan.disconnect();}}}catch(e){}}
     };
     return api;
   }
-  global.NeowaScore={create:create,profiles:P,games:GAME};
-})(window);
+  global.NeowaScore={create:create,profiles:P,games:GAME,installAcousticBank:installAcousticBank};
+})(typeof window!=='undefined'?window:self);

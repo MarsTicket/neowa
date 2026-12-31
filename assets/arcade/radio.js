@@ -1,14 +1,14 @@
 /* 배경음악 설정/표시. 라디오라는 기존 이름은 호환용이며, 지금은 모든 곡을
-   studio-music.js가 자체 합성합니다. 외부 URL·HTMLAudio·네트워크 요청은 없습니다. */
+   studio-music.js가 자체 편곡하고 같은 사이트의 CC0 악기 단음을 재생합니다. 외부 음원 스트리밍·HTMLAudio는 사용하지 않습니다. */
 (function (global) {
   'use strict';
   if (global.NeowaRadio || !global.NeowaAudio) return;
-  var M = global.NeowaAudio, KEY_THEME = 'neowa_bgm_theme', CREDIT = '너와 아케이드 · 오리지널 자체 합성';
+  var M = global.NeowaAudio, KEY_THEME = 'neowa_bgm_theme', CREDIT = '너와 아케이드 · 오리지널 편곡 / CC0 악기';
   var THEMES = [
-    { id: 'original', name: '게임별 테마', short: '게임별', note: '세계관에 맞춘 오리지널' },
-    { id: 'retro', name: '레트로', short: '레트로', note: '따뜻한 신스 · 오락실' },
-    { id: 'modern', name: '모던', short: '모던', note: '선명한 리듬 · 전자음' },
-    { id: 'chill', name: '로파이·칠', short: '로파이', note: '잔잔한 건반 · 공간감' }
+    { id: 'original', name: '게임별 테마', short: '게임별', note: '게임별 피아노·현악' },
+    { id: 'retro', name: '레트로', short: '레트로', note: '옛날 오락실 음색' },
+    { id: 'modern', name: '실내악', short: '실내악', note: '현악 중심 리듬' },
+    { id: 'chill', name: '피아노·칠', short: '피아노', note: '잔잔한 클래식 건반' }
   ];
   function themeInfo(id) { for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) return THEMES[i]; return THEMES[0]; }
   function validTheme(id) { return THEMES.some(function (t) { return id === t.id; }) ? id : null; }

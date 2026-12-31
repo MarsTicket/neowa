@@ -12,6 +12,10 @@
   function t(f,z,d,v,at,a,k,r){return ['t',f,z,d,v,at||0,a||.008,k||4.8,r||0];}
   function n(f,z,d,v,at,a,k){return ['n',f,z,d,v,at||0,a||.004,k||5.2,0];}
   function m(f,z,d,v,at,a,k,r){return ['m',f,z,d,v,at||0,a||.006,k||4.6,r||2.73];}
+  // Struck key/string, wood bar and plucked string have independent acoustic partials.
+  function key(f,d,v,at,a,k){return ['p',f,f,d,v,at||0,a||.009,k||3.6,0];}
+  function bar(f,d,v,at,a,k){return ['k',f,f,d,v,at||0,a||.005,k||4.7,0];}
+  function pluck(f,d,v,at,a,k){return ['q',f,f,d,v,at||0,a||.007,k||4.8,0];}
   function put(name,group,level,cd,layers){F[name]={group:group,level:level,cd:cd,layers:layers};}
   // A rounded impact has an initial surface touch, a substantial lower resonant body
   // and drifting debris/ring. No harsh oscillator edge or square/pulse carrier.
@@ -42,16 +46,33 @@
   function blast(name,f,d,level){put(name,'heavy',level,80,[n(2900,170,d*.86,.66,0,.006,4.1),
     m(f,f*.57,d,.89,.001,.012,3.9,1.78),t(f*.68,f*.51,d*.91,.55,.011,.017,4.4),
     n(750,110,d*.75,.36,.037,.028,4.6),m(f*2.0,f*.96,d*.64,.26,.023,.015,4.7,2.11)]);}
-  // Rewards and UI acknowledgements are short warm mallet/chime gestures, with
-  // overlapping lower octave and gentle off-centre resonance rather than bright bleeps.
+  // Musical cues are original, short acoustic gestures. Soft piano hammer on
+  // paired slightly detuned strings / soundboard, a warm struck wooden bar, and
+  // pizzicato strings are rendered as separate partial/envelope models.
   function cue(name,factors,d,level,group){
-    var a=[],warm=.78,dur=Math.max(.15,d*1.39);
+    var a=[],dur=Math.max(.15,d*1.39);
+    var wood=/^(coin|combo|count|select|warn)$/.test(name);
+    var strings=/^(win|record|level|line|gold|match|power|start|over)$/.test(name);
+    var notes={
+      power:[57,64],gold:[60,64,69],combo:[67,71],match:[60,67],line:[55,62,67],
+      right:[60,64],wrong:[53,49],select:[65],count:[60],warn:[55,55],go:[60,67],
+      start:[55,62],level:[55,60,64],win:[57,64,69],over:[52,50,45],record:[57,65,72],
+      coin:[72,76],snOpen:[55,62],bkReady:[60,65],dgStar:[64,71]
+    }[name];
+    // Equal-tempered, original isolated cue voicings, not a tune or song.
     factors.forEach(function(f,i){
-      var at=i*dur*.22,len=dur*(.66+i*.06),v=.72/(1+i*.17);f*=warm;
-      a.push(m(f,f*.999,len,v,at,.014,3.8,2.04),t(f*.5,f*.5,len*1.19,v*.59,at+.007,.019,4.2),
-        t(f*1.498,f*1.497,len*.96,v*.16,at+.012,.022,4.8));
+      var at=i*dur*.22,len=dur*(.66+i*.06),v=.72/(1+i*.17);
+      var note=notes&&notes[i]!=null?notes[i]:Math.round(69+12*Math.log2(f*.78/440));
+      f=440*Math.pow(2,(note-69)/12);
+      if(wood) {
+        a.push(bar(f,len,v,at,.006,4.6),pluck(f*.5,len*.96,v*.37,at+.005,.011,4.9));
+      } else {
+        a.push(key(f,len,v,at,.009,3.7),key(f*.5,len*1.19,v*.50,at+.006,.013,4.0));
+        if(strings)a.push(pluck(f*1.4983,len*.96,v*.19,at+.014,.016,5.2));
+      }
     });
-    a.push(n(1650,680,Math.min(.12,dur*.49),.09,0,.009,5.2));
+    // The tiny felt/keybed contact is broadband and warm, not an electronic click.
+    a.push(n(900,320,Math.min(.095,dur*.4),wood?.085:.065,0,.004,5.1));
     put(name,group||'cue',level,85,a);
   }
   // Common actions.
@@ -101,8 +122,8 @@
     layers.forEach(function(o){
       var mode=o[0],f=clamp(o[1]*colour,25,sr*.35),z=clamp(o[2]*colour,25,sr*.35), d=o[3], vol=o[4],off=Math.round(o[5]*sr),a=o[6],dec=o[7],ratio=o[8],count=Math.min(length-off,Math.ceil(d*sr));
       var phase=0,phase2=0,phase3=0,phase4=0,low=0,slow=0,hz=f,hzStep=Math.pow(z/f,1/count),fall=1,fallStep=Math.exp(-dec/count),detail=1,detailStep=Math.exp(-2.8/count),alpha=0,beta=0;
-      var r2=mode==='m'?profile[0]*(ratio?Math.pow(ratio/2.73,.15):1):2.002,
-          r3=mode==='m'?profile[1]:2.997,r4=mode==='m'?profile[2]:4.004;
+      var r2=mode==='k'?3.99:mode==='p'?2.0028:mode==='q'?2.001:mode==='m'?profile[0]*(ratio?Math.pow(ratio/2.73,.15):1):2.002,
+          r3=mode==='k'?9.01:mode==='p'?3.0094:mode==='q'?3.001:mode==='m'?profile[1]:2.997,r4=mode==='k'?13.1:mode==='p'?4.023:mode==='q'?4.007:mode==='m'?profile[2]:4.004;
       // Stable, non-harsh modal frequencies. Bright partials decay faster and
       // naturally disappear near Nyquist at extreme pitch.
       var w2=clamp(1-r2*Math.max(f,z)/(sr*.45),0,1),w3=clamp(1-r3*Math.max(f,z)/(sr*.45),0,1),w4=clamp(1-r4*Math.max(f,z)/(sr*.45),0,1);
@@ -113,7 +134,20 @@
           low+=alpha*(raw-low);slow+=beta*(low-slow);v=(low-slow)*1.66+slow*.56;
         }else{
           var inc=TAU*hz/sr;phase+=inc;phase2+=inc*r2;phase3+=inc*r3;phase4+=inc*r4;
-          if(mode==='m'){v=Math.sin(phase)*.67+detail*(Math.sin(phase2)*.20*w2+Math.sin(phase3)*.10*w3+Math.sin(phase4)*.05*w4)*profile[3];}
+          if(mode==='p'){
+            // Soft struck piano: two close unison strings, stretched harmonics,
+            // a short hammer/upper partial bloom, and low soundboard weight.
+            v=.44*Math.sin(phase)+.24*Math.sin(phase*1.0016)+
+              detail*(.25*Math.sin(phase2-.12)*w2+.15*Math.sin(phase3-.18)*w3+
+              .075*detail*Math.sin(phase4-.23)*w4)+.05*Math.sin(phase*.5009);
+          }else if(mode==='k'){
+            // Rosewood/marimba bar with rapidly damped high transverse modes.
+            v=.83*Math.sin(phase)+detail*detail*(.19*Math.sin(phase2)*w2+.045*Math.sin(phase3)*w3+.018*Math.sin(phase4)*w4);
+          }else if(mode==='q'){
+            // Rounded pizzicato: harmonic string with initial bridge/body attack,
+            // losing upper partials naturally as the string decays.
+            v=.66*Math.sin(phase)+detail*(.22*Math.sin(phase2)*w2+.12*Math.sin(phase3)*w3+.06*Math.sin(phase4)*w4);
+          }else if(mode==='m'){v=Math.sin(phase)*.67+detail*(Math.sin(phase2)*.20*w2+Math.sin(phase3)*.10*w3+Math.sin(phase4)*.05*w4)*profile[3];}
           else v=Math.sin(phase)*.80+detail*(Math.sin(phase2)*.15*w2+Math.sin(phase3)*.07*w3+Math.sin(phase4)*.025*w4);
         }
         out[off+i]+=v*env*vol;hz*=hzStep;fall*=fallStep;detail*=detailStep;

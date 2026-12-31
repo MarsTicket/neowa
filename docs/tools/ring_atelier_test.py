@@ -79,6 +79,7 @@ def run(browser, origin, dev, dims, touch, mode):
         checks.append(name)
     def get(k):return pg.evaluate('k=>localStorage.getItem(k)',k)
     def snap():return pg.evaluate('ringQA.snap()')
+    def result_title():return pg.evaluate("document.getElementById('ovScore').textContent")
     def meta_rows():return pg.evaluate("()=>Array.from(document.getElementById('ovMeta').children,x=>x.textContent)")
     def step(s):return pg.evaluate('s=>ringQA.step(s)',s)
     def button(selector):
@@ -170,7 +171,7 @@ def run(browser, origin, dev, dims, touch, mode):
             else:raise AssertionError('Unexpected next action '+repr(s))
         s=snap();ck('six jobs, proper order',order==list(range(6)) and s['jobs']==6)
         ck('different mechanics',seen=={'T','H','R'} and last=={3,5} and all([probedStorm,chainLoss,early,pause_test]))
-        ck('win',pg.locator('#ovScore').text_content()=='수리 완료')
+        ck('win',result_title()=='수리 완료')
         ck('actual result with stage count',s['score']>37 and meta_rows()[0]==f"{s['score']:,}점이번 점수" and sum(row.startswith('6/6') for row in meta_rows())==2)
         rec=json.loads(get('neowa_ring_atelier_v1'))
         ck('isolated best',rec=={'jobs':6,'score':s['score']} and get('neowa_hub_ring_high')=='37' and get('neowa_ring_tut') is None)
@@ -186,7 +187,7 @@ def run(browser, origin, dev, dims, touch, mode):
         ck('lower current run and higher best both visible',meta_rows()[-1]==f"{rec['score']:,}점공방 최고" and meta_rows()[0]==f"{poorer['score']:,}점이번 점수")
         button('#ovOver [data-act=restart]')
         ck('retry restarts workshop cleanly',snap()['mode'] and snap()['score']==0 and snap()['job']==0 and snap()['hp']==3)
-        s=step('idle');ck('no input terminates',pg.locator('body').get_attribute('data-state')=='over' and pg.locator('#ovScore').text_content()=='영업 종료')
+        s=step('idle');ck('no input terminates',pg.locator('body').get_attribute('data-state')=='over' and result_title()=='영업 종료')
         ck('loss preserves previous local records',json.loads(get('neowa_ring_atelier_v1'))==rec and pg.evaluate('window.rankCalls')==0)
         with pg.expect_navigation(wait_until='domcontentloaded'):
             button('#ovOver a[href="./"]')
@@ -201,6 +202,11 @@ def run(browser, origin, dev, dims, touch, mode):
         ck('no uncaught runtime errors',not errors)
         print(label,len(checks),'PASS',order,'workshop score',rec['score'],flush=True)
         return len(checks)
+    except Exception:
+        print(label,'failed after',checks[-3:], 'url',pg.url, 'runtime',errors,flush=True)
+        try:print('current page',pg.evaluate("()=>({state:document.body.dataset.state,title:document.title,result:document.getElementById('ovScore')?.textContent})"),flush=True)
+        except Exception:pass
+        raise
     finally:
         ctx.close()
 

@@ -22,8 +22,8 @@ var want=0,goal=q.filter(o=>o.t==='p'||o.t==='f').sort((a,b)=>a.d-b.d)[0],risk=q
 if(goal)want=goal.off;else if(risk)want=risk.off>0?-75:75;
 drag={tx:want};"""
 def hook(g):
- return """window.qa={snap:()=>({state:S.state,tour,leg,retryLeg,dist,clock:legClock,score,txt:statusText(),x:X,three:G3.on}),step:(frames,play,stop)=>{var seen=[],i=0; for(;i<frames&&S.state==='playing';i++){
- if(play){DRIVER}else{FAILDRIVER}if(seen.indexOf(leg)<0)seen.push(leg);update(1/40);if(stop&&leg>=stop)break;}
+ return """window.qa={audio:[],snap:()=>({state:S.state,tour,leg,retryLeg,dist,clock:legClock,score,txt:statusText(),x:X,three:G3.on}),step:(frames,play,stop,edge)=>{var seen=[],i=0; for(;i<frames&&S.state==='playing';i++){
+ if(edge && leg===0 && dist-legStart>STOPS[0][1]-100 && !window.qa.injected){window.qa.injected=true;var intensity=A.music.intensity;A.music.intensity=function(v){window.qa.audio.push(v);return intensity.call(A.music,v);};boost();}if(play===true){DRIVER}else if(play===false){FAILDRIVER}if(seen.indexOf(leg)<0)seen.push(leg);update(1/40);if(stop&&leg>=stop)break;}
  return {seen,frames:i,leg,state:S.state,dist,clock:legClock,txt:statusText()}}};""".replace('DRIVER}',(' '+laneDriver if g=='lanes' else rallyDriver)+'}',1).replace('FAILDRIVER',"if(lane!==0)move(-1);" if g=='lanes' else 'drag={tx:198};').replace('X,three',"lane,three" if g=='lanes' else 'relX(),three')
 class Handler(SimpleHTTPRequestHandler):
  def log_message(self,*a): pass
@@ -76,10 +76,13 @@ with sync_playwright() as pw:
        c=cx.new_cdp_session(p);x0=box['x']+box['width']*.45;y0=box['y']+box['height']*.6
        for ty,xx in [('touchStart',x0),('touchMove',x0+58)]:c.send('Input.dispatchTouchEvent',{'type':ty,'touchPoints':[{'x':xx,'y':y0}]})
        p.wait_for_timeout(220);c.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
-     else:p.keyboard.down('ArrowRight');p.wait_for_timeout(180);p.keyboard.up('ArrowRight')
+     else:p.keyboard.down('ArrowRight');p.evaluate('qa.step(12,null)');p.keyboard.up('ArrowRight')
      ck('direct input',p.evaluate('qa.snap().x')>x+(.1 if g=='lanes' else 3))
+     if gfx=='1' and os.getenv('ROAD_3D_SMOKE'):
+      sim=p.evaluate('qa.step(30000,true)');ck('3D real rules five legs',sim['seen']==[0,1,2,3,4] and sim['state']=='over');ck('3D finish, no ranking',p.locator('#ovScore').text_content()=='전 구간 완주' and get(high)=='777' and not p.evaluate('window.calls'));ck('3D no page errors',not err);print(tag,'3D 입장·입력·5구간 완주·기록 분리',flush=True);cx.close();continue
      p.keyboard.press('p');frozen=p.evaluate('qa.snap().dist');p.wait_for_timeout(100);ck('pause',p.evaluate("qa.snap().state==='paused'&&qa.snap().dist==="+str(frozen)));p.keyboard.press('p');ck('resume',p.evaluate("qa.snap().state==='playing'"))
-     first=p.evaluate('qa.step(9000,true,1)');ck('first checkpoint',first['leg']==1)
+     first=p.evaluate('qa.step(9000,true,1,'+('true' if g=='lanes' else 'false')+')');ck('first checkpoint',first['leg']==1)
+     if g=='lanes':ck('boost mix released by stage change',p.evaluate("qa.injected && qa.audio.includes(2) && qa.audio.at(-1)===null"))
      crash=p.evaluate('qa.step(10000,false)');print(tag,'loss trace',crash,'title=',p.locator('#ovScore').text_content(),'save=',get(key),flush=True)
      ck('checkpoint loss',crash['state']=='over' and p.locator('#ovScore').text_content()=='구간 종료' and len(json.loads(get(key)))==1)
      p.wait_for_timeout(480);click('#ovOver [data-act=restart]');ck('retry same leg',p.evaluate("qa.snap().leg===1&&qa.snap().state==='playing'"))
@@ -87,6 +90,10 @@ with sync_playwright() as pw:
      print(tag,'isolation',get(high),get(plays),p.evaluate('window.calls'),flush=True);ck('classic remains untouched',get(high)=='777' and get(plays)=='14' and not p.evaluate('window.calls'))
      p.reload(wait_until='domcontentloaded');p.wait_for_function('!!window.qa');ck('reopen classic',not p.evaluate('qa.snap().tour'));click('[data-mode="1"]');ck('choose unlocked checkpoint',p.locator('.tour-select option').count()==5 and get(key)==json.dumps(saved,separators=(',',':')))
      p.locator('.tour-select select').select_option('4');click('#ovStart [data-act=start]');ck('selected final stage',p.evaluate('qa.snap().leg===4'))
+     if dev=='phone':
+      p.set_viewport_size({'width':320,'height':640});p.wait_for_timeout(500)
+      ck('320px final HUD has no clipping',p.locator('.tour-line').evaluate("el=>{const r=el.getBoundingClientRect(),s=document.querySelector('#stage').getBoundingClientRect();return r.width>200&&el.scrollWidth<=Math.ceil(r.width)+1&&r.left>=s.left-1&&r.right<=s.right+1&&r.top>=s.top&&r.bottom<=s.bottom+1&&el.scrollHeight<=el.clientHeight+1}"))
+      p.set_viewport_size({'width':w,'height':h})
      p.reload(wait_until='domcontentloaded');p.wait_for_function('!!window.qa');p.evaluate('()=>{window.calls=0;Arcade.Rank.onOver=()=>{window.calls++};}');click('#ovStart [data-act=start]');ck('original start counter',get(plays)=='15');p.evaluate('qa.step(24000,false)');ck('classic game ends normally',p.evaluate("qa.snap().state==='over'&&window.calls===1"));ck('no errors',not err)
     except Exception as e:fail.append([tag,str(e),err]);print('FAIL',fail[-1],flush=True)
     cx.close()

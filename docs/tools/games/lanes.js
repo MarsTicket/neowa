@@ -98,7 +98,7 @@
   function goalText(n){var c=STOPS[n];return [c[2]?'코인 '+c[2]+'개':'',c[3]?'램프 점프 '+c[3]+'번':''].filter(Boolean).join(' · ');}
   function statusText(){var c=STOPS[leg];return [c[2]?'코인 '+Math.min(coinN,c[2])+'/'+c[2]:'',c[3]?'점프 '+Math.min(jumps,c[3])+'/'+c[3]:''].filter(Boolean).join(' · ');}
   function goalMet(){return coinN>=STOPS[leg][2]&&jumps>=STOPS[leg][3];}
-  function startLegRoad(){cars=[];coins=[];items=[];ramps=[];coinN=0;lane=1;px=LX[1];sw=null;speed=spdNow=480+leg*90;shield=STOPS[leg][4];invT=1;airH=airT=boostT=0;nitro=combo=comboT=chain=0;leftAt=[-9,-9,-9];rowY=30;while(rowY>FAR)row();hud();}
+  function startLegRoad(){cars=[];coins=[];items=[];ramps=[];coinN=0;lane=1;px=LX[1];sw=null;speed=spdNow=480+leg*90;shield=STOPS[leg][4];invT=1;airH=airT=boostT=0;if(A.music)A.music.intensity(null);nitro=combo=comboT=chain=0;leftAt=[-9,-9,-9];rowY=30;while(rowY>FAR)row();hud();}
   function waypointRow(){var c=STOPS[leg],p=paths[leg],i=seq++,free=p[i%p.length],y=rowY,k;
     if(c[3]&&i%3===1){ // 점프를 놓쳐도 평평한 우회로가 열려 있다.
       ramps.push({l:free,y:y});for(k=0;k<3;k++)coins.push({l:free,y:y-110-k*65,h:0.5,ph:k});

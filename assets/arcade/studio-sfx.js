@@ -7,20 +7,53 @@
   function finite(x,d){return typeof x==='number'&&isFinite(x)?x:d;}
   function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
   function rng(seed){return function(){seed|=0;seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)/4294967296*2-1;};}
-  // mode: tonal resonator (t), filtered rough surface (n), chirping FM (m). For each layer:
-  // start frequency, end frequency, length, amplitude, delay, attack, decay, optional secondary ratio.
-  function t(f,z,d,v,at,a,k,r){return ['t',f,z,d,v,at||0,a||.002,k||6,r||0];}
-  function n(f,z,d,v,at,a,k){return ['n',f,z,d,v,at||0,a||.002,k||6,0];}
-  function m(f,z,d,v,at,a,k,r){return ['m',f,z,d,v,at||0,a||.002,k||6,r||2.73];}
+  // mode: damped tonal voice (t), filtered surface noise (n), modal resonator (m).
+  // Each layer: start frequency, end frequency, duration, gain, delay, attack, decay, modal ratio.
+  function t(f,z,d,v,at,a,k,r){return ['t',f,z,d,v,at||0,a||.008,k||4.8,r||0];}
+  function n(f,z,d,v,at,a,k){return ['n',f,z,d,v,at||0,a||.004,k||5.2,0];}
+  function m(f,z,d,v,at,a,k,r){return ['m',f,z,d,v,at||0,a||.006,k||4.6,r||2.73];}
   function put(name,group,level,cd,layers){F[name]={group:group,level:level,cd:cd,layers:layers};}
-  // Distinct impact materials, then gesture, electronic, liquid, mechanical and tonal cues.
-  function impact(name,f,noise,d,level,group){put(name,group||'impact',level,27,[n(noise,noise*.35,d*.65,.65),t(f,f*.48,d,.83),m(f*2.85,f*2.72,d*.8,.22,.003,.002,7,2.17),n(f*4.6,f*2.2,d,.18,.007,.008,5)]);}
-  function glass(name,f,level){put(name,'glass',level,45,[n(4600,1800,.035,.5),m(f,f,.16,.6,0,.002,7,2.41),t(f*1.56,f*1.54,.21,.29,.009,.002,5),t(f*2.38,f*2.36,.15,.14,.017,.003,8)]);}
-  function air(name,f,z,d,level){put(name,'motion',level,45,[n(f,z,d,.88,0,d*.25,3),m(f*.31,z*.36,d*.8,.25,.015,d*.18,5,1.71)]);}
-  function zap(name,f,z,d,level,cd){put(name,'energy',level,cd||35,[n(3900,450,d*.53,.43),m(f,z,d,.74,0,.003,5,1.91),t(f*.49,z*.43,d*.73,.64,.004,.003,6)]);}
-  function liquid(name,f,d,level){put(name,'liquid',level,40,[n(f*3.4,f*.7,d,.78,0,.009,4),m(f*1.2,f*.62,d*.62,.43,0,.006,5,1.31),t(f*.9,f*2.3,d*.46,.3,.023,.004,7),n(3600,1000,d*.62,.23,.044,.008,6)]);}
-  function blast(name,f,d,level){put(name,'heavy',level,80,[n(4200,140,d*.83,.78,0,.003,4.2),t(f,f*.38,d,.9,0,.008,4.6),m(f*2.3,f*.72,d*.78,.25,.01,.008,5,1.23),n(510,95,d,.41,.042,.017,4.3)]);}
-  function cue(name,factors,d,level,group){var a=[];factors.forEach(function(f,i){var at=i*d*.25, len=d*(.60+i*.05);a.push(m(f,f*.997,len,.66/(1+i*.13),at,.008,5.4,2.19));a.push(t(f*.501,f*.501,len,.34,at,.011,5.8));});a.push(n(2300,950,Math.min(.12,d),.11,0,.002,7));put(name,group||'cue',level,85,a);}
+  // A rounded impact has an initial surface touch, a substantial lower resonant body
+  // and drifting debris/ring. No harsh oscillator edge or square/pulse carrier.
+  function impact(name,f,noise,d,level,group){
+    var body=Math.max(.10,d*1.45);
+    put(name,group||'impact',level,27,[n(noise*.74,noise*.30,d*.69,.36,0,.003,7),
+      m(f*.79,f*.72,body,.83,.002,.006,4.8,2.17),m(f*.42,f*.40,body*.82,.48,.003,.009,5.4,1.8),
+      n(f*3.1,f*1.4,d*.94,.22,.012,.011,5.2),t(f*1.18,f*1.10,d*.9,.13,.017,.012,6)]);
+  }
+  function glass(name,f,level){
+    put(name,'glass',level,45,[n(2800,1300,.068,.24,0,.005,6),
+      m(f*.59,f*.58,.32,.67,.003,.009,4.5,2.41),m(f*.92,f*.915,.27,.26,.012,.011,5.3,1.6),
+      t(f*.33,f*.33,.34,.39,.008,.012,4.7),t(f*1.49,f*1.485,.19,.075,.019,.014,6.3)]);
+  }
+  function air(name,f,z,d,level){
+    put(name,'motion',level,45,[n(f*.64,z*.63,d*1.13,.82,0,d*.21,3.6),
+      n(f*.29,z*.29,d*.93,.39,.014,d*.23,4.5),t(f*.18,z*.18,d*.82,.16,.016,d*.27,5)]);
+  }
+  function zap(name,f,z,d,level,cd){
+    var length=Math.max(.11,d*1.27);
+    put(name,'energy',level,cd||35,[n(2700,610,length*.64,.37,0,.005,5.4),
+      m(f*.51,z*.49,length,.69,.001,.009,5.5,1.91),t(f*.24,z*.24,length*.92,.61,.004,.009,4.8),
+      n(Math.max(350,f*1.2),Math.max(200,z*.6),length*.8,.25,.014,.011,5)]);
+  }
+  function liquid(name,f,d,level){put(name,'liquid',level,40,[n(f*2.4,f*.7,d*1.14,.73,0,.010,4),
+    m(f*.76,f*.57,d*.83,.45,.004,.009,4.9,1.31),m(f*.63,f*1.13,d*.62,.27,.027,.010,5.4,2.1),
+    n(1900,620,d*.75,.26,.033,.010,5.2),t(f*.36,f*.35,d*.93,.24,.005,.012,5.3)]);}
+  function blast(name,f,d,level){put(name,'heavy',level,80,[n(2900,170,d*.86,.66,0,.006,4.1),
+    m(f,f*.57,d,.89,.001,.012,3.9,1.78),t(f*.68,f*.51,d*.91,.55,.011,.017,4.4),
+    n(750,110,d*.75,.36,.037,.028,4.6),m(f*2.0,f*.96,d*.64,.26,.023,.015,4.7,2.11)]);}
+  // Rewards and UI acknowledgements are short warm mallet/chime gestures, with
+  // overlapping lower octave and gentle off-centre resonance rather than bright bleeps.
+  function cue(name,factors,d,level,group){
+    var a=[],warm=.78,dur=Math.max(.15,d*1.39);
+    factors.forEach(function(f,i){
+      var at=i*dur*.22,len=dur*(.66+i*.06),v=.72/(1+i*.17);f*=warm;
+      a.push(m(f,f*.999,len,v,at,.014,3.8,2.04),t(f*.5,f*.5,len*1.19,v*.59,at+.007,.019,4.2),
+        t(f*1.498,f*1.497,len*.96,v*.16,at+.012,.022,4.8));
+    });
+    a.push(n(1650,680,Math.min(.12,dur*.49),.09,0,.009,5.2));
+    put(name,group||'cue',level,85,a);
+  }
   // Common actions.
   zap('shoot',1020,250,.075,.64,38);zap('laser',1620,310,.19,.73,47);impact('hit',235,2200,.095,.67);blast('boom',130,.42,.82);blast('bigboom',94,1.02,1);blast('hurt',173,.32,.78);
   cue('power',[566,949],.28,.85);air('charge',180,2100,.46,.64);air('whoosh',760,4200,.22,.64);
@@ -47,7 +80,11 @@
   // For generic events choose material by game, without losing call semantics. All other
   // events retain the common identity; palette affects only tactile events.
   var gameMaterial={tower:'wood',blocks:'wood',sudoku:'wood',slide:'wood',baduk:'stone',gomoku:'stone',reversi:'stone',dots:'wood',pipes:'metal',flow:'wood',pairs:'glass',fall:'wood',marble:'glass',pinball:'metal',hockey:'sport',keeper:'sport',racer:'sport',lanes:'metal',archery:'wood',cave:'stone',runner:'stone',snake:'wood',breakout:'stone',whack:'wood',colorroll:'wood',solitaire:'paper',baseball:'sport',flood:'liquid',bubbles:'liquid',shooting:'metal',orbit:'glass',dodge:'liquid',ring:'metal',rocks:'stone',survivor:'wood',artillery:'metal',sequence:'glass',reaction:'sport',math:'wood',stroop:'paper',aim:'sport',oddcolor:'glass',schulte:'stone'};
-  var colors={wood:.83,stone:.69,metal:1.21,glass:1.23,sport:1.05,paper:1.12,liquid:.90};
+  var colors={wood:.83,stone:.69,metal:1.15,glass:1.21,sport:1.05,paper:1.12,liquid:.90};
+  // modal partials and damping give each material its own grain/decay.
+  var grain={base:[1.94,2.73,3.91,1],wood:[1.83,2.54,3.61,.82],stone:[1.91,2.71,3.72,.73],
+    metal:[2.31,3.17,4.21,1.22],glass:[2.46,3.56,4.73,1.12],sport:[1.71,2.39,3.12,.88],
+    paper:[1.61,2.22,3.03,.66],liquid:[1.31,1.93,2.83,.87]};
   var materialNames={place:1,tap:1,hit:1,bounce:1,land:1,step:1,drop:1,wall:1,brick:1,turn:1,slide:1,flip:1};
   function recipe(notes){
     if(!Array.isArray(notes)||!notes.length)return null;
@@ -56,29 +93,39 @@
       return (o.n?n:o.fm?m:t)(f,z,dur,clamp(finite(o.v,.2),.03,.8),clamp(finite(o.at,0),0,.55),clamp(finite(o.a,.003),.001,dur*.6),5,clamp(finite(o.fm,2),1,5));
     });
   }
-  function render(sr,layers,seed,colour){
+  function render(sr,layers,seed,colour,material){
+    var profile=grain[material]||grain.base;
     var duration=.04;
-    layers.forEach(function(o){duration=Math.max(duration,o[5]+o[3]+.035);});
+    layers.forEach(function(o){duration=Math.max(duration,o[5]+o[3]+.072);});
     duration=clamp(duration,.05,1.7);var length=Math.ceil(sr*duration), out=new Float32Array(length), random=rng(seed||1);
     layers.forEach(function(o){
       var mode=o[0],f=clamp(o[1]*colour,25,sr*.35),z=clamp(o[2]*colour,25,sr*.35), d=o[3], vol=o[4],off=Math.round(o[5]*sr),a=o[6],dec=o[7],ratio=o[8],count=Math.min(length-off,Math.ceil(d*sr));
-      var phase=0, mod=0,low=0,slow=0,hz=f,hzStep=Math.pow(z/f,1/count),fall=1,fallStep=Math.exp(-dec/count),alpha=0,beta=0;
+      var phase=0,phase2=0,phase3=0,phase4=0,low=0,slow=0,hz=f,hzStep=Math.pow(z/f,1/count),fall=1,fallStep=Math.exp(-dec/count),detail=1,detailStep=Math.exp(-2.8/count),alpha=0,beta=0;
+      var r2=mode==='m'?profile[0]*(ratio?Math.pow(ratio/2.73,.15):1):2.002,
+          r3=mode==='m'?profile[1]:2.997,r4=mode==='m'?profile[2]:4.004;
+      // Stable, non-harsh modal frequencies. Bright partials decay faster and
+      // naturally disappear near Nyquist at extreme pitch.
+      var w2=clamp(1-r2*Math.max(f,z)/(sr*.45),0,1),w3=clamp(1-r3*Math.max(f,z)/(sr*.45),0,1),w4=clamp(1-r4*Math.max(f,z)/(sr*.45),0,1);
       for(var i=0;i<count;i++){
-        var p=i/count,sec=i/sr,env=Math.min(1,sec/a)*fall*Math.min(1,(count-i)/Math.max(8,sr*.008)),v;
+        var p=i/count,sec=i/sr,attack=Math.min(1,sec/a),release=Math.min(1,(count-i)/Math.max(8,sr*.014)),env=attack*attack*(3-2*attack)*fall*release*release*(3-2*release),v;
         if(mode==='n'){
           var raw=random();if((i&15)===0){alpha=1-Math.exp(-TAU*hz/sr);beta=1-Math.exp(-TAU*Math.max(25,hz*.30)/sr);}
-          low+=alpha*(raw-low);slow+=beta*(low-slow);v=(low-slow)*2.2+low*.18;
+          low+=alpha*(raw-low);slow+=beta*(low-slow);v=(low-slow)*1.66+slow*.56;
         }else{
-          phase+=TAU*hz/sr;
-          if(mode==='m'){mod+=TAU*hz*ratio/sr;v=Math.sin(phase+.85*Math.exp(-5*p)*Math.sin(mod))*.88+Math.sin(phase*2.01)*.12;}
-          else v=Math.sin(phase)*.84+Math.sin(phase*2.01)*.11+Math.sin(phase*3.013)*.05;
+          var inc=TAU*hz/sr;phase+=inc;phase2+=inc*r2;phase3+=inc*r3;phase4+=inc*r4;
+          if(mode==='m'){v=Math.sin(phase)*.67+detail*(Math.sin(phase2)*.20*w2+Math.sin(phase3)*.10*w3+Math.sin(phase4)*.05*w4)*profile[3];}
+          else v=Math.sin(phase)*.80+detail*(Math.sin(phase2)*.15*w2+Math.sin(phase3)*.07*w3+Math.sin(phase4)*.025*w4);
         }
-        out[off+i]+=v*env*vol;hz*=hzStep;fall*=fallStep;
+        out[off+i]+=v*env*vol;hz*=hzStep;fall*=fallStep;detail*=detailStep;
       }
     });
-    // Small dark, irregular early reflections add body, not a long reverb wash.
-    var dry=new Float32Array(out), delays=[.012,.023,.039], weights=[.10,-.05,.035];
-    for(var j=0;j<delays.length;j++){var s=Math.round(sr*delays[j]);for(var k=s;k<out.length;k++)out[k]+=dry[k-s]*weights[j];}
+    // Four softened room/body returns, short enough not to muddy rapid actions.
+    // Preserve the direct feedback while giving tails a more acoustic character.
+    var dry=new Float32Array(out),delays=[.013,.024,.043,.061],weights=[.13,-.07,.065,.035],lp=.19;
+    for(var j=0;j<delays.length;j++){var shift=Math.round(sr*delays[j]),memory=0;for(var k=shift;k<out.length;k++){memory+=lp*(dry[k-shift]-memory);out[k]+=memory*weights[j];}}
+    // Broad, gentle smoothing eliminates thin/glassy edge without shrinking impact.
+    var soft=0;
+    for(var ii=0;ii<length;ii++){soft+=.52*(out[ii]-soft);out[ii]=out[ii]*.78+soft*.22;}
     var peak=0, rms=0;for(var q=0;q<length;q++){var v=out[q];peak=Math.max(peak,Math.abs(v));rms+=v*v;}
     var scale=peak>0?.82/peak:0;for(q=0;q<length;q++)out[q]*=scale*Math.min(1,(length-1-q)/Math.max(1,sr*.007));
     return out;
@@ -98,7 +145,7 @@
       }catch(e){remove(v,true);return true;}
     }
     function prepare(key,entry,colour){
-      if(bank[key])return bank[key];var data=render(sr,entry.layers,hash(key),colour),b=ctx.createBuffer(1,data.length,sr);
+      if(bank[key])return bank[key];var data=render(sr,entry.layers,hash(key),colour,key.split('|')[1]),b=ctx.createBuffer(1,data.length,sr);
       b.getChannelData(0).set(data);bank[key]=b;keys.push(key);rendered++;
       // retain at most 96 audio buffers even if extensions register many names.
       if(keys.length>96)delete bank[keys.shift()];return b;

@@ -108,6 +108,7 @@ with sync_playwright() as pw:
      if gfx=='1':p.wait_for_function('!!Arcade.G3D.on',timeout=35000)
      p.evaluate('()=>{window.calls=0;Arcade.Rank.onOver=()=>{window.calls++};}');ck('rank spy inert',p.evaluate('window.calls')==0)
      ck('graphics',p.evaluate('!!Arcade.G3D.on')==(gfx=='1'));ck('classic start mode',p.locator('[data-mode="0"]').get_attribute('aria-pressed')=='true')
+     if g=='rocks':ck('default task capsule hidden',p.locator('.rk-task').evaluate("e=>getComputedStyle(e).display==='none'"))
      tap('[data-mode="1"]');ck('no start from mode selector',p.evaluate("qa.snap().expedition&&qa.snap().state==='ready'"))
      tap('#ovStart [data-act=start]');p.evaluate('qa.step(31)');ck('original plays untouched',get(plays)=='14' and get(key+'_plays')=='1')
      # physical input, not test-call driver
@@ -140,7 +141,7 @@ with sync_playwright() as pw:
       if g=='snake' and i<total-1:ck('next spawn clear',q['snap']['spawnClear'])
      ck('all stamped and title',len(json.loads(get(key)))==total and p.locator('#ovScore').text_content()=='원정 완료')
      print(tag,'isolation',get(high),get(plays),p.evaluate('window.calls'),flush=True);ck('classic and rank unchanged',get(high)=='777' and get(plays)=='14' and p.evaluate('window.calls')==0)
-     if os.getenv('TRAIL_SHOTS') and gfx=='0':p.screenshot(path=str(out/(tag+'-finish.png')))
+     if os.getenv('TRAIL_SHOTS') and gfx=='0':p.wait_for_timeout(800);p.screenshot(path=str(out/(tag+'-finish.png')))
      p.reload(wait_until='domcontentloaded');p.wait_for_function('!!window.qa')
      ck('reload classic default',p.evaluate('!qa.snap().expedition'));tap('[data-mode="1"]');ck('all stages unlocked',p.locator('.depth-select option').count()==total)
      p.locator('.depth-select select').select_option(str(total-1));tap('#ovStart [data-act=start]');ck('choose last stage',p.evaluate('qa.snap().leg')==total-1)

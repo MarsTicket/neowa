@@ -592,6 +592,7 @@ node docs/tools/start-input.js                   # 공통 시작 입력 20가지
 node docs/tools/overlay-input.js                 # 이전 화면이 빠른 터치/키보드를 가로채지 않는지 6가지 점검
 node docs/tools/touch-controls.js                # 스네이크·떨어지는 블록 직접 조작과 보관 점검
 QA_3D=1 node docs/tools/touch-controls.js         # 소프트웨어 WebGL에서도 직접 조작 점검 (Bash)
+QA_DEVICE=phone QA_RENDER=2d node docs/tools/fall-gesture.js  # 떨어지는 블록 빠른 낙하·열 보정 집중 점검
 ```
 - 메인과 각 게임을 **휴대폰(390x844) / PC(1440x900) / 테슬라(1180x720, 터치)** 로 열어 시작·조작해 보고, 오류가 있으면 `✗`로 알려 줍니다.
 - 기본 스모크는 세 화면 모두 스페이스로 시작합니다. 화면 크기만으로 실제 터치나 3D 출력을 확인했다고 보지 마세요. 집중 점검은 임시 기록으로 버튼·아이콘·배경을 실제 클릭/탭하고, 각 시작의 초기화·판수·시작 이벤트가 한 번뿐인지 확인합니다. 실제 기기 성능과 게임 완주는 별도입니다.

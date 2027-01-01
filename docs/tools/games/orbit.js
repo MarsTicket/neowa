@@ -24,6 +24,7 @@
     var n = made++, lv = Math.min(1, n / 50), first = n === 0, prev = planets[planets.length - 1];
     var r = first ? 50 : A.rand(42 - lv * 12, 56 - lv * 14), x = first ? W / 2 : A.rand(r + 56, W - r - 56); if (prev && Math.abs(prev.x - x) < 60 && Math.random() < 0.7) x = A.clamp(W - x, r + 56, W - r - 56);
     var kind = (Math.floor(n / ZL) * 2 + A.irand(0, 3)) % 8, p = { n: n, x: x, y: y, r: r, k: first ? 0 : kind, spin: (Math.random() < 0.5 ? -1 : 1) * A.rand(1.7, 2.2 + lv * 1.2), rocks: [], mv: 0, a0: A.rand(0, 6), life: 1, laps: n < 5 ? 0 : A.lerp(3.4, 2.1, lv), hit: 0 };
+    if(expOn){chartBody(p);return;}
     if (n > 7 && Math.random() < 0.18 + lv * 0.32) { var c = A.irand(2, 3 + Math.floor(lv * 2)); for (var k = 0; k < c; k++) p.rocks.push({ a: k / c * 6.2832, d: r + 76, v: A.irand(0, 2) }); p.rs = (Math.random() < 0.5 ? -1 : 1) * A.rand(0.7, 1.3); }
     else if (n > 11 && Math.random() < 0.12 + 0.3 * lv) p.mv = A.rand(40, 90) * (Math.random() < 0.5 ? -1 : 1);
     planets.push(p);
@@ -34,10 +35,92 @@
       else if (n > 22 && !p.rocks.length && Math.random() < 0.10 + lv * 0.12) { var hx = x < W / 2 ? W - 74 : 74; holes.push({ x: hx, y: A.lerp(prev.y, y, 0.5) }); }
     }
   }
-  function grow(y) { while (nextY > y - 2700) { nextY -= A.rand(236, 300 + Math.min(70, made * 1.5)); addPlanet(nextY); } }
+  function grow(y) { if(expOn){while(made<=ROUTES[leg][1]){nextY-=222+(made%3)*17+leg*3;addPlanet(nextY);}return;} while (nextY > y - 2700) { nextY -= A.rand(236, 300 + Math.min(70, made * 1.5)); addPlanet(nextY); } }
+
+  // 거리가 아닌 매 발사 결정을 시험하는 여섯 항로. 행성 번호는 항로 안에서만 쓰인다.
+  // [항로 이름, 행성 수, 출발 연료, 보급 행성, 배치(너비 비율), 자전 속도]
+  var ROUTES=[
+    ['새벽 우체국',5,5,[2],[.50,.32,.65,.35,.58,.42],1.30],
+    ['쌍둥이 나루',6,5,[3],[.50,.28,.65,.36,.66,.40,.58],1.45],
+    ['호박빛 우회로',7,5,[2,5],[.50,.73,.32,.68,.31,.42,.70,.37],1.55],
+    ['긴꼬리 여울',8,5,[3,6],[.50,.33,.70,.46,.30,.72,.48,.68,.34],1.62],
+    ['푸른 이중성',9,5,[2,5,8],[.50,.72,.34,.52,.68,.32,.64,.43,.69,.37],1.72],
+    ['자정 등대',10,5,[3,6,9],[.50,.32,.68,.45,.72,.30,.53,.69,.31,.65,.50],1.82]
+  ], fuel=0, depots=0;
+  function routeHint(i){var r=ROUTES[i];return '연료 '+r[2]+'칸으로 '+r[1]+'번 등대까지. 파란 보급소에 착륙하면 +2, 멀리 건너뛰면 한 번의 연료로 전진해요.';}
+  function chartBody(p){
+    var r=ROUTES[leg],n=p.n;p.x=W*r[4][n];p.r=n===0?52:n===r[1]?55:Math.max(32,49-leg*2-(n%3)*2);
+    p.k=(n+leg)%8;p.spin=(n%2===0?1:-1)*(r[5]+(n%3)*.10);
+    p.laps=n&&leg>=3?3.5-.22*(leg-3):0;p.mv=0;p.rocks=[];
+    p.terminal=n===r[1];p.depot=r[3].indexOf(n)>=0;p.taken=false;
+    if((leg===4||leg===5)&&n%3===1)p.mv=leg===4?18:-25;
+    planets.push(p);
+  }
+  function chartMarkers(c) {
+    if(!expOn || !ship || (S.state!=='playing'&&S.state!=='paused'))return;
+    c.save();c.font='800 18px system-ui';c.textAlign='center';c.textBaseline='middle';
+    for(var i=0;i<planets.length;i++){var p=planets[i];if(p.dead || (!p.terminal&&!p.depot))continue;
+      var pos=G3.on&&fx.map?fx.map(p.x,p.y):[p.x,p.y+cam];if(!pos||pos[1]<-25||pos[1]>S.H+30)continue;
+      var label=p.terminal?'◆ 등대':p.taken?'보급 완료':'＋2 보급';var w=c.measureText(label).width+16;
+      c.fillStyle=p.terminal?'#633d1b':p.taken?'#243a47':'#143e5c';A.rr(c,pos[0]-w/2,pos[1]-14,w,28,10);c.fill();c.fillStyle=p.terminal?'#ffe0a1':'#c2f1ff';c.fillText(label,pos[0],pos[1]+1);}
+    c.restore();
+  }
+
+  var expOn = false, selected = 0, leg = 0, bookKey = 'neowa_orbit_expedition_v1', retry, selector, brief, regularText, expPlayKey;
+  function readChart() {
+    var rows; try { rows = JSON.parse(A.get(bookKey, '[]')); } catch (_) { rows = []; }
+    if (!Array.isArray(rows)) return [];
+    var out = []; for (var i=0; i<ROUTES.length && i<rows.length; i++) {
+      if (typeof rows[i] !== 'number' || !isFinite(rows[i]) || rows[i]<0 || rows[i]>100) break;
+      out.push(Math.floor(rows[i]));
+    } return out;
+  }
+  function remember(mark) {
+    var rows=readChart(); if(leg>rows.length) return;
+    if(leg===rows.length || mark>rows[leg]){ rows[leg]=mark; A.set(bookKey, JSON.stringify(rows)); }
+  }
+  function setupRoutes(){
+    // 누르고 있던 키의 자동 반복으로 결과 창이 저절로 넘어가지 않게 한다.
+    window.addEventListener('keydown', function(e){
+      if(expOn && e.repeat && (S.state==='over'||S.state==='paused') && /^( |Enter|r|R|p|P|Escape)$/.test(e.key)){
+        e.preventDefault(); e.stopImmediatePropagation();
+      }
+    },true);
+    var start=document.getElementById('ovStart'), buttons=start.querySelectorAll('[data-mode]'), normalKey=S.playsKey;
+    brief=start.querySelector('.ov-desc'); regularText=brief.textContent;
+    retry=document.querySelector('#ovOver [data-act="restart"]');
+    var label=document.createElement('label'); label.className='exp-route'; label.setAttribute('data-nostart','');label.textContent='출발지 ';
+    selector=document.createElement('select');selector.setAttribute('aria-label','탐사 출발지');label.appendChild(selector);
+    selector.addEventListener('keydown',function(e){e.stopPropagation();});
+    start.querySelector('.ov-mode').after(label);
+    var a=document.createElement('a');a.href='./';a.textContent='항로·모드 선택';a.className='btn btn-g exp-return';retry.after(a);
+    var st=document.createElement('style');st.textContent='.exp-route,.exp-return{display:none}body.expedition .exp-route{display:block;margin:4px 0;font:700 12px system-ui}body.expedition .exp-return{display:inline-flex}body.expedition .exp-classic,body.expedition #rk,body.expedition .ov-share,body.expedition .ov-share-toast{display:none!important}.exp-route select{font:inherit;max-width:90%;color:white;background:#242e40;border:1px solid #758aa1;border-radius:6px;padding:4px 6px}';document.head.appendChild(st);
+    document.querySelectorAll('[data-best],[data-plays]').forEach(function(e){e.parentNode.classList.add('exp-classic');});
+    var oldChip=start.querySelector('.ov-ctrl span:last-child'),rules=start.querySelector('.ov-keys-body .g-keys:last-child'),extra=document.createElement('div');
+    extra.className='exp-only';extra.textContent='발사 연료 −1 · 보급소에 착륙하면 +2. 탐사 기록은 이 기기에만 저장돼요.';rules.after(extra);
+    oldChip.classList.add('exp-classic');rules.classList.add('exp-classic');st.textContent+='.exp-only{display:none}body.expedition .exp-only{display:block}';var chip=document.createElement('span');chip.className='exp-only';chip.textContent='발사 연료 −1 · 보급소에 착륙하면 +2';oldChip.after(chip);
+    selector.onchange=function(){selected=+selector.value;brief.textContent=routeHint(selected);};
+    function choose(b){
+      document.querySelectorAll('.g-hud .h-lb,.gp-stats span').forEach(function(el,i){if(!el.dataset.expOrig)el.dataset.expOrig=el.textContent;el.textContent=b?["연료", "행성", "보급소"][i%3]:el.dataset.expOrig;});expOn=b;document.body.classList.toggle('expedition',b);S.playsKey=b?bookKey+'_plays':normalKey;
+      for(var j=0;j<buttons.length;j++){var on=(j===1)===b;buttons[j].classList.toggle('on',on);buttons[j].setAttribute('aria-pressed',String(on));}
+      if(!b){brief.textContent=regularText;return;}var rows=readChart();selected=Math.min(rows.length,ROUTES.length-1);if(rows.length===ROUTES.length)selected=0;selector.textContent='';
+      for(var i=0;i<ROUTES.length && i<=rows.length;i++){var o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+ROUTES[i][0]+ (i<rows.length?' ✓ 연료 '+rows[i]:'');selector.appendChild(o);}
+      selector.value=selected;brief.textContent=routeHint(selected);
+    }
+    buttons.forEach(function(b,i){b.onclick=function(e){e.stopPropagation();choose(i===1);};});choose(false);
+  }
+  function finishRoute(won, mark, stats, message){
+    if(S.state!=='playing')return;
+    var last=leg===ROUTES.length-1;if(won){remember(mark);stats.push(['이 구간 최고','연료 '+readChart()[leg]]);} selected=won&&!last?leg+1:leg;
+    S.gameOver(0,stats,{noRecord:true,win:won,kick:ROUTES[leg][0],title:won?(last?'탐사 완주!':'항로 개척!'):message});
+    retry.textContent=won&&!last?'다음 구간으로':'이 구간 다시';
+  }
+
   function reset() {
+    leg=selected; if(expOn){fuel=ROUTES[leg][2];depots=0;}
     planets = []; stars = []; items = []; comets = []; holes = []; hops = 0; starN = 0; gauge = 0; shield = 0; combo = 0; best = 0; score = 0; dyingT = 0; flyT = 0; cam = 0; made = 0; zone = 0; rushT = 0; backT = 0; clock = 0; skipN = 0; aim = null; ev.length = 0; ev.push({ t: 'reset' }); fx.clear();
     addPlanet(HOME); nextY = HOME; grow(HOME); ship = { p: planets[0], a: -Math.PI / 2, x: 0, y: 0, vx: 0, vy: 0, fly: false, from: planets[0], turn: 0 }; place(); hud();
+    if(expOn)return;
     setTimeout(function () { if (S.state === 'playing' && clock < 3) S.banner(ZN[0][0], ZN[0][1]); }, 350);
   }
   function place() { var p = ship.p, R = orbitR(p); ship.x = p.x + Math.cos(ship.a) * R; ship.y = p.y + Math.sin(ship.a) * R; }
@@ -59,6 +142,7 @@
   function launch() {
     if (S.state !== 'playing' || dyingT > 0 || !ship || ship.fly || rushT > 0 || backT > 0) return;
     var p = ship.p, dir = Math.sign(p.spin), sp = flySpd();
+    if(expOn){if(fuel<=0)return;fuel--;hud();}
     if (gauge >= STAR_N) { startRush(); return; }
     ship.vx = -Math.sin(ship.a) * dir * sp; ship.vy = Math.cos(ship.a) * dir * sp; ship.fly = true; ship.from = p; flyT = 0; p.hit = 0.6; A.sfx('whoosh', 1.1, pan(ship.x)); puff(ship.x, ship.y, '#ffffff', 10, 200, 0.3, 2.5); ev.push({ t: 'launch', x: ship.x, y: ship.y, vx: ship.vx, vy: ship.vy });
   }
@@ -79,12 +163,16 @@
     p.spin = Math.abs(p.spin) * (cross > 0 ? 1 : -1); p.hit = 1; var quick = ship.turn < 1.15; ship.p = p; ship.a = a; ship.fly = false; ship.turn = 0;
     ev.push({ t: 'land', x: p.x, y: p.y, r: p.r, k: p.k, sx: ship.x, sy: ship.y, good: fresh }); A.sfx('land', 1.3, pan(p.x)); A.vibrate(15); if (!G3.on) fx.ring(p.x, p.y, '#ffffff', p.r * 2.2, 0.45);
     if (fresh) {
-      if (tut) { tut = false; A.set('neowa_orbit_tut', '1'); }
+      if (!expOn && tut) { tut = false; A.set('neowa_orbit_tut', '1'); }
       var skipped = rushed ? 0 : p.n - from.n - 1, was = hops; hops += 1 + skipped; skipN += skipped; ship.top = p.n; if (rushed || quick) combo++; else combo = 0; best = Math.max(best, combo);
       var m = mult(), g = (100 + (aimed ? 50 : 0) + skipped * 200) * m, tag = skipped ? skipped + '개 건너뛰기!' : aimed ? '한가운데!' : combo > 1 ? '연속 ' + combo : ''; score += g; fx.text(p.x, p.y - p.r - 44, '+' + g, '#ffffff', 24); if (tag) fx.text(p.x, p.y - p.r - 74, tag, '#ffe08a', 22);
       A.sfx('combo', 1 + Math.min(combo, 12) * 0.05, pan(p.x)); if (skipped) A.sfx('gold');
       var z = Math.floor(hops / ZL); if (z > zone) { zone = z; score += 500; S.banner(ZN[z % 5][0], hops + '번째 행성 +500 · ' + ZN[z % 5][1]); A.sfx('level'); ev.push({ t: 'zone' }); }
     } else combo = 0;
+    if(expOn){
+      if(p.depot&&!p.taken){p.taken=true;fuel+=2;depots++;A.sfx('power');}
+      if(p.terminal||fuel===0){finishRoute(!!p.terminal,fuel,[['남은 연료',String(fuel)],['보급소 이용',String(depots)],['등대',p.n+' / '+ROUTES[leg][1]]], '연료 소진');return;}
+    }
     grow(p.y); var cut = p.y + 1000; planets = planets.filter(function (q) { return q === p || (q.y < cut && !q.gone); }); [stars, items, comets, holes].forEach(function (L) { for (var i = L.length - 1; i >= 0; i--) if (L[i].y > cut) L.splice(i, 1); });
   }
   function die(why) {
@@ -97,7 +185,7 @@
     fx.update(dt); clock += dt; var i, p, k, focus = rushT > 0 ? ship.y : ship.fly ? A.lerp(ship.from.y, Math.min(ship.y, ship.from.y), 0.55) : ship.p.y; cam = A.lerp(cam, HOME - focus, Math.min(1, dt * (rushT > 0 ? 9 : 3.4)));
     for (i = planets.length - 1; i >= 0; i--) { p = planets[i]; if (p.mv) { p.x += p.mv * dt; var lo = p.r + 34; if (p.x < lo || p.x > W - lo) { p.x = A.clamp(p.x, lo, W - lo); p.mv *= -1; } } p.hit = Math.max(0, p.hit - dt * 2.2); for (k = 0; k < p.rocks.length; k++) p.rocks[k].a += p.rs * dt; }
     for (i = 0; i < comets.length; i++) { var c = comets[i]; c.t = (c.t + dt) % c.per; c.x = c.d > 0 ? -220 + c.t * 330 : W + 220 - c.t * 330; }
-    if (dyingT > 0) { dyingT -= dt; ship.x += ship.vx * dt * 0.4; ship.y += ship.vy * dt * 0.4; if (dyingT <= 0) S.gameOver(score, [['행성', String(hops)], ['최고 연속', String(best)], ['별', String(starN)]]); return; }
+    if (dyingT > 0) { dyingT -= dt; ship.x += ship.vx * dt * 0.4; ship.y += ship.vy * dt * 0.4; if (dyingT <= 0 && expOn){finishRoute(false,fuel,[['도착 행성',String(ship.top||0)],['남은 연료',String(fuel)]],'항로 이탈');return;} if (dyingT <= 0) S.gameOver(score, [['행성', String(hops)], ['최고 연속', String(best)], ['별', String(starN)]]); return; }
     if (backT > 0) { backT -= dt; var u = 1 - Math.max(0, backT) / 0.6, e = u * u * (3 - 2 * u), f = ship.from; ship.vx = (f.x - ship.bx) * 1.6; ship.vy = (f.y - ship.by) * 1.6; ship.x = A.lerp(ship.bx, f.x, e); ship.y = A.lerp(ship.by, f.y - orbitR(f), e); if (backT <= 0) { ship.p = f; ship.a = -Math.PI / 2; ship.fly = false; ship.turn = 0; f.life = Math.max(f.life, 0.7); place(); } aim = null; hud(); return; }
     if (rushT > 0) { rush(dt); aim = null; }
     else if (!ship.fly) {
@@ -149,15 +237,16 @@
   function over(c) {
     if (S.state !== 'playing' && S.state !== 'paused') return;
     if (!S.land) { if (!shade) { shade = c.createLinearGradient(0, 0, 0, 110); shade.addColorStop(0, 'rgba(18,24,58,.5)'); shade.addColorStop(1, 'rgba(18,24,58,0)'); } c.fillStyle = shade; c.fillRect(0, 0, S.W, 110); }
-    if (tut && ship && S.state === 'playing' && !(dyingT > 0) && clock > 2) { var m = document.body.classList.contains('touch') ? '선이 노랗게 바뀌면 화면을 눌러요!' : '선이 노랗게 바뀌면 Space를 눌러요!'; c.save(); c.font = '700 19px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; var w = c.measureText(m).width + 40, y = S.H * 0.88; c.fillStyle = 'rgba(28,34,58,.86)'; A.rr(c, S.W / 2 - w / 2, y - 23, w, 46, 23); c.fill(); c.fillStyle = aim && aim.up ? '#ffd23f' : '#fff'; c.fillText(m, S.W / 2, y + 1); c.restore(); }
+    if (!expOn && tut && ship && S.state === 'playing' && !(dyingT > 0) && clock > 2) { var m = document.body.classList.contains('touch') ? '선이 노랗게 바뀌면 화면을 눌러요!' : '선이 노랗게 바뀌면 Space를 눌러요!'; c.save(); c.font = '700 19px "Pretendard Variable",system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; var w = c.measureText(m).width + 40, y = S.H * 0.88; c.fillStyle = 'rgba(28,34,58,.86)'; A.rr(c, S.W / 2 - w / 2, y - 23, w, 46, 23); c.fill(); c.fillStyle = aim && aim.up ? '#ffd23f' : '#fff'; c.fillText(m, S.W / 2, y + 1); c.restore(); }
   }
   function render(c) {
     if (A.G3D && A.G3D.wide) A.G3D.wide(S, G3.on, 760);
-    if (!G3.draw(c, fx)) { draw2D(c); ev.length = 0; } over(c);
+    if (!G3.draw(c, fx)) { draw2D(c); ev.length = 0; } over(c); chartMarkers(c);
   }
   var gBox = document.createElement('div'), last = '', hA = document.getElementById('hA'), hB = document.getElementById('hB'), hC = document.getElementById('hC'), hM = document.getElementById('hMult'); gBox.className = 'ob-g'; gBox.innerHTML = '<em>풍선</em><span>유성 발사</span><i><b></b></i>'; document.getElementById('stage').appendChild(gBox);
-  function hud() { var k = [score, hops, starN, gauge, shield, combo].join(); if (k === last) return; last = k; hA.textContent = A.fmt(score); hB.textContent = hops; hC.textContent = starN; if (hM) hM.textContent = mult() > 1 ? '점수 ×' + mult() : ''; gBox.querySelector('b').style.width = gauge / STAR_N * 100 + '%'; gBox.className = 'ob-g' + (gauge >= STAR_N ? ' hot' : ''); gBox.firstChild.className = shield ? 'on' : ''; }
+  function hud() { if(expOn){var t=[leg,ship&&ship.top||0,fuel].join();if(t===last)return;last=t;hA.textContent=String(fuel);hB.textContent=(ship&&ship.top||0)+' / '+ROUTES[leg][1];hC.textContent=depots;
+    gBox.className='ob-g';gBox.firstChild.textContent='항로 '+(leg+1);gBox.firstChild.className='on';gBox.querySelector('span').textContent=ROUTES[leg][0]+' · 연료 '+fuel;gBox.querySelector('b').style.width=(ship&&ship.top||0)/ROUTES[leg][1]*100+'%';return;} var k = [score, hops, starN, gauge, shield, combo].join(); if (k === last) return; last = k; hA.textContent = A.fmt(score); hB.textContent = hops; hC.textContent = starN; if (hM) hM.textContent = mult() > 1 ? '점수 ×' + mult() : ''; gBox.querySelector('b').style.width = gauge / STAR_N * 100 + '%'; gBox.className = 'ob-g' + (gauge >= STAR_N ? ' hot' : ''); gBox.firstChild.className = shield ? 'on' : ''; }
   document.getElementById('stage').addEventListener('pointerdown', function (e) { if (S.state === 'playing') { e.preventDefault(); launch(); } });
   var S = new A.Shell({ id: 'orbit', W: W, H: H, bloom: 0, reset: reset, update: update, idle: function (dt) { fx.update(dt); }, render: render, keydown: function (e) { if ((e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === 'Enter') && !e.repeat) launch(); } });
-  boot3D();
+  setupRoutes();boot3D();
 })();

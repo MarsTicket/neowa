@@ -1,6 +1,6 @@
 /* 너와 아케이드 오리지널 스코어. 로컬 CC0 악기 단음·자체 합성, 외부 곡 스트리밍 없음.
    8마디 화성 × A–B–A'–C(32마디), 게임별 조성과 모티프,
-   피아노·현악기 단음과 직접 합성한 대체 음색, 예약 재생·자원 정리 및 작게 들리는 반주를 위한 믹스. */
+   기본은 유기적인 일렉트로닉 비트, 선택한 실내악에는 CC0 단음, 예약 재생·자원 정리 및 작게 들리는 반주를 위한 믹스. */
 (function (global) {
   'use strict';
   var TAU = Math.PI * 2;
@@ -36,7 +36,7 @@
     aim:'action', oddcolor:'brain', schulte:'brain', baduk:'zen', fall:'fall',
     marble:'sport', flow:'puzzle', colorroll:'sunny'
   };
-  var TITLES={hub:'저녁의 아케이드',shooting:'별빛 항로',snake:'비단길 산책',breakout:'빛나는 벽돌',runner:'옥상 너머',tower:'구름 위의 건축가',orbit:'작은 행성의 노래',dodge:'파도를 가르며',blocks:'나무 조각의 춤',sudoku:'생각의 여백',cave:'물방울 메아리',ring:'빛나는 순간',archery:'바람의 선율',lanes:'새벽 고속도로',rocks:'소행성 노을',hockey:'얼음 위의 질주',keeper:'골문 앞의 심장',whack:'정원 속 작은 발자국',racer:'장난감 서킷',survivor:'새벽을 기다리는 밤',artillery:'언덕 위의 긴장',pinball:'별사탕 기계',slide:'작은 숫자 여행',sequence:'반짝이는 연못',pipes:'분수의 흐름',bubbles:'물빛 거품',flood:'물감의 산책',pairs:'조각난 기억',dots:'꽃길의 모서리',gomoku:'검은 돌 흰 돌',reversi:'뒤집힌 오후',solitaire:'펠트 탁자의 밤',baseball:'숫자의 홈런',reaction:'순간의 반짝임',math:'계산의 발걸음',stroop:'색과 말의 춤',aim:'조준의 리듬',oddcolor:'작은 차이',schulte:'숫자 별자리',baduk:'한 수의 여백',fall:'기중기의 경쾌한 춤',marble:'구슬이 구르는 길',flow:'실타래 산책',colorroll:'색칠 여행'};
+  var TITLES={hub:'저녁의 아케이드',shooting:'별빛 항로',snake:'비단길 산책',breakout:'빛나는 벽돌',runner:'옥상 너머',tower:'구름 위의 건축가',orbit:'작은 행성의 노래',dodge:'파도를 가르며',blocks:'나무 조각의 춤',sudoku:'생각의 여백',cave:'물방울 메아리',ring:'빛나는 순간',archery:'바람의 선율',lanes:'새벽 고속도로',rocks:'소행성 노을',hockey:'얼음 위의 질주',keeper:'골문 앞의 심장',whack:'정원 속 작은 발자국',racer:'장난감 서킷',survivor:'새벽을 기다리는 밤',artillery:'언덕 위의 긴장',pinball:'별사탕 기계',slide:'작은 숫자 여행',sequence:'반짝이는 연못',pipes:'분수의 흐름',bubbles:'물빛 거품',flood:'물감의 산책',pairs:'조각난 기억',dots:'꽃길의 모서리',gomoku:'검은 돌 흰 돌',reversi:'뒤집힌 오후',solitaire:'펠트 탁자의 밤',baseball:'숫자의 홈런',reaction:'순간의 반짝임',math:'계산의 발걸음',stroop:'색과 말의 춤',aim:'조준의 리듬',oddcolor:'작은 차이',schulte:'숫자 별자리',baduk:'한 수의 여백',fall:'낙하선',marble:'구슬이 구르는 길',flow:'실타래 산책',colorroll:'색칠 여행'};
   var ALIAS={synth:'action',chip:'retro',drive:'drive',space:'space',puzzle:'puzzle',zen:'zen',casino:'casino',brain:'brain',sport:'sport'};
   var MOTIFS=[
     [[0,0,1.6],[2,2,0.72],[3,1,1],[5,2,1.2],[7,0,0.8]],
@@ -117,7 +117,32 @@
       }
       out[type]={buf:stereo,base:base3};
     }
-    var noise=rnd(150418), dur={kick:.31,snare:.23,hat:.12,brush:.24,rim:.10}, prev,lp,phase,t,e;
+    // New default patches are generated once, not per note. The bass has a short picked
+    // transient, a moving low-pass-like overtone decay, and audible harmonics on a phone.
+    // The palm-muted string's partials decay at different rates; no copyrighted samples.
+    for(var ei=0;ei<2;ei++){
+      type=ei?'mutedString':'fingerBass';
+      var nativeHz=ei?261.625565:82.406889,secs=ei?1.7:2.2,en=Math.round(sr*secs),eb=ctx.createBuffer(1,en,sr),ed=eb.getChannelData(0),ep=0;
+      var pickNoise=rnd(922+ei),lowNoise=0;
+      for(i=0;i<en;i++){
+        var et=i/sr,ea=TAU*nativeHz*et,tail=Math.min(1,(en-i)/(sr*.040));
+        lowNoise+=.28*((pickNoise()*2-1)-lowNoise);
+        if(ei){
+          v=.70*Math.sin(ea+.24*Math.exp(-et*13)*Math.sin(ea*2.01))*Math.exp(-et*2.6)
+            +.21*Math.sin(2.003*ea+.2)*Math.exp(-et*4.7)+.14*Math.sin(3.006*ea-.27)*Math.exp(-et*6.4)
+            +.12*Math.sin(.998*ea)*Math.exp(-et*2.0)+.055*lowNoise*Math.exp(-et*45);
+        }else{
+          var neck=ea+.14*(1-Math.exp(-et*24));
+          v=.65*Math.sin(neck)*Math.exp(-et*.74)+.34*Math.sin(neck*2+.21)*Math.exp(-et*1.9)
+            +.19*Math.sin(neck*3-.43)*Math.exp(-et*3.2)+.065*Math.sin(neck*4+.33)*Math.exp(-et*5)
+            +.052*lowNoise*Math.exp(-et*45);
+        }
+        ed[i]=v*tail*(1-Math.exp(-et*(ei?300:200)));ep=Math.max(ep,Math.abs(ed[i]));if((i&511)===511)yield;
+      }
+      for(i=0;i<en;i++){ed[i]*=.84/Math.max(.1,ep);if((i&511)===511)yield;}
+      out[type]={buf:eb,base:nativeHz,natural:true};
+    }
+    var noise=rnd(150418), dur={kick:.31,snare:.23,hat:.12,brush:.24,rim:.10,palm:.23,seedShaker:.20}, prev,lp,phase,t,e;
     for(type in dur)if(Object.prototype.hasOwnProperty.call(dur,type)){
       var length=Math.round(sr*dur[type]);b=ctx.createBuffer(1,length,sr);data=b.getChannelData(0);prev=lp=phase=0;
       for(i=0;i<length;i++){t=i/sr;v=noise()*2-1;lp+=.25*(v-lp);
@@ -125,7 +150,15 @@
         else if(type==='snare')a=(v*.46+lp*.26)*Math.exp(-t*28)+Math.sin(TAU*183*t)*.30*Math.exp(-t*42);
         else if(type==='hat')a=(v-prev)*.25*Math.exp(-t*51);
         else if(type==='brush')a=(v-lp)*.23*Math.exp(-t*24);
-        else a=(Math.sin(TAU*940*t)*.48+Math.sin(TAU*1537*t)*.18+v*.13)*Math.exp(-t*48);
+        else if(type==='palm'){
+          // A close pair of handclaps, with three small noise fronts and dark room tail.
+          var bursts=.82*Math.exp(-Math.abs(t-.010)*280)+.74*Math.exp(-Math.abs(t-.023)*230)+.62*Math.exp(-Math.abs(t-.039)*205);
+          a=(.42*lp+.15*(v-prev))*(bursts+Math.exp(-t*23)*.82)+.12*Math.sin(TAU*183*t)*Math.exp(-t*42);
+        }else if(type==='seedShaker'){
+          // Smooth grain stroke, not a sustained metallic hat.
+          var stroke=(1-Math.exp(-t*62))*Math.exp(-t*22);
+          a=(.25*(v-lp)+.20*lp)*stroke*(.7+.3*Math.sin(TAU*30*t+.55));
+        }else a=(Math.sin(TAU*940*t)*.48+Math.sin(TAU*1537*t)*.18+v*.13)*Math.exp(-t*48);
         data[i]=a*Math.min(1,t*1300)*Math.min(1,(length-i)/100);prev=v;if((i&511)===511)yield;
       }
       out[type]={buf:b,drum:true};
@@ -193,7 +226,7 @@
         if(job.dead||!job.worker)return;
         if(!e.data||e.data.kind!=='neowa-score-bank-ready'){fallback();return;}
         try{
-          var packed=e.data.items, value={}, kinds=['glass','keys','plucky','analog','pulse','soft','pad','round','wood','rhodes','felt','silk','air','reed','kick','snare','hat','brush','rim'];
+          var packed=e.data.items, value={}, kinds=['glass','keys','plucky','analog','pulse','soft','pad','round','wood','rhodes','felt','silk','air','reed','kick','snare','hat','brush','rim','palm','seedShaker','fingerBass','mutedString'];
           for(var i=0;i<kinds.length;i++){
             var k=kinds[i],item=packed[k],chs=item.channels;
             if(!chs.length||chs.length>2||!chs[0].length||chs[0].length>57600||item.rate!==Math.min(ctx.sampleRate,16000))throw Error('score sample bank');
@@ -268,7 +301,7 @@
   }
   function create(ctx,output){
     if(!ctx||!output)throw new Error('NeowaScore.create(ctx, output)');
-    var samples=null, sampleMode=null, acousticVoices={}, preparing=false, cancelPreparation=null, enabled=false, paused=false, timer=null, dead=false, error=null, voices=[], maxVoices=48, maxUsed=0, scheduled=0, skipped=0;
+    var samples=null, sampleMode=null, acousticVoices={}, preparing=false, cancelPreparation=null, enabled=false, paused=false, timer=null, dead=false, error=null, voices=[], organicUsage={}, maxVoices=48, maxUsed=0, scheduled=0, skipped=0;
     var root=ctx.createGain(), levelNode=ctx.createGain(), duckNode=ctx.createGain(), pauseNode=ctx.createGain(), comp=ctx.createDynamicsCompressor(), room=ctx.createGain(), wet=ctx.createGain(), delay=ctx.createDelay(.6), feedback=ctx.createGain(), roomTone=ctx.createBiquadFilter();
     var master=1, duck=1, mood=null, intensity=null, tempo=1, boosts=0, variation=0, gameId='hub', theme='original', chosenStyle=null, style='chill', profile=P.chill;
     var seed=0, scale=MAJOR, key=0, bar=0, nextTime=0, beat=60/80, late=0, generation=0, stylePending=false;
@@ -295,6 +328,7 @@
       var now=ctx.currentTime;t=Math.max(t,now+.006);var v={source:x,env:env,start:t,finished:false};
       x.connect(env);env.connect(channels[ch].input);
       var g=env.gain, a=item.drum?.002:type==='silk'?.28:type==='air'?.10:type==='reed'?.055:type==='pad'?.10:item.natural?.012:type==='glass'?.025:.012, rel=item.drum?.02:type==='silk'?.65:type==='air'?.32:item.natural?.22:type==='reed'?.18:type==='pad'?.20:.09;
+      if(theme==='original'&&sampleMode==='organic')organicUsage[type]=(organicUsage[type]||0)+1;
       var end=t+len; amp=Math.max(.0001,amp);
       g.setValueAtTime(.0001,t);g.exponentialRampToValueAtTime(amp,t+a);
       if(item.drum){g.setValueAtTime(amp,Math.max(t+a+.001,end));}
@@ -485,7 +519,85 @@
       if((st===2||st===6)&&(section!==3||part%2===0))play('wood',60,.23,.032,'drum',.010);
       if(energy>=2&&st===7&&part%2===1&&section!==3)play('celloPizz',root+fifth,.36,.045,'counter',.008);
     }
+    // Eight-bar phrases with four contrasting sections. The default is an original
+    // electronic score; manually selected chamber/chill/retro stations stay unchanged.
+    // Entries are [eighth, relative scale degree, duration in beats]; negative degrees
+    // are intentional passing tones. Melody rests leave holes for sound effects.
+    var GESTURES=[
+      [[[1,2,.80],[4,4,.54],[6,3,.53]],[[0,2,1.22],[5,0,.74]],[[1,1,.51],[3,2,.63],[6,4,.74]],[[0,3,.77],[3,2,1.28]]],
+      [[[0,4,.71],[3,2,.84]],[[1,0,1.23],[6,1,.62]],[[0,2,.70],[4,4,.49],[5,5,.55]],[[2,4,1.48]]],
+      [[[1,0,.66],[3,2,.47],[5,4,.76]],[[0,4,1.01],[4,3,.52],[7,1,.35]],[[1,2,1.31],[5,4,.73]],[[0,5,.85],[3,4,1.38]]],
+      [[[0,2,1.33],[5,4,.66]],[[2,1,.88],[6,0,.53]],[[0,4,.85],[3,2,.92]],[[1,0,1.66]]],
+      [[[2,4,.64],[4,2,.67],[7,0,.38]],[[1,1,.72],[3,2,1.13]],[[2,3,.62],[5,4,.80]],[[0,2,1.12],[5,0,.79]]]
+    ];
+    function organicScene(){
+      if(gameId==='fall')return 'lift';
+      if(gameId==='survivor')return 'nocturne';
+      if(style==='zen'||style==='chill'||style==='casino')return 'pocket';
+      if(style==='sport'||style==='drive'||style==='modern')return 'motor';
+      if(style==='space'||style==='action')return 'broken';
+      if(style==='puzzle')return 'lilt';
+      return 'bounce';
+    }
+    function arrangeOrganic(b,t,st){
+      var scene=organicScene(),busy=scene==='lift'||scene==='motor',deep=scene==='nocturne'||scene==='broken',calm=scene==='pocket'||scene==='lilt';
+      var sec=Math.floor(b/8)%4,part=b%8,group=Math.floor(part/2),energy=clamp((intensity==null?1:intensity)+(mood==='boss'?.8:mood==='danger'?.4:0)+boosts*.15,0,3);
+      var rr=rnd(seed+b*1301+st*199),r=rr(),odd=st%2===1,air=sec===3&&part<2,end=part===7&&st>=6;
+      var pocket=calm?.062:deep?.035:busy?.019:.046,at=t+(odd?pocket*beat:0);
+      var chordSet=sec===1?(profile.minor?[5,3,0,0,2,6,3,4]:[5,3,0,2,1,5,3,4]):sec===3?[0,3,5,2,1,3,4,0]:profile.chords;
+      var c=chordSet[part],bright=[0,2,4,5,7,9,11],dorian=[0,2,3,5,7,9,10];
+      scale=profile.minor?(scene==='nocturne'?MINOR:dorian):bright;
+      var rootNote=36+key+degree(scale,c);while(rootNote>47)rootNote-=12;while(rootNote<35)rootNote+=12;
+      var fifth=degree(scale,c+4)-degree(scale,c),chord=voicing(c);
+      function n(type,pitch,len,amp,ch,offset){voice(type,pitch,at+(offset||0),beat*len,amp*(.965+rr()*.07),ch);}
+      function drum(type,amp,delay,len){voice(type,0,at+(delay||0),len||.20,amp*(.95+.08*rr()),'drum');}
+      // Organic pulse: fingered bass, hand-laid backbeat; shortened at phrase turnarounds.
+      var kick=busy?(!odd&&!(air&&st===2)):(deep?(st===0||st===3&&part%2===1||st===5&&part%2===0):(st===0||st===4&&part%2===0||st===5&&part%2===1));
+      if(kick&&!end)drum('kick',busy?.49:deep?.54:.40,0,.29);
+      var back=scene==='nocturne'?st===4:st===2||st===6;
+      if(back&&!air){
+        drum('palm',calm?.29:.47,.009+rr()*.007,.21);
+        if(!calm)drum('snare',deep?.15:.12,.004,.14);
+        else if(part%2===1)drum('rim',.065,.010,.08);
+      }
+      if(!end&&(odd||(!calm&&sec===1&&!air)))drum('seedShaker',(odd?.20:.09)*(st===3?.63:1)*(air?.60:1),.004+rr()*.006,.16);
+      if((sec===1||sec===2)&&!end&&(st===7&&part%2===1||st===3&&energy>1.8))drum('brush',.072,beat*.245,.09);
+      if((part===3||part===7)&&st===6&&!air){drum('palm',.16,beat*.26,.13);if(part===7&&sec!==3)drum('seedShaker',.13,beat*.69,.12);}
+      var bassNotes=busy?(part%2?[[0,0,.67],[3,0,.41],[4,4,.64],[7,7,.32]]:[[0,0,.69],[2,0,.40],[5,4,.65],[7,6,.34]]):
+        deep?(part%2?[[0,0,1.13],[3,0,.52],[6,4,.55]]:[[0,0,1.38],[4,4,.92],[7,0,.33]]):
+        part%2?[[0,0,1.02],[3,4,.60],[6,2,.69]]:[[0,0,1.36],[4,4,.79],[7,6,.38]];
+      for(var z=0;z<bassNotes.length;z++)if(bassNotes[z][0]===st&&!(air&&st>4)){
+        var bd=bassNotes[z][1],bp=rootNote+(bd===4?fifth:bd===7?12:degree(scale,c+bd)-degree(scale,c));
+        if(bd===6&&st===7){var nx=36+key+degree(scale,chordSet[(part+1)%8]);while(nx>47)nx-=12;bp=nx+(nx>rootNote?-2:2);}
+        n('fingerBass',bp,bassNotes[z][2],calm?.237:.285,'bass',kick?.017:.004);
+      }
+      // Expressive electric keys: soft, asymmetrically strummed voicings, sometimes only a dyad.
+      var comp=busy?(st===1||st===5||st===7&&part%2===1):deep?(st===1||st===5&&part%2===1):(st===0||st===5||st===3&&part%2===1);
+      if(comp&&!end){
+        var len=air?1.60:busy?(st===1?.59:.36):deep?1.50:(st===0?1.48:.72);
+        for(var j=0;j<(st===7?2:3);j++){var ci=st===5?[1,2,3][j]:[0,1,2][j];n('rhodes',chord[ci],len,.096*(j===2?.80:1),'comp',.009+j*.011+rr()*.004);}
+      }
+      // A slow two-note floor, not a continuous string section.
+      if(st===0&&(part%2===0||sec===1)&&(!busy||sec!==0||part===0)){
+        n('air',chord[0],Math.min(3.6,air?3.5:deep?3.1:2.6),deep?.098:.056,'bed',.054);
+        if(sec===1||air)n('silk',chord[2],2.65,.055,'bed',.093);
+      }
+      // New lead: changing calls and answers. Dark games use lower register and
+      // sparser openings; faster titles use muted-string accents, not square leads.
+      var m=(seed%5+(part>=4?1:0)+[0,2,0,3][sec])%5, phrase=GESTURES[m][(part+(sec===2?2:0))%4];
+      var anchor=(scene==='nocturne'?60:calm?67:busy?70:66)+((seed>>>13)%4);
+      for(var k=0;k<phrase.length;k++)if(phrase[k][0]===st){
+        if((air||scene==='nocturne'&&sec===0)&&part%2===1&&k>0)continue;
+        var degreeNow=phrase[k][1];if(sec===3&&part===7&&st>=3)degreeNow=0;
+        var pitch=contour(c,degreeNow,anchor),mel=sec===1&&deep?'reed':calm&&sec!==2?'rhodes':'mutedString';
+        n(mel,pitch,phrase[k][2],(calm?.145:deep?.170:.188)*(k===0?1:.87),'lead',.008+rr()*.010);
+      }
+      if(!air&&(sec===1||sec===2)&&group%2===1&&st===7&&!end)
+        n('mutedString',contour(c,2+(part%2)*2,anchor-4),.48,.067,'counter',beat*.17);
+    }
+    function wantedBank(){return theme==='original'?'organic':style==='retro'?'retro':'acoustic';}
     function arrange(b,t,stepIndex){
+      if(theme==='original'){arrangeOrganic(b,t,stepIndex);return;}
       if(style==='retro'){arrangeRetro(b,t,stepIndex);return;}
       if(style==='fall'){arrangeFall(b,t,stepIndex);return;}
       var section=Math.floor(b/8)%4,part=b%8,st=stepIndex;
@@ -558,7 +670,7 @@
       if(nextTime<now-.10){late++;nextTime=now+.05;}
       var guard=0;
       try{while(nextTime<now+.17&&guard++<8){
-        if(step===0){if(stylePending){stylePending=false;setup();if(sampleMode!==(style==='retro'?'retro':'acoustic')){cancelVoices(ctx.currentTime);cancelPending();samples=null;sampleMode=null;stopTimer();activate();return;}}beat=calcBeat();}
+        if(step===0){if(stylePending){stylePending=false;setup();if(sampleMode!==wantedBank()){cancelVoices(ctx.currentTime);cancelPending();samples=null;sampleMode=null;stopTimer();activate();return;}}beat=calcBeat();}
         arrange(bar,nextTime,step);
         nextTime+=beat/2;step++;
         if(step===8){step=0;bar=(bar+1)%32;if(boosts>0)boosts=Math.max(0,boosts-.25);}
@@ -570,11 +682,11 @@
     function cancelPending(){if(cancelPreparation){cancelPreparation();cancelPreparation=null;}preparing=false;}
     function activate(){
       if(!enabled||dead||paused||master<=0)return;
-      var wanted=style==='retro'?'retro':'acoustic';
+      var wanted=wantedBank();
       if(sampleMode&&sampleMode!==wanted){cancelPending();samples=null;sampleMode=null;stopTimer();}
       if(samples){startTimer();tick();return;}
       if(preparing)return;preparing=true;sampleMode=wanted;
-      var request=wanted==='retro'?requestBank:requestAcoustic;
+      var request=wanted==='acoustic'?requestAcoustic:requestBank;
       var cancel=request(ctx,function(value){
         preparing=false;cancelPreparation=null;samples=value;
         if(!enabled||dead||paused||master<=0)return;
@@ -603,10 +715,10 @@
       setStyle:function(s){chosenStyle=s||null;if(enabled&&theme==='original'){stylePending=true;}},
       next:function(){if(!enabled)return;variation=(variation+1)%4;stylePending=false;cancelVoices(ctx.currentTime);setup();resetClock();activate();},
       prev:function(){if(!enabled)return;variation=(variation+3)%4;stylePending=false;cancelVoices(ctx.currentTime);setup();resetClock();activate();},
-      info:function(){return {title:(theme==='original'?(TITLES[gameId]||profile.title):profile.title+' / '+(TITLES[gameId]||gameId))+' · '+(variation+1)+'악장',style:style,description:style==='retro'?'너와 아케이드 · 레트로 합성 음악':'너와 아케이드 오리지널 · 피아노와 현악 32마디 편곡',credit:style==='retro'||samples&&!samples.acoustic?'너와 아케이드 · 자체 합성':'너와 아케이드 · Versilian Studios CC0 단음 악기',theme:theme,gameId:gameId};},
+      info:function(){return {title:(theme==='original'?(TITLES[gameId]||profile.title):profile.title+' / '+(TITLES[gameId]||gameId))+' · '+(variation+1)+'악장',style:style,description:theme==='original'?'너와 아케이드 오리지널 · 손타악과 일렉트릭 베이스의 32마디 그루브':style==='retro'?'너와 아케이드 · 레트로 합성 음악':'너와 아케이드 오리지널 · 피아노와 현악 32마디 편곡',credit:theme==='original'||style==='retro'||samples&&!samples.acoustic?'너와 아케이드 · 자체 합성':'너와 아케이드 · Versilian Studios CC0 단음 악기',theme:theme,gameId:gameId};},
       playing:function(){return enabled;},
       duck:function(to,dur){duck=clamp(Number(to)||0,0,1);var t=ctx.currentTime;ramp(duckNode.gain,duck,.025);if(dur>0){duckNode.gain.setTargetAtTime(1,t+dur,.09);duck=1;}},
-      inspect:function(){return {playing:enabled,paused:paused,id:gameId,theme:theme,style:style,bpm:60/calcBeat(),bar:bar,step:step,voices:voices.length,maxVoices:maxVoices,peakVoices:maxUsed,preparing:preparing,bankReady:!!samples,bankKind:samples?(samples.acoustic?'acoustic':sampleMode==='retro'?'retro':'felt-fallback'):null,acousticVoices:acousticVoices,scheduled:scheduled,skipped:skipped,late:late,variation:variation,level:master,mood:mood,intensity:intensity,error:error?String(error.message||error):null};},
+      inspect:function(){return {playing:enabled,paused:paused,id:gameId,theme:theme,style:style,bpm:60/calcBeat(),bar:bar,step:step,voices:voices.length,maxVoices:maxVoices,peakVoices:maxUsed,preparing:preparing,bankReady:!!samples,bankKind:samples?(samples.acoustic?'acoustic':sampleMode==='organic'?'organic':sampleMode==='retro'?'retro':'felt-fallback'):null,acousticVoices:acousticVoices,organicVoices:organicUsage,scene:theme==='original'?organicScene():null,scheduled:scheduled,skipped:skipped,late:late,variation:variation,level:master,mood:mood,intensity:intensity,error:error?String(error.message||error):null};},
       destroy:function(){if(dead)return;api.stop(.04);dead=true;cancelPending();if(doc&&global.removeEventListener)global.removeEventListener('pagehide',hide);stopTimer();cancelVoices(ctx.currentTime);try{[root,room,delay,feedback,roomTone,wet,levelNode,duckNode,pauseNode,comp].forEach(function(n){n.disconnect();});for(var k in channels){if(Object.prototype.hasOwnProperty.call(channels,k)){var ch=channels[k];ch.input.disconnect();ch.send.disconnect();if(ch.pan)ch.pan.disconnect();}}}catch(e){}}
     };
     return api;

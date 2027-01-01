@@ -1,11 +1,11 @@
 /* 배경음악 설정/표시. 라디오라는 기존 이름은 호환용이며, 지금은 모든 곡을
-   studio-music.js가 자체 편곡하고 같은 사이트의 CC0 악기 단음을 재생합니다. 외부 음원 스트리밍·HTMLAudio는 사용하지 않습니다. */
+   기본 테마는 로컬 전자 음색, 선택형 실내악은 같은 사이트의 CC0 단음을 사용합니다. 외부 음원 스트리밍·HTMLAudio는 사용하지 않습니다. */
 (function (global) {
   'use strict';
   if (global.NeowaRadio || !global.NeowaAudio) return;
-  var M = global.NeowaAudio, KEY_THEME = 'neowa_bgm_theme', CREDIT = '너와 아케이드 · 오리지널 편곡 / CC0 악기';
+  var M = global.NeowaAudio, KEY_THEME = 'neowa_bgm_theme', CREDIT = '너와 아케이드 · 오리지널 편곡 / 실내악 단음: CC0';
   var THEMES = [
-    { id: 'original', name: '게임별 테마', short: '게임별', note: '게임별 피아노·현악' },
+    { id: 'original', name: '게임별 테마', short: '게임별', note: '게임별 일렉트로닉 그루브' },
     { id: 'retro', name: '레트로', short: '레트로', note: '옛날 오락실 음색' },
     { id: 'modern', name: '실내악', short: '실내악', note: '현악 중심 리듬' },
     { id: 'chill', name: '피아노·칠', short: '피아노', note: '잔잔한 클래식 건반' }

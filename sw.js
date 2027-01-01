@@ -6,8 +6,8 @@
 var VERSION = 'neowa-v1';
 var CORE = ['/', '/assets/arcade/arcade.css', '/assets/arcade/arcade.js', '/assets/favicon.png', '/manifest.webmanifest',
   '/assets/arcade/arcade.js?v=13', '/assets/arcade/arcade.css?v=16',
-  '/assets/arcade/studio-music.js?v=2', '/assets/arcade/studio-sfx.js?v=1', '/assets/arcade/studio-mixer.js?v=1',
-  '/assets/arcade/radio.js?v=3', '/assets/arcade/sound.js?v=4', '/assets/arcade/hub-sound.js?v=2', '/assets/arcade/hub-music.js?v=2',
+  '/assets/arcade/studio-music.js?v=3', '/assets/arcade/studio-sfx.js?v=1', '/assets/arcade/studio-mixer.js?v=1',
+  '/assets/arcade/radio.js?v=4', '/assets/arcade/sound.js?v=4', '/assets/arcade/hub-sound.js?v=2', '/assets/arcade/hub-music.js?v=2',
   '/assets/arcade/acoustic-bank.json?v=1', '/assets/arcade/acoustic-piano-low.wav?v=1', '/assets/arcade/acoustic-piano-high.wav?v=1',
   '/assets/arcade/acoustic-violin.wav?v=1', '/assets/arcade/acoustic-violinPizz.wav?v=1', '/assets/arcade/acoustic-cello.wav?v=1',
   '/assets/arcade/acoustic-celloPizz.wav?v=1', '/assets/arcade/acoustic-wood.wav?v=1'];

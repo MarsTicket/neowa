@@ -9,7 +9,7 @@ Arcade.G3D.define('survivor', function (X) {
   var THREE = X.THREE, scene = X.scene, TAU = Math.PI * 2, SOFT = !!X.soft, LITE = X.lite && !SOFT, D = 1500;
   if (THREE.NeutralToneMapping) X.renderer.toneMapping = THREE.NeutralToneMapping;
   var cam = X.planeCam(265, 1750, D);
-  var hemi = new THREE.HemisphereLight(0xffffff, 0x445533, 1), sun = new THREE.DirectionalLight(0xffffff, 1.5), lamp = new THREE.PointLight(0xffa866, 0, 560, 1.2), fireL = new THREE.PointLight(0xff8a3a, 0, 560, 1.1), boomL = new THREE.PointLight(0xffe0a0, 0, 700, 1.0); scene.add(hemi, sun, sun.target, lamp, fireL, boomL);
+  var hemi = new THREE.HemisphereLight(0xffffff, 0x45525a, 1), sun = new THREE.DirectionalLight(0xffffff, 1.5), lamp = new THREE.PointLight(0xffa866, 0, 560, 1.2), fireL = new THREE.PointLight(0xff8a3a, 0, 560, 1.1), boomL = new THREE.PointLight(0xffe0a0, 0, 700, 1.0); scene.add(hemi, sun, sun.target, lamp, fireL, boomL);
   if (SOFT) { sun.castShadow = true; var ms = X.mobile ? 1024 : 2048; sun.shadow.mapSize.set(ms, ms); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 1.4; sun.shadow.radius = 3; sun.shadow.camera.near = 50; sun.shadow.camera.far = 2400; }
 
   /* ---------- 도형 도구 ---------- */
@@ -21,7 +21,11 @@ Arcade.G3D.define('survivor', function (X) {
     if (two) { tc2.set(col[1]); for (i = 0; i < P.count; i++) { a = Math.min(a, P.getZ(i)); b = Math.max(b, P.getZ(i)); } }
     for (i = 0; i < P.count; i++) { this.p.push(P.getX(i), P.getY(i), P.getZ(i)); this.n.push(N.getX(i), N.getY(i), N.getZ(i)); var k = two ? (P.getZ(i) - a) / (b - a || 1) : 0; this.c.push(two ? tc.r + (tc2.r - tc.r) * k : tc.r, two ? tc.g + (tc2.g - tc.g) * k : tc.g, two ? tc.b + (tc2.b - tc.b) * k : tc.b); } return this;
   };
-  Kit.prototype.geo = function () { var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); return g; };
+  Kit.prototype.geo = function () { var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
+    // Local, face-projected UVs: scratches stay on moving instances and cost one shared sampler.
+    var uv=[],i;for(i=0;i<this.p.length;i+=3){var nx=Math.abs(this.n[i]),ny=Math.abs(this.n[i+1]),nz=Math.abs(this.n[i+2]),
+      a=nz>nx&&nz>ny?this.p[i]:nx>ny?this.p[i+1]:this.p[i], b=nz>nx&&nz>ny?this.p[i+1]:this.p[i+2];
+      uv.push(a/37,b/37);}g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));return g; };
   var q1 = LITE ? 0.7 : 1; function sph(r, a, b) { return new THREE.SphereGeometry(r, Math.max(6, Math.round((a || 14) * q1)), Math.max(5, Math.round((b || 10) * q1))); }
   function cyl(a, b, h, n) { var g = new THREE.CylinderGeometry(a, b, h, n || 10); g.rotateX(Math.PI / 2); return g; } // z로 세움
   function cone(r, h, n) { return cyl(0.01, r, h, n || 8); }
@@ -32,69 +36,253 @@ Arcade.G3D.define('survivor', function (X) {
   function blob(r, seed, k, a) { return bump(sph(r, a || 16, 12), k || 0.12, seed || 1, 2.4 / r * 1.2); }
   function limb(k, a, b, r0, r1, col) { var d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), L = d.length(), g = new THREE.CylinderGeometry(r1, r0, L, 7); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); k.add(g, col, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]); }
 
-  /* ---------- 모델: [몸, 빛나는 눈] 앞은 +x ---------- */
-  function eyes(list) { var k = new Kit(); list.forEach(function (e) { k.add(sph(e[3], 8, 6), e[4] || '#fff', [e[0], e[1], e[2]], null, e[5] || 1); }); return k.geo(); }
+  /* Field bestiary. Geometry is authored in game units, +X forward, +Z up.
+     Creased lofts, tapered branches and folded cloth share baked vertex colours.
+     The silhouettes, not added lights or draw calls, distinguish the eight roles. */
+  var C = {
+    soot:'#24292d', iron:'#37434a', slate:'#62727a', pewter:'#a7b4af',
+    ash:'#d1ccaf', paper:'#e7dfc0', tar:'#262d32', bone:'#c0ad90',
+    rust:'#935b44', ember:'#ff7141', brass:'#b3864b', gold:'#e8aa51',
+    bark:'#433c3b', wood:'#796658', jade:'#376363', jadeLight:'#74958c',
+    wine:'#573e51', plum:'#93738a', lilac:'#c5a7c1'
+  };
+  // Every triangle has a deliberately oriented face normal. Degenerate tips are skipped.
+  function tri(k,a,b,c,col,ref,v) {
+    var A=new THREE.Vector3().fromArray(a), B=new THREE.Vector3().fromArray(b), D=new THREE.Vector3().fromArray(c);
+    var norm=B.clone().sub(A).cross(D.clone().sub(A));
+    if(norm.lengthSq()<1e-7)return;
+    if(ref && norm.dot(A.clone().add(B).add(D).multiplyScalar(1/3).sub(new THREE.Vector3().fromArray(ref)))<0){var tmp=b;b=c;c=tmp;norm.negate();}
+    norm.normalize(); tc.set(col).multiplyScalar(v==null?1:v);
+    [a,b,c].forEach(function(p){k.p.push(p[0],p[1],p[2]);k.n.push(norm.x,norm.y,norm.z);k.c.push(tc.r,tc.g,tc.b);});
+  }
+  function poly(k,edge,front,back,colour,lower) {
+    var mid=front.map(function(a,i){return (a+back[i])/2;});
+    for(var i=0;i<edge.length;i++){
+      var j=(i+1)%edge.length;tri(k,edge[i],edge[j],front,colour,mid,0.9+(i%3)*0.06);
+      tri(k,edge[j],edge[i],back,lower||colour,mid,0.74+(i%3)*0.07);
+    }
+  }
+  // Slice [z, x, y, radiusX, radiusY] grows upward; small offsets suggest hand-hewn planes.
+  function loft(k,rows,n,col,phase) {
+    var rings=rows.map(function(r,l){var ring=[];for(var i=0;i<n;i++){var a=(i+(phase||0))*TAU/n;ring.push([r[1]+Math.cos(a)*r[3],r[2]+Math.sin(a)*r[4],r[0]]);}return ring;});
+    var cols=Array.isArray(col)?col:[col];
+    for(var l=0;l<rings.length-1;l++)for(var i=0;i<n;i++){
+      var j=(i+1)%n,v=.88+((i*19+l*7)%13)*.016,ref=[(rows[l][1]+rows[l+1][1])/2,(rows[l][2]+rows[l+1][2])/2,(rows[l][0]+rows[l+1][0])/2];
+      var c=cols[Math.min(l,cols.length-1)];
+      tri(k,rings[l][i],rings[l][j],rings[l+1][j],c,ref,v);tri(k,rings[l][i],rings[l+1][j],rings[l+1][i],c,ref,v+.015);
+    }
+    [0,rows.length-1].forEach(function(l){var r=rows[l],m=[r[1],r[2],r[0]],ref=[r[1],r[2],r[0]+(l?-1:1)];for(var i=0;i<n;i++)tri(k,m,rings[l][i],rings[l][(i+1)%n],cols[l?cols.length-1:0],ref);});
+  }
+  // A single continuous tapered stroke. End caps are unnecessary: branches join the body or taper to points.
+  function branch(k,pts,col,n) {
+    n=n||5;var rings=[],cols=Array.isArray(col)?col:[col],base=new THREE.Vector3();
+    pts.forEach(function(p,i){
+      var prev=pts[Math.max(0,i-1)],next=pts[Math.min(pts.length-1,i+1)],d=new THREE.Vector3(next[0]-prev[0],next[1]-prev[1],next[2]-prev[2]).normalize();
+      if(!i)base.set(Math.abs(d.z)>.85?1:0,0,Math.abs(d.z)>.85?0:1);
+      var u=base.clone().addScaledVector(d,-base.dot(d)).normalize(),v=new THREE.Vector3().crossVectors(d,u).normalize();
+      base.copy(u);var rr=[];for(var j=0;j<n;j++){var a=j*TAU/n;qP.set(p[0],p[1],p[2]).addScaledVector(u,Math.cos(a)*p[3]).addScaledVector(v,Math.sin(a)*p[3]);rr.push(qP.toArray());}rings.push(rr);
+    });
+    for(var i=1;i<rings.length;i++)for(var j=0;j<n;j++){var l=(j+1)%n,c=cols[Math.min(i-1,cols.length-1)],r=pts[i-1].map(function(v,x){return(v+pts[i][x])/2;});tri(k,rings[i-1][j],rings[i-1][l],rings[i][l],c,r,.91+(j%3)*.04);tri(k,rings[i-1][j],rings[i][l],rings[i][j],c,r,.94+(j%3)*.04);}
+  }
+  var qP=new THREE.Vector3();
+  function thorn(k,a,b,r,c){branch(k,[[a[0],a[1],a[2],r],[b[0],b[1],b[2],.08]],c,5);}
+  function shell(k,x,y,z,rx,ry,rz,col) {
+    loft(k,[[z-rz,x+rx*.1,y,rx*.48,ry*.49],[z-rz*.12,x,y,rx,ry],[z+rz*.51,x-rx*.14,y,rx*.85,ry*.83],[z+rz,x-rx*.25,y,rx*.32,ry*.31]],7,col,.42);
+  }
+  function block(k,p,sz,col,r){k.add(new THREE.BoxGeometry(sz[0],sz[1],sz[2]),col,p,r);}
+  function taperLeg(k,x,y,z,s,reach,base,tip){
+    var knee=[x+reach*.43,y+s*5,z*.51,3.3],foot=[x+reach,y+s*4,2.1,2.4];
+    branch(k,[[x,y,z,4.6],knee,foot,[foot[0]+5.4,foot[1]+s*.3,1.1,.3]],[base,tip,tip],5);
+  }
+  function eyeslot(k,x,y,z,s,size,c) {
+    poly(k,[[x+1,y-s*size*.38,z+.25],[x-size*.6,y+s*size*.7,z+size*.43],[x-size*.75,y+s*size*1.2,z+size*.35],[x+.25,y-s*size*.16,z-size*.28]],
+      [x+size*.29,y+s*size*.3,z+size*.12],[x-1,y,z],c);
+  }
+  function antler(k,x,y,z,s,scale,base,tip){
+    function pp(arr){return arr.map(function(a){return [x+a[0]*scale,y+a[1]*s*scale,z+a[2]*scale,a[3]*scale];});}
+    branch(k,pp([[0,0,0,4],[-9,10,13,3.4],[-17,21,25,2.9],[-13,31,39,1.9],[-3,34,50,.08]]),[base,base,tip,tip],5);
+    branch(k,pp([[-8,10,13,2.7],[2,16,24,1.6],[8,13,31,.08]]),tip,5);
+    branch(k,pp([[-17,21,25,2.3],[-23,31,35,1.5],[-22,39,40,.08]]),tip,5);
+    branch(k,pp([[-13,31,39,1.4],[-20,37,48,1],[-16,42,55,.08]]),tip,5);
+  }
+  function spiritMask(k,e,x,z,sc) {
+    function p(a){return [x+a[0]*sc,a[1]*sc,z+a[2]*sc];}
+    poly(k,[[0,-8,4],[2,-7,10],[3,0,13],[2,7,10],[0,8,4],[5,4,-3],[6,0,-9],[5,-4,-3]].map(p),
+      p([7,0,5]),p([-5,0,4]),C.bone,C.iron);
+    [-1,1].forEach(function(s){eyeslot(e,x+5.8*sc,s*3.3*sc,z+5.3*sc,s,3.8*sc,'#ff7546');});
+  }
+  function pair(k,e){return [k.geo(),e.geo()];}
   var MOD = {
-    grunt: function () { // 버섯 졸개
-      var k = new Kit(), i, a; k.add(sph(1, 18, 12), ['#8a80a6', '#f0e8f2'], [0, 0, 13], null, [12.5, 13, 14]); k.add(sph(1, 18, 10), ['#a898cc', '#ddd2f2'], [-2.5, 0, 25], null, [15, 15.5, 4]); var cap = new THREE.SphereGeometry(1, 22, 10, 0, TAU, 0, Math.PI / 2); cap.rotateX(Math.PI / 2); k.add(cap, ['#5a44b0', '#9a7cf0'], [-3, 0, 25], [0, -0.2, 0], [17, 17.5, 13]);
-      for (i = 0; i < 7; i++) { a = i * 2.4; var z = 0.4 + hash(i) * 0.5, q = Math.sqrt(1 - z * z); k.add(sph(1, 8, 5), '#efe4ff', [-3 + Math.cos(a) * q * 16.4 - z * 2.4, Math.sin(a) * q * 17, 25 + z * 12.6 + Math.cos(a) * q * 3.2], null, 2.2 + hash(i + 3) * 1.6); }
-      [-1, 1].forEach(function (s) { k.add(sph(1, 8, 6), '#6a5c94', [4, s * 6.5, 2.8], null, [6.5, 4.6, 3.6]).add(sph(1, 8, 6), '#c4b8dc', [5, s * 13.5, 12], null, [3.6, 3.2, 5]).add(box(7, 2.4, 2.2, 0.6), '#3a2a66', [11.8, s * 4.8, 21.2], [s * 0.45, 0, Math.PI / 2]); }); k.add(box(1.6, 6, 1.8, 0.5), '#3a2a50', [12.6, 0, 9.4]);
-      return [k.geo(), eyes([[11.4, 4.8, 16, 3, '#ffe27a'], [11.4, -4.8, 16, 3, '#ffe27a']])];
+    grunt:function(){ // Shroud: folded wet cloth, ragged tails, a bleached split mask.
+      var k=new Kit(),e=new Kit();
+      loft(k,[[3,-5,0,8,10],[9,-2,0,10,11],[18,-2,0,8,7],[24,0,0,10,11],[29,1,0,6,6]],7,[C.iron,'#455456','#53625f',C.slate],.15);
+      for(var i=0;i<7;i++){var a=i*TAU/7,x=Math.cos(a),y=Math.sin(a);poly(k,[[x*7-1,y*7,21],[x*10-y*3-2,y*9+x*3,14],[x*10-7,y*10,1+i%3],[x*10+y*3-2,y*9-x*3,14]],[x*12-4,y*11,12],[x*7-3,y*6,13],i%2?C.slate:'#556461',C.iron);}
+      [-1,1].forEach(function(s){branch(k,[[1,s*8,23,3.3],[-3,s*14,15,2.6],[3,s*16,7,1.7],[6,s*16,5,.2]],[C.iron,C.bone,C.bone]);});
+      shell(k,.5,0,30,8,8,9,[C.iron,C.slate,'#889188']);spiritMask(k,e,4.4,27,.76);
+      thorn(k,[-4,-3,35],[-13,-2,42],3.1,C.slate);return pair(k,e);
     },
-    fast: function () { // 뿔토끼
-      var k = new Kit(); k.add(sph(1, 16, 12), ['#a8886a', '#f0e2c8'], [-3, 0, 12], null, [14, 9, 10]).add(sph(1, 14, 10), ['#b89878', '#f6ead2'], [11, 0, 18], null, [8.5, 7.4, 7.4]).add(sph(1, 10, 8), '#fff8ea', [-16, 0, 14], null, 5); [-1, 1].forEach(function (s) { k.add(sph(1, 10, 7), ['#c8a888', '#fbeedd'], [3, s * 4.4, 29], [0, -0.75, s * 0.1], [3, 2.4, 11]).add(sph(1, 8, 6), '#e8a0a0', [4.4, s * 4.6, 29.4], [0, -0.75, s * 0.1], [1.6, 1.5, 7.6]).add(sph(1, 10, 7), ['#947254', '#d8bf9c'], [-8, s * 8, 6], null, [8, 3.6, 6]).add(sph(1, 8, 5), '#e8d6b8', [8, s * 5, 2.4], null, [5, 2.6, 2.4]); limb(k, [12, s * 3, 24], [18, s * 6, 34], 1.7, 1.1, '#7a5230'); limb(k, [18, s * 6, 34], [25, s * 6.5, 37], 1.1, 0.3, '#a87a4a'); limb(k, [15.6, s * 5, 30], [22, s * 3, 30], 1, 0.3, '#a87a4a'); }); k.add(sph(1.6, 7, 5), '#c05a5a', [19.4, 0, 17]);
-      return [k.geo(), eyes([[15.6, 5.2, 20.4, 2, '#ff6a4a'], [15.6, -5.2, 20.4, 2, '#ff6a4a']])];
+    fast:function(){ // Cinder hound: forward rake, visible rib bars, low angular head.
+      var k=new Kit(),e=new Kit();
+      shell(k,-3,0,16,14,6.4,5.7,[C.tar,'#774a40','#a56c50']);shell(k,7,0,18,6.8,7,7,[C.iron,C.rust,'#b58f72']);
+      branch(k,[[-14,0,16,2.4],[-22,0,19,1.7],[-30,-2,18,.2]],C.rust);
+      [-1,1].forEach(function(s){taperLeg(k,8,s*4.5,18,s,8,C.rust,C.iron);taperLeg(k,-11,s*4.4,15,s,-7,'#835542',C.iron);
+        for(var i=0;i<3;i++)branch(k,[[-i*3,s*3,21-i*.15,1.5],[-i*3-1,s*6.3,18,1.15],[-i*3+1,s*6,15,.25]],C.bone,4);
+        thorn(k,[7,s*4,22],[1,s*8,33],3.3,C.bone);
+        eyeslot(e,16,s*4.3,19,s,3.5,'#ff7546');
+      });
+      poly(k,[[7,-5,21],[11,-5.5,17],[21,-2.3,13],[23,0,15],[21,2.3,13],[11,5.5,17],[7,5,21]],[14,0,23],[14,0,13],C.bone,C.soot);
+      thorn(k,[3,0,21],[-4,0,32],3,C.bone);thorn(k,[-4,0,21],[-12,0,29],2.4,C.slate);return pair(k,e);
     },
-    ranged: function () { // 씨앗 뱉는 꽃
-      var k = new Kit(), i, a; for (i = 0; i < 5; i++) { a = i / 5 * TAU + 0.3; k.add(sph(1, 10, 6), ['#2f5a34', '#7cb85a'], [Math.cos(a) * 11, Math.sin(a) * 11, 4], [0, -0.35, a], [10, 4.6, 1.8]); } limb(k, [0, 0, 2], [-3, 0, 16], 4.4, 3.4, '#4f8a42'); limb(k, [-3, 0, 16], [2, 0, 26], 3.4, 3, '#6aa850');
-      for (i = 0; i < 8; i++) { a = i / 8 * TAU; k.add(sph(1, 10, 6), i % 2 ? '#e0557f' : '#f58aa8', [3 + 0, Math.cos(a) * 11.5, 31 + Math.sin(a) * 11.5], [a, 0.35 * 0, 0], [3, 8, 5.4]); } k.add(sph(1, 16, 12), ['#c8842e', '#ffd86a'], [6, 0, 31], null, [8, 9, 9]).add(sph(1, 10, 8), '#5a1a2e', [13, 0, 28.5], null, [3, 4.4, 3.2]);
-      return [k.geo(), eyes([[12, 4.4, 35, 2.2, '#fff6d0'], [12, -4.4, 35, 2.2, '#fff6d0']])];
+    ranged:function(){ // Thorn cantor: a suspended violet crystal between three bone tuning forks.
+      var k=new Kit(),e=new Kit();
+      loft(k,[[1,0,0,8,10],[7,-2,0,8,8],[16,-3,0,3,3],[22,-1,0,4,4]],6,[C.wine,C.slate,C.iron]);
+      for(var i=0;i<3;i++){var a=i*TAU/3+.5,x=Math.cos(a),y=Math.sin(a);
+        branch(k,[[-1+x*4,y*4,14,3],[-2+x*11,y*11,21,3.3],[x*13,y*13,32,2.5],[x*8,y*9,43,0.13]],[C.plum,C.bone,C.bone]);
+        branch(k,[[x*3,y*3,6,2],[x*13,y*12,4,2],[x*17,y*17,0,.2]],C.wine);
+      }
+      loft(k,[[19,0,0,.22,.22],[26,0,0,6.8,5.8],[30,0,0,6.1,5.2],[39,-1,0,.22,.22]],5,['#794b7e','#a885ad',C.lilac],.1);
+      loft(e,[[27,0,0,6.95,5.9],[29,0,0,6.7,5.7]],5,'#ff98b3',.1);
+      return pair(k,e);
     },
-    tank: function () { // 이끼 바위 거북
-      var k = new Kit(), i, a; k.add(blob(1, 3, 0.14, 20), ['#5c6660', '#b2b7a6'], [-2, 0, 20], null, [27, 24, 21]); var m = blob(1, 5, 0.18, 18); k.add(m, ['#4c7434', '#9cc45a'], [-4, 0, 30], null, [21, 19, 13]); for (i = 0; i < 6; i++) { a = i * 1.9; k.add(cone(2.4, 9, 5), ['#5c8a3a', '#b8d870'], [-4 + Math.cos(a) * 9, Math.sin(a) * 9, 43]); } k.add(sph(1, 8, 6), '#e8a0b8', [-9, 7, 43], null, 3.4).add(sph(1, 8, 6), '#fff0c0', [1, -8, 43], null, 3);
-      k.add(blob(1, 7, 0.1), ['#6c7468', '#a8ae9a'], [25, 0, 15], null, [11, 10.5, 9]); [-1, 1].forEach(function (s) { k.add(blob(1, s + 3, 0.12), ['#4a524a', '#8a9182'], [13, s * 18, 6], null, [8, 8, 8]).add(blob(1, s + 9, 0.12), ['#4a524a', '#8a9182'], [-17, s * 17, 6], null, [8, 8, 8]).add(box(8, 2.6, 2.6, 0.6), '#3f463e', [33, s * 5, 20.6], [s * 0.35, 0, Math.PI / 2]); });
-      return [k.geo(), eyes([[34, 4.8, 16.4, 2.5, '#ffb84a'], [34, -4.8, 16.4, 2.5, '#ffb84a']])];
+    tank:function(){ // A bastion on four knuckles, broken masonry rides a glowing furnace seam.
+      var k=new Kit(),e=new Kit();
+      shell(k,-1,0,17,21,18,12,[C.tar,C.iron,C.slate]);[-1,1].forEach(function(s){
+        [-12,11].forEach(function(x){loft(k,[[1,x+3,s*15,7,6],[6,x,s*16,6,7],[14,x-1,s*12,7,6]],6,[C.iron,C.slate],.3);});
+        for(var i=0;i<3;i++){var x=9-i*11; shell(k,x,s*9,26-i,8.2,9,8.5,['#484f52','#727c78','#9b9b8a']);thorn(k,[x-1,s*12,28],[x-8,s*17,38-i],3.5,'#979483');}
+        eyeslot(e,24,s*5.5,18,s,4,'#ffa24c');
+      });
+      shell(k,17,0,16,9,11,7.2,[C.soot,C.iron,'#a1977d']);
+      loft(e,[[26,-2,0,15,2],[28,-3,0,13,1]],5,'#ffa552');
+      shell(k,-3,0,32,14,6,6.4,[C.slate,'#919084','#b6aa8a']);
+      return pair(k,e);
     },
-    elite: function () { // 사슴벌레 장군
-      var k = new Kit(), s, i; k.add(sph(1, 22, 14), ['#5a2408', '#d9781e'], [-14, 0, 24], null, [32, 24, 19]).add(box(52, 1.6, 2, 0.5), '#3a1604', [-15, 0, 42.4], [0, 0.05, 0]).add(sph(1, 18, 12), ['#4a1c06', '#b85a14'], [19, 0, 24], null, [13, 19, 14]).add(sph(1, 16, 10), ['#3a1604', '#944610'], [33, 0, 22], null, [10, 14, 10]);
-      for (s = -1; s <= 1; s += 2) { limb(k, [38, s * 8, 24], [56, s * 21, 30], 5, 4, '#7a3408'); limb(k, [56, s * 21, 30], [80, s * 13, 34], 4, 1.4, '#c0641a'); limb(k, [62, s * 19, 31], [66, s * 8, 32], 2.4, 0.6, '#c0641a'); for (i = 0; i < 3; i++) { var x = 14 - i * 18; limb(k, [x, s * 18, 18], [x + 4 - i * 5, s * 36, 26], 3, 2.4, '#3a1604'); limb(k, [x + 4 - i * 5, s * 36, 26], [x + 6 - i * 8, s * 46, 0], 2.4, 1.2, '#2a1004'); } k.add(sph(1, 8, 6), '#f0b040', [-14, s * 14, 37], null, [6, 4.5, 3]).add(sph(1, 8, 6), '#f0b040', [-30, s * 11, 32], null, [5, 4, 3]); }
-      return [k.geo(), eyes([[38, 10, 28, 3.6, '#ff5a3a'], [38, -10, 28, 3.6, '#ff5a3a']])];
+    elite:function(){ // Asymmetrical mantis executioner with long sickle forelimbs.
+      var k=new Kit(),e=new Kit();shell(k,-14,0,20,25,13,12,[C.tar,'#5b5960','#967365']);
+      branch(k,[[-1,0,21,9],[14,0,33,7],[26,0,41,5.8]],[C.iron,'#906451'],7);shell(k,25,0,40,9,8,6,[C.soot,C.rust,C.bone]);
+      [-1,1].forEach(function(s){var v=s<0?0:5;
+        for(var i=0;i<2;i++)branch(k,[[-5-i*18,s*8,19,3.6],[-12-i*17,s*(22+i*4),24,2.8],[-17-i*19,s*(30+i*5),2,.35]],[C.iron,C.bone]);
+        branch(k,[[8,s*7,31,4.5],[12,s*22,37+v,3.8],[29,s*28,49+v,3.1]],[C.rust,C.bone]);
+        poly(k,[[24,s*25,43+v],[29,s*28,52+v],[41,s*30,50+v],[55,s*25,37+v],[62,s*19,21+v],[48,s*24,35+v],[36,s*25,41+v]],[39,s*28,43+v],[38,s*25,42+v],'#cac2a5',C.rust);
+        thorn(k,[21,s*4,44],[16,s*12,62],2.3,C.bone);eyeslot(e,30,s*3.7,43,s,6.3,'#ff6a3e');
+        for(var j=0;j<3;j++)thorn(k,[-8-j*8,s*7,26-j*.7],[-17-j*8,s*(11+j*2),39-j*2],3.1,C.bone);
+      });return pair(k,e);
     },
-    boss1: function () { // 늙은 참나무
-      var k = new Kit(), i, a, g = bump(cyl(24, 36, 84, 18), 0.05, 2, 0.09); k.add(g, ['#4a3020', '#9a7048'], [0, 0, 42]); for (i = 0; i < 7; i++) { a = i / 7 * TAU + 0.2; limb(k, [Math.cos(a) * 24, Math.sin(a) * 24, 16], [Math.cos(a) * 50, Math.sin(a) * 50, 1], 10, 3, '#5a3c26'); } for (i = 0; i < 9; i++) { a = i * 2.2; limb(k, [Math.cos(a) * 29, Math.sin(a) * 29, 14 + hash(i) * 20], [Math.cos(a) * 26, Math.sin(a) * 26, 62 + hash(i) * 14], 2.4, 1.6, '#3a2416'); }
-      [[0, 0, 108, 36], [26, 20, 98, 25], [24, -24, 100, 26], [-24, 22, 100, 28], [-26, -20, 96, 26], [4, 4, 134, 24], [-4, -26, 122, 20], [2, 28, 120, 20]].forEach(function (q, n) { k.add(blob(1, n + 2, 0.2, 14), n % 3 === 1 ? ['#8a3a14', '#f0963a'] : n % 3 ? ['#6a3a10', '#e0b03a'] : ['#7a2a10', '#d8642a'], [q[0], q[1], q[2]], null, q[3]); });
-      [-1, 1].forEach(function (s) { limb(k, [6, s * 26, 56], [28, s * 54, 44], 9, 7, '#6a4a2e'); limb(k, [28, s * 54, 44], [58, s * 50, 50], 7, 4, '#7a5636'); for (i = -1; i < 2; i++) limb(k, [56, s * 50, 50], [74, s * 50 + i * 9, 50 + i * 4], 3, 0.8, '#8a6440'); k.add(box(20, 6, 6, 1.5), '#3a2212', [33, s * 13, 70], [s * 0.45, 0, Math.PI / 2]); }); k.add(sph(1, 12, 8), '#1c0e06', [30, 0, 36], null, [8, 13, 8]).add(sph(1, 10, 8), ['#6a482c', '#a87c50'], [36, 0, 52], null, [9, 6, 9]); for (i = -1; i < 2; i++) k.add(cone(2.6, 8, 5), '#e8d8b0', [36, i * 7, 42], [Math.PI, 0, 0]);
-      return [k.geo(), eyes([[31, 13, 59, 5.4, '#ffd24a'], [31, -13, 59, 5.4, '#ffd24a'], [33, 0, 34, 4.6, '#ff8a2a', [1, 2, 1]]])];
+    boss1:function(){ // Ashbound patriarch: scarred hollow trunk, two enormous splinter hands, bare crown.
+      var k=new Kit(),e=new Kit();loft(k,[[2,-8,0,30,25],[22,-8,0,27,24],[43,-4,0,19,18],[68,0,0,26,23],[83,-3,0,19,16],[94,-7,0,12,10]],9,[C.bark,'#68554e','#75665a','#71695c',C.wood],.4);
+      for(var i=0;i<7;i++){var a=i*TAU/7+.1,x=Math.cos(a),y=Math.sin(a);branch(k,[[-6+x*18,y*17,35,7],[-8+x*29,y*25,9,6],[-12+x*48,y*42,1,.35]],[C.bark,C.wood]);}
+      [-1,1].forEach(function(s){
+        branch(k,[[0,s*18,73,11],[-8,s*39,70,9],[12,s*55,50,6],[35,s*53,43,5]],[C.bark,C.wood,'#887362'],7);
+        for(var j=0;j<3;j++)branch(k,[[32,s*52,45,4],[45+j*3,s*(46+j*7),42+j*3,2.2],[53+j*2,s*(46+j*7),31+j*5,.25]],C.wood);
+        antler(k,-6,s*8,82,s,1.15,'#65594f','#a18f77');
+        branch(k,[[-10,s*9,82,5],[-24,s*19,99,3.7],[-36,s*21,105,2],[-42,s*15,113,.2]],C.wood);
+      });spiritMask(k,e,17,63,2.0);
+      branch(e,[[21,-11,54,1.9],[19,-8,44,1.5],[21,-12,35,1.4],[18,-13,26,.2]],'#e98647',4);
+      return pair(k,e);
     },
-    boss2: function () { // 호박 대왕
-      var k = new Kit(), i, a; for (i = 0; i < 10; i++) { a = i / 10 * TAU; k.add(sph(1, 14, 12), ['#b8480c', '#ff9a34'], [Math.cos(a) * 25, Math.sin(a) * 25, 42], [0, 0, a], [24, 19, 38]); } limb(k, [0, 0, 72], [-6, 4, 96], 8, 5, '#4a6a2a'); for (i = 0; i < 6; i++) { a = i / 6 * TAU; k.add(sph(1, 10, 6), ['#35601f', '#8fc04a'], [Math.cos(a) * 20, Math.sin(a) * 20, 78], [0, 0.3, a], [17, 8, 3]); } for (i = 0; i < 8; i++) { a = i / 8 * TAU; k.add(cone(5, 20, 5), ['#c8860e', '#ffe07a'], [Math.cos(a) * 19, Math.sin(a) * 19, 94], [Math.sin(a) * -0.2, Math.cos(a) * 0.2, 0]); } k.add(cyl(21, 22, 9, 20), ['#b87a0c', '#ffd35a'], [0, 0, 84]);
-      [-1, 1].forEach(function (s) { limb(k, [2, s * 40, 40], [24, s * 64, 56], 7, 6, '#3f6a24'); limb(k, [24, s * 64, 56], [54, s * 58, 36], 6, 4, '#5a8a34'); k.add(blob(1, 4, 0.1), ['#3a6420', '#86b84a'], [60, s * 57, 34], null, 10); for (i = 0; i < 3; i++) k.add(cone(2.4, 10, 5), '#d8e8a0', [68, s * 57 + (i - 1) * 7, 33], [0, Math.PI / 2, 0]); });
-      return [k.geo(), eyes([[46, 17, 56, 8, '#ffd84a', [0.7, 1.2, 1]], [46, -17, 56, 8, '#ffd84a', [0.7, 1.2, 1]], [49, 0, 32, 7, '#ff9a2a', [0.7, 2.8, 0.9]], [50, 0, 45, 3.4, '#ffd84a']])];
+    boss2:function(){ // Empty belfry: a suspended iron bell and copper halo over procession robes.
+      var k=new Kit(),e=new Kit();
+      loft(k,[[3,-4,0,30,29],[11,-1,0,34,31],[34,-1,0,25,23],[59,0,0,17,16],[76,-1,0,23,26],[81,-2,0,15,17]],9,[C.soot,'#45474e','#494652','#6b5d64',C.slate],.25);
+      for(var i=0;i<9;i++){var a=i*TAU/9+.2,x=Math.cos(a),y=Math.sin(a);poly(k,[[x*15,y*15,62],[x*26-y*3,y*26+x*3,28],[x*34,y*32,4+i%3*2],[x*26+y*3,y*26-x*3,28]],[x*29,y*28,26],[x*24,y*23,25],i%3?C.plum:C.rust,C.wine);}
+      [-1,1].forEach(function(s){
+        branch(k,[[-2,s*18,69,8],[-9,s*41,63,6],[0,s*55,38,4.8],[9,s*54,29,3.8]],[C.iron,C.plum,C.bone],6);
+        for(var j=0;j<3;j++)thorn(k,[7,s*(52+j*2),34],[15+j*3,s*(50+j*4),22+j],2.4,C.bone);
+        branch(k,[[-4,s*17,76,3.6],[-4,s*22,91,2.5],[-4,s*17,108,2],[-4,s*6,119,1.1]],C.brass,6);
+        for(var h=0;h<3;h++)thorn(k,[-4,s*(21-h*4),91+h*7],[-5,s*(34-h*4),103+h*8],2.4,C.brass);
+      });
+      loft(k,[[68,0,0,18,18],[72,0,0,19,19],[76,0,0,13,13],[91,0,0,10,10],[97,0,0,7,7],[102,0,0,4,4]],10,[C.brass,C.bone,'#66645d','#959083',C.brass],.3);
+      loft(e,[[74,0,0,16.7,16.7],[75.5,0,0,15.8,15.8]],10,'#ff9b66',.3);
+      for(var t=0;t<3;t++)thorn(e,[17,-5+t*5,70],[14,-5+t*5,56+t%2*4],1.8,'#ffa665');
+      return pair(k,e);
     },
-    boss3: function () { // 숲의 주인: 뿔이 큰 이끼 짐승
-      var k = new Kit(), i, a, s; k.add(blob(1, 2, 0.1, 22), ['#2f3f3a', '#6f8a6a'], [-22, 0, 52], null, [52, 40, 42]).add(blob(1, 6, 0.12, 20), ['#3a5236', '#8fb05a'], [-28, 0, 78], null, [42, 33, 24]).add(blob(1, 8, 0.1, 18), ['#34463e', '#7c9472'], [28, 0, 66], null, [28, 27, 30]);
-      for (i = 0; i < 26; i++) { a = i * 2.39996; var r = Math.sqrt(i / 26); k.add(cone(5.5, 24, 5), ['#36502e', '#a8c86a'], [-26 + Math.cos(a) * r * 40, Math.sin(a) * r * 31, 99 - r * r * 22], [Math.sin(a) * -r * 0.7, Math.cos(a) * r * 0.7 - 0.25, 0]); }
-      k.add(blob(1, 4, 0.06, 18), ['#4a4438', '#a89878'], [56, 0, 70], [0, 0.25, 0], [24, 17, 16]).add(sph(1, 14, 10), ['#2a241c', '#5a4e3c'], [78, 0, 62], null, [9, 9.5, 8]); for (s = -1; s <= 1; s += 2) { k.add(sph(1, 10, 6), ['#5a5040', '#a8977a'], [38, s * 25, 82], [s * 0.5, 0, 0], [8, 13, 4]); [[14, 24], [-46, 24]].forEach(function (q) { limb(k, [q[0], s * q[1], 44], [q[0] + 6, s * (q[1] + 6), 4], 14, 10, '#3c4a40'); k.add(blob(1, 3, 0.1), ['#1e1a16', '#4a4238'], [q[0] + 10, s * (q[1] + 6), 6], null, [14, 11, 8]); });
-        limb(k, [42, s * 10, 84], [30, s * 34, 116], 6, 5, '#b09468'); limb(k, [30, s * 34, 116], [36, s * 62, 140], 5, 3.4, '#c8ac7c'); limb(k, [36, s * 62, 140], [52, s * 78, 168], 3.4, 1, '#e0c898'); limb(k, [33, s * 46, 126], [58, s * 48, 142], 3.6, 1, '#d8bf90'); limb(k, [30, s * 34, 116], [54, s * 27, 130], 3.8, 1, '#d8bf90'); limb(k, [36, s * 62, 140], [18, s * 84, 156], 3, 0.8, '#d8bf90'); k.add(blob(1, 5, 0.2), ['#3f6a2e', '#9cc45a'], [31, s * 36, 119], null, 8).add(blob(1, 7, 0.2), ['#3f6a2e', '#9cc45a'], [37, s * 62, 141], null, 6); }
-      return [k.geo(), eyes([[68, 12, 78, 5, '#8affea'], [68, -12, 78, 5, '#8affea'], [55, 0, 50, 4, '#8affea', [1, 1, 2.4]], [52, 9, 46, 3, '#8affea', [1, 1, 2]], [52, -9, 46, 3, '#8affea', [1, 1, 2]]])];
+    boss3:function(){ // Carrion king: massive stag in a bone harness, crown of antlers and split ivory skull.
+      var k=new Kit(),e=new Kit();
+      shell(k,-20,0,48,45,26,22,[C.tar,'#515d5b','#7a8273']);
+      branch(k,[[1,0,47,21],[20,0,66,18],[33,0,83,12]],[C.iron,C.slate],8);
+      [-1,1].forEach(function(s){
+        [[8,18,5],[-45,18,-7]].forEach(function(v){branch(k,[[v[0],s*v[1],48,8.5],[v[0]+v[2],s*23,29,6],[v[0]-5,s*24,12,3.6],[v[0]+2,s*25,2,4],[v[0]+9,s*25,.7,.3]],[C.iron,C.bone,C.bone,C.soot],6);});
+        for(var i=0;i<6;i++){var x=1-i*8;branch(k,[[x,s*6,68-i*.65,3.5],[x-3,s*19,62-i*.65,2.6],[x-4,s*25,50-i*.55,2.2],[x+1,s*21,42-i*.55,.7]],[C.ash,C.bone,C.bone],5);}
+        antler(k,30,s*9,83,s,1.4,C.bone,C.paper);thorn(k,[32,s*10,83],[17,s*30,93],5.4,C.slate);
+        eyeslot(e,49,s*9,85,s,6.8,'#ff794e');
+      });
+      poly(k,[[24,-12,80],[29,-14,89],[36,-11,95],[42,0,95],[36,11,95],[29,14,89],[24,12,80],[52,10,70],[64,4,64],[65,0,67],[64,-4,64],[52,-10,70]],[51,0,88],[42,0,73],C.ash,C.bone);
+      for(var i=0;i<6;i++)thorn(k,[-8-i*8,0,67-i*.7],[-17-i*8,0,79-i*.9],3.5,C.bone);
+      return pair(k,e);
     }
   };
   var PROP = {
-    tree: function () { var k = new Kit(), i, a; limb(k, [0, 0, 0], [2, 0, 46], 9, 6, '#6a4a30'); for (i = 0; i < 5; i++) { a = i / 5 * TAU; limb(k, [Math.cos(a) * 5, Math.sin(a) * 5, 8], [Math.cos(a) * 16, Math.sin(a) * 16, 0], 4, 1.4, '#5a3e28'); } [[0, 0, 62, 28], [15, 10, 54, 19], [-15, 8, 56, 20], [2, -16, 55, 20], [0, 4, 84, 18]].forEach(function (q, n) { k.add(blob(1, n + 1, 0.2, 13), n % 2 ? ['#2a5236', '#6f9c4c'] : ['#23472f', '#8ab456'], [q[0], q[1], q[2]], null, [q[3], q[3], q[3] * 0.86]); }); return k.geo(); },
-    rock: function () { return new Kit().add(blob(1, 11, 0.22, 18), ['#4c5058', '#b0b2ac'], [0, 0, 13], null, [27, 23, 21]).add(blob(1, 15, 0.22), ['#4c5058', '#a0a49e'], [20, 13, 6], null, [11, 10, 9]).add(blob(1, 5, 0.25), ['#4c7434', '#94bc56'], [-5, 3, 26], null, [16, 13, 8]).geo(); },
-    stump: function () { var k = new Kit(), i, a; k.add(bump(cyl(15, 18, 22, 16), 0.03, 2, 0.2), ['#4a3220', '#8a6240'], [0, 0, 11]).add(cyl(14, 14, 1.4, 18), '#d8b884', [0, 0, 22.4]); [10, 6, 2.6].forEach(function (r) { k.add(new THREE.TorusGeometry(r, 0.6, 5, 20), '#a87e4c', [0, 0, 23.2]); }); for (i = 0; i < 5; i++) { a = i / 5 * TAU + 0.4; limb(k, [Math.cos(a) * 12, Math.sin(a) * 12, 7], [Math.cos(a) * 26, Math.sin(a) * 26, 0], 5, 1.6, '#5a3e28'); } k.add(cyl(1.6, 2, 8, 6), '#efe2c4', [13, -12, 12]).add(sph(1, 10, 6), '#d8583a', [13, -12, 17], null, [6, 6, 3.6]); return k.geo(); },
-    bush: function () { var k = new Kit(), i, a; [[0, 0, 11, 17], [15, 5, 8, 12], [-14, 6, 9, 13], [3, -12, 8, 12]].forEach(function (q, n) { k.add(blob(1, n + 4, 0.22, 13), ['#2c5434', '#7aa84e'], [q[0], q[1], q[2]], null, [q[3], q[3], q[3] * 0.8]); }); for (i = 0; i < 9; i++) { a = i * 2.4; k.add(sph(2, 7, 5), '#e05a4a', [Math.cos(a) * 14, Math.sin(a) * 11, 14 + hash(i) * 9]); } return k.geo(); },
-    pumpkin: function () { var k = new Kit(), i, a; [[0, 0, 1], [24, 9, 0.7], [-20, 12, 0.6]].forEach(function (q) { for (i = 0; i < 7; i++) { a = i / 7 * TAU; k.add(sph(1, 9, 7), ['#a8480e', '#f09434'], [q[0] + Math.cos(a) * 7 * q[2], q[1] + Math.sin(a) * 7 * q[2], 9 * q[2]], [0, 0, a], [8 * q[2], 6.4 * q[2], 10 * q[2]]); } limb(k, [q[0], q[1], 17 * q[2]], [q[0] - 3, q[1], 25 * q[2]], 2.2, 1.4, '#5a7a34'); }); for (i = 0; i < 5; i++) k.add(sph(1, 8, 5), ['#2f5a30', '#7cae4a'], [-28 + i * 13, -11 + (i % 2) * 8, 3], [0.2, 0, i], [9, 6, 1.8]); return k.geo(); },
-    fence: function () { var k = new Kit(), i; for (i = -1; i < 2; i++) k.add(box(6, 6, 38, 1.4), ['#5e4630', '#a88a62'], [i * 30, 0, 18], [0.03 * i, 0.05 * i, 0]).add(cone(4.6, 6, 4), '#b89a70', [i * 30, 0, 39], [0, 0, 0.78]); k.add(box(76, 3, 6, 1), ['#6a5038', '#9c7e58'], [0, -3.6, 26], [0, 0.03, 0]).add(box(72, 3, 6, 1), ['#6a5038', '#9c7e58'], [-2, -3.6, 13], [0, -0.05, 0]); return k.geo(); },
-    flower: function () { var k = new Kit(), i, j, a; for (i = 0; i < 9; i++) { a = i * 2.4; var r = 6 + i * 3, x = Math.cos(a) * r, y = Math.sin(a) * r, h = 9 + hash(i) * 8, c = ['#f0d86a', '#e88ab0', '#b8a8f0'][i % 3]; limb(k, [x, y, 0], [x + 1, y, h], 0.9, 0.7, '#5a8a44'); for (j = 0; j < 5; j++) { a = j / 5 * TAU; k.add(sph(1, 6, 4), c, [x + 1 + Math.cos(a) * 3, y + Math.sin(a) * 3, h + 0.6], null, [2.4, 2.4, 1.2]); } k.add(sph(1.6, 6, 4), '#c8762a', [x + 1, y, h + 1.4]); } return k.geo(); },
-    ring: function () { var k = new Kit(), i, a; for (i = 0; i < 9; i++) { a = i / 9 * TAU; var h = 6 + hash(i) * 6, x = Math.cos(a) * 25, y = Math.sin(a) * 20; k.add(cyl(1.5, 2.2, h, 6), '#e6dcc8', [x, y, h / 2]); k.add(sph(1, 9, 5), ['#2f7a82', '#8ae0d8'], [x, y, h], null, [5 + hash(i + 4) * 2, 5 + hash(i + 4) * 2, 4]); } return k.geo(); },
+    tree:function(){ // Charred lightning oak: a broken hollow fork; mostly negative space above the roots.
+      var k=new Kit();loft(k,[[0,0,0,11,9],[9,-2,1,9,8],[31,2,0,6,6],[52,-1,1,4.4,4]],7,[C.soot,'#4c4b46','#666056'],.23);
+      branch(k,[[0,0,46,5],[-5,2,65,3.6],[-1,5,78,2.5],[-7,4,93,.3]],['#504d47','#70695f','#9c9380']);
+      branch(k,[[0,0,32,5],[13,-4,45,3.5],[19,-2,64,2.2],[24,-5,76,.26]],['#4a4943','#69665b','#a09682']);
+      branch(k,[[14,-3,48,2.6],[25,-4,52,2.1],[31,-6,63,.18]],C.wood);
+      branch(k,[[-3,1,56,3.1],[-16,0,62,2.7],[-22,-6,78,1.4],[-32,-4,84,.18]],['#55574f','#6e6d60','#897e6d']);
+      branch(k,[[-20,-4,72,1.6],[-16,-12,82,.9],[-19,-14,87,.1]],C.wood);
+      branch(k,[[0,2,72,2],[-1,13,82,1.4],[5,19,89,.15]],'#857e6e');
+      for(var i=0;i<5;i++){var a=i*TAU/5;branch(k,[[Math.cos(a)*4,Math.sin(a)*4,15,3.8],[Math.cos(a)*12,Math.sin(a)*11,3.4,3],[Math.cos(a)*20,Math.sin(a)*18,.8,.2]],'#514d43');}
+      // Lightning scar and the one remaining rag of bark.
+      poly(k,[[3,-6,19],[7,-3,32],[5,-3,40],[0,-5,31]],[5,-6,30],[1,-3,29],'#91816a',C.wood);
+      return k.geo();
+    },
+    rock:function(){ // Broken oath stone, pale cut face and a shallow carved tally.
+      var k=new Kit();loft(k,[[0,-1,0,24,16],[7,-1,0,21,16],[12,-3,0,16,13]],6,[C.iron,'#687172'],.4);
+      loft(k,[[5,-1,0,13,10],[27,-4,1,11,9],[39,-7,2,10,6],[44,-11,2,6,4]],5,['#535f61','#79817d','#9b9c8a'],.25);
+      for(var i=0;i<3;i++)block(k,[-1-i*.5,-6,20+i*4],[6.4,1.4,1.0],'#373e40',[0,-.2,-.19]);
+      shell(k,17,4,6,11,8,6,['#424b4d','#717a75','#8f9183']);return k.geo();
+    },
+    stump:function(){ // Burnt split stump with a hollow centre.
+      var k=new Kit();loft(k,[[0,0,0,16,14],[7,-1,0,12,11],[18,0,0,11,9]],7,[C.bark,'#5c564c'],.2);
+      loft(k,[[18,0,0,10,8],[18.25,-1,0,6,4.5]],7,'#998a71',.2);
+      loft(k,[[18.3,-1,0,6,4.7],[18.4,-1,0,5.7,4.5]],7,C.soot,.2);
+      for(var i=0;i<6;i++){var a=i*TAU/6,x=Math.cos(a),y=Math.sin(a);thorn(k,[x*9,y*8,14],[x*10-1,y*9,22+hash(i+3)*11],2.8,'#82735d');branch(k,[[x*9,y*7,7,3.1],[x*19,y*16,1.3,1.6],[x*22,y*18,0,.2]],C.bark);}
+      return k.geo();
+    },
+    bush:function(){ // Fans of dry silver bracken; broad but low, no berry dots.
+      var k=new Kit();for(var i=0;i<9;i++){var a=i*2.399,x=Math.cos(a),y=Math.sin(a),r=13+hash(i+21)*9,h=9+hash(i+14)*8;
+        branch(k,[[0,0,1,1.05],[x*r*.65,y*r*.65,h*.78,.85],[x*r,y*r,h,.08]],'#6f7464',4);
+        for(var j=1;j<4;j++){var t=j*.19;[-1,1].forEach(function(s){var w=(1-t)*6.6*s;poly(k,[[r*x*t,r*y*t,h*t],[x*(r*t+4)-y*w,y*(r*t+4)+x*w,h*t+3],[r*x*(t+.19),r*y*(t+.19),h*(t+.19)]],[r*x*(t+.12)-y*w*.4,r*y*(t+.12)+x*w*.4,h*t+2.5],[r*x*(t+.12),r*y*(t+.12),h*t],i%3?'#788073':'#9b9882');});}
+      }return k.geo();
+    },
+    pumpkin:function(){ // Legacy slot: a low group of leaning boundary markers, NOT fruit.
+      var k=new Kit();[[-10,-1,23],[3,5,14],[13,-2,18]].forEach(function(q,i){var x=q[0],y=q[1],h=q[2];loft(k,[[0,x,y,6.5,5],[h*.62,x-1,y,5.6,4],[h,x-3,y,3,3]],5,[C.iron,'#737b73'],.2+i*.1);block(k,[x-1,y-3.8,h*.6],[4.8,.8,1.1],'#b2a284',[0,0,0]);});return k.geo();
+    },
+    fence:function(){ // Fallen wrought-iron grave railing, one side sheared away.
+      var k=new Kit();[-1,1].forEach(function(s){loft(k,[[0,s*29,0,6,6],[3,s*29,0,6.5,6.5],[5,s*29,0,4.5,4.5],[20+(s+1)*3,s*29,0,4.3,4.3]],4,[C.iron,C.slate,'#63706d'],.5);});
+      for(var i=0;i<6;i++){var x=-24+i*9.5,hh=27+Math.cos(i*.8)*4-(i>3?7:0);
+        branch(k,[[x,0,2,1.5],[x,0,hh-5,1.3],[x+(i>3?4:0),0,hh,.1]],C.soot,4);}
+      branch(k,[[-29,0,18,1.8],[6,0,17,1.8],[19,1,11,1.5],[29,0,10,.8]],C.iron,4);block(k,[0,0,7],[59,2.5,2.5],C.slate);return k.geo();
+    },
+    flower:function(){ // Legacy slot: frayed stalks / ashen grass off the main path.
+      var k=new Kit();for(var i=0;i<14;i++){var a=i*2.399,x=Math.cos(a),y=Math.sin(a),r=4+hash(i*3+3)*17,h=5+hash(i+51)*11;
+        poly(k,[[x*r-1.8,y*r,0],[x*r+1.8,y*r,0],[x*r+3+x*3,y*r+y*2,h*.63],[x*r+6+x*4,y*r+y*3,h]],[x*r+2,y*r-.6,h*.4],[x*r+1.8,y*r+.6,h*.35],i%3?'#737662':'#9b9479');}return k.geo();
+    },
+    ring:function(){ // Half-buried arc of chipped cairns; not a pickup.
+      var k=new Kit();for(var i=0;i<7;i++){var a=i*TAU/7+.2,x=Math.cos(a)*22,y=Math.sin(a)*17,h=4+hash(i+5)*6;loft(k,[[0,x,y,5,4],[h*.6,x,y,4.7,3.7],[h,x-1,y,3.5,2]],5,['#505b57','#858878'],.3);}return k.geo();
+    },
     gem: function () { var g = new THREE.OctahedronGeometry(1, 0); return new Kit().add(g, '#ffffff', [0, 0, 10], null, [6.4, 6.4, 9.6]).geo(); },
-    chest: function () { var k = new Kit(); k.add(box(26, 34, 18, 2), ['#6a3c18', '#a8682e'], [0, 0, 10]); var g = new THREE.CylinderGeometry(13, 13, 34, 16, 1, false, 0, Math.PI); g.rotateZ(0); g.rotateY(-Math.PI / 2); k.add(g, ['#8a5022', '#c8863e'], [0, 0, 19], null, [1, 1, 0.75]); [-12, 12].forEach(function (y) { k.add(box(27.6, 4, 19, 1), ['#a87410', '#ffd968'], [0, y, 10.4]); var h = new THREE.CylinderGeometry(13.8, 13.8, 4, 16, 1, false, 0, Math.PI); h.rotateY(-Math.PI / 2); k.add(h, ['#c08818', '#ffe48a'], [0, y, 19], null, [1, 1, 0.76]); }); k.add(box(4, 8, 9, 1), '#ffe07a', [14, 0, 17]); return k.geo(); },
+    chest:function(){ // A compact field reliquary, brass edges and bone diamond seal.
+      var k=new Kit();block(k,[0,0,9],[27,33,17],[C.iron,'#53656a']);block(k,[0,0,19],[29,35,4],[C.slate,C.pewter]);[-12,12].forEach(function(y){block(k,[0,y,10],[28,3.6,20],C.brass);});
+      poly(k,[[14,-4,13],[14,0,18],[14,4,13],[14,0,8]],[16,0,13],[13,0,13],C.gold);return k.geo();},
     axe: function () { var k = new Kit(); k.add(cyl(1.9, 2.2, 38, 7), ['#6a3f1c', '#b87a3e'], [0, 0, 0], [0, Math.PI / 2, 0]); var s = new THREE.Shape(); s.moveTo(6, 2); s.quadraticCurveTo(4, 12, -2, 17); s.quadraticCurveTo(14, 23, 25, 14); s.quadraticCurveTo(17, 10, 17, 2); s.lineTo(6, 2); var g = new THREE.ExtrudeGeometry(s, { depth: 2.4, bevelEnabled: true, bevelSize: 0.8, bevelThickness: 0.8, bevelSegments: 1, curveSegments: 6 }); k.add(g, '#dfe7f0', [0, 0, -1.2]); return k.geo(); },
-    camp: function () { var k = new Kit(), i, a; for (i = 0; i < 9; i++) { a = i / 9 * TAU; k.add(blob(1, i, 0.2, 8), ['#50545a', '#a4a69e'], [Math.cos(a) * 25, Math.sin(a) * 25, 5], null, [8.5, 7.5, 7]); } for (i = 0; i < 5; i++) { a = i / 5 * TAU; limb(k, [Math.cos(a) * 18, Math.sin(a) * 18, 2], [Math.cos(a) * -3, Math.sin(a) * -3, 24], 4, 3.2, i % 2 ? '#6a4628' : '#7c5634'); } return k.geo(); },
+    camp: function () {
+      var k=new Kit();loft(k,[[.2,0,0,28,26],[3,0,0,27,25],[5,0,0,21,19]],8,[C.iron,C.slate],.5);
+      for(var i=0;i<8;i++){var a=i*TAU/8,x=Math.cos(a),y=Math.sin(a);
+        loft(k,[[3,x*22,y*20,5.5,5.7],[8,x*22,y*20,5.3,5.1],[10+i%3,x*21,y*19,4.6,4.4]],5,['#505b59','#888678'],.2+i*.3);
+      }
+      for(var j=0;j<3;j++){var a=j*TAU/3+.2,x=Math.cos(a),y=Math.sin(a);
+        branch(k,[[x*15,y*15,4,2.7],[x*9,y*9,15,2.1],[x*11,y*11,24,1.25]], [C.iron,C.brass]);
+        branch(k,[[x*10,y*8,6,3.8],[-x*12,-y*11,10,3.1]],'#59473c');
+      }
+      loft(k,[[9,0,0,8,8],[13,0,0,12,12],[16,0,0,13,13]],8,[C.iron,'#9e7953']);return k.geo();
+    },
     heart: function () { var s = new THREE.Shape(); s.moveTo(0, -9); s.bezierCurveTo(-14, 1, -9, 11, 0, 5); s.bezierCurveTo(9, 11, 14, 1, 0, -9); var g = new THREE.ExtrudeGeometry(s, { depth: 4, bevelEnabled: true, bevelSize: 1.6, bevelThickness: 1.6, bevelSegments: 2 }); g.rotateX(Math.PI / 2); return new Kit().add(g, ['#c8322e', '#ff8a7a'], [0, 2, 13]).geo(); }
   };
-  var MATTE = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82 }), SHINY = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.34, metalness: 0.08 }), GLOW = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+  var patina=X.canvasTex(192,192,function(ctx){ctx.fillStyle='#fafaf5';ctx.fillRect(0,0,192,192);
+    for(var i=0;i<3500;i++){var x=hash(i*3+1)*192,y=hash(i*7+2)*192,k=hash(i*11+29);
+      ctx.fillStyle=k<.16?'rgba(49,49,47,.23)':k<.52?'rgba(116,123,123,.19)':'rgba(255,255,255,.4)';ctx.fillRect(x,y,k<.05?3.4:1.0+hash(i+11),1);}
+    ctx.lineCap='round';for(i=0;i<60;i++){var x=hash(i+197)*192,y=hash(i+471)*192;ctx.strokeStyle=i%4?'rgba(105,111,112,.18)':'rgba(243,236,202,.7)';ctx.lineWidth=.75;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+2+hash(i+45)*12,y+1+hash(i+53)*3);ctx.stroke();}});
+  patina.wrapS=patina.wrapT=THREE.RepeatWrapping;patina.anisotropy=LITE?1:2;
+  var MATTE = new THREE.MeshStandardMaterial({ vertexColors: true, map:patina, roughness: 0.79 }), SHINY = new THREE.MeshStandardMaterial({ vertexColors: true, map:patina, roughness: 0.38, metalness: 0.08 }), GLOW = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
   function inst(g, m, n, noCast) { var o = new THREE.InstancedMesh(g, m, n); o.castShadow = SOFT && !noCast; o.receiveShadow = SOFT && !noCast; o.frustumCulled = false; o.count = 0; o.setColorAt(0, tc.set('#fff')); scene.add(o); return o; }
   function mesh(g, m, noCast) { var o = new THREE.Mesh(g, m); o.castShadow = SOFT && !noCast; o.receiveShadow = SOFT; return o; }
 
@@ -110,25 +298,84 @@ Arcade.G3D.define('survivor', function (X) {
   var blobT = X.canvasTex(64, 64, function (x) { var g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(6,10,20,.6)'); g.addColorStop(0.55, 'rgba(6,10,20,.34)'); g.addColorStop(1, 'rgba(6,10,20,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }), blobs = null, bn = 0; if (!SOFT) { blobs = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobT, transparent: true, depthWrite: false }), 260); blobs.frustumCulled = false; blobs.renderOrder = 1; scene.add(blobs); }
   function shade(x, y, r) { if (!blobs || bn >= 260) return; M.compose(P3.set(x + r * 0.3, y - r * 0.2, 0.7), Q.identity(), S3.set(r * 2.6, r * 2, 1)); blobs.setMatrixAt(bn++, M); }
   // 불꽃
-  var flT = X.canvasTex(64, 128, function (x) { var g = x.createRadialGradient(32, 92, 2, 32, 80, 46); g.addColorStop(0, '#fffbe0'); g.addColorStop(0.3, '#ffc84a'); g.addColorStop(0.65, 'rgba(255,110,20,.75)'); g.addColorStop(1, 'rgba(255,60,0,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(32, 0); x.bezierCurveTo(44, 34, 64, 60, 60, 92); x.bezierCurveTo(56, 128, 8, 128, 4, 92); x.bezierCurveTo(0, 60, 24, 44, 32, 0); x.fill(); }), fl = [0, 1, 2, 3].map(function () { var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: flT, transparent: true, depthWrite: false, toneMapped: false })); s.visible = false; scene.add(s); return s; });
+  var flT = X.canvasTex(64, 128, function (x) { var g = x.createLinearGradient(0,0,0,128);g.addColorStop(0,'rgba(246,109,52,.18)');g.addColorStop(.32,'rgba(251,139,45,.77)');g.addColorStop(.68,'#ffb846');g.addColorStop(.90,'#ffdc76');g.addColorStop(1,'rgba(255,234,155,.65)');x.fillStyle=g; x.beginPath(); x.moveTo(32, 0); x.bezierCurveTo(44, 34, 64, 60, 60, 92); x.bezierCurveTo(56, 128, 8, 128, 4, 92); x.bezierCurveTo(0, 60, 24, 44, 32, 0); x.fill(); }), fl = [0, 1, 2, 3].map(function () { var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: flT, transparent: true, depthWrite: false, toneMapped: false })); s.visible = false; scene.add(s); return s; });
   // 별빛 가루: 밤공기에 떠다니는 빛
-  var motes = X.stars(LITE ? 24 : 56, [1, 1], [10, 130], 9, 0xffe6a0); motes.material.toneMapped = false; motes.frustumCulled = false; scene.add(motes);
+  var motes = X.stars(LITE ? 24 : 56, [1, 1], [10, 130], 9, 0xc8d3d0); motes.material.toneMapped = false; motes.frustumCulled = false; scene.add(motes);
 
   /* ---------- 등불지기 ---------- */
   var hero = new THREE.Group(), hb = new THREE.Group(), bow = new THREE.Group(), lan, legs = []; scene.add(hero); hero.add(hb);
   (function () {
-    var k = new Kit(), i, a, pts = [[0.1, 3], [13.5, 3], [13, 8], [9.6, 20], [7.6, 28], [0.1, 29]].map(function (p) { return new THREE.Vector2(p[0], p[1]); }), g = new THREE.LatheGeometry(pts, 18); g.rotateX(Math.PI / 2); k.add(g, ['#9a5210', '#eda02c']); g = new THREE.TorusGeometry(13, 1.2, 6, 22); k.add(g, '#2f5170', [0, 0, 4.4]); k.add(cyl(8.4, 8.8, 4, 16), '#5a3418', [0, 0, 18]).add(box(3, 5, 4, 0.8), '#ffd24a', [8.4, 0, 18]);
-    k.add(sph(1, 22, 16), ['#f0b48a', '#ffdcb8'], [1.4, 0, 38], null, [10.6, 11, 10.4]).add(sph(1, 14, 8), ['#5a3018', '#8a5028'], [3.4, 0, 45.4], [0, 0.35, 0], [8.4, 9.4, 4.4]); var hood = new THREE.SphereGeometry(12.6, 22, 14, 0, TAU, 0, Math.PI * 0.5); hood.rotateX(Math.PI / 2); hood.rotateY(-1.05); k.add(hood, ['#a85c14', '#eda02c'], [-1, 0, 38.4]); k.add(cone(7.4, 15, 12), ['#c87a1c', '#f0a838'], [-11.6, 0, 44], [0, -1.35, 0]); limb(k, [-17, 0, 45.6], [-23, 0, 41], 2.4, 0.8, '#d08420'); var rim = new THREE.TorusGeometry(12.5, 1.5, 6, 26); rim.rotateY(-1.05); k.add(rim, '#2f5170', [-1, 0, 38.4]); g = new THREE.TorusGeometry(8.4, 2.6, 8, 18); k.add(g, '#3a6488', [0, 0, 28.6]); limb(k, [-7, 3, 28], [-19, 7, 20], 3, 2.4, '#3a6488'); // 두건과 목도리
-    [-1, 1].forEach(function (s) { k.add(sph(1, 10, 8), '#2a1608', [11.2, s * 4.1, 39.4], null, [1.5, 1.9, 2.6]).add(sph(0.8, 6, 5), '#ffffff', [12.4, s * 4.1 + 0.6, 40.6]).add(sph(1, 6, 5), '#f59a86', [10.4, s * 6.8, 35.6], null, [1.2, 2.1, 1.3]); }); k.add(sph(1.4, 6, 5), '#f0a884', [12.2, 0, 36.8]); hb.add(mesh(k.geo(), MATTE));
-    [-1, 1].forEach(function (s) { var q = new Kit().add(sph(1, 10, 7), ['#3a2212', '#7a4c28'], [1.6, 0, 3], null, [6, 3.8, 3.8]), o = mesh(q.geo(), MATTE); o.position.set(0, s * 5.4, 0); hero.add(o); legs.push(o); });
-    k = new Kit(); k.add(box(26, 3.4, 4, 1), ['#6a3f1c', '#b87a3e'], [10, 0, 0]).add(box(4, 5, 5, 1), '#d8b060', [21, 0, 0]); var arc = new THREE.TorusGeometry(15, 1.5, 6, 16, Math.PI * 0.8); arc.rotateZ(-Math.PI * 0.4); k.add(arc, ['#8a5a2a', '#d8a45a'], [9, 0, 1]).add(box(1, 25, 1, 0.3), '#fff2d0', [14, 0, 1]).add(sph(4, 10, 8), '#ffd0a8', [2, 0, -1]); bow.add(mesh(k.geo(), MATTE)); bow.position.set(6, -7, 21); hb.add(bow);
-    lan = new THREE.Group(); k = new Kit().add(cyl(4.8, 5.4, 2.4, 8), '#5a3a14', [0, 0, 0]).add(cone(5.6, 5, 8), ['#5a3a14', '#b8842e'], [0, 0, 13]).add(new THREE.TorusGeometry(2.6, 0.6, 5, 12), '#d8a040', [0, 0, 17], [Math.PI / 2, 0, 0]); for (i = 0; i < 4; i++) { a = i / 4 * TAU + 0.78; k.add(cyl(0.6, 0.6, 10, 4), '#8a5e20', [Math.cos(a) * 4.2, Math.sin(a) * 4.2, 6]); } lan.add(mesh(k.geo(), SHINY)); lan.add(new THREE.Mesh(sph(3.6, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffe6a0, toneMapped: false }))); lan.children[1].position.z = 6; lan.position.set(5, 13, 14); hb.add(lan);
+    // A lantern warden: no exposed face. The pale hood, gilded ridge and navy split cloak
+    // stay identifiable above the glowing mask slits of the pursuing swarm.
+    var k=new Kit(),e=new Kit();
+    loft(k,[[5,-1,0,6.4,6.9],[15,-1,0,6,6.5],[24,0,0,7,8],[32,-1,0,7.8,10],[35,-1,0,5.7,6.8]],8,[C.iron,'#324e54','#527373','#788f89'],.5);
+    // Fanned, split panels hang behind his shoulders, not around his feet; preserve the stride.
+    var hems=[[-18,-11,4],[-22,-4,1],[-19,4,4],[-15,13,7]];
+    hems.forEach(function(h,i){var y=-8+i*5.2,shade=['#497176','#3b6069','#365762','#61807e'][i];
+      poly(k,[[-1,y-3,33],[-4,y+4,33],[h[0]+3,h[1]+3,h[2]+1],h,[h[0]-2,h[1]-3,h[2]+3]],[-13,y,18],[-10,y,19],shade,C.iron);
+      branch(k,[[h[0]-1,h[1]-2,h[2]+4,.6],[h[0],h[1],h[2]+1,.65],[h[0]+3,h[1]+3,h[2]+1,.45]],C.brass,4);});
+    loft(k,[[16.5,0,0,7.2,7.8],[19.4,0,0,7,7.8]],8,'#594638',.5);
+    block(k,[6.2,-2,18],[2.7,4,3.4],C.gold,[0,0,-.18]);
+    for(var i=0;i<3;i++)poly(k,[[7,-6+i*3,27],[8,-4+i*3,29],[8,-2+i*3,25],[7,-3+i*3,22]],[9,-4+i*3,25],[6,-4+i*3,25],i%2?C.slate:C.pewter);
+    [-1,1].forEach(function(s){
+      shell(k,-.5,s*8.5,29,6.7,5.6,4.1,[C.iron,C.slate,s<0?'#b8bca9':'#9baaa5']);
+      branch(k,[[1,s*9,28,3.6],[0,s*12,22,2.9],[6,s*12.5,19,2.3]],[C.iron,C.slate]);
+    });
+    // Faceted hood swept backwards. A second dark pointed shell is the face opening;
+    // the asymmetric faceplate and ochre seam read from both front and back.
+    loft(k,[[31.5,-1,0,6.5,7.5],[35,-1.8,0,9,9],[43,-2.3,0,9.6,9],[48,-3.2,0,7.8,7.6],[52,-5.9,0,3,3]],8,['#818b84','#a4aa9b','#b5baab','#d1cbb5'],.5);
+    poly(k,[[4,-7.8,42],[6,-6.8,47],[9,0,48.5],[6,6.8,47],[4,7.8,42],[6,5,36],[7,0,31],[6,-5,36]],[10.9,0,41],[3,0,41],C.soot,C.iron);
+    [-1,1].forEach(function(s){branch(k,[[8.8,s*1,47.4,1],[6,s*6.9,46.5,.85],[4.2,s*7.9,41,.65]],C.brass,4);branch(k,[[10.5,s*.5,42.2,.45],[9.3,s*3.5,42.2,.5],[6.7,s*5.8,42.3,.35]],C.pewter,4);
+      branch(e,[[10.8,s*.2,42.5,.38],[9.4,s*3.4,42.55,.40],[7.2,s*5.5,42.5,.18]],'#ffe2a2',4);
+      for(var f=0;f<3;f++)branch(k,[[9.9-f*.25,s*(1.55+f*1.15),40.4-f*.45,.24],[8.85-f*.37,s*(1.5+f*.86),36.7-f*.37,.2]],'#8e9a92',4);});
+    branch(k,[[8.1,0,48,1.4],[-2,0,52.3,1.6],[-6.8,0,52.5,1.3],[-11.1,0,48.6,.7]],C.gold,5);
+    poly(k,[[-5,-4,51],[-4,4,50],[-16,3,43],[-19,0,39],[-15,-3,44]],[-12,0,47],[-10,0,45],C.ash,C.slate);
+    // Seams on the hood, shoulder lames and cuffs remain visible in the close-up key art.
+    [-1,1].forEach(function(s){
+      branch(k,[[-7.7,s*3,50.8,.40],[-8.9,s*5.5,47.8,.49],[-9.3,s*5.7,43,.44],[-8.6,s*5.2,36,.30]],C.slate,4);
+      for(var j=0;j<3;j++){var zz=29-j*1.35;branch(k,[[3.5,s*(10+j*.2),zz,.65],[-1,s*(13.4-j*.2),zz-.25,.52],[-5,s*10,zz-.6,.42]],[C.pewter,C.slate],4);}
+      shell(k,5,s*12,19.7,3.4,2.5,2.5,[C.iron,C.slate,C.pewter]);
+      for(var j=0;j<2;j++)block(k,[4-j*1.8,s*11.6,21+j],[1.0,4.4,2.2],C.brass,[s*.15,-.4,0]);
+      for(var j=0;j<3;j++)branch(k,[[3.3-j*2,s*(6-j*.25),17,0.5],[.6-j*2,s*(7.3+j*.42),10-j,.4],[-2-j*2,s*(8+j*.49),6-j*.6,.22]],C.slate,4);
+    });
+    branch(k,[[10.9,0,42.5,.48],[10.4,0,39.4,.51],[8.4,0,34.2,.3]],C.brass,4);
+    // Cross-body baldric, shoulder clasp, field satchel.
+    branch(k,[[3,-8,31,1.3],[7,-5,27,1.3],[7.2,0,23,1.3],[5,6,18,1.2]],'#684d36',4);
+    shell(k,3,-8,31,2.5,2.3,2,[C.brass,C.gold,C.paper]);block(k,[-1,7,16],[6,4,5.8],C.rust,[.1,-.13,0]);
+    // Human rather than chibi proportions: lengthen the patrol coat and narrow the hood.
+    // Apply to both the cloth and its inlaid lamp slit, before baking the stationary parts.
+    [k,e].forEach(function(g){for(var q=0;q<g.p.length;q+=3){
+      var z=g.p[q+2],hood=Math.min(1,Math.max(0,(z-31)/6)),a=1-hood*.15;
+      g.p[q]*=a;g.p[q+1]*=a;g.p[q+2]=z<=31?z*1.13:35.03+(z-31)*.78;
+    }});
+    hb.add(mesh(k.geo(),MATTE));hb.add(mesh(e.geo(),GLOW,true));
+    [-1,1].forEach(function(s){var kk=new Kit();loft(kk,[[.7,2,0,5,2.9],[3.9,1,0,5.1,3],[6.2,-1,0,3.2,2.6],[13,-1,0,2.9,2.8]],5,[C.soot,C.iron,'#626a65'],.17);
+      poly(kk,[[4.2,-2.1,2],[6.4,-1.5,2],[6.8,0,1.6],[6.4,1.5,2],[4.2,2.1,2],[2.5,0,4.5]],[4.5,0,4.6],[4.7,0,1.2],C.slate,C.iron);
+      branch(kk,[[2,s*1.8,5.1,.6],[2.4,s*2.1,8.8,.65],[2,s*2.1,11.2,.4]],C.slate,4);
+      block(kk,[0,0,7.1],[5.5,5.5,1.05],C.brass);var o=mesh(kk.geo(),MATTE);o.position.set(0,s*4.2,0);hero.add(o);legs.push(o);});
+    k=new Kit();
+    branch(k,[[3,-15,2,.5],[9,-12,2,1.65],[14,-6,1,1.8],[15,0,1,2],[14,6,1,1.8],[9,12,2,1.65],[3,15,2,.5]],[C.pewter,C.brass,C.brass,C.brass,C.brass,C.pewter]);
+    branch(k,[[3,-15,2,.35],[2,0,1,.4],[3,15,2,.35]],C.paper,4);
+    block(k,[9,0,1],[18,2.6,2.6],C.iron);block(k,[4,0,0],[5,4.5,4.3],C.pewter);
+    bow.add(mesh(k.geo(),MATTE));bow.position.set(6,-7,24);hb.add(bow);
+    lan=new THREE.Group();k=new Kit();e=new Kit();
+    loft(k,[[0,0,0,4.6,4.6],[2.9,0,0,5.4,5.4],[4.2,0,0,4.3,4.3]],5,[C.iron,C.brass]);
+    loft(k,[[13,0,0,5.4,5.4],[15.2,0,0,5,5],[17.7,0,0,2.3,2.3]],5,[C.brass,C.slate]);
+    for(i=0;i<5;i++){var a=i*TAU/5;branch(k,[[Math.cos(a)*4,Math.sin(a)*4,3,.65],[Math.cos(a)*4.7,Math.sin(a)*4.7,13,.65]],C.iron,4);}
+    branch(k,[[0,-3,15,.7],[0,-3.7,19,.7],[0,0,21,.75],[0,3.7,19,.7],[0,3,15,.65]],C.brass,4);
+    loft(e,[[3.8,0,0,3.4,3.4],[5,0,0,4,4],[11.7,0,0,4.3,4.3],[13.2,0,0,3.5,3.5]],5,['#ffb33d','#ffcf6c','#fff0bd']);
+    lan.add(mesh(k.geo(),SHINY));lan.add(mesh(e.geo(),GLOW,true));lan.position.set(3,-15,8.7);hb.add(lan);
   })();
   var halo = X.glow('#ffbe6a', 150, 0.5); halo.material.toneMapped = false; scene.add(halo);
 
   /* ---------- 시간에 따른 빛 ---------- */
   var KEY = [ // [때, 해 색, 세기, 하늘 색, 땅 색, 세기, 등불 세기]
-    [0, 0xffc696, 3.9, 0xe8c4e8, 0x8a7898, 2.1, 0.3, 0xeef4e8], [0.12, 0xd8b0f0, 2.3, 0xa89ce8, 0x44467a, 1.7, 0.75, 0xdce0f8], [0.22, 0xb0caff, 2.2, 0x7c98f0, 0x2c4070, 1.6, 1, 0xa8ccf0], [0.74, 0xb0caff, 2.2, 0x7c98f0, 0x2c4070, 1.6, 1, 0xa8ccf0], [0.86, 0xf0b0c8, 2.5, 0xb8a4e4, 0x564e74, 1.7, 0.65, 0xdcd8f0], [0.94, 0xffc08a, 3.4, 0xf4ccc8, 0x7a7068, 1.9, 0.3, 0xfff0e0], [1, 0xffe6b8, 4.2, 0xfff0dc, 0x9aa478, 2.4, 0, 0xffffff]
+    [0, 0xffdbc1, 2.3, 0xe2e7eb, 0x7a8582, 1.52, 0.58, 0xe5e9e4],
+    [0.13, 0xc2ccd4, 2.08, 0xb3c6d4, 0x71797b, 1.57, 0.82, 0xdce3e5],
+    [0.24, 0xc5d8ec, 2.16, 0xadc8db, 0x687982, 1.56, 1, 0xc2d2d9],
+    [0.73, 0xc5d8ec, 2.16, 0xadc8db, 0x687982, 1.56, 1, 0xc2d2d9],
+    [0.87, 0xe3bfaf, 2.22, 0xbac8d4, 0x77827f, 1.54, 0.73, 0xdad9d8],
+    [1, 0xffd8a6, 2.78, 0xf0e6d2, 0x8e9180, 1.72, 0.25, 0xfbf1d9]
   ], c1 = new THREE.Color(), c2 = new THREE.Color();
   function light(t) { var i = 0; while (i < KEY.length - 2 && t > KEY[i + 1][0]) i++; var a = KEY[i], b = KEY[i + 1], k = Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))); sun.color.set(a[1]).lerp(c1.set(b[1]), k); sun.intensity = a[2] + (b[2] - a[2]) * k; hemi.color.set(a[3]).lerp(c1.set(b[3]), k); hemi.groundColor.set(a[4]).lerp(c2.set(b[4]), k); hemi.intensity = a[5] + (b[5] - a[5]) * k; gM.color.set(a[7]).lerp(c1.set(b[7]), k); return a[6] + (b[6] - a[6]) * k; }
 
@@ -140,13 +387,13 @@ Arcade.G3D.define('survivor', function (X) {
     var W = st.W, H = st.H, cx = st.cx, cy = st.cy, i, j, b, o, f, k, x, y, z, s, P = st.P; bn = 0; cam.setEye(W / 2, H / 2 + 1300, D); cam.fitPlane(W, H, shake ? shake[0] : 0, shake ? shake[1] : 0);
     if (!gT) { gT = new THREE.CanvasTexture(st.ground); gT.colorSpace = THREE.SRGBColorSpace; gT.wrapS = gT.wrapT = THREE.RepeatWrapping; gT.anisotropy = LITE ? 2 : 4; gM.map = gT; if (!LITE) { gM.bumpMap = gT; gM.bumpScale = 1.4; } gM.needsUpdate = true; }
     ground.scale.set(W + 8, H + 8, 1); ground.position.set(W / 2, -H / 2, 0); gT.repeat.set((W + 8) / 512, (H + 8) / 512); gT.offset.set((cx - 4) / 512, 1 - ((cy + H + 4) / 512) % 1);
-    var lk = light(st.tod); if (st.choosing) sun.intensity *= 0.8; sun.position.set(W / 2 - 420, -H / 2 + 380, 760); sun.target.position.set(W / 2, -H / 2, 0); if (SOFT && up !== W + H) { up = W + H; var sc = sun.shadow.camera, r = Math.hypot(W, H) / 2 + 60; sc.left = sc.bottom = -r; sc.right = sc.top = r; sc.updateProjectionMatrix(); }
+    var lk = light(st.tod); if (st.choosing) sun.intensity *= 0.8; sun.position.set(W / 2 - 350, -H / 2 - 290, 730); sun.target.position.set(W / 2, -H / 2, 0); if (SOFT && up !== W + H) { up = W + H; var sc = sun.shadow.camera, r = Math.hypot(W, H) / 2 + 60; sc.left = sc.bottom = -r; sc.right = sc.top = r; sc.updateProjectionMatrix(); }
     for (i in F) { F[i].count = 0; E[i].count = 0; } for (i in R) R[i].count = 0; gems.count = gemT.count = chests.count = hearts.count = axes.count = arrows.count = seeds.count = 0;
     st.eachProp(130, function (p) { o = R[PN[p.k]]; x = p.x - cx; y = -(p.y - cy); s = p.s; var sw = p.k === 0 || p.k === 3 ? Math.sin(time * 1.3 + p.id) * 0.025 : 0; j = put(o, x, y, 0, p.k === 5 ? (p.a - 3) * 0.12 : p.a, s, s, s, sw, sw * 0.7); if (j >= 0) { k = 0.88 + hash(p.id) * 0.24; o.setColorAt(j, tc.setRGB(k, k, k * 0.96)); } if (p.r) shade(x, y, p.r * 1.3); });
     // 적
     for (i = 0; i < st.foes.length; i++) {
       f = st.foes[i]; x = f.x - cx; y = -(f.y - cy); if (x < -130 || x > W + 130 || y > 170 || y < -H - 230) continue; var nm = f.tp === 'boss' ? 'boss' + Math.max(1, Math.min(3, f.n)) : f.tp, big = f.tp === 'boss' || f.tp === 'elite'; o = F[nm]; if (!o) continue;
-      var ph = f.t * (f.tp === 'fast' ? 9 : f.tp === 'tank' ? 4 : big ? 3.4 : 6), h = f.tp === 'fast' ? 11 : f.tp === 'grunt' ? 7 : f.tp === 'ranged' ? 3 : big ? 4 : 2, hop = Math.abs(Math.sin(ph)), slow = f.slow > 0 ? 0.6 : 1; z = hop * h * slow; var sq = 1 - (1 - hop) * (big ? 0.05 : 0.12), rl = Math.sin(ph) * (f.tp === 'tank' || big ? 0.07 : 0.1), pt = 0, sx = 1;
+      var ph = f.t * (f.tp === 'fast' ? 9 : f.tp === 'tank' ? 4 : big ? 3.4 : 6), h = f.tp === 'fast' ? 3.3 : f.tp === 'grunt' ? 1.9 : f.tp === 'ranged' ? 2.5 : big ? 1.5 : 1.1, hop = Math.abs(Math.sin(ph)), slow = f.slow > 0 ? 0.6 : 1; z = hop * h * slow; var sq = 1 - (1 - hop) * (big ? 0.012 : 0.026), rl = Math.sin(ph) * (f.tp === 'tank' || big ? 0.035 : 0.055), pt = 0, sx = 1;
       if (f.tele > 0) { sq *= 0.86; x += Math.sin(time * 60) * 1.6; z = 0; } if (f.chg > 0) { pt = 0.22; sx = 1.14; z = 4; } if (f.aim > 0) { pt = -0.25 * (0.65 - f.aim) / 0.65; } if (f.slam > 0) z += Math.sin(f.slam / 0.5 * Math.PI) * 26; if (f.hit > 0) { pt -= 0.2; sq *= 0.92; } k = Math.min(1, f.born * 3.2); s = (0.3 + 0.7 * k) * (big ? 1.04 : 1.14);
       j = put(o, x, y, z, -f.a, s * sx * (2 - sq), s * (2 - sq), s * sq, pt, rl); if (j < 0) continue; var t = (TINT[f.tp] || [W1])[f.v] || W1, w = f.hit > 0.02 ? 1.6 + f.hit * 14 : 1; tc.setRGB(t[0] * w, t[1] * w, t[2] * w); if (f.slow > 0) tc.lerp(tc2.set('#8fb4ff'), 0.35); o.setColorAt(j, tc); E[nm].setMatrixAt(j, M); E[nm].count = o.count; k = f.tele > 0 ? 1.6 : 1; E[nm].setColorAt(j, tc.setRGB(k, k * (f.tele > 0 ? 0.6 : 1), k * (f.tele > 0 ? 0.5 : 1))); shade(x, y, f.r);
     }
@@ -163,15 +410,15 @@ Arcade.G3D.define('survivor', function (X) {
     // 종소리
     for (i = 0; i < 3; i++) { o = waves[i]; b = st.rings[i]; o.visible = !!b; if (b) { o.position.set(b.x - cx, -(b.y - cy), 3); o.scale.set(b.r, b.r, 1); o.material.opacity = Math.max(0, 1 - b.t / 0.62); } }
     // 모닥불
-    f = st.fire; camp.visible = !!f; for (i = 0; i < 4; i++) fl[i].visible = !!f && (f.lit > 0 || (f.k > 0.15 && i < 2)); fireL.intensity = 0; if (f) { x = f.x - cx; y = -(f.y - cy); camp.position.set(x, y, 0); s = f.lit > 0 ? Math.min(1, f.lit) : f.k * 0.55; for (i = 0; i < 4; i++) { fl[i].position.set(x + (i - 1.5) * 9 * s, y - 4 + (i % 2) * 6, 14 + 30 * s); fl[i].scale.set((34 + Math.sin(time * 15 + i * 2) * 6) * s, (82 + Math.sin(time * 12 + i * 3) * 16) * s, 1); } fireL.position.set(x, y, 60); fireL.intensity = s * (900 + 160 * Math.sin(time * 13) * Math.sin(time * 7)); }
+    f = st.fire; camp.visible = !!f; for (i = 0; i < 4; i++) fl[i].visible = !!f && (f.lit > 0 || (f.k > 0.15 && i < 2)); fireL.intensity = 0; if (f) { x = f.x - cx; y = -(f.y - cy); camp.position.set(x, y, 0); s = f.lit > 0 ? Math.min(1, f.lit) : f.k * 0.55; for (i = 0; i < 4; i++) { fl[i].position.set(x + (i - 1.5) * 9 * s, y - 4 + (i % 2) * 6, 14 + 30 * s); fl[i].scale.set((34 + Math.sin(time * 15 + i * 2) * 6) * s, (82 + Math.sin(time * 12 + i * 3) * 16) * s, 1); } fireL.position.set(x, y, 60); fireL.intensity = s * (1000 + 160 * Math.sin(time * 13) * Math.sin(time * 7)); }
     // 등불지기
     hero.visible = halo.visible = !!P && !st.dead && !st.over; if (P) {
       x = P.x - cx; y = -(P.y - cy); var mv = P.mv > 0.05, wk = P.walk * 0.055, dash = P.dashT > 0; hero.position.set(x, y, dash ? 8 : 0); var ta = mv ? P.a : P.aim, da = ((ta - lx + Math.PI * 3) % TAU) - Math.PI; lx += da * Math.min(1, dt * 12); hero.rotation.set(0, 0, -lx); hb.position.z = mv ? Math.abs(Math.sin(wk)) * 3.4 : Math.sin(time * 2.4) * 0.8; hb.rotation.set(mv ? Math.sin(wk) * 0.07 : 0, dash ? (0.18 - P.dashT) / 0.18 * TAU : mv ? 0.14 : 0, 0); if (dash) hb.position.z += 10; legs.forEach(function (l, n) { l.position.x = mv ? Math.sin(wk + n * Math.PI) * 6 : 0; l.position.z = mv ? Math.max(0, Math.cos(wk + n * Math.PI)) * 4 : 0; });
       var ba = ((P.aim - lx + Math.PI * 3) % TAU) - Math.PI; bow.rotation.z = -Math.max(-1.7, Math.min(1.7, ba)); bow.position.x = 6 - P.rec * 4; lan.rotation.set(Math.sin(time * 3 + 1) * 0.16 + (mv ? Math.sin(wk) * 0.2 : 0), Math.sin(time * 2.6) * 0.14, 0); hero.scale.setScalar(1.34); if (P.inv > 0 && P.inv < 9 && Math.floor(P.inv * 14) % 2) hero.visible = false; shade(x, y, 14);
-      lamp.position.set(x + 14, y - 30, 108); lamp.intensity = lk * (1700 + Math.sin(time * 9) * 40 + (st.fever ? 420 : 0)); halo.position.set(x, y, 20); halo.material.opacity = 0.42 * lk; halo.scale.setScalar((st.fever ? 230 : 160) + Math.sin(time * 8) * 6);
+      lamp.position.set(x + 14, y - 30, 108); lamp.intensity = lk * (1700 + Math.sin(time * 9) * 40 + (st.fever ? 420 : 0)); halo.position.set(x, y, 20); halo.material.opacity = 0.25 * lk; halo.scale.setScalar((st.fever ? 230 : 160) + Math.sin(time * 8) * 6);
     } else lamp.intensity = 0;
     boomL.position.set(st.fx - cx, -(st.fy - cy), 90); boomL.intensity = st.fl * 1500;
-    motes.visible = st.night > 0.3; motes.scale.set(W * 1.1, H * 1.1, 1); motes.position.set(W / 2 - ((cx * 0.6 + time * 9) % 60), -H / 2 + ((cy * 0.6) % 60), 0); motes.material.opacity = 0.55 * st.night * (0.75 + 0.25 * Math.sin(time * 1.7));
+    motes.visible = st.night > 0.3; motes.scale.set(W * 1.1, H * 1.1, 1); motes.position.set(W / 2 - ((cx * 0.6 + time * 9) % 60), -H / 2 + ((cy * 0.6) % 60), 0); motes.material.opacity = 0.28 * st.night * (0.75 + 0.25 * Math.sin(time * 1.7));
     if (blobs) { blobs.count = bn; blobs.instanceMatrix.needsUpdate = true; }
   }
   function warm(r, ok) {

@@ -24,9 +24,15 @@ let total=0;
 for(const game of ['orbit','cave']){
  const {q,events,store}=load(game),modes=game==='orbit'?['safe','skip']:['mixed','narrow'];
  for(const input of modes){for(let i=0;i<6;i++){q.reset(i);const s=q.step(input),last=events.at(-1);
- assert.equal(s.state,'over',game+i+JSON.stringify(s));assert.ok(last.o.noRecord);if(input==='safe'||input==='mixed'||input==='narrow')assert.ok(last.o.win,game+i+JSON.stringify(s));if(last.o.win)assert.ok(s.book.length>=i+1);
+ assert.equal(s.state,'over',game+i+JSON.stringify(s));assert.ok(last.o.noRecord);assert.ok(last.o.win,game+i+JSON.stringify(s));if(last.o.win)assert.ok(s.book.length>=i+1);
  if(input==='safe')assert.equal(s.planet,[5,6,7,8,9,10][i]);if(input==='narrow')assert.equal(s.brights,[4,5,5,6,6,7][i]);
  total++;console.log(game,input,i+1,s.frames,s.fuel??s.lights,last.o.win);}}
+ const good=store.get('neowa_'+game+'_expedition_v1');
+ const key='neowa_'+game+'_expedition_v1';
+ for(const value of ['{','{}','[null]','[1.2]','[100]',game==='orbit'?'[-1]':'[2]']){
+   store.set(key,value);q.reset(0);assert.equal(q.step(game==='orbit'?'miss':'crash').book.length,0,value);total++;
+ }
+ store.set(key,good);
  const before=JSON.stringify([...store.entries()]);
  q.reset(0);const loss=q.step(game==='orbit'?'miss':'crash');assert.equal(loss.state,'over');assert.equal(events.at(-1).o.win,false);assert.equal(JSON.stringify([...store.entries()]),before);total++;
  if(game==='cave'){q.reset(4);q.step('wide');assert.equal(events.at(-1).o.win,false);assert.equal(JSON.stringify([...store.entries()]),before);total++;}

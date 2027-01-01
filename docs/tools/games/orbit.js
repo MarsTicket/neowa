@@ -71,7 +71,7 @@
     var rows; try { rows = JSON.parse(A.get(bookKey, '[]')); } catch (_) { rows = []; }
     if (!Array.isArray(rows)) return [];
     var out = []; for (var i=0; i<ROUTES.length && i<rows.length; i++) {
-      if (typeof rows[i] !== 'number' || !isFinite(rows[i]) || rows[i]<0 || rows[i]>100) break;
+      if (typeof rows[i] !== 'number' || !Number.isInteger(rows[i]) || rows[i]<0 || rows[i]>ROUTES[i][2]+2*ROUTES[i][3].length-1) break;
       out.push(Math.floor(rows[i]));
     } return out;
   }
@@ -83,8 +83,10 @@
     // 누르고 있던 키의 자동 반복으로 결과 창이 저절로 넘어가지 않게 한다.
     window.addEventListener('keydown', function(e){
       if(expOn && e.repeat && (S.state==='over'||S.state==='paused') && /^( |Enter|r|R|p|P|Escape)$/.test(e.key)){
-        e.preventDefault(); e.stopImmediatePropagation();
+        e.preventDefault(); e.stopImmediatePropagation(); return;
       }
+      if(expOn && S.state==='ready' && e.target && (e.target===selector || (e.target.closest && e.target.closest('.ov-mode'))))e.stopImmediatePropagation();
+      if(expOn && S.state==='over' && e.key===' ' && e.target && e.target.closest && e.target.closest('button.exp-return'))e.stopImmediatePropagation();
     },true);
     var start=document.getElementById('ovStart'), buttons=start.querySelectorAll('[data-mode]'), normalKey=S.playsKey;
     brief=start.querySelector('.ov-desc'); regularText=brief.textContent;
@@ -93,9 +95,14 @@
     selector=document.createElement('select');selector.setAttribute('aria-label','탐사 출발지');label.appendChild(selector);
     selector.addEventListener('keydown',function(e){e.stopPropagation();});
     start.querySelector('.ov-mode').after(label);
-    var a=document.createElement('a');a.href='./';a.textContent='항로·모드 선택';a.className='btn btn-g exp-return';retry.after(a);
+    var retryCopy=retry.innerHTML, a=document.createElement('button');a.type='button';a.textContent='항로·모드 선택';a.className='btn btn-g exp-return';retry.after(a);
+    a.onclick=function(e){e.stopPropagation();if(S.state!=='over')return;S.setState('ready');choose(false);retry.innerHTML=retryCopy;document.body.classList.remove('won');S.overAt=0;
+      fx.clear();if(A.music){A.music.stop();A.music.intensity(null);}
+      ship=null;planets=[];stars=[];items=[];comets=[];holes=[];aim=null;dyingT=0;rushT=0;cam=0;zone=0;ev.length=0;last='';if(gBox){gBox.firstChild.textContent='풍선';gBox.querySelector('span').textContent='유성 발사';}
+      buttons[1].focus({preventScroll:true});
+    };
     var st=document.createElement('style');st.textContent='.exp-route,.exp-return{display:none}body.expedition .exp-route{display:block;margin:4px 0;font:700 12px system-ui}body.expedition .exp-return{display:inline-flex}body.expedition .exp-classic,body.expedition #rk,body.expedition .ov-share,body.expedition .ov-share-toast{display:none!important}.exp-route select{font:inherit;max-width:90%;color:white;background:#242e40;border:1px solid #758aa1;border-radius:6px;padding:4px 6px}';document.head.appendChild(st);
-    document.querySelectorAll('[data-best],[data-plays]').forEach(function(e){e.parentNode.classList.add('exp-classic');});
+    document.querySelectorAll('[data-best],[data-plays]').forEach(function(e){e.parentNode.classList.add('exp-classic');var card=e.closest('.side-r .g-card');if(card)card.classList.add('exp-classic');});
     var oldChip=start.querySelector('.ov-ctrl span:last-child'),rules=start.querySelector('.ov-keys-body .g-keys:last-child'),extra=document.createElement('div');
     extra.className='exp-only';extra.textContent='발사 연료 −1 · 보급소에 착륙하면 +2. 탐사 기록은 이 기기에만 저장돼요.';rules.after(extra);
     oldChip.classList.add('exp-classic');rules.classList.add('exp-classic');st.textContent+='.exp-only{display:none}body.expedition .exp-only{display:block}';var chip=document.createElement('span');chip.className='exp-only';chip.textContent='발사 연료 −1 · 보급소에 착륙하면 +2';oldChip.after(chip);
@@ -118,7 +125,7 @@
 
   function reset() {
     leg=selected; if(expOn){fuel=ROUTES[leg][2];depots=0;}
-    planets = []; stars = []; items = []; comets = []; holes = []; hops = 0; starN = 0; gauge = 0; shield = 0; combo = 0; best = 0; score = 0; dyingT = 0; flyT = 0; cam = 0; made = 0; zone = 0; rushT = 0; backT = 0; clock = 0; skipN = 0; aim = null; ev.length = 0; ev.push({ t: 'reset' }); fx.clear();
+    planets = []; stars = []; items = []; comets = []; holes = []; hops = 0; starN = 0; gauge = 0; shield = 0; combo = 0; best = 0; score = 0; dyingT = 0; flyT = 0; cam = 0; made = 0; zone = expOn ? leg : 0; rushT = 0; backT = 0; clock = 0; skipN = 0; aim = null; ev.length = 0; ev.push({ t: 'reset' }); fx.clear();
     addPlanet(HOME); nextY = HOME; grow(HOME); ship = { p: planets[0], a: -Math.PI / 2, x: 0, y: 0, vx: 0, vy: 0, fly: false, from: planets[0], turn: 0 }; place(); hud();
     if(expOn)return;
     setTimeout(function () { if (S.state === 'playing' && clock < 3) S.banner(ZN[0][0], ZN[0][1]); }, 350);
@@ -245,7 +252,7 @@
   }
   var gBox = document.createElement('div'), last = '', hA = document.getElementById('hA'), hB = document.getElementById('hB'), hC = document.getElementById('hC'), hM = document.getElementById('hMult'); gBox.className = 'ob-g'; gBox.innerHTML = '<em>풍선</em><span>유성 발사</span><i><b></b></i>'; document.getElementById('stage').appendChild(gBox);
   function hud() { if(expOn){var t=[leg,ship&&ship.top||0,fuel].join();if(t===last)return;last=t;hA.textContent=String(fuel);hB.textContent=(ship&&ship.top||0)+' / '+ROUTES[leg][1];hC.textContent=depots;
-    gBox.className='ob-g';gBox.firstChild.textContent='항로 '+(leg+1);gBox.firstChild.className='on';gBox.querySelector('span').textContent=ROUTES[leg][0]+' · 연료 '+fuel;gBox.querySelector('b').style.width=(ship&&ship.top||0)/ROUTES[leg][1]*100+'%';return;} var k = [score, hops, starN, gauge, shield, combo].join(); if (k === last) return; last = k; hA.textContent = A.fmt(score); hB.textContent = hops; hC.textContent = starN; if (hM) hM.textContent = mult() > 1 ? '점수 ×' + mult() : ''; gBox.querySelector('b').style.width = gauge / STAR_N * 100 + '%'; gBox.className = 'ob-g' + (gauge >= STAR_N ? ' hot' : ''); gBox.firstChild.className = shield ? 'on' : ''; }
+    gBox.className='ob-g';gBox.firstChild.textContent='항로 '+(leg+1);gBox.firstChild.className='on';gBox.querySelector('span').textContent=ROUTES[leg][0]+' · 연료 '+fuel;gBox.querySelector('b').style.width=(ship&&ship.top||0)/ROUTES[leg][1]*100+'%';return;} var k = [score, hops, starN, gauge, shield, combo].join(); if (k === last) return; last = k; hA.textContent = A.fmt(score); hB.textContent = hops; hC.textContent = starN; if (hM) hM.textContent = mult() > 1 ? '점수 ×' + mult() : ''; gBox.querySelector('b').style.width = gauge / STAR_N * 100 + '%'; gBox.className = 'ob-g' + (gauge >= STAR_N ? ' hot' : '');gBox.firstChild.textContent='풍선';gBox.querySelector('span').textContent='유성 발사'; gBox.firstChild.className = shield ? 'on' : ''; }
   document.getElementById('stage').addEventListener('pointerdown', function (e) { if (S.state === 'playing') { e.preventDefault(); launch(); } });
   var S = new A.Shell({ id: 'orbit', W: W, H: H, bloom: 0, reset: reset, update: update, idle: function (dt) { fx.update(dt); }, render: render, keydown: function (e) { if ((e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === 'Enter') && !e.repeat) launch(); } });
   setupRoutes();boot3D();

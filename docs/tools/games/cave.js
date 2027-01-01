@@ -84,14 +84,14 @@
     ['얼음 회랑',6,9,965,[1,-1,1]],['옛 신전의 불',7,11,1000,[-1,1,-1,-1,1]]
   ],gates=[],gateId=0,lights=0,brights=0,routeMsg='',msgT=0;
   function routeHint(i){var r=ROUTES[i];return '문 '+r[1]+'곳에서 등불 '+r[2]+'개 모으기. 넓은 흰 문은 1개, 벽 가까이의 금빛 문은 2개예요.';}
-  function setGates(){var r=ROUTES[leg];gates=[];var n=1550;for(var i=0;i<r[1];i++){gates.push({x:n,side:r[4][i%r[4].length]});n+=r[3]+(i%3)*85;}gateId=0;lights=0;brights=0;msgT=0;routeMsg='';}
+  function setGates(){var r=ROUTES[leg];gates=[];var n=leg*ZL+1550;for(var i=0;i<r[1];i++){gates.push({x:n,side:r[4][i%r[4].length]});n+=r[3]+(i%3)*85;}gateId=0;lights=0;brights=0;msgT=0;routeMsg='';}
   function portal(g){
     var w=wallAt(g.x),span=w.bot-w.top,mid=(w.top+w.bot)/2,d=g.side;
     return {safe:mid-d*span*.095, rare:mid+d*span*.30,wide:span*(.17-leg*.004), slim:span*(.103-leg*.004)};
   }
-  function chartWall(wx){var z=leg+1;
-    var span=(525-leg*15+Math.sin(wx*.0018)*22)*GS;var a=(H-MB-MT-span)/2;
-    var m=H/2+Math.max(0,a-30)*(.48*Math.sin(wx*(.001+z*.00007))+.22*Math.sin(wx*.0021+leg))*(Math.min(1,Math.max(0,wx/950)));
+  function chartWall(wx){var z=leg+1,local=wx-leg*ZL;
+    var span=(525-leg*15+Math.sin(local*.0018)*22)*GS;var a=(H-MB-MT-span)/2;
+    var m=H/2+Math.max(0,a-30)*(.48*Math.sin(local*(.001+z*.00007))+.22*Math.sin(local*.0021+leg))*(Math.min(1,Math.max(0,local/950)));
     m=A.clamp(m,MT+span/2,H-MB-span/2);walls.push({n:++segN,wx:wx,mid:m,gap:span});
   }
   function markGate(){
@@ -115,7 +115,7 @@
     var rows; try { rows = JSON.parse(A.get(bookKey, '[]')); } catch (_) { rows = []; }
     if (!Array.isArray(rows)) return [];
     var out = []; for (var i=0; i<ROUTES.length && i<rows.length; i++) {
-      if (typeof rows[i] !== 'number' || !isFinite(rows[i]) || rows[i]<0 || rows[i]>100) break;
+      if (typeof rows[i] !== 'number' || !Number.isInteger(rows[i]) || rows[i]<ROUTES[i][2] || rows[i]>2*ROUTES[i][1]) break;
       out.push(Math.floor(rows[i]));
     } return out;
   }
@@ -127,8 +127,10 @@
     // 누르고 있던 키의 자동 반복으로 결과 창이 저절로 넘어가지 않게 한다.
     window.addEventListener('keydown', function(e){
       if(expOn && e.repeat && (S.state==='over'||S.state==='paused') && /^( |Enter|r|R|p|P|Escape)$/.test(e.key)){
-        e.preventDefault(); e.stopImmediatePropagation();
+        e.preventDefault(); e.stopImmediatePropagation(); return;
       }
+      if(expOn && S.state==='ready' && e.target && (e.target===selector || (e.target.closest && e.target.closest('.ov-mode'))))e.stopImmediatePropagation();
+      if(expOn && S.state==='over' && e.key===' ' && e.target && e.target.closest && e.target.closest('button.exp-return'))e.stopImmediatePropagation();
     },true);
     var start=document.getElementById('ovStart'), buttons=start.querySelectorAll('[data-mode]'), normalKey=S.playsKey;
     brief=start.querySelector('.ov-desc'); regularText=brief.textContent;
@@ -137,9 +139,14 @@
     selector=document.createElement('select');selector.setAttribute('aria-label','탐사 출발지');label.appendChild(selector);
     selector.addEventListener('keydown',function(e){e.stopPropagation();});
     start.querySelector('.ov-mode').after(label);
-    var a=document.createElement('a');a.href='./';a.textContent='항로·모드 선택';a.className='btn btn-g exp-return';retry.after(a);
+    var retryCopy=retry.innerHTML, a=document.createElement('button');a.type='button';a.textContent='항로·모드 선택';a.className='btn btn-g exp-return';retry.after(a);
+    a.onclick=function(e){e.stopPropagation();if(S.state!=='over')return;S.setState('ready');choose(false);retry.innerHTML=retryCopy;document.body.classList.remove('won');S.overAt=0;
+      fx.clear();if(A.music){A.music.stop();A.music.intensity(null);}
+      hold=false;P=null;walls=null;last='';EV.length=0;
+      buttons[1].focus({preventScroll:true});
+    };
     var st=document.createElement('style');st.textContent='.exp-route,.exp-return{display:none}body.expedition .exp-route{display:block;margin:4px 0;font:700 12px system-ui}body.expedition .exp-return{display:inline-flex}body.expedition .exp-classic,body.expedition #rk,body.expedition .ov-share,body.expedition .ov-share-toast{display:none!important}.exp-route select{font:inherit;max-width:90%;color:white;background:#242e40;border:1px solid #758aa1;border-radius:6px;padding:4px 6px}';document.head.appendChild(st);
-    document.querySelectorAll('[data-best],[data-plays]').forEach(function(e){e.parentNode.classList.add('exp-classic');});
+    document.querySelectorAll('[data-best],[data-plays]').forEach(function(e){e.parentNode.classList.add('exp-classic');var card=e.closest('.side-r .g-card');if(card)card.classList.add('exp-classic');});
     var oldChip=start.querySelector('.ov-ctrl span:last-child'),rules=start.querySelector('.ov-keys-body .g-keys:last-child'),extra=document.createElement('div');
     extra.className='exp-only';extra.textContent='중앙 흰 문 1개 · 바깥 금빛 문 2개. 탐사 기록은 이 기기에만 저장돼요.';rules.after(extra);
     oldChip.classList.add('exp-classic');rules.classList.add('exp-classic');st.textContent+='.exp-only{display:none}body.expedition .exp-only{display:block}';var chip=document.createElement('span');chip.className='exp-only';chip.textContent='중앙 흰 문 1개 · 바깥 금빛 문 2개';oldChip.after(chip);
@@ -162,8 +169,8 @@
 
   function reset() {
     leg=selected; if(expOn)setGates();
-    P = { x: PX, y: H / 2, vy: 0 }; walls = []; obs = []; gems = []; items = []; lines = {}; lineId = 0; speed = 300; dist = 0; score = 0; gemN = 0; dyingT = 0; hold = false; EV.length = 0; ev('reset', 0, 0);
-    started = false; graceT = 0; bonus = 0; nearN = 0; nearC = 0; nearT = 0; zone = 0; nextOb = 1250; nextIt = 2600; dash = 0; inv = 0; shield = true; slope = 0; slopeN = 0; segN = Math.floor(-BACK / SEG) - 1; brokeN = 0; bestHit = false; bestM = expOn ? 0 : +A.get('neowa_cave_dist', '0') || 0; wv++;
+    P = { x: PX, y: H / 2, vy: 0 }; walls = []; obs = []; gems = []; items = []; lines = {}; lineId = 0; speed = 300; dist = expOn ? leg*ZL : 0; score = 0; gemN = 0; dyingT = 0; hold = false; EV.length = 0; ev('reset', 0, 0);
+    started = false; graceT = 0; bonus = 0; nearN = 0; nearC = 0; nearT = 0; zone = expOn ? leg : 0; nextOb = 1250; nextIt = 2600; dash = 0; inv = 0; shield = true; slope = 0; slopeN = 0; segN = Math.floor((dist-BACK) / SEG) - 1; brokeN = 0; bestHit = false; bestM = expOn ? 0 : +A.get('neowa_cave_dist', '0') || 0; wv++;
     walls.push({ n: segN, wx: segN * SEG, mid: H / 2, gap: 560 * GS }); grow(); fx.clear(); hud();
   }
   function grow() { while (walls[walls.length - 1].wx < dist + W + AHEAD) nextWall(); }

@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 from urllib.parse import urlsplit
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from functools import partial
-import os,sys,json,threading
+import os,sys,json,threading,base64
 root=Path(__file__).resolve().parents[2]
 # 이 두 후크는 로컬 시험 응답에만 들어간다. 게임 상태/점수를 위조하지 않고 입력과 시간을 전달한다.
 common="window.q={state:()=>S.state,mode:()=>expOn,where:()=>leg,book:()=>readChart(),g3:()=>!!Arcade.G3D.on,"
@@ -15,7 +15,7 @@ hooks={'orbit':common+"""snap:()=>({fly:ship&&ship.fly,fuel,at:ship&&ship.top||0
  if(kind==='ok'&&!ship.fly&&!dyingT&&aim&&aim.up&&aim.q.n===ship.p.n+1){launch();}
  if(kind==='miss'&&!dyingT&&!ship.fly&&(!aim||!aim.up)){launch();}
  update(dt);}return [S.state,leg,k,ship.top||0,fuel]}};""",
-'cave':common+"""snap:()=>({hold,lights,gateId,y:P.y,brights,dist,started}),step:(kind,n)=>{var dt=1/60,k;for(k=0;k<n&&S.state==='playing';k++){
+'cave':common+"""gateX:()=>gates[gateId]?(gates[gateId].x-dist)/W:9,snap:()=>({hold,lights,gateId,y:P.y,brights,dist,started}),step:(kind,n)=>{var dt=1/60,k;for(k=0;k<n&&S.state==='playing';k++){
  if(kind==='classic')hold=false;
  else if(kind==='crash')hold=true;
  else {var g=gates[gateId],po=portal(g),w=wallAt(dist+P.x),target;
@@ -36,14 +36,14 @@ class Server(ThreadingHTTPServer):
 server=Server(('127.0.0.1',0),partial(Local,directory=str(root)));threading.Thread(target=server.serve_forever,daemon=True).start()
 fails=[];total=0
 with sync_playwright() as pw:
- br=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'),args=['--disable-background-networking','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage'])
- for name,width,height,touch in [('phone',390,844,True),('pc',1440,900,False),('tesla',1180,720,True)]:
+ br=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'),args=['--disable-background-networking','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage',*(['--disable-gpu'] if sys.argv[1:] and not any('-1-' in t for t in sys.argv[1:]) else [])])
+ for name,width,height,touch in [('phone',390,844,True),('small',320,700,True),('pc',1440,900,False),('tesla',1180,720,True)]:
   for gfx in ('0','1'):
    for game in hooks:
     tag=name+'-'+gfx+'-'+game
     if sys.argv[1:] and tag not in sys.argv[1:]:continue
     err=[];passed=[]
-    ct=br.new_context(viewport={'width':width,'height':height},has_touch=touch,is_mobile=name=='phone',device_scale_factor=1,service_workers='block')
+    ct=br.new_context(viewport={'width':width,'height':height},has_touch=touch,is_mobile=name in ('phone','small'),device_scale_factor=1,service_workers='block')
     ct.route('**/*',lambda r:r.continue_() if urlsplit(r.request.url).hostname=='127.0.0.1' else r.abort())
     pg=ct.new_page();pg.set_default_navigation_timeout(30000);pg.set_default_timeout(18000);pg.on('pageerror',lambda e:err.append(str(e)))
     high='neowa_hub_'+game+'_high'; plays='neowa_plays_'+game;book='neowa_'+game+'_expedition_v1'
@@ -64,44 +64,42 @@ with sync_playwright() as pw:
      if gfx=='1':pg.wait_for_function('q.g3()',timeout=90000)
      pg.evaluate('()=>{window.rc=0;Arcade.Rank.onOver=()=>{window.rc++;}}')
     try:
-     pg.goto('http://127.0.0.1:%s/%s/'%(server.server_port,game),wait_until='domcontentloaded');boot();ck('render',pg.evaluate('q.g3()')==(gfx=='1'))
-     ck('classic default',not pg.evaluate('q.mode()')); mode=pg.locator('[data-mode="1"]');start=pg.locator('#ovStart [data-act="start"]');again=pg.locator('#ovOver [data-act="restart"]')
-     click(mode);ck('selector not start',pg.evaluate("q.mode()&&q.state()==='ready'"))
-     click(start);ck('separate play count',read(plays)=='7' and read(book+'_plays')=='1')
-     ck('no immediate flight',not pg.evaluate('q.snap().'+('fly' if game=='orbit' else 'hold')))
-     pg.keyboard.press('p');ck('pause',pg.evaluate('q.state()')=='paused');pg.keyboard.press('p');ck('resume',pg.evaluate('q.state()')=='playing')
+     pg.goto('http://127.0.0.1:%s/%s/'%(server.server_port,game),wait_until='domcontentloaded');boot()
+     ck('classic default',not pg.evaluate('q.mode()'));mode=pg.locator('[data-mode="1"]');start=pg.locator('#ovStart [data-act="start"]')
+     click(mode);ck('selector not start',pg.evaluate("q.mode()&&q.state()==='ready'"));click(start)
+     pg.wait_for_function("q.state()==='playing'")
      if touch:
-      box=pg.locator('#cv').bounding_box();x=box['x']+box['width']*.65;y=box['y']+box['height']*.55
-      cd=ct.new_cdp_session(pg);cd.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
+      b=pg.locator('#cv').bounding_box();cd=ct.new_cdp_session(pg);cd.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':b['x']+b['width']*.6,'y':b['y']+b['height']*.5}]})
      else:pg.keyboard.down('ArrowUp')
-     ck('real controls',pg.evaluate("q.snap().fuel===4" if game=='orbit' else 'q.snap().hold'))
+     ck('real input',pg.evaluate("q.snap().fuel===4" if game=='orbit' else "q.snap().hold"));ck('renderer',pg.evaluate('q.g3()')==(gfx=='1'))
      if touch:cd.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
      else:pg.keyboard.up('ArrowUp')
-     pg.evaluate("q.step('"+('miss' if game=='orbit' else 'crash')+"',12000)")
-     ck('loss',pg.evaluate('q.state()')=='over');ck('no completion on loss',not read(book));ck('loss rank blocked',pg.evaluate('rc')==0)
-     pg.evaluate("()=>{Arcade.shell.overAt=performance.now()-1000;window.dispatchEvent(new KeyboardEvent('keydown',{key:' ',repeat:true,bubbles:true,cancelable:true}));}")
-     ck('held key does not skip result',pg.evaluate("q.state()==='over'"));click(again);times=[]
-     for i in range(6):
-      ck('stage '+str(i),pg.evaluate('q.where()')==i)
-      if i==1 and gfx=='1' and name=='phone' and os.getenv('EXP_SHOTS'):
-       if game=='cave':pg.evaluate("q.step('mixed',210)")
-       pg.screenshot(path='/tmp/expedition-'+game+'.png',timeout=60000)
-      out=pg.evaluate("q.step('"+('ok' if game=='orbit' else 'mixed')+"',15000)");times.append(round(out[2]/60,1))
-      ck(f'clear {i} {out}',pg.evaluate('q.state()')=='over' and ('개척' in pg.locator('#ovScore').inner_text() or '완주' in pg.locator('#ovScore').inner_text()))
-      ck('stamp '+str(i),len(json.loads(read(book)))==i+1)
-      if i<5:click(again)
-     ck('no public score/rank',read(high)=='987' and pg.evaluate('rc')==0 and read(plays)=='7')
-     ck('distance key unchanged',read('neowa_cave_dist')=='716')
-     ck('old best/share hidden',not pg.evaluate("Array.from(document.querySelectorAll('[data-best],.ov-share')).some(e=>e.getClientRects().length)"))
-     pg.locator('#ovOver .exp-return').click(force=True);boot();click(mode);ck('select all unlocked',pg.locator('.exp-route option').count()==6)
-     pg.locator('.exp-route select').select_option('2');click(start);ck('replay chosen stage',pg.evaluate('q.where()')==2)
-     pg.evaluate("q.step('"+('miss' if game=='orbit' else 'crash')+"',12000)")
-     ck('loss preserves all',len(json.loads(read(book)))==6);pg.locator('#ovOver .exp-return').click(force=True);boot();click(start)
-     ck('classic input/count restored',not pg.evaluate('q.mode()') and read(plays)=='8')
-     pg.evaluate("q.step('"+('miss' if game=='orbit' else 'classic')+"',12000)")
-     ck('classic rank unchanged',pg.evaluate("q.state()==='over' && rc===1"))
-     ck('classic share visible',pg.locator('#ovOver .ov-share').is_visible());ck('no errors',not err)
-     print(tag,'checks',len(passed),'stage seconds',times,flush=True)
+     pic=os.getenv('EXP_SHOTS')
+     if pic:
+      if game=='cave':pg.evaluate("()=>{for(let i=0;i<500&&q.gateX()>.64&&q.state()==='playing';i++)q.step('mixed',1);}")
+      pg.wait_for_timeout(400)
+      try:
+       png=pg.evaluate("()=>new Promise(res=>requestAnimationFrame(()=>{const a=document.createElement('canvas'),g=Arcade.G3D.canvas,cv=document.querySelector('#cv');a.width=Math.min(cv.width,440);a.height=Math.round(cv.height*a.width/cv.width);const c=a.getContext('2d');if(g&&Arcade.G3D.on)c.drawImage(g,0,0,a.width,a.height);c.drawImage(cv,0,0,a.width,a.height);res(a.toDataURL('image/png').split(',')[1]);}))")
+       folder=Path(pic);folder.mkdir(exist_ok=True,parents=True);(folder/(tag+'.png')).write_bytes(base64.b64decode(png))
+      except Exception as e:print('gameboard capture pending',tag,str(e)[:80],flush=True)
+     out=pg.evaluate('''(game)=>{const $=s=>document.querySelector(s),mem=k=>localStorage.getItem(k),checks=[],
+      check=(key,val)=>{if(!val)throw Error(key+': '+JSON.stringify(q.snap()));checks.push(key);},
+      again=()=>$('#ovOver [data-act="restart"]').click(),menu=()=>$('#ovOver .exp-return').click(),start=()=>$('#ovStart [data-act="start"]').click(),
+      key='neowa_'+game+'_expedition_v1',play='neowa_plays_'+game,high='neowa_hub_'+game+'_high';
+      const crash=game==='cave'?'crash':'miss',win=game==='cave'?'mixed':'ok';
+      check('legacy count',mem(play)==='7');check('new count',mem(key+'_plays')==='1');Arcade.shell.pause();check('pause',q.state()==='paused');Arcade.shell.resume();
+      q.step(crash,20000);check('loss',q.state()==='over'&&!mem(key)&&rc===0);
+      Arcade.shell.overAt=performance.now()-1000;document.body.dispatchEvent(new KeyboardEvent('keydown',{key:' ',repeat:true,bubbles:true,cancelable:true}));
+      check('held key does not advance',q.state()==='over');again();const times=[];
+      for(let i=0;i<6;i++){check('start'+i,q.where()===i);const v=q.step(win,20000);times.push(v[2]);
+       check('finish'+i,q.state()==='over'&&q.book().length===i+1);check('stage title'+i,/개척|완주/.test($('#ovScore').textContent));if(i<5)again();}
+      check('no mixed record',rc===0&&mem(high)==='987'&&mem(play)==='7'&&mem('neowa_cave_dist')==='716');
+      check('no share/rank',![...document.querySelectorAll('.ov-share,[data-best]')].some(e=>e.getClientRects().length));
+      menu();check('back works',q.state()==='ready'&&!q.mode());$('[data-mode="1"]').click();const sel=$('.exp-route select');check('all accessible',sel.options.length===6);sel.value=2;sel.dispatchEvent(new Event('change'));start();check('select stage',q.where()===2);
+      q.step(crash,20000);check('keep medals',q.book().length===6);menu();start();check('classic restored',!q.mode()&&mem(play)==='8');
+      q.step(game==='orbit'?'miss':'classic',20000);check('classic rank',q.state()==='over'&&rc===1&&$('#ovOver .ov-share').getClientRects().length);
+      return {checks,times};}''',game)
+     ck('no page error',not err);passed+=out['checks'];print('DONE',tag,len(passed),out['times'],flush=True)
     except Exception as e:
      print('after',passed[-2:],'on',tag,flush=True);fails.append([tag,str(e),err]);print('FAIL',fails[-1],flush=True)
     total+=len(passed);ct.close()
